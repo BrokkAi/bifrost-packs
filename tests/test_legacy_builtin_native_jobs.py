@@ -33,6 +33,7 @@ AUTHORED_AFTER_LEGACY = {
     "rust-std-deref-summaries",
     "jdk-object-input-stream-summaries",
     "ruby-core-collections",
+    "rust-std-sync",
     "go-stdlib-encoding-gob",
     "go-stdlib-encoding-gob-declarations",
     "go-stdlib-compress-gzip",
