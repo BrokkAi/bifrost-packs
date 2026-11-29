@@ -51,12 +51,13 @@ version ranges, so they stay inactive until a workspace pins one of those
 distributions and the engine is Bifrost 0.15.4 or later (bifrost-dev#14581).
 The specs pin commit `b208ba26f90c74652eee6ace2418b5b75250f4d3`. `packs/v0.17.0`
 is the first packs release that delivers them. The rules that use them,
-`python.flask-request-to-urlopen` and `python.django-request-to-urlopen`, stay
-opt-in in `rules/v0.18.0`. Running them by default needs an engine release that
-reports a taint rule whose source identities are absent as not run, not failed
-(bifrost-dev#15470, fixed by bifrost-dev#15505). Without it, every Python
-repository without the framework would report the rule as failed. Bifrost 0.15.4
-does not carry that fix.
+`python.flask-request-to-urlopen` and `python.django-request-to-urlopen`, were
+opt-in through `rules/v0.18.1` and run by default after it. A default run needs
+an engine that reports a taint rule whose source identities are absent as not
+run, not failed (bifrost-dev#15470, fixed by bifrost-dev#15505). Bifrost 0.15.5
+carries that fix: in a Python repository with neither framework, both rules
+report `not_run` on 0.15.5 and `failed` on 0.15.4. A rules release that runs
+them by default therefore needs Bifrost 0.15.5.
 
 ## Python HTTP-client, untrusted-parsing, Node zlib and fetch jobs
 
