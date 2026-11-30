@@ -234,6 +234,16 @@ Opened in bifrost-dev on 2026-11-26:
    (**P2**): a union of filters over an identical subquery charges each arm
    against the scanned-bytes budget, although the work appears to be shared.
 
+### Recheck on Bifrost 0.15.5 (2026-11-29)
+
+#16202 closed with bifrost-dev#16227 (2026-11-26 20:08 UTC), which adds
+`intervening_arms` to `branch_relation` rows. Released 0.15.5 (build identity
+`5fddba999212cb83f5e44a7df5675bb13de4e83b`) does not carry it: a policy that
+filters on `intervening_arms` fails validation (`unknown row field
+"intervening_arms"`), and `--list-row-schemas` is identical to 0.15.4's. The
+policy stays unchanged, with the same 15 findings on `icb-probe/` on both
+engines. The adjacency change (#496) waits for the next engine release.
+
 ## Caveats
 
 - One person labelled every finding, and the TP/FP boundary for narrow EAFP
