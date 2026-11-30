@@ -17,10 +17,53 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-11-26, the latest published streams are `packs/v0.17.0` and
-`rules/v0.18.0`. `packs/v0.18.0` and `rules/v0.18.1` are prepared next; tag
-`packs/v0.18.0` first, because `rules/v0.18.1` depends on it exactly. Both load
-on Bifrost **0.15.3** or later and are qualified on 0.15.4.
+As of 2026-11-30, the latest published streams are `packs/v0.18.0` and
+`rules/v0.18.1`. `packs/v0.19.0` and `rules/v0.19.0` are prepared next; tag
+`packs/v0.19.0` first, because `rules/v0.19.0` depends on it exactly. Both
+require Bifrost **0.15.5** and are qualified on it. Consumers on 0.15.4 or
+earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+
+`packs/v0.19.0` is a minor release, because it raises the consumer requirement
+to Bifrost 0.15.5. It is built by the released, checksum-pinned
+`bifrost-semantic-pack` 0.15.5, which fixes the Java panic that held the
+producer at 0.15.3 (bifrost-dev#15349). The index moves to schema 5, and
+`bifrost.rust-stdlib` moves to model schema 45 with `inherent_impl_bounds`;
+Bifrost 0.15.4 refuses the whole bundle.
+
+- Added: `bifrost.rust-core-logging` 0.2.0 and `bifrost.rust-std-io-write`
+  0.6.0, the models `rust.cleartext-logging` needs.
+- Regenerated with new manifests: `bifrost.jdk`, `bifrost.rust-stdlib`,
+  `bifrost.php-builtin`, `bifrost.python-stdlib`, `bifrost.kotlin-stdlib`,
+  `bifrost.scala-library`, `bifrost.typescript-stdlib` and the generated
+  `bifrost.external.java`.
+- The other 77 packs keep their IDs, versions and manifests. The bundle lists
+  87 packs. See [generation](generation.md).
+
+All 320 open policy fixtures were run on released 0.15.5 with `packs/v0.18.0`
+and with this bundle. 319 give the same completion, reasons and findings.
+`ctor-initialization/app` is inconclusive and loses its finding with
+`packs/v0.18.0` on 0.15.5, and is complete with its finding with this bundle, as
+on 0.15.4. No Java fixture panics.
+
+`rules/v0.19.0` is a minor release that depends exactly on `packs/v0.19.0` and
+requires Bifrost 0.15.5. The rules catalog has no engine-version field, so
+this requirement is stated here and in the release notes. Released 0.15.5
+reproduces all 314 locked policy identities.
+
+- `python.flask-request-to-urlopen` and `python.django-request-to-urlopen`
+  (`bifrost.security` 3.5.0) run by default. With bifrost-dev#15505 in 0.15.5,
+  a repository without the framework reports them as not run; on 0.15.4 it
+  would report them as failed.
+- The default Python rules `insecure-temporary-file`, `overly-permissive-file`
+  and `xml-bomb` complete with their expected findings on 0.15.5, and
+  `polynomial-redos` reports 3 of 4 (inconclusive). On 0.15.4 they did not run
+  (bifrost-dev#14548). The rules themselves are unchanged.
+- `rust.cleartext-logging` can run from the released packs alone. It stays
+  opt-in until bifrost-dev#12054 and #12055 are fixed.
+- `identical-conditional-branches` is unchanged: its engine fix
+  (bifrost-dev#16227) is not in 0.15.5.
+
+The `packs/v0.18.0` and `rules/v0.18.1` notes follow.
 
 `packs/v0.18.0` is a minor release. It stays on the 0.15.3 producer
 (bifrost-dev#15349), and the index stays schema 4.
