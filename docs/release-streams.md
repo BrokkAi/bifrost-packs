@@ -63,6 +63,25 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: result-use taint transfers
+
+The next packs release carries a patch for a false clean in three reviewed
+result-use packs: `bifrost.php.result-use-obligations`,
+`bifrost.csharp.bcl-result-use-obligations` and
+`bifrost.ruby.core-result-use-obligations` move from 1.0.0 to 1.0.1. Their
+pure string transformations (PHP `trim`, `ltrim`, `rtrim`, `strtolower`,
+`strtoupper`, `str_replace`, `substr`; C# `String.Trim`, `TrimStart`,
+`TrimEnd`, `ToLower`, `ToUpper`, `ToLowerInvariant`, `ToUpperInvariant`,
+`Replace`, `Substring`; Ruby `String#strip`, `lstrip`, `rstrip`, `downcase`,
+`upcase`, `sub`, `gsub`) were complete summaries with no transfers. So taint
+rules took their results as clean: `proc_open(trim($_GET['cmd']), …)` was
+`proven_by_summary` with no finding. 1.0.1 carries the string argument or
+receiver to the result, plus the replacement for `str_replace`, `Replace`,
+`sub` and `gsub`. Result-use obligations and the summaries' IDs, targets and
+activation are unchanged. It is a patch: it restores the declared behavior and
+does not change consumer requirements. Rules that read these packs can report
+findings they missed.
+
 The `packs/v0.18.0` and `rules/v0.18.1` notes follow.
 
 `packs/v0.18.0` is a minor release. It stays on the 0.15.3 producer
