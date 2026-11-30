@@ -323,8 +323,12 @@ from this producer. No Java fixture panics.
 `bifrost.rust-core-logging` 0.2.0 and `bifrost.rust-std-io-write` 0.6.0 become
 direct jobs, pinned to the commits that last changed them (`ab3ecee0` and
 `3074c8dd`). Both keep `review_required: false`. They are what the opt-in
-`rust.cleartext-logging` rule needs. Their behavior with the delivered bundle
-is qualified separately from this pin.
+`rust.cleartext-logging` rule needs. With them added, the bundle lists 87 packs
+and no other pack changes. On 0.15.5 the five Rust policy fixtures give the same
+results as without them, and the cleartext-logging cases, run from the bundle
+alone with no workspace models or `packs.json`, give the same findings and
+completions as with both models installed in the workspace (see
+`tests/cases/rust-cleartext-logging/README.md`). The rule stays opt-in.
 
 ## Pinned native candidate
 
