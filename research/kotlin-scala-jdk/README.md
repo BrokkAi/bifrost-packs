@@ -15,6 +15,100 @@ keep their `research-only` status.
 The files under `probe/` are research inputs, not registered pack content.
 They don't change locked policy or semantic-pack content.
 
+## Recheck on Bifrost 0.15.5 (2026-11-30)
+
+Every blocker these leads listed has since closed: bifrost-dev#9323, #9324 and
+#9325, plus the follow-ups #9423, #9479 and #9995.
+
+**Outcome: all eight leads stay blocked by the engine. They now depend on two
+new issues and two that were already open.** Kotlin and Scala JDK constructors now bind the way Java's do, and so
+do Kotlin statics. But the calls each lead depends on still don't select a
+target, and the getenv-to-`Runtime.exec` port fails in both languages.
+
+Engine: the official `v0.15.5` release,
+`bifrost-v0.15.5-universal-apple-darwin.tar.gz`. Archive SHA-256
+`686b1183f9e3a79ea7a94c9298f8bdbb70cb721f7efd4120a804a42fb2302600` matches
+the release `.sha256`. Binary SHA-256
+`a313a589abe5094f5692c23003e25b1e76803d81b6d91c4ca46ffadb82c2254a`, build
+identity `5fddba999212cb83f5e44a7df5675bb13de4e83b`. Host JDK Temurin 21.0.8.
+The probe inputs are unchanged. [`recheck_0155.py`](recheck_0155.py) reuses the
+functions of `probe/run.py`, which still checks the 0.15.0 build identity. It
+saves each section separately, and gives every Bifrost call a fresh `HOME` and
+cache. It runs three variants:
+
+- `recorded`: the original environment. Open packs are disabled and the
+  workspace `bifrost.jdk-framework-decls` model is used.
+- `bundle`: the published `packs/v0.19.0` native bundle
+  (`bifrost.public.packs-0.19.0-native.tar.gz`, SHA-256
+  `91d63f42af5cef991e065860dd047577a42eac957da8b6749a68aa1508e3b703`), with
+  `bifrost.jdk` 21.0.8, `bifrost.kotlin-stdlib` 2.2.20 and
+  `bifrost.scala-library` 2.13.16.
+- `bundle-build`: the bundle plus a `build.sbt` (`scalaVersion := "2.13.16"`)
+  and a `build.gradle.kts` (Kotlin 2.2.20, `jvmToolchain(21)`).
+
+```sh
+python3 -I research/kotlin-scala-jdk/recheck_0155.py "$PWD" "$BIFROST" "$OUT" recorded
+python3 -I research/kotlin-scala-jdk/recheck_0155.py "$PWD" "$BIFROST" "$OUT" bundle \
+  "$PACKS/bifrost-semantic-packs"
+```
+
+All three variants give the same rows. The one exception: with the bundle,
+Kotlin `cipher.init(…)` and `target.toFile()` report 0 targets instead of 1,
+with the same `unproven, open` outcome.
+
+| Call shape | Java 0.15.5 | Kotlin 0.15.0 | Kotlin 0.15.5 | Scala 0.15.0 | Scala 0.15.5 |
+| --- | --- | --- | --- | --- | --- |
+| JDK constructor (`ZipInputStream`, `GCMParameterSpec`, `CipherInputStream`, `URL`, `SearchControls`) | resolved, exhaustive, 1 | unknown, 0 | **resolved, exhaustive, 1** | not a call site | **resolved, exhaustive, 1** |
+| `FileOutputStream(target.toFile())` | resolved, exhaustive, 1 | unknown, 0 | ambiguous, 0 | not a call site | unknown, 0 (`target.toFile` has no row) |
+| JDK static (`System.getenv`, `Cipher.getInstance`) | resolved, exhaustive, 1 | unproven, 1 | **resolved, exhaustive, 1** | unproven, 0 | unproven, 0 |
+| `cipher.init(Cipher.DECRYPT_MODE, key, …)` | unproven, 1 | ambiguous, 0 | **unproven, 1** | unknown, 0 | unknown, 0 |
+| `root.resolve(name)` | unproven, 1 | ambiguous, 0 | ambiguous, 0 | unproven, 1 | unproven, 1 |
+| `ctx.search(String, String, SearchControls)` | unproven, 1 | ambiguous, 0 | ambiguous, 0 | unproven, 1 | unproven, 1 |
+| Java getter as a property (`zis.nextEntry.name`, `entry.getName`) | n/a | not a call site | `zis.nextEntry` unproven, 1; `.name` has no row | not a call site | **`entry.getName` unproven, 1** |
+| Scala `Process(command)`, `Regex.matches` | n/a | n/a | n/a | unknown, 0 | unknown, 0 |
+| Scala `Process(command).!`, `"…".r` | n/a | n/a | n/a | not a call site | not a call site |
+
+| getenv to `Runtime.exec` | 0.15.0 | 0.15.5 |
+| --- | --- | --- |
+| Java | inconclusive, 1 possible finding | same |
+| Kotlin | inconclusive, 0 findings (`empty_selection`) | **failed**, `endpoint_role_unresolved`, exit 2. `exec(cmd)` stays unbound: `UnsupportedExternalSignatureType: The external declaration type term has no proven exact native substitution`. |
+| Scala | inconclusive, 0 findings (`empty_selection`) | **failed**, `endpoint_role_unresolved`, exit 2 |
+
+The Kotlin `java.lang` default-import diagnostic from 0.15.0 is gone. With
+`build.sbt`, `(dependency-evidence)` publishes `org.scala-lang:scala-library`
+`declared` `2.13.16`, which is the bifrost-dev#9325 fix. It publishes no
+`scala` toolchain row, though. The `scala` on the host `PATH` is 3.8.4, so this
+run can't show whether `bifrost.scala-library` activated. The Scala stdlib rows
+don't change. A Maven `pom.xml` that declares scala-library 2.13.16 doesn't
+change them either: `Process(command)` becomes `unproven` instead of `unknown`,
+but still has 0 targets. These issues were filed from the results:
+
+- [bifrost-dev#17165](https://github.com/BrokkAi/bifrost-dev/issues/17165)
+  (P2): Kotlin overloaded JDK calls (`Path.resolve`, `DirContext.search`,
+  `FileOutputStream(File)`) stay ambiguous, and `Runtime.exec(String)` is
+  unbound.
+- [bifrost-dev#17167](https://github.com/BrokkAi/bifrost-dev/issues/17167)
+  (P2): Scala Java statics get 0 targets, `target.toFile` has no row, and
+  scala-library calls stay unbound. It also asks what evidence selects
+  `bifrost.scala-library`.
+- Kotlin `.name` on a Java getter result is the open
+  [bifrost-dev#10415](https://github.com/BrokkAi/bifrost-dev/issues/10415).
+  Scala `Cipher.DECRYPT_MODE` is part of the open
+  [bifrost-dev#8675](https://github.com/BrokkAi/bifrost-dev/issues/8675).
+
+| Lead | 0.15.5 outcome | Open blockers |
+| --- | --- | --- |
+| jvm-zip-entry-containment | Blocked by engine | Kotlin: `Path.resolve` and `FileOutputStream(File)` are ambiguous (#17165), and `.name` has no row (#10415). Scala: `FileOutputStream(target.toFile)` is unknown (#17167). |
+| jvm-jndi-filter-escaping | Blocked by engine | Kotlin: `DirContext.search` is ambiguous (#17165). The Scala row binds at Java's level (`unproven, 1`), but it can't be qualified until the Scala getenv port binds its source and sink (#17167), per the promotion criteria below. |
+| jvm-aead-cipherinputstream-integrity | Blocked by engine | Kotlin: with the workspace declarations every call binds at Java's level. With the production `bifrost.jdk` pack, `cipher.init` has 0 targets (#17165), and the Kotlin getenv port still fails. Scala: `Cipher.getInstance` has 0 targets and `cipher.init` is unknown (#17167, #8675). |
+| gcm-nonce-reuse-same-key | Blocked by engine | Same as the AEAD lead. Still proof-heavy for Java too. |
+| lit-scala-03 `Regex` backtracking | Blocked by engine | `"…".r` is not a call site and `Regex.matches` is unknown (#17167). |
+| lit-scala-05 `Process(String)` | Blocked by engine | `Process(command)` is unknown and `.!` is not a call site (#17167). |
+| lit-scala-06 process-builder serialization gadget | Blocked by engine | sbt now publishes the declared scala-library version (#9325 is fixed). Scala calls into scala-library and JDK statics still don't bind (#17167). The audit finding is on Scala 3.8-RC1, and the bundle carries only scala-library 2.13. `ObjectInputStream.readObject` isn't in the probe. |
+| lit-scala-08 `Parser.tokenize` | Blocked by engine | The same `Process(String)` gap (#17167). |
+
+The sections below are the original 0.15.0 evaluation.
+
 ## Engine
 
 Official `v0.15.0` release, `bifrost-v0.15.0-universal-apple-darwin.tar.gz`,
