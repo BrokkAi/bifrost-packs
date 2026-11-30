@@ -3,14 +3,14 @@
   "pack_id": "bifrost.public.rules",
   "repository": "https://github.com/BrokkAi/bifrost-packs",
   "visibility": "public",
-  "release_version": "0.18.1",
+  "release_version": "0.19.0",
   "artifact_role": "source",
-  "notes": "This patch release depends exactly on bifrost.public.packs 0.18.0. Its catalog loads on Bifrost 0.15.3 and later, and it was qualified on released Bifrost 0.15.4. Changed (#494): bifrost.correctness.empty-failure-handler (bifrost.code-smells 4.1.1) no longer reports a catch or except clause that states an intent to ignore the failure: a comment inside the clause, a binding named _, ignore, ignored, expected or tolerated, or a Python clause naming only ImportError or ModuleNotFoundError. A TODO, FIXME or XXX comment keeps the clause reported. Rust and Go failure branches are unchanged. On nine public repositories findings fell from 512 to 104, and precision on a 60-finding production sample rose from 43% to 93%. With packs 0.18.0 the following opt-in policies can now report from the released packs alone: bifrost.security.python.httpx-, aiohttp- and urllib3-tls-verification-disabled on their pinned package versions, python.flask-request-to-parse-qs, python.flask-request-to-decompress (now including zlib and gzip decompression) and javascript.process-input-to-fetch-url. Still unable to report from the released packs alone: python.requests-tls-verification-disabled (its pack is not delivered), javascript.file-content-to-unbounded-decompression (it needs the review-required Node fs packs) and rust.cleartext-logging (its pack is not delivered). All nine stay opt-in. bifrost.security.python.flask-request-to-urlopen and django-request-to-urlopen stay opt-in until a released Bifrost carries bifrost-dev#15505. All other policies, IDs and required capabilities are unchanged from rules 0.18.0. This release does not qualify the full policy set or imply complete analysis.",
+  "notes": "This minor release depends exactly on bifrost.public.packs 0.19.0 and requires Bifrost 0.15.5; stay on rules 0.18.1 with older engines. It was qualified on released Bifrost 0.15.5, which reproduces all 314 locked policy authoring identities. Changed: bifrost.security.python.flask-request-to-urlopen and django-request-to-urlopen (bifrost.security 3.5.0) now run by default. Bifrost 0.15.5 carries bifrost-dev#15505, so in a repository without Flask or Django they report not run instead of failed; their fixtures still give 5 and 3 findings. On Bifrost 0.15.4 they would report failed in every such repository, which is one reason this release requires 0.15.5. With Bifrost 0.15.5 the default Python rules insecure-temporary-file, overly-permissive-file and xml-bomb complete with their expected findings, and polynomial-redos reports 3 of 4 (inconclusive); on 0.15.4 they did not run (bifrost-dev#14548). These rules are unchanged. With packs 0.19.0, rust.cleartext-logging can run from the released packs alone; it stays opt-in until bifrost-dev#12054 and #12055 are fixed. bifrost.correctness.identical-conditional-branches is unchanged, because its engine fix (bifrost-dev#16227) is not in Bifrost 0.15.5. All other policies, IDs and required capabilities are unchanged from rules 0.18.1. This release does not qualify the full policy set or imply complete analysis.",
   "component": "rules",
   "release_dependencies": [
     {
       "pack_id": "bifrost.public.packs",
-      "release_version": "0.18.0",
+      "release_version": "0.19.0",
       "repository": "https://github.com/BrokkAi/bifrost-packs"
     }
   ]
