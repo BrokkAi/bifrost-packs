@@ -163,3 +163,19 @@ the ToOwned witness keeps its finding in Run B.
 
 The line 229 proof stays possible/partial in Run A. Lines 242-251 stay
 unresolved without the stdlib pack (bifrost-dev#5222).
+
+## Re-check on Bifrost 0.15.5 (2026-11-29)
+
+Public v0.15.5 macOS arm64 release, build
+`5fddba999212cb83f5e44a7df5675bb13de4e83b`, checksum verified, fresh caches.
+Run A (both public models in the workspace) gives the same results on 0.15.4
+and 0.15.5: positive 3 definite (partial discovery), near-miss 0 (proven by
+summary), name-lookalike 0, barrier-near-miss 0, `String::as_str` 1 definite
+and receiver-field 2 definite (proven by summary).
+
+Run N uses no workspace models and no `packs.json`, only a native bundle from
+the 0.15.5 producer that delivers `bifrost.rust-core-logging` and
+`bifrost.rust-std-io-write` as jobs. It gives exactly the Run A findings and
+completions in every case. Run B's losses with `bifrost.rust-stdlib`
+(bifrost-dev#12054, #12055) were not rechecked; both issues are still open, so
+the rule stays opt-in.

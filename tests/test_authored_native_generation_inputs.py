@@ -36,7 +36,8 @@ IDENTITY_VALUE_FIELDS = {"name", "version"}
 SHA256_LENGTH = 64
 AUTHORED_KIND = "authored_semantic_model"
 MIN_MODEL_SCHEMA_VERSION = 8
-MAX_MODEL_SCHEMA_VERSION = 22
+# The pinned bifrost-semantic-pack 0.15.5 producer reads authored models through schema 45.
+MAX_MODEL_SCHEMA_VERSION = 45
 
 
 class SourceInputError(ValueError):
@@ -302,7 +303,7 @@ class AuthoredNativeGenerationInputTests(unittest.TestCase):
         self.assertIsInstance(config, dict)
         jobs = config.get("jobs")
         self.assertIsInstance(jobs, list)
-        self.assertEqual(len(jobs), 77)
+        self.assertEqual(len(jobs), 79)
         shard_count = 0
 
         for job in jobs:
@@ -320,7 +321,7 @@ class AuthoredNativeGenerationInputTests(unittest.TestCase):
                 for field in ("compatibility", "provenance", "license", "safety"):
                     self.assertEqual(spec[field], model[field], f"{job['name']} {field}")
 
-        self.assertEqual(shard_count, 90)
+        self.assertEqual(shard_count, 93)
 
     def test_jdk21_reviewed_obligations_are_selected_for_native_delivery(self):
         jobs = _load_json("native-generation.json")["jobs"]

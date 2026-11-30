@@ -26,10 +26,11 @@ activation evidence names package pkg:pypi/<name>`.
 
 `native-generation.json` builds all five. `packs/v0.17.0` is the first packs
 release that delivers them; `packs/v0.16.0` and earlier do not. The Flask and
-Django request rules stay opt-in until an engine release carries
-bifrost-dev#15505 (fixes #15470); on 0.15.4 a default run would report them as
-failed in every repository without the framework. The fixtures qualify the
-packs on 0.15.4.
+Django request rules run by default after `rules/v0.18.1`, and need Bifrost
+0.15.5, the first release with bifrost-dev#15505 (fixes #15470). On 0.15.4 a
+default run reports them as failed in every repository without the framework;
+on 0.15.5 it reports them as not run. The fixtures qualify the packs on 0.15.4
+and 0.15.5.
 
 ## Reviewed claims
 

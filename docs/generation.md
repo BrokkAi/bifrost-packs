@@ -51,12 +51,13 @@ version ranges, so they stay inactive until a workspace pins one of those
 distributions and the engine is Bifrost 0.15.4 or later (bifrost-dev#14581).
 The specs pin commit `b208ba26f90c74652eee6ace2418b5b75250f4d3`. `packs/v0.17.0`
 is the first packs release that delivers them. The rules that use them,
-`python.flask-request-to-urlopen` and `python.django-request-to-urlopen`, stay
-opt-in in `rules/v0.18.0`. Running them by default needs an engine release that
-reports a taint rule whose source identities are absent as not run, not failed
-(bifrost-dev#15470, fixed by bifrost-dev#15505). Without it, every Python
-repository without the framework would report the rule as failed. Bifrost 0.15.4
-does not carry that fix.
+`python.flask-request-to-urlopen` and `python.django-request-to-urlopen`, were
+opt-in through `rules/v0.18.1` and run by default after it. A default run needs
+an engine that reports a taint rule whose source identities are absent as not
+run, not failed (bifrost-dev#15470, fixed by bifrost-dev#15505). Bifrost 0.15.5
+carries that fix: in a Python repository with neither framework, both rules
+report `not_run` on 0.15.5 and `failed` on 0.15.4. A rules release that runs
+them by default therefore needs Bifrost 0.15.5.
 
 ## Python HTTP-client, untrusted-parsing, Node zlib and fetch jobs
 
@@ -85,7 +86,8 @@ Four source-only packs stay out:
   exactly, so the pack must be restructured before it can be a job.
 - `bifrost.rust-core-logging` and its companion `bifrost.rust-std-io-write`:
   both are schema 44 (`target_independent`), which the 0.15.3 producer does not
-  read. The 0.15.4 producer reads it, but it stays withheld (bifrost-dev#15349).
+  read. They become jobs with the 0.15.5 producer; see
+  [Bifrost 0.15.5 producer and authoring pin](#bifrost-0155-producer-and-authoring-pin).
 - `bifrost.node-fs-javascript-declarations` and `-summaries` set
   `review_required: true`; changing that flag needs an owner decision.
 
@@ -273,6 +275,60 @@ exports, panics during Java analysis (`generated production digest`). The same
 bundle runs after `install-semantic-packs`, and the 0.15.3-produced bundle runs
 through both. Do not move the producer past v0.15.3 until an engine release
 fixes this. The contract keeps accepting schema 5 for that later move.
+
+## Bifrost 0.15.5 producer and authoring pin
+
+Bifrost 0.15.5 fixes the Java panic (bifrost-dev#15349), so both pins move to
+the v0.15.5 release. Its binaries report build identity
+`5fddba999212cb83f5e44a7df5675bb13de4e83b`, the public projection of
+2026-11-27, while the `v0.15.5` tag points at the later projection
+`cfe20b4efbea5039625983bf82baf1dd9dc76e89`. Fixes merged in bifrost-dev after
+that build identity's source cut are not in the release.
+
+- Authoring CLI (`policy-authoring.json`):
+  `bifrost-v0.15.5-x86_64-unknown-linux-gnu.tar.gz` (archive SHA-256
+  `58830a5e4c8d9ecb5cac2951ad373ea5c4ad42c2c48e3ef8fe031bcb3ef6fba7`, executable
+  SHA-256 `4fa82752c5370062e7319afa565424e038d0f08760860b7ca9da7092524d192f`).
+  The released 0.15.5 CLI reproduces all 314 locked authoring identities
+  unchanged.
+- Native producer (`native-generation.json`):
+  `bifrost-semantic-pack-v0.15.5-x86_64-unknown-linux-gnu.tar.gz` (archive
+  SHA-256 `5d14ed6bb2d35c6804817527d8ece3223d2ee282ec01244e0947e6c10837f76d`,
+  executable SHA-256
+  `df661aa250dcf23040c9985d19b31a8addd719ca842740e14235716a8116ea35`). It
+  writes index schema 5. Against the `packs/v0.18.0` bundle, the same 85 packs
+  are listed and seven get new manifests, the same seven as the withdrawn
+  0.15.4 pin: `bifrost.jdk`, `bifrost.rust-stdlib` (model schema 45, now with
+  `inherent_impl_bounds`), `bifrost.php-builtin`, `bifrost.python-stdlib`,
+  `bifrost.kotlin-stdlib`, `bifrost.scala-library` and
+  `bifrost.typescript-stdlib`, plus the generated `bifrost.external.java`.
+
+**Consumer requirement.** Released Bifrost 0.15.4 refuses the whole
+0.15.5-produced bundle (`unknown field inherent_impl_bounds` in
+`bifrost.rust-stdlib`); 0.15.5 installs it. A packs release built by this
+producer is a minor release that requires Bifrost 0.15.5. Because 0.15.4 never
+loads it, the 0.15.4 Java panic cannot reach 0.15.4 users through it.
+
+**Qualification.** All 320 policy fixtures were run on released 0.15.5 (macOS
+arm64, JDK 21.0.8, through `BIFROST_OPEN_SEMANTIC_PACK_BUNDLE`) with
+`packs/v0.18.0` and with the 0.15.5-produced bundle from the native-packs
+workflow. 319 give the same completion, reasons and findings.
+`ctor-initialization/app` differs: with `packs/v0.18.0` on 0.15.5 it is
+inconclusive (`code_query`) and loses its finding, while with the
+0.15.5-produced bundle it is complete with its one finding, as on 0.15.4. A
+rules release that requires 0.15.5 should therefore depend on a packs release
+from this producer. No Java fixture panics.
+
+**Rust logging packs.** The 0.15.5 producer reads schema 44, so
+`bifrost.rust-core-logging` 0.2.0 and `bifrost.rust-std-io-write` 0.6.0 become
+direct jobs, pinned to the commits that last changed them (`ab3ecee0` and
+`3074c8dd`). Both keep `review_required: false`. They are what the opt-in
+`rust.cleartext-logging` rule needs. With them added, the bundle lists 87 packs
+and no other pack changes. On 0.15.5 the five Rust policy fixtures give the same
+results as without them, and the cleartext-logging cases, run from the bundle
+alone with no workspace models or `packs.json`, give the same findings and
+completions as with both models installed in the workspace (see
+`tests/cases/rust-cleartext-logging/README.md`). The rule stays opt-in.
 
 ## Pinned native candidate
 

@@ -52,6 +52,8 @@ AUTHORED_AFTER_LEGACY = {
     "node-zlib-javascript-declarations",
     "node-zlib-javascript-summaries",
     "web-network-javascript",
+    "rust-core-logging",
+    "rust-std-io-write",
 }
 
 # Embedded pack IDs delivered by these jobs; Go os and the JDK and Python str
