@@ -17,11 +17,30 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-11-30, the latest published streams are `packs/v0.18.0` and
-`rules/v0.18.1`. `packs/v0.19.0` and `rules/v0.19.0` are prepared next; tag
-`packs/v0.19.0` first, because `rules/v0.19.0` depends on it exactly. Both
-require Bifrost **0.15.5** and are qualified on it. Consumers on 0.15.4 or
-earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+As of 2026-12-01, the latest published streams are `packs/v0.19.0` and
+`rules/v0.19.0`. Both require Bifrost **0.15.5** and are qualified on it.
+Consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+`rules/v0.19.1` is prepared next. It depends exactly on the published
+`packs/v0.19.0`, so it needs no packs release first.
+
+`rules/v0.19.1` is a patch release. It also requires Bifrost 0.15.5, and
+released 0.15.5 reproduces all 314 locked policy identities.
+
+- `bifrost.javascript-codeql-quality.file-system-race`
+  (`bifrost.javascript-codeql-quality` 0.2.1) no longer joins every check with
+  every use that shares a path string across files. On large JavaScript
+  workspaces that join could reach the pipeline row cap and the rule deadline
+  (bifrost-dev#15244, #15246). The rule now joins checks to uses through
+  intra-procedural reachability and compares paths in the group filter. This
+  relies on bifrost-dev#15250 and #15414, both in 0.15.5, so the release cannot
+  move to an older engine.
+- On released 0.15.5, its fixture gives byte-identical findings to the old
+  form. On the bifrost-dev JavaScript corpus the findings are also identical,
+  with pipeline rows reduced from 47,224 to 1,975.
+- All other policies, IDs and required capabilities are unchanged from
+  `rules/v0.19.0`.
+
+The `packs/v0.19.0` and `rules/v0.19.0` notes follow.
 
 `packs/v0.19.0` is a minor release, because it raises the consumer requirement
 to Bifrost 0.15.5. It is built by the released, checksum-pinned

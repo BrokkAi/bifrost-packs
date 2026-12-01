@@ -88,12 +88,13 @@ Regenerate with `python3 tools/rule_stats.py --write`. The
 [inventory guide](docs/rule-stats.md) covers JSON export and the optional
 pre-commit hook; CI checks the generated tables for drift.
 
-The latest releases are `packs/v0.18.0` and `rules/v0.18.1`, which load on
-Bifrost **0.15.3** or later. `packs/v0.19.0` and `rules/v0.19.0` are prepared
-next and require Bifrost **0.15.5**. `packs/v0.19.0` moves to the 0.15.5
-producer and delivers the Rust logging packs that `rust.cleartext-logging`
-needs. `rules/v0.19.0` depends on it and runs the Flask and Django
-request-to-`urlopen` rules by default.
+The latest releases are `packs/v0.19.0` and `rules/v0.19.0`, which require
+Bifrost **0.15.5**; consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
+`rules/v0.18.1`. `packs/v0.19.0` moves to the 0.15.5 producer and delivers the
+Rust logging packs that `rust.cleartext-logging` needs. `rules/v0.19.0` depends
+on it and runs the Flask and Django request-to-`urlopen` rules by default.
+`rules/v0.19.1` is prepared next: a patch on the same packs and engine that
+removes the cross-file join from the JavaScript `file-system-race` rule.
 See [release streams](docs/release-streams.md).
 
 ## Source verification
