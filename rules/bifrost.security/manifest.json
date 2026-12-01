@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.3.0",
+  "version": "3.5.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -605,7 +605,7 @@
     {
       "path": "policies/python/hardcoded-credentials.rqlp",
       "id": "bifrost.security.python.hardcoded-credentials",
-      "authored_hash": "b3a05686e4036e3890688efc755923ee17434244373dc67f71772e0a58c1c2fc",
+      "authored_hash": "916ce17dc3d28d0595d7b82ad22c49ddd5bda5fccc330d84acfe24c83856b3c1",
       "resolved_semantic_hash": null,
       "category": "security",
       "supported_languages": [
@@ -689,7 +689,7 @@
     {
       "path": "policies/python/insecure-temporary-file.rqlp",
       "id": "bifrost.security.python.insecure-temporary-file",
-      "authored_hash": "b78d0b7883354e6ce4c721975cb10f52638f5ee8bbe02fff612dd5f251278eff",
+      "authored_hash": "9d31cd3cc20344fd1ca7a5602f83e0998299cf32a022fe059349523b9e9893e1",
       "resolved_semantic_hash": null,
       "category": "security",
       "supported_languages": [
@@ -701,6 +701,22 @@
       ],
       "severity_rationale": "The temporary-name APIs return a path without safely creating the file, enabling race conditions.",
       "remediation": "Use tempfile.NamedTemporaryFile or another API that securely creates and opens the file."
+    },
+    {
+      "path": "policies/python/predictable-temporary-path.rqlp",
+      "id": "bifrost.security.python.predictable-temporary-path",
+      "authored_hash": "9c717bee3c2d8d67b586f1c96e0ff504d655ae628b338bdc4096cf95890c7f7a",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "A fixed file name under the shared temporary directory lets another local user create the file or a symlink first, so the program reuses content it did not write or writes where the other user chose.",
+      "remediation": "Create temporary files with tempfile.mkstemp, NamedTemporaryFile or TemporaryDirectory. For a cache that must persist, use a per-user directory created with mode 0o700, such as one from platformdirs.user_cache_dir."
     },
     {
       "path": "policies/python/overly-permissive-file.rqlp",
@@ -818,7 +834,66 @@
         "scoped-callable-completeness"
       ],
       "severity_rationale": "A URL built from a Flask request query, form, cookie or header value lets a remote client choose the scheme and host urlopen contacts, so it can read local files or reach internal services.",
-      "remediation": "Do not open request-supplied URLs. Map the request value to an allowlisted URL, or parse it and require an allowlisted https host before opening it.",
+      "remediation": "Do not open request-supplied URLs. Map the request value to an allowlisted URL, or parse it and require an allowlisted https host before opening it."
+    },
+    {
+      "path": "policies/python/flask-request-to-parse-qs.rqlp",
+      "id": "bifrost.security.python.flask-request-to-parse-qs",
+      "authored_hash": "71c7688a1bf09539683e6bcc405a0dd8d4eb67f71e545c1eefe314f6a0ce82a6",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Without max_num_fields, parse_qs and parse_qsl build one entry per field in a request value, so one request with very many fields spends CPU and memory in proportion to the field count and can stall a worker or event loop.",
+      "remediation": "Pass max_num_fields with a cap that fits the expected input (for example max_num_fields=100), and reject the request when parsing raises ValueError.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/flask-request-to-decompress.rqlp",
+      "id": "bifrost.security.python.flask-request-to-decompress",
+      "authored_hash": "9e1368ef7258ca854d61fec073545618c7e8012fb36cf9e0509d05af172fac3a",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "zlib.decompress, gzip.decompress and bz2.decompress inflate the whole input with no output limit, so a few kilobytes of compressed request data can expand to gigabytes and exhaust memory.",
+      "remediation": "Use a streaming decompressor with an output cap, for example zlib.decompressobj().decompress(data, max_length) in a loop that stops once the total exceeds a limit, and reject oversized input.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/flask-request-in-assert.rqlp",
+      "id": "bifrost.security.python.flask-request-in-assert",
+      "authored_hash": "781b9fff9cfe7f11c56171dee29eede1ac9c2ea1aecb19e11a96640584fd0d48",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Python removes assert statements under -O and PYTHONOPTIMIZE, so a request check written as an assert vanishes in optimized deployments and the code continues with input it meant to reject.",
+      "remediation": "Validate request input with an explicit check that cannot be optimized away, for example `if value not in ALLOWED: abort(400)` or `raise ValueError(...)`. Keep assert for internal invariants only.",
       "activation": "opt-in"
     },
     {
@@ -838,7 +913,82 @@
         "scoped-callable-completeness"
       ],
       "severity_rationale": "A URL built from a Django request query or form value lets a remote client choose the scheme and host urlopen contacts, so it can read local files or reach internal services.",
-      "remediation": "Do not open request-supplied URLs. Map the request value to an allowlisted URL, or parse it and require an allowlisted https host before opening it.",
+      "remediation": "Do not open request-supplied URLs. Map the request value to an allowlisted URL, or parse it and require an allowlisted https host before opening it."
+    },
+    {
+      "path": "policies/python/requests-tls-verification-disabled.rqlp",
+      "id": "bifrost.security.python.requests-tls-verification-disabled",
+      "authored_hash": "59374b0a6c31526517173e0589b62a41d965b9270ff275c2623d53a623508362",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "TLS verification is off for this requests call, so a network attacker can present any certificate and read or change the traffic, including credentials or tokens it carries.",
+      "remediation": "Remove verify=False. To trust a private CA, pass verify with the path to its CA bundle instead.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/httpx-tls-verification-disabled.rqlp",
+      "id": "bifrost.security.python.httpx-tls-verification-disabled",
+      "authored_hash": "5bbacee7c88743d0d8506f92bcbf40613e12c932fce13e6d7a6709e54e834845",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "TLS verification is off for this httpx call or client, so a network attacker can present any certificate and read or change the traffic, including credentials or tokens it carries.",
+      "remediation": "Remove verify=False. To trust a private CA, pass verify an ssl.SSLContext built with ssl.create_default_context(cafile=...) instead.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/aiohttp-tls-verification-disabled.rqlp",
+      "id": "bifrost.security.python.aiohttp-tls-verification-disabled",
+      "authored_hash": "57a3edb65f52b2287d0d71b2fca00395fd0ec34e921a16c60c2e84649fa8f6ab",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "TLS verification is off for this aiohttp request or connector, so a network attacker can present any certificate and read or change the traffic, including credentials or tokens it carries.",
+      "remediation": "Remove ssl=False and verify_ssl=False. To trust a private CA, pass ssl an ssl.SSLContext built with ssl.create_default_context(cafile=...) instead.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/urllib3-tls-verification-disabled.rqlp",
+      "id": "bifrost.security.python.urllib3-tls-verification-disabled",
+      "authored_hash": "afedb81f438544aac2c3cd5709a9a65df729b0ebbf2e0ef7ce8e2370fa3029a0",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "Certificate or hostname verification is off for this urllib3 pool, so a network attacker can present any certificate, or one issued for another host, and read or change the traffic.",
+      "remediation": "Use cert_reqs=\"CERT_REQUIRED\" (the default) and leave assert_hostname unset. To trust a private CA, pass ca_certs with its CA bundle instead.",
       "activation": "opt-in"
     },
     {
@@ -958,6 +1108,26 @@
       ],
       "severity_rationale": "A request value persisted through the declared store and read back into SQL text can change the executed statement and compromise application data.",
       "remediation": "Pass untrusted values through the driver's parameter-binding contract instead of adding them to the SQL text.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/rust/cleartext-logging.rqlp",
+      "id": "bifrost.security.rust.cleartext-logging",
+      "authored_hash": "4df36d66aa3fa2d4da86499f25c851bd145025ab8270dd4efc96bb02f8784239",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "rust"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Sensitive data written to standard output, standard error or panic messages can expose credentials and private information to readers of captured logs.",
+      "remediation": "Omit sensitive values from log messages, or replace them with a reviewed non-sensitive representation before formatting.",
       "activation": "opt-in"
     },
     {
@@ -1223,6 +1393,47 @@
       ],
       "severity_rationale": "The vm module is not a security boundary, so a process argument evaluated as code runs with the process's privileges.",
       "remediation": "Do not evaluate caller-supplied strings as code; parse the input as data, or use a real sandbox process with no access to the host.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/file-content-to-unbounded-decompression.rqlp",
+      "id": "bifrost.security.javascript.file-content-to-unbounded-decompression",
+      "authored_hash": "9df5b87ddf8352dd44e6525bc4f5ab9dd081b7a3172e538b9df85813e2f61f07",
+      "resolved_semantic_hash": "9df5b87ddf8352dd44e6525bc4f5ab9dd081b7a3172e538b9df85813e2f61f07",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A zlib convenience method called without maxOutputLength buffers its whole output, so a small crafted file can expand until the process runs out of memory.",
+      "remediation": "Pass maxOutputLength with a limit that fits the expected data, or decompress through a stream that counts bytes and stops at a limit.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-fetch-url.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-fetch-url",
+      "authored_hash": "ec1278db92ef69770e52ae75b91feb5ac8568c0d1e6bfc36f5f76ac999dae2d3",
+      "resolved_semantic_hash": "ec1278db92ef69770e52ae75b91feb5ac8568c0d1e6bfc36f5f76ac999dae2d3",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A process argument that chooses the URL of an outbound fetch lets the caller point the program at internal hosts and services it can reach.",
+      "remediation": "Build the URL from a fixed origin and pass the argument only as a query value (URLSearchParams) or as a path segment checked against an allow-list or pattern; encodeURIComponent alone leaves . and .. segments intact. Or parse the URL with new URL and reject any origin outside an allow-list before fetching.",
       "activation": "opt-in"
     },
     {

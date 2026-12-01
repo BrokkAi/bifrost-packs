@@ -28,6 +28,17 @@ Each case directory is its own workspace. Run each one separately.
   installer built from the inline response). Near misses: line 17 builds an
   installer from the response but doesn't install it, and line 21 installs a
   vendored archive by constant path.
+- `template/mirror_agent.rb`: the response is the replacement that `gsub`
+  (line 8) and `sub` (line 13) put into a fixed cache path, so both installs
+  are positives. Near miss: line 19 uses the response only as the `sub`
+  pattern, so the installed path is the vendored archive or that path with
+  `x` in it. These summaries come from `bifrost.ruby.core-result-use-obligations`,
+  which the native bundle supplies. Up to 1.0.0 (`packs/v0.19.0` and earlier)
+  they were complete with no transfers, so the run was `proven_by_summary`
+  with no finding: a false clean. 1.0.1 carries the receiver and the
+  replacement to the result. Until a packs release ships 1.0.1, the case
+  carries a copy of it in `.bifrost/semantic-models`; remove it once the
+  bundle includes 1.0.1.
 - `incomplete/helper`: the response passes through an unresolved
   `ArchiveCache.store`; inconclusive.
 - `incomplete/lookalike`: the `install` sources plus an application class
@@ -48,6 +59,25 @@ Bifrost `v0.15.2` (`bifrost-v0.15.2-aarch64-apple-darwin.tar.gz`, archive SHA-25
 | `incomplete/lookalike` | `inconclusive (partial_discovery)` | 2 possible (lines 8, 13) |
 
 Authored hash `691a4a850d4c4d64318bb5d0c7bee415250215bcea85fa7c455899236ac3ad39`.
+
+`template` was added later and validated on Bifrost `v0.15.5`
+(`bifrost-v0.15.5-aarch64-apple-darwin.tar.gz`, archive SHA-256
+`c039eb473b0df1639def0f951533db9091ad03adcbe93c995aa17072473d7aee`, binary
+SHA-256 `b6638120da857079eed5f350af4fc803f5ae07382e4e34a8a0d21382f94e384b`,
+build identity `5fddba999212cb83f5e44a7df5675bb13de4e83b`) with the
+`packs/v0.19.0` native bundle (SHA-256
+`91d63f42af5cef991e065860dd047577a42eac957da8b6749a68aa1508e3b703`),
+`BIFROST_WORKSPACE_SEMANTIC_MODELS=on`, evaluation date 2026-11-30:
+
+| Case | Completion | Findings |
+| --- | --- | --- |
+| `template` | `proven_by_summary` | 2 definite (lines 8, 13) |
+| `template` without the 1.0.1 copy | `proven_by_summary` | 0 (false clean) |
+
+`strip`, `downcase` and `sub` on the response itself can't be checked here: the
+`Net::HTTP.get` result has no proven `String` type, so those calls leave the run
+inconclusive, and string interpolation that would prove it drops the taint on
+0.15.5.
 
 Run from a case directory:
 

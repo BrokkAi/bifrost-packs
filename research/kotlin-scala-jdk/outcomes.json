@@ -459,7 +459,17 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9323",
         "https://github.com/BrokkAi/bifrost-dev/issues/9324"
       ],
-      "observed": "ZipInputStream/FileOutputStream constructors: Kotlin unknown/open/0, Scala not a call site; getName via property syntax is not a call site; Kotlin Path.resolve ambiguous/open/0."
+      "observed": "ZipInputStream/FileOutputStream constructors: Kotlin unknown/open/0, Scala not a call site; getName via property syntax is not a call site; Kotlin Path.resolve ambiguous/open/0.",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "blocked-by-engine",
+        "blockers": [
+          "https://github.com/BrokkAi/bifrost-dev/issues/17165",
+          "https://github.com/BrokkAi/bifrost-dev/issues/10415",
+          "https://github.com/BrokkAi/bifrost-dev/issues/17167"
+        ],
+        "observed": "Kotlin ZipInputStream constructor resolved/exhaustive/1; Path.resolve and FileOutputStream(File) ambiguous/open/0; zis.nextEntry unproven/1 but .name has no row. Scala new ZipInputStream resolved; entry.getName and root.resolve unproven/1; new FileOutputStream(target.toFile) unknown/0 with no row for target.toFile."
+      }
     },
     {
       "id": "jvm-jndi-filter-escaping",
@@ -473,7 +483,16 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9323",
         "https://github.com/BrokkAi/bifrost-dev/issues/9324"
       ],
-      "observed": "Kotlin DirContext.search ambiguous/open/0, so the raw-filter and filter-arguments overloads are not distinguished; Scala unproven/open/1."
+      "observed": "Kotlin DirContext.search ambiguous/open/0, so the raw-filter and filter-arguments overloads are not distinguished; Scala unproven/open/1.",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "blocked-by-engine",
+        "blockers": [
+          "https://github.com/BrokkAi/bifrost-dev/issues/17165",
+          "https://github.com/BrokkAi/bifrost-dev/issues/17167"
+        ],
+        "observed": "Kotlin DirContext.search ambiguous/open/0. Scala search unproven/open/1 (Java parity), but the Scala getenv port fails with endpoint_role_unresolved, which the promotion criteria require to bind first."
+      }
     },
     {
       "id": "jvm-aead-cipherinputstream-integrity",
@@ -487,7 +506,17 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9323",
         "https://github.com/BrokkAi/bifrost-dev/issues/9324"
       ],
-      "observed": "CipherInputStream/GCMParameterSpec constructors unbound; Cipher.getInstance unproven; Cipher.init Kotlin ambiguous/open/0, Scala unknown/open/0."
+      "observed": "CipherInputStream/GCMParameterSpec constructors unbound; Cipher.getInstance unproven; Cipher.init Kotlin ambiguous/open/0, Scala unknown/open/0.",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "blocked-by-engine",
+        "blockers": [
+          "https://github.com/BrokkAi/bifrost-dev/issues/17165",
+          "https://github.com/BrokkAi/bifrost-dev/issues/17167",
+          "https://github.com/BrokkAi/bifrost-dev/issues/8675"
+        ],
+        "observed": "Kotlin with workspace declarations: Cipher.getInstance, GCMParameterSpec, CipherInputStream resolved/1, cipher.init unproven/1 (Java parity). With the packs/v0.19.0 bifrost.jdk pack cipher.init has 0 targets. Scala: Cipher.getInstance unproven/0, cipher.init unknown/0 (Cipher.DECRYPT_MODE static field read)."
+      }
     },
     {
       "id": "gcm-nonce-reuse-same-key",
@@ -501,7 +530,17 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9323",
         "https://github.com/BrokkAi/bifrost-dev/issues/9324"
       ],
-      "observed": "Same Cipher/GCMParameterSpec binding gaps; deferred-proof-heavy for Java as well."
+      "observed": "Same Cipher/GCMParameterSpec binding gaps; deferred-proof-heavy for Java as well.",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "blocked-by-engine",
+        "blockers": [
+          "https://github.com/BrokkAi/bifrost-dev/issues/17165",
+          "https://github.com/BrokkAi/bifrost-dev/issues/17167",
+          "https://github.com/BrokkAi/bifrost-dev/issues/8675"
+        ],
+        "observed": "Same binding state as jvm-aead-cipherinputstream-integrity; also still proof-heavy for Java."
+      }
     },
     {
       "id": "lit-scala-03",
@@ -513,7 +552,15 @@
       "blockers": [
         "https://github.com/BrokkAi/bifrost-dev/issues/9324"
       ],
-      "observed": "\"...\".r is not a call site; Regex.matches unknown/open/0."
+      "observed": "\"...\".r is not a call site; Regex.matches unknown/open/0.",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "blocked-by-engine",
+        "blockers": [
+          "https://github.com/BrokkAi/bifrost-dev/issues/17167"
+        ],
+        "observed": "\"...\".r still not a call site; Regex.matches unknown/open/0, also with build.sbt and the bundle."
+      }
     },
     {
       "id": "lit-scala-05",
@@ -525,7 +572,15 @@
       "blockers": [
         "https://github.com/BrokkAi/bifrost-dev/issues/9324"
       ],
-      "observed": "Process(command) unknown/open/0; postfix .! is not a call site."
+      "observed": "Process(command) unknown/open/0; postfix .! is not a call site.",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "blocked-by-engine",
+        "blockers": [
+          "https://github.com/BrokkAi/bifrost-dev/issues/17167"
+        ],
+        "observed": "Process(command) unknown/open/0; postfix .! still not a call site, also with build.sbt and the bundle."
+      }
     },
     {
       "id": "lit-scala-06",
@@ -538,7 +593,15 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9324",
         "https://github.com/BrokkAi/bifrost-dev/issues/9325"
       ],
-      "observed": "Needs a bound ObjectInputStream.readObject entry and the scala-library version; JVM dependency evidence is unavailable."
+      "observed": "Needs a bound ObjectInputStream.readObject entry and the scala-library version; JVM dependency evidence is unavailable.",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "blocked-by-engine",
+        "blockers": [
+          "https://github.com/BrokkAi/bifrost-dev/issues/17167"
+        ],
+        "observed": "bifrost-dev#9325 fixed: sbt publishes the declared scala-library version. Scala calls into scala-library and JDK statics still do not bind; the audit finding is on Scala 3.8-RC1 and the bundle carries scala-library 2.13 only; ObjectInputStream.readObject is not in the probe."
+      }
     },
     {
       "id": "lit-scala-08",
@@ -550,7 +613,404 @@
       "blockers": [
         "https://github.com/BrokkAi/bifrost-dev/issues/9324"
       ],
-      "observed": "Same Process(String) binding gap as lit-scala-05."
+      "observed": "Same Process(String) binding gap as lit-scala-05.",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "blocked-by-engine",
+        "blockers": [
+          "https://github.com/BrokkAi/bifrost-dev/issues/17167"
+        ],
+        "observed": "Same Process(String) gap as lit-scala-05."
+      }
+    }
+  ],
+  "rechecks": [
+    {
+      "evaluation_date": "2026-11-30",
+      "bifrost": {
+        "version": "0.15.5",
+        "build_identity": "5fddba999212cb83f5e44a7df5675bb13de4e83b",
+        "archive": "bifrost-v0.15.5-universal-apple-darwin.tar.gz",
+        "archive_sha256": "686b1183f9e3a79ea7a94c9298f8bdbb70cb721f7efd4120a804a42fb2302600",
+        "binary_sha256": "a313a589abe5094f5692c23003e25b1e76803d81b6d91c4ca46ffadb82c2254a",
+        "host_jdk": "21.0.8"
+      },
+      "packs_bundle": {
+        "release": "packs/v0.19.0",
+        "archive": "bifrost.public.packs-0.19.0-native.tar.gz",
+        "archive_sha256": "91d63f42af5cef991e065860dd047577a42eac957da8b6749a68aa1508e3b703",
+        "packs": {
+          "bifrost.jdk": "21.0.8",
+          "bifrost.kotlin-stdlib": "2.2.20",
+          "bifrost.scala-library": "2.13.16"
+        }
+      },
+      "variants": {
+        "recorded": "BIFROST_OPEN_PACKS_DISABLE=1, workspace bifrost.jdk-framework-decls, as on 0.15.0",
+        "bundle": "BIFROST_OPEN_SEMANTIC_PACK_BUNDLE=packs/v0.19.0, open packs enabled, workspace declarations kept",
+        "bundle-build": "bundle plus build.sbt (scalaVersion 2.13.16) and build.gradle.kts (Kotlin 2.2.20, jvmToolchain 21)",
+        "all": "BIFROST_SEMANTIC_PACK_DOWNLOAD=off, BIFROST_WORKSPACE_SEMANTIC_MODELS=on, JAVA_HOME=Temurin 21.0.8, fresh HOME and BIFROST_CACHE_ROOT per Bifrost call"
+      },
+      "runner": {
+        "path": "recheck_0155.py",
+        "sha256": "fb14d5cf167fe851a8631a90dd273e5a049405c0a9615709eccd794412df1bd6"
+      },
+      "closed_blockers": [
+        "https://github.com/BrokkAi/bifrost-dev/issues/9323",
+        "https://github.com/BrokkAi/bifrost-dev/issues/9324",
+        "https://github.com/BrokkAi/bifrost-dev/issues/9325",
+        "https://github.com/BrokkAi/bifrost-dev/issues/9423",
+        "https://github.com/BrokkAi/bifrost-dev/issues/9479",
+        "https://github.com/BrokkAi/bifrost-dev/issues/9995"
+      ],
+      "filed": [
+        "https://github.com/BrokkAi/bifrost-dev/issues/17165",
+        "https://github.com/BrokkAi/bifrost-dev/issues/17167"
+      ],
+      "reused": [
+        "https://github.com/BrokkAi/bifrost-dev/issues/10415",
+        "https://github.com/BrokkAi/bifrost-dev/issues/8675"
+      ],
+      "dependency_evidence": "With build.sbt, (dependency-evidence) publishes org.scala-lang:scala-library declared 2.13.16 (sbt.setting scalaVersion) and a jvm-toolchain java row, but no scala toolchain row; host scala on PATH is 3.8.4. Activation of bifrost.scala-library is not established. A Maven pom.xml with org.scala-lang:scala-library 2.13.16 and scala-maven-plugin (scalaVersion 2.13.16), bundle enabled, also leaves Process(command) at 0 targets (unproven instead of unknown) and Regex.matches unknown/0.",
+      "variant_differences": "bundle and bundle-build differ from recorded only in Kotlin cipher.init(...) and target.toFile(): unproven, open, 1 -> unproven, open, 0.",
+      "observations": {
+        "recorded": {
+          "dispatch": {
+            "java": [
+              "19 new ZipInputStream(input): resolved, exhaustive, 1",
+              "20 zis.getNextEntry(): unproven, open, 1",
+              "21 entry.getName(): unproven, open, 1",
+              "22 root.resolve(name): unproven, open, 1",
+              "23 new FileOutputStream(target.toFile()): resolved, exhaustive, 1",
+              "23 target.toFile(): unproven, open, 1",
+              "27 Cipher.getInstance(\"AES/GCM/NoPadding\"): resolved, exhaustive, 1",
+              "28 cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv)): unproven, open, 1",
+              "28 new GCMParameterSpec(128, iv): resolved, exhaustive, 1",
+              "29 new CipherInputStream(input, cipher): resolved, exhaustive, 1",
+              "33 ctx.search(\"ou=people\", \"(uid=\" + user + \")\", new SearchControls()): unproven, open, 1",
+              "33 new SearchControls(): resolved, exhaustive, 1",
+              "37 new URL(address): resolved, exhaustive, 1",
+              "38 url.openConnection(): unproven, open, 1",
+              "39 System.getenv(\"HOME\"): resolved, exhaustive, 1"
+            ],
+            "kotlin": [
+              "17 ZipInputStream(input): resolved, exhaustive, 1",
+              "18 zis.getNextEntry(): unproven, open, 1",
+              "19 entry.getName(): unproven, open, 1",
+              "20 zis.nextEntry: unproven, open, 1",
+              "21 root.resolve(name): ambiguous, open, 0",
+              "22 FileOutputStream(target.toFile()): ambiguous, open, 0",
+              "22 target.toFile(): unproven, open, 1",
+              "26 Cipher.getInstance(\"AES/GCM/NoPadding\"): resolved, exhaustive, 1",
+              "27 cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv)): unproven, open, 1",
+              "27 GCMParameterSpec(128, iv): resolved, exhaustive, 1",
+              "28 CipherInputStream(input, cipher): resolved, exhaustive, 1",
+              "32 ctx.search(\"ou=people\", \"(uid=\" + user + \")\", SearchControls()): ambiguous, open, 0",
+              "32 SearchControls(): resolved, exhaustive, 1",
+              "36 URL(address): resolved, exhaustive, 1",
+              "37 url.openConnection(): unproven, open, 1",
+              "38 System.getenv(\"HOME\"): resolved, exhaustive, 1"
+            ],
+            "scala": [
+              "13 new ZipInputStream(input): resolved, exhaustive, 1",
+              "14 zis.getNextEntry(): unproven, open, 1",
+              "15 entry.getName: unproven, open, 1",
+              "16 root.resolve(name): unproven, open, 1",
+              "17 new FileOutputStream(target.toFile): unknown, open, 0",
+              "21 Cipher.getInstance(\"AES/GCM/NoPadding\"): unproven, open, 0",
+              "22 cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv)): unknown, open, 0",
+              "22 new GCMParameterSpec(128, iv): resolved, exhaustive, 1",
+              "23 new CipherInputStream(input, cipher): resolved, exhaustive, 1",
+              "27 ctx.search(\"ou=people\", \"(uid=\" + user + \")\", new SearchControls()): unproven, open, 1",
+              "27 \"(uid=\" + user + \")\": unproven, open, 1",
+              "27 \"(uid=\" + user: unproven, open, 1",
+              "27 new SearchControls(): resolved, exhaustive, 1",
+              "31 new URL(address): resolved, exhaustive, 1",
+              "32 url.openConnection(): unproven, open, 1",
+              "33 System.getenv(\"HOME\"): unproven, open, 0"
+            ]
+          },
+          "stdlib_dispatch": {
+            "kotlin": [
+              "6 runCatching { input.toInt() }: unproven, open, 0",
+              "6 input.toInt(): unproven, open, 0",
+              "7 SecretKeySpec(\"0123456789abcdef\".toByteArray(), \"AES\"): resolved, exhaustive, 1",
+              "7 \"0123456789abcdef\".toByteArray(): unproven, open, 0",
+              "8 parsed.getOrElse { key.encoded.size }: unproven, open, 0",
+              "8 key.encoded: unproven, open, 1"
+            ],
+            "scala": [
+              "8 Process(command): unknown, open, 0",
+              "10 pattern.matches(text) && exit == 0: unknown, open, 0",
+              "10 pattern.matches(text): unknown, open, 0",
+              "10 exit == 0: unknown, open, 0"
+            ]
+          },
+          "getenv_exec": {
+            "java": {
+              "exit_code": 1,
+              "completion": "inconclusive",
+              "reasons": [
+                "partial_discovery"
+              ],
+              "findings": [
+                {
+                  "certainty": "possible",
+                  "proof": "unproven",
+                  "completeness": "partial"
+                }
+              ]
+            },
+            "kotlin": {
+              "exit_code": 2,
+              "completion": "failed",
+              "reasons": [
+                "endpoint_role_unresolved"
+              ],
+              "findings": []
+            },
+            "scala": {
+              "exit_code": 2,
+              "completion": "failed",
+              "reasons": [
+                "endpoint_role_unresolved"
+              ],
+              "findings": []
+            }
+          },
+          "call_binding_diagnostics": {
+            "kotlin": [
+              "call matching is incomplete because resolution did not decide whether at least one member selection applies a parameterless method or reads a field",
+              "call_bindings did not establish complete actual-to-formal coverage (dispatch outcome=ambiguous, coverage=open, target_count=0, binding coverage=unknown)\ncall-binding refusal: binding=[Some(CalleeUnresolved)]; dispatch=Some([\"unresolved boundary: proof=Unproven(\\\"exact dispatch status is ambiguous; definition lookup diagnostics: [\\\\\\\"ambiguous_definition\\\\\\\", \\\\\\\"native_external_member_inventory\\\\\\",
+              "call_bindings did not establish complete actual-to-formal coverage (dispatch outcome=unproven, coverage=open, target_count=0, binding coverage=incomplete)\ncall-binding refusal: binding=[Some(CalleeIncomplete)]; dispatch=Some([\"unresolved boundary: proof=Unproven(\\\"exact dispatch status is incomplete; definition lookup diagnostics: [\\\\\\\"UnsupportedCallApplicability\\\\\\\", \\\\\\\"incomplete_binding\\\\\\\", ",
+              "call_bindings did not establish complete actual-to-formal coverage (dispatch outcome=unproven, coverage=open, target_count=1, binding coverage=unknown)\ncall-binding refusal: binding=[Some(CalleeUnresolved)]; dispatch=Some([\"external boundary: proof=Proven, completeness=Partial(\\\"external callee body is outside the indexed workspace; transfers require an applicable summary\\\")\", \"unresolved boundary",
+              "call_bindings established an exact declared target and actual-to-formal mapping, but exact selector proof remains unavailable (dispatch outcome=unproven, coverage=open, target_count=1)\ncall-binding refusal: binding=[None]; dispatch=Some([\"external boundary: proof=Proven, completeness=Partial(\\\"external callee body is outside the indexed workspace; transfers require an applicable summary\\\")\", \"unre",
+              "call_bindings retained an incomplete callee lookup; original diagnostics: OpenBoundary: {\"kind\":\"OpenBoundary\",\"semantic\":\"{\\\"identity\\\":\\\"shared:41c613faa9a312ed3760a6ad5dfae4b7cb06a10d2f82259ca6beafa603aebee3\\\",\\\"intrinsic_types\\\":[\\\"java.lang.String\\\"]}\",\"site\":{\"column\":38,\"line\":6,\"path\":\"bind/kotlin/Stdlib.kt\",\"spelling\":\"toInt\"}}; UnsupportedCallApplicability: {\"kind\":\"UnsupportedCallApplic",
+              "call_bindings retained an incomplete callee lookup; original diagnostics: OpenBoundary: {\"kind\":\"OpenBoundary\",\"semantic\":\"{\\\"identity\\\":\\\"shared:41c613faa9a312ed3760a6ad5dfae4b7cb06a10d2f82259ca6beafa603aebee3\\\",\\\"intrinsic_types\\\":[\\\"java.lang.String\\\"]}\",\"site\":{\"column\":48,\"line\":7,\"path\":\"bind/kotlin/Stdlib.kt\",\"spelling\":\"toByteArray\"}}; UnsupportedCallApplicability: {\"kind\":\"UnsupportedCall",
+              "call_bindings retained an incomplete callee lookup; original diagnostics: UnsupportedCallApplicability: {\"kind\":\"UnsupportedCallApplicability\",\"semantic\":\"unsupported_call_applicability\",\"site\":{\"column\":18,\"line\":6,\"path\":\"bind/kotlin/Stdlib.kt\",\"spelling\":\"runCatching\"}}; jvm-default-import-package-open: {\"kind\":\"jvm-default-import-package-open\",\"semantic\":\"kotlin default import package `kotlin`",
+              "call_bindings retained an incomplete callee lookup; original diagnostics: UnsupportedCallApplicability: {\"kind\":\"UnsupportedCallApplicability\",\"semantic\":\"unsupported_call_applicability\",\"site\":{\"column\":19,\"line\":8,\"path\":\"bind/kotlin/Stdlib.kt\",\"spelling\":\"getOrElse\"}}; jvm-default-import-package-open: {\"kind\":\"jvm-default-import-package-open\",\"semantic\":\"kotlin default import package `kotlin.co",
+              "call_bindings retained an incomplete callee lookup; original diagnostics: UnsupportedCallApplicability: {\"kind\":\"UnsupportedCallApplicability\",\"semantic\":\"unsupported_call_applicability\",\"site\":{\"column\":26,\"line\":5,\"path\":\"env/kotlin/Main.kt\",\"spelling\":\"exec\"}}; UnsupportedExternalSignatureType: {\"kind\":\"UnsupportedExternalSignatureType\",\"semantic\":\"The external declaration type term has no prov"
+            ],
+            "scala": [
+              "call matching is incomplete because resolution did not decide whether at least one member selection applies a parameterless method or reads a field",
+              "call_bindings did not establish complete actual-to-formal coverage (dispatch outcome=unknown, coverage=open, target_count=0, binding coverage=unknown)\ncall-binding refusal: binding=[Some(CalleeUnresolved)]; dispatch=Some([\"unresolved boundary: proof=Unproven(\\\"exact dispatch status is no_definition; definition lookup diagnostics: [\\\\\\\"no_indexed_definition\\\\\\\"]\\\"), completeness=Partial(\\\"no materi",
+              "call_bindings did not establish complete actual-to-formal coverage (dispatch outcome=unproven, coverage=open, target_count=0, binding coverage=unknown)\ncall-binding refusal: binding=[Some(CalleeUnresolved)]; dispatch=Some([\"external boundary: proof=Proven, completeness=Partial(\\\"external declaration body is outside the indexed workspace\\\")\", \"unresolved boundary: proof=Unproven(\\\"unknown dynamic-d",
+              "call_bindings did not establish complete actual-to-formal coverage (dispatch outcome=unproven, coverage=open, target_count=1, binding coverage=unknown)\ncall-binding refusal: binding=[Some(CalleeUnresolved)]; dispatch=Some([\"external boundary: proof=Proven, completeness=Partial(\\\"external callee body is outside the indexed workspace; transfers require an applicable summary\\\")\", \"unresolved boundary",
+              "call_bindings established an exact declared target and actual-to-formal mapping, but exact selector proof remains unavailable (dispatch outcome=unproven, coverage=open, target_count=1)\ncall-binding refusal: binding=[None]; dispatch=Some([\"external boundary: proof=Proven, completeness=Partial(\\\"external callee body is outside the indexed workspace; transfers require an applicable summary\\\")\", \"unre"
+            ]
+          }
+        },
+        "bundle": {
+          "dispatch": {
+            "java": [
+              "19 new ZipInputStream(input): resolved, exhaustive, 1",
+              "20 zis.getNextEntry(): unproven, open, 1",
+              "21 entry.getName(): unproven, open, 1",
+              "22 root.resolve(name): unproven, open, 1",
+              "23 new FileOutputStream(target.toFile()): resolved, exhaustive, 1",
+              "23 target.toFile(): unproven, open, 1",
+              "27 Cipher.getInstance(\"AES/GCM/NoPadding\"): resolved, exhaustive, 1",
+              "28 cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv)): unproven, open, 1",
+              "28 new GCMParameterSpec(128, iv): resolved, exhaustive, 1",
+              "29 new CipherInputStream(input, cipher): resolved, exhaustive, 1",
+              "33 ctx.search(\"ou=people\", \"(uid=\" + user + \")\", new SearchControls()): unproven, open, 1",
+              "33 new SearchControls(): resolved, exhaustive, 1",
+              "37 new URL(address): resolved, exhaustive, 1",
+              "38 url.openConnection(): unproven, open, 1",
+              "39 System.getenv(\"HOME\"): resolved, exhaustive, 1"
+            ],
+            "kotlin": [
+              "17 ZipInputStream(input): resolved, exhaustive, 1",
+              "18 zis.getNextEntry(): unproven, open, 1",
+              "19 entry.getName(): unproven, open, 1",
+              "20 zis.nextEntry: unproven, open, 1",
+              "21 root.resolve(name): ambiguous, open, 0",
+              "22 FileOutputStream(target.toFile()): ambiguous, open, 0",
+              "22 target.toFile(): unproven, open, 0",
+              "26 Cipher.getInstance(\"AES/GCM/NoPadding\"): resolved, exhaustive, 1",
+              "27 cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv)): unproven, open, 0",
+              "27 GCMParameterSpec(128, iv): resolved, exhaustive, 1",
+              "28 CipherInputStream(input, cipher): resolved, exhaustive, 1",
+              "32 ctx.search(\"ou=people\", \"(uid=\" + user + \")\", SearchControls()): ambiguous, open, 0",
+              "32 SearchControls(): resolved, exhaustive, 1",
+              "36 URL(address): resolved, exhaustive, 1",
+              "37 url.openConnection(): unproven, open, 1",
+              "38 System.getenv(\"HOME\"): resolved, exhaustive, 1"
+            ],
+            "scala": [
+              "13 new ZipInputStream(input): resolved, exhaustive, 1",
+              "14 zis.getNextEntry(): unproven, open, 1",
+              "15 entry.getName: unproven, open, 1",
+              "16 root.resolve(name): unproven, open, 1",
+              "17 new FileOutputStream(target.toFile): unknown, open, 0",
+              "21 Cipher.getInstance(\"AES/GCM/NoPadding\"): unproven, open, 0",
+              "22 cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv)): unknown, open, 0",
+              "22 new GCMParameterSpec(128, iv): resolved, exhaustive, 1",
+              "23 new CipherInputStream(input, cipher): resolved, exhaustive, 1",
+              "27 ctx.search(\"ou=people\", \"(uid=\" + user + \")\", new SearchControls()): unproven, open, 1",
+              "27 \"(uid=\" + user + \")\": unproven, open, 1",
+              "27 \"(uid=\" + user: unproven, open, 1",
+              "27 new SearchControls(): resolved, exhaustive, 1",
+              "31 new URL(address): resolved, exhaustive, 1",
+              "32 url.openConnection(): unproven, open, 1",
+              "33 System.getenv(\"HOME\"): unproven, open, 0"
+            ]
+          },
+          "stdlib_dispatch": {
+            "kotlin": [
+              "6 runCatching { input.toInt() }: unproven, open, 0",
+              "6 input.toInt(): unproven, open, 0",
+              "7 SecretKeySpec(\"0123456789abcdef\".toByteArray(), \"AES\"): resolved, exhaustive, 1",
+              "7 \"0123456789abcdef\".toByteArray(): unproven, open, 0",
+              "8 parsed.getOrElse { key.encoded.size }: unproven, open, 0",
+              "8 key.encoded: unproven, open, 1"
+            ],
+            "scala": [
+              "8 Process(command): unknown, open, 0",
+              "10 pattern.matches(text) && exit == 0: unknown, open, 0",
+              "10 pattern.matches(text): unknown, open, 0",
+              "10 exit == 0: unknown, open, 0"
+            ]
+          },
+          "getenv_exec": {
+            "java": {
+              "exit_code": 1,
+              "completion": "inconclusive",
+              "reasons": [
+                "partial_discovery"
+              ],
+              "findings": [
+                {
+                  "certainty": "possible",
+                  "proof": "unproven",
+                  "completeness": "partial"
+                }
+              ]
+            },
+            "kotlin": {
+              "exit_code": 2,
+              "completion": "failed",
+              "reasons": [
+                "endpoint_role_unresolved"
+              ],
+              "findings": []
+            },
+            "scala": {
+              "exit_code": 2,
+              "completion": "failed",
+              "reasons": [
+                "endpoint_role_unresolved"
+              ],
+              "findings": []
+            }
+          }
+        },
+        "bundle-build": {
+          "dispatch": {
+            "java": [
+              "19 new ZipInputStream(input): resolved, exhaustive, 1",
+              "20 zis.getNextEntry(): unproven, open, 1",
+              "21 entry.getName(): unproven, open, 1",
+              "22 root.resolve(name): unproven, open, 1",
+              "23 new FileOutputStream(target.toFile()): resolved, exhaustive, 1",
+              "23 target.toFile(): unproven, open, 1",
+              "27 Cipher.getInstance(\"AES/GCM/NoPadding\"): resolved, exhaustive, 1",
+              "28 cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv)): unproven, open, 1",
+              "28 new GCMParameterSpec(128, iv): resolved, exhaustive, 1",
+              "29 new CipherInputStream(input, cipher): resolved, exhaustive, 1",
+              "33 ctx.search(\"ou=people\", \"(uid=\" + user + \")\", new SearchControls()): unproven, open, 1",
+              "33 new SearchControls(): resolved, exhaustive, 1",
+              "37 new URL(address): resolved, exhaustive, 1",
+              "38 url.openConnection(): unproven, open, 1",
+              "39 System.getenv(\"HOME\"): resolved, exhaustive, 1"
+            ],
+            "kotlin": [
+              "17 ZipInputStream(input): resolved, exhaustive, 1",
+              "18 zis.getNextEntry(): unproven, open, 1",
+              "19 entry.getName(): unproven, open, 1",
+              "20 zis.nextEntry: unproven, open, 1",
+              "21 root.resolve(name): ambiguous, open, 0",
+              "22 FileOutputStream(target.toFile()): ambiguous, open, 0",
+              "22 target.toFile(): unproven, open, 0",
+              "26 Cipher.getInstance(\"AES/GCM/NoPadding\"): resolved, exhaustive, 1",
+              "27 cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv)): unproven, open, 0",
+              "27 GCMParameterSpec(128, iv): resolved, exhaustive, 1",
+              "28 CipherInputStream(input, cipher): resolved, exhaustive, 1",
+              "32 ctx.search(\"ou=people\", \"(uid=\" + user + \")\", SearchControls()): ambiguous, open, 0",
+              "32 SearchControls(): resolved, exhaustive, 1",
+              "36 URL(address): resolved, exhaustive, 1",
+              "37 url.openConnection(): unproven, open, 1",
+              "38 System.getenv(\"HOME\"): resolved, exhaustive, 1"
+            ],
+            "scala": [
+              "13 new ZipInputStream(input): resolved, exhaustive, 1",
+              "14 zis.getNextEntry(): unproven, open, 1",
+              "15 entry.getName: unproven, open, 1",
+              "16 root.resolve(name): unproven, open, 1",
+              "17 new FileOutputStream(target.toFile): unknown, open, 0",
+              "21 Cipher.getInstance(\"AES/GCM/NoPadding\"): unproven, open, 0",
+              "22 cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(128, iv)): unknown, open, 0",
+              "22 new GCMParameterSpec(128, iv): resolved, exhaustive, 1",
+              "23 new CipherInputStream(input, cipher): resolved, exhaustive, 1",
+              "27 ctx.search(\"ou=people\", \"(uid=\" + user + \")\", new SearchControls()): unproven, open, 1",
+              "27 \"(uid=\" + user + \")\": unproven, open, 1",
+              "27 \"(uid=\" + user: unproven, open, 1",
+              "27 new SearchControls(): resolved, exhaustive, 1",
+              "31 new URL(address): resolved, exhaustive, 1",
+              "32 url.openConnection(): unproven, open, 1",
+              "33 System.getenv(\"HOME\"): unproven, open, 0"
+            ]
+          },
+          "stdlib_dispatch": {
+            "kotlin": [
+              "6 runCatching { input.toInt() }: unproven, open, 0",
+              "6 input.toInt(): unproven, open, 0",
+              "7 SecretKeySpec(\"0123456789abcdef\".toByteArray(), \"AES\"): resolved, exhaustive, 1",
+              "7 \"0123456789abcdef\".toByteArray(): unproven, open, 0",
+              "8 parsed.getOrElse { key.encoded.size }: unproven, open, 0",
+              "8 key.encoded: unproven, open, 1"
+            ],
+            "scala": [
+              "8 Process(command): unknown, open, 0",
+              "10 pattern.matches(text) && exit == 0: unknown, open, 0",
+              "10 pattern.matches(text): unknown, open, 0",
+              "10 exit == 0: unknown, open, 0"
+            ]
+          },
+          "getenv_exec": {
+            "java": {
+              "exit_code": 1,
+              "completion": "inconclusive",
+              "reasons": [
+                "partial_discovery"
+              ],
+              "findings": [
+                {
+                  "certainty": "possible",
+                  "proof": "unproven",
+                  "completeness": "partial"
+                }
+              ]
+            },
+            "kotlin": {
+              "exit_code": 2,
+              "completion": "failed",
+              "reasons": [
+                "endpoint_role_unresolved"
+              ],
+              "findings": []
+            },
+            "scala": {
+              "exit_code": 2,
+              "completion": "failed",
+              "reasons": [
+                "endpoint_role_unresolved"
+              ],
+              "findings": []
+            }
+          }
+        }
+      }
     }
   ]
 }

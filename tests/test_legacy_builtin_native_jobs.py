@@ -39,6 +39,21 @@ AUTHORED_AFTER_LEGACY = {
     "go-stdlib-compress-gzip-declarations",
     "go-stdlib-io",
     "go-stdlib-io-declarations",
+    "python-flask-request-declarations",
+    "python-werkzeug-request-declarations",
+    "python-werkzeug-request-summaries",
+    "python-django-request-declarations",
+    "python-django-request-summaries",
+    "python-httpx-declarations",
+    "python-aiohttp-declarations",
+    "python-urllib3-declarations",
+    "python-untrusted-parsing-declarations",
+    "python-untrusted-parsing-summaries",
+    "node-zlib-javascript-declarations",
+    "node-zlib-javascript-summaries",
+    "web-network-javascript",
+    "rust-core-logging",
+    "rust-std-io-write",
 }
 
 # Embedded pack IDs delivered by these jobs; Go os and the JDK and Python str
