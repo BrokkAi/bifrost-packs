@@ -56,7 +56,7 @@ it after the call.
 | `add(E)` | parameter 0 → receiver . element{last} | insert at the last position |
 | `add(int, E)` | parameter 1 → receiver . element{parameter 0} | insert at parameter 0 |
 | `get(int)` | receiver . element{parameter 0} → result | none |
-| `set(int, E)` | parameter 1 → receiver . element{parameter 0}; old receiver . element{parameter 0} → result | none |
+| `set(int, E)` | parameter 1 → receiver . element{parameter 0}; old receiver . element{parameter 0} → result | replace at parameter 0 |
 | `remove(int)` | old receiver . element{parameter 0} → result | remove parameter 0 |
 | `size()` | none: the int result carries no element content | none |
 
