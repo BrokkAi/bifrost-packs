@@ -92,3 +92,10 @@ def cleanup(os, path):
     except FileNotFoundError:
         # FIXME: a missing file here means an earlier step failed
         pass
+
+
+def retry(task):
+    try:
+        task()
+    except RuntimeError as lastNotFoundError:
+        pass

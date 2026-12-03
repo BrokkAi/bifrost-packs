@@ -12,7 +12,7 @@ reported:
 - a Python clause that names `ImportError` or `ModuleNotFoundError`, unless
   it also names `Exception` or `BaseException`;
 - a Python clause that names `FileNotFoundError`, `FileExistsError`,
-  `ProcessLookupError` or a class whose name contains `NotFound`, unless it
+  `ProcessLookupError` or a capitalized class name containing `NotFound`, unless it
   also names `Exception`, `BaseException`, `OSError`, `IOError` or
   `EnvironmentError`. Removing a file that is already gone, creating one that
   already exists, or killing a process that has already exited reaches the
@@ -31,17 +31,19 @@ recovered region.
 Validated with the pinned Bifrost 0.15.5 `x86_64-unknown-linux-gnu` release
 from `policy-authoring.json` (archive and executable SHA-256 checked) on
 2026-12-03. No semantic models are needed. The run is `complete`, with no
-diagnostics and 22 definite findings, all in the positive files:
+diagnostics and 23 definite findings, all in the positive files:
 
 - `positive.py:4`, `:11`, `:19`, `:26`, `:34`, `:43`, `:49`, `:56`: a bare
   `except`, `ValueError`, `KeyboardInterrupt`, an `OSError` clause whose only
   comment is a `TODO`, a `StopIteration` clause holding `...`, `except
   Exception` after a non-empty `ImportError` clause, an `ImportError`
   clause with a `TODO` comment, and `except (ImportError, Exception)`.
-- `positive.py:63`, `:70`, `:77`, `:84`, `:92`: `except OSError` around a
-  `chmod`, `except (OSError, FileNotFoundError)`, `except
+- `positive.py:63`, `:70`, `:77`, `:84`, `:92`, `:100`: `except OSError`
+  around a `chmod`, `except (OSError, FileNotFoundError)`, `except
   (ProcessLookupError, Exception)`, an `errors.NotFound` clause with a `TODO`
-  comment, and a `FileNotFoundError` clause with a `FIXME` comment.
+  comment, a `FileNotFoundError` clause with a `FIXME` comment, and `except
+  RuntimeError as lastNotFoundError`, whose camelCase binding is not a class
+  name.
 - `positive.js:4`, `:10`, `:16`, `:24`: `catch (e) {}`, `catch {}`, a `TODO`
   comment, and a comment that sits after the closing brace.
 - `positive.ts:4`, `:10`: `catch (e) {}` and `catch {}`.
@@ -51,7 +53,7 @@ diagnostics and 22 definite findings, all in the positive files:
 
 The near-miss files produce no findings. On the same fixture the policy
 before the absent-outcome exclusion reports the 5 `near_miss.py` cases from
-line 39 on, plus the same 22 positives. The policy before the intent
+line 39 on, plus the same 23 positives. The policy before the intent
 exclusions also reported the 15 earlier near misses:
 
 - `near_miss.py`: `ImportError`, `ModuleNotFoundError` and
@@ -89,6 +91,14 @@ exclusions also reported the 15 earlier near misses:
   (FileNotFoundError, PermissionError)` is also left out. The clause exposes
   no caught-type role to require that all types match. It is accepted as a
   rare false negative.
+- The absent-outcome exclusion reads the caught type, not the operation in
+  the `try` body, so `except FileNotFoundError: pass` around a read the
+  caller needed is also left out. An empty handler there is as often an
+  optional-file read as a lost requirement, and the clause exposes no
+  `try`-body role to tell them apart.
+- A PascalCase binding containing `NotFound` (`except RuntimeError as
+  ErrNotFound`) also matches, like the binding-name and `ImportError`
+  checks above. A camelCase binding such as `lastNotFoundError` does not.
 - Broad `OSError` handlers around best-effort cleanup, such as `except
   OSError: pass` around `chmod`, `unlink` or `kill`, stay reported. Nothing in
   the clause distinguishes them from a swallowed I/O failure.
