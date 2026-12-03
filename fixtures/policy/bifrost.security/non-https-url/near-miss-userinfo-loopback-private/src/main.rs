@@ -24,5 +24,7 @@ fn main() {
     let port = 8080;
     let formatted_port = format!("http://localhost:{}", port);
     let named_port = format!("http://127.0.0.1:{port}/health");
-    let _ = (trailing_dot_loopback, trailing_dot_private, formatted_port, named_port);
+    let suffix = 0;
+    let mixed_port = format!("http://localhost:80{suffix}/");
+    let _ = (trailing_dot_loopback, trailing_dot_private, formatted_port, named_port, mixed_port);
 }
