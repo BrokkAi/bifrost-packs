@@ -113,11 +113,14 @@ def main():
                 expected_hash = identities[spec['policy_id']]['resolved_semantic_hash']
                 if not expected_hash or result.get('policy_hash') != expected_hash:
                     raise ValueError('runtime semantic identity differs from manifest')
-                lines = sorted(f.get('primary', {}).get('region', {}).get('start_line')
-                               for f in findings)
-                if case.get('anchor_lines') is not None and lines != sorted(case['anchor_lines']):
-                    raise ValueError(f"expected findings on lines {sorted(case['anchor_lines'])}, "
-                                     f'got {lines}')
+                if case.get('anchor_lines') is not None:
+                    lines = [f.get('primary', {}).get('region', {}).get('start_line')
+                             for f in findings]
+                    if None in lines:
+                        raise ValueError('finding has no start line')
+                    if sorted(lines) != sorted(case['anchor_lines']):
+                        raise ValueError(f"expected findings on lines {sorted(case['anchor_lines'])}, "
+                                         f'got {sorted(lines)}')
                 for finding in findings:
                     if case.get('anchor_line') is not None and finding.get('primary', {}).get('region', {}).get('start_line') != case['anchor_line']:
                         raise ValueError('finding does not anchor on the expected line')

@@ -15,8 +15,11 @@ fn main() {
     let ipv6_unique_local = "http://[fd12:3456::1]:8080/";
     let ipv6_unique_local_upper = "http://[FC00::]/";
     let extra_slash_localhost = "http:////localhost:8080/";
+    let trailing_dot_loopback = "http://127.0.0.1.:3000/";
+    let trailing_dot_private = "http://10.0.0.1./";
     let _ = (user_localhost, user_password_loopback, at_in_userinfo, upper_localhost);
     let _ = (localhost_query, loopback_top, ten, one_ninety_two, one_seventy_two);
     let _ = (one_seventy_two_top, ipv6_loopback, ipv6_loopback_long);
     let _ = (ipv6_unique_local, ipv6_unique_local_upper, extra_slash_localhost);
+    let _ = (trailing_dot_loopback, trailing_dot_private);
 }
