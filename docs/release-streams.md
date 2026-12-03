@@ -82,6 +82,15 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Go nilness certainty
+
+`bifrost.correctness.go-nil-dereference` publishes explicit possible nilness
+rows as possible findings with their reason. Exact Nil and unconditionally
+reached joined nils remain definite; unmet coverage obligations still make the
+run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
+so this change takes effect with an engine containing bifrost-dev#17678. The
+rules stream version will be selected at release preparation.
+
 ### Not yet released: result-use taint transfers
 
 The next packs release carries a patch for a false clean in three reviewed
