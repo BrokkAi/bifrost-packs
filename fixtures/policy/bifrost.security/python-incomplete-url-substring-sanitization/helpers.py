@@ -66,3 +66,19 @@ def camel_token_cases(urlValue, targetURL):
     first = urlValue.endswith("example.com")
     second = targetURL.startswith("example.com")
     return first, second
+
+
+def generic_token_file_names(next_file, target_path, location, build_target, targetPath, request):
+    next_file.endswith("setup.py")
+    target_path.endswith("lib.so")
+    location.endswith("data.json")
+    build_target.endswith("main.py")
+    targetPath.endswith("lib.so")
+    request.target_dir.endswith("lib.so")
+    request.target.endswith("example.com")
+
+
+def whole_generic_tokens(next, targets, location_url):
+    next.endswith("example.com")
+    targets.endswith("example.com")
+    location_url.endswith("example.com")
