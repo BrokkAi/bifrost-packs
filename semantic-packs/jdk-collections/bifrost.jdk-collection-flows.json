@@ -18,7 +18,7 @@
     ]
   },
   "provenance": {
-    "source": "hand-authored CSMI collection-flow contracts for java.util.Map and java.util.HashMap (Java SE 17 and 21 API specification)",
+    "source": "hand-authored CSMI collection-flow contracts for java.util.Map, java.util.HashMap, java.util.List and java.util.ArrayList (Java SE 17 and 21 API specification)",
     "revision": "jdk-collection-flows"
   },
   "license": "Apache-2.0",
@@ -89,6 +89,50 @@
               "kind": "artifact",
               "path": "java.base/java/util/HashMap.java",
               "symbol": "java.util.HashMap"
+            }
+          },
+          {
+            "id": "jdk.java-util-list",
+            "name": "java.util.List",
+            "type_kind": "interface",
+            "visibility": "public",
+            "is_abstract": true,
+            "is_sealed": false,
+            "has_explicit_type_terms": false,
+            "type_parameters": [
+              "E"
+            ],
+            "type_parameter_constraints": [],
+            "embedded_types": [],
+            "hierarchy": [],
+            "aliases": [],
+            "extension_surfaces": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/List.java",
+              "symbol": "java.util.List"
+            }
+          },
+          {
+            "id": "jdk.java-util-arraylist",
+            "name": "java.util.ArrayList",
+            "type_kind": "class",
+            "visibility": "public",
+            "is_abstract": false,
+            "is_sealed": false,
+            "has_explicit_type_terms": false,
+            "type_parameters": [
+              "E"
+            ],
+            "type_parameter_constraints": [],
+            "embedded_types": [],
+            "hierarchy": [],
+            "aliases": [],
+            "extension_surfaces": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/ArrayList.java",
+              "symbol": "java.util.ArrayList"
             }
           }
         ],
@@ -621,6 +665,590 @@
               "kind": "artifact",
               "path": "java.base/java/util/HashMap.java",
               "symbol": "putIfAbsent(java.lang.Object,java.lang.Object)"
+            }
+          },
+          {
+            "id": "member.list.add-object",
+            "owner": "jdk.java-util-list",
+            "name": "add",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "kind": "type_parameter",
+                    "name": "E"
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "boolean",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/List.java",
+              "symbol": "add(java.lang.Object)"
+            }
+          },
+          {
+            "id": "member.list.add-int-object",
+            "owner": "jdk.java-util-list",
+            "name": "add",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "kind": "named",
+                    "name": "int",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                },
+                {
+                  "name": "element",
+                  "type": {
+                    "kind": "type_parameter",
+                    "name": "E"
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "void",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/List.java",
+              "symbol": "add(int,java.lang.Object)"
+            }
+          },
+          {
+            "id": "member.list.get-int",
+            "owner": "jdk.java-util-list",
+            "name": "get",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "kind": "named",
+                    "name": "int",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "type_parameter",
+                "name": "E"
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/List.java",
+              "symbol": "get(int)"
+            }
+          },
+          {
+            "id": "member.list.set-int-object",
+            "owner": "jdk.java-util-list",
+            "name": "set",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "kind": "named",
+                    "name": "int",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                },
+                {
+                  "name": "element",
+                  "type": {
+                    "kind": "type_parameter",
+                    "name": "E"
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "type_parameter",
+                "name": "E"
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/List.java",
+              "symbol": "set(int,java.lang.Object)"
+            }
+          },
+          {
+            "id": "member.list.remove-int",
+            "owner": "jdk.java-util-list",
+            "name": "remove",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "kind": "named",
+                    "name": "int",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "type_parameter",
+                "name": "E"
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/List.java",
+              "symbol": "remove(int)"
+            }
+          },
+          {
+            "id": "member.list.remove-object",
+            "owner": "jdk.java-util-list",
+            "name": "remove",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "o",
+                  "type": {
+                    "kind": "named",
+                    "name": "java.lang.Object",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "boolean",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/List.java",
+              "symbol": "remove(java.lang.Object)"
+            }
+          },
+          {
+            "id": "member.list.size",
+            "owner": "jdk.java-util-list",
+            "name": "size",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "int",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/List.java",
+              "symbol": "size()"
+            }
+          },
+          {
+            "id": "member.arraylist.add-object",
+            "owner": "jdk.java-util-arraylist",
+            "name": "add",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "e",
+                  "type": {
+                    "kind": "type_parameter",
+                    "name": "E"
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "boolean",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/ArrayList.java",
+              "symbol": "add(java.lang.Object)"
+            }
+          },
+          {
+            "id": "member.arraylist.add-int-object",
+            "owner": "jdk.java-util-arraylist",
+            "name": "add",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "kind": "named",
+                    "name": "int",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                },
+                {
+                  "name": "element",
+                  "type": {
+                    "kind": "type_parameter",
+                    "name": "E"
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "void",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/ArrayList.java",
+              "symbol": "add(int,java.lang.Object)"
+            }
+          },
+          {
+            "id": "member.arraylist.get-int",
+            "owner": "jdk.java-util-arraylist",
+            "name": "get",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "kind": "named",
+                    "name": "int",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "type_parameter",
+                "name": "E"
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/ArrayList.java",
+              "symbol": "get(int)"
+            }
+          },
+          {
+            "id": "member.arraylist.set-int-object",
+            "owner": "jdk.java-util-arraylist",
+            "name": "set",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "kind": "named",
+                    "name": "int",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                },
+                {
+                  "name": "element",
+                  "type": {
+                    "kind": "type_parameter",
+                    "name": "E"
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "type_parameter",
+                "name": "E"
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/ArrayList.java",
+              "symbol": "set(int,java.lang.Object)"
+            }
+          },
+          {
+            "id": "member.arraylist.remove-int",
+            "owner": "jdk.java-util-arraylist",
+            "name": "remove",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "kind": "named",
+                    "name": "int",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "type_parameter",
+                "name": "E"
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/ArrayList.java",
+              "symbol": "remove(int)"
+            }
+          },
+          {
+            "id": "member.arraylist.remove-object",
+            "owner": "jdk.java-util-arraylist",
+            "name": "remove",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "o",
+                  "type": {
+                    "kind": "named",
+                    "name": "java.lang.Object",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "boolean",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/ArrayList.java",
+              "symbol": "remove(java.lang.Object)"
+            }
+          },
+          {
+            "id": "member.arraylist.size",
+            "owner": "jdk.java-util-arraylist",
+            "name": "size",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": true,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "int",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "java.base/java/util/ArrayList.java",
+              "symbol": "size()"
             }
           }
         ],
@@ -2179,6 +2807,1172 @@
             },
             "coverage": "complete",
             "provenance": []
+          },
+          {
+            "callable": "member.list.add-object",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.list.add-object",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-list"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "parameter",
+                    "position": 0
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "parameter",
+                      "position": 0
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "last"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "invocations": [],
+              "sequenceEffect": {
+                "kind": "insert",
+                "index": {
+                  "kind": "last"
+                }
+              }
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.list.add-int-object",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.list.add-int-object",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-list"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "parameter",
+                    "position": 1
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "parameter",
+                      "position": 1
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "invocations": [],
+              "sequenceEffect": {
+                "kind": "insert",
+                "index": {
+                  "kind": "parameter",
+                  "position": 0
+                }
+              }
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.list.get-int",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.list.get-int",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-list"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "result",
+                    "position": 0
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "result",
+                      "position": 0
+                    }
+                  }
+                }
+              ],
+              "invocations": []
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.list.set-int-object",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.list.set-int-object",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-list"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "parameter",
+                    "position": 1
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "result",
+                    "position": 0
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "parameter",
+                      "position": 1
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "result",
+                      "position": 0
+                    }
+                  }
+                }
+              ],
+              "invocations": [],
+              "sequenceEffect": {
+                "kind": "replace",
+                "index": {
+                  "kind": "parameter",
+                  "position": 0
+                }
+              }
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.list.remove-int",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.list.remove-int",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-list"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "result",
+                    "position": 0
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "result",
+                      "position": 0
+                    }
+                  }
+                }
+              ],
+              "invocations": [],
+              "sequenceEffect": {
+                "kind": "remove",
+                "index": {
+                  "kind": "parameter",
+                  "position": 0
+                }
+              }
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.list.size",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.list.size",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-list"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                }
+              ],
+              "transfers": [],
+              "invocations": []
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.arraylist.add-object",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.arraylist.add-object",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-arraylist"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "parameter",
+                    "position": 0
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "parameter",
+                      "position": 0
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "last"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "invocations": [],
+              "sequenceEffect": {
+                "kind": "insert",
+                "index": {
+                  "kind": "last"
+                }
+              }
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.arraylist.add-int-object",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.arraylist.add-int-object",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-arraylist"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "parameter",
+                    "position": 1
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "parameter",
+                      "position": 1
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "invocations": [],
+              "sequenceEffect": {
+                "kind": "insert",
+                "index": {
+                  "kind": "parameter",
+                  "position": 0
+                }
+              }
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.arraylist.get-int",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.arraylist.get-int",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-arraylist"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "result",
+                    "position": 0
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "result",
+                      "position": 0
+                    }
+                  }
+                }
+              ],
+              "invocations": []
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.arraylist.set-int-object",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.arraylist.set-int-object",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-arraylist"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "parameter",
+                    "position": 1
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "result",
+                    "position": 0
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "parameter",
+                      "position": 1
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "result",
+                      "position": 0
+                    }
+                  }
+                }
+              ],
+              "invocations": [],
+              "sequenceEffect": {
+                "kind": "replace",
+                "index": {
+                  "kind": "parameter",
+                  "position": 0
+                }
+              }
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.arraylist.remove-int",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.arraylist.remove-int",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-arraylist"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "result",
+                    "position": 0
+                  },
+                  "shape": {
+                    "kind": "value",
+                    "type": {
+                      "kind": "parameter",
+                      "symbol": "type-parameter.E"
+                    }
+                  }
+                }
+              ],
+              "transfers": [
+                {
+                  "source": {
+                    "root": {
+                      "phase": "input",
+                      "role": "receiver"
+                    },
+                    "projection": {
+                      "scheme": "csmi.collection-flow",
+                      "schemeVersion": "0.1.0",
+                      "steps": [
+                        {
+                          "kind": "element",
+                          "args": {
+                            "index": {
+                              "kind": "parameter",
+                              "position": 0
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  },
+                  "destination": {
+                    "root": {
+                      "phase": "output",
+                      "role": "result",
+                      "position": 0
+                    }
+                  }
+                }
+              ],
+              "invocations": [],
+              "sequenceEffect": {
+                "kind": "remove",
+                "index": {
+                  "kind": "parameter",
+                  "position": 0
+                }
+              }
+            },
+            "coverage": "complete"
+          },
+          {
+            "callable": "member.arraylist.size",
+            "payload": {
+              "kind": "collection-flow",
+              "callable": "member.arraylist.size",
+              "receiverSubstitution": {
+                "kind": "receiver-arguments",
+                "declaration": "jdk.java-util-arraylist"
+              },
+              "roots": [
+                {
+                  "root": {
+                    "phase": "input",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                },
+                {
+                  "root": {
+                    "phase": "output",
+                    "role": "receiver"
+                  },
+                  "shape": {
+                    "kind": "sequence",
+                    "element": {
+                      "kind": "value",
+                      "type": {
+                        "kind": "parameter",
+                        "symbol": "type-parameter.E"
+                      }
+                    }
+                  }
+                }
+              ],
+              "transfers": [],
+              "invocations": []
+            },
+            "coverage": "complete"
           }
         ]
       }
