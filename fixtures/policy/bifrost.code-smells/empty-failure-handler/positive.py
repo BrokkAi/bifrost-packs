@@ -99,3 +99,17 @@ def retry(task):
         task()
     except RuntimeError as lastNotFoundError:
         pass
+
+
+def unlink(os, path):
+    try:
+        os.unlink(path)
+    except (FileNotFoundError, PermissionError):
+        pass
+
+
+def forget(api, key, errors):
+    try:
+        api.delete(key)
+    except (errors.NotFound, ProcessLookupError):
+        pass

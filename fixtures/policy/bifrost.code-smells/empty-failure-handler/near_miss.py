@@ -66,10 +66,3 @@ def provision(client, name):
     else:
         raise SystemExit(f"{name} already exists")
     client.create_db_instance(DBInstanceIdentifier=name)
-
-
-def forget(api, key, errors):
-    try:
-        api.delete(key)
-    except (errors.NotFound, ProcessLookupError):
-        pass
