@@ -1,0 +1,341 @@
+{
+  "schema_version": 2,
+  "pack_id": "bifrost.research.ruby-json-probe",
+  "version": "0.1.0",
+  "producer": {
+    "name": "bifrost-reviewed-ruby-models",
+    "version": "1.0.0"
+  },
+  "language": "ruby",
+  "ecosystem": "rubygems",
+  "compatibility": {
+    "bifrost": ">=0.15.3, <1.0.0",
+    "toolchains": []
+  },
+  "provenance": {
+    "source": "Probe only. ruby/json lib/json/common.rb at v2.18.1 and v2.19.3: JSON.parse(source, opts = nil) and JSON.load(source, proc = nil, options = nil). The opts hash reaches the C parser; allow_control_characters: true accepts raw control characters in strings, and before 2.18.2 / 2.19.3 a backslash followed by a control character skips the parser's bounds check (CVE-2026-141523). Ruby 3 passes trailing bare keywords to an optional positional as one Hash; the probe declares the option as a keyword formal so the keyword binds by name.",
+    "revision": "v2.18.1, v2.19.3"
+  },
+  "license": "NOASSERTION",
+  "completeness": "complete",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "shards": [
+    {
+      "id": "declarations.bifrost.research.ruby-json-probe.types",
+      "activation": [
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.18.0, <2.18.2"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.19.0, <2.19.3"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": "<2.18.0"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.18.2, <2.19.0"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.19.3"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [
+          {
+            "id": "type.d027c3e759de02a42e02f078f74168cefce8ac4ed5aeed6ea94e6fbcbcd97347",
+            "name": "JSON",
+            "type_kind": "module",
+            "visibility": "public",
+            "is_abstract": false,
+            "is_sealed": false,
+            "has_explicit_type_terms": false,
+            "type_parameters": [],
+            "type_parameter_constraints": [],
+            "embedded_types": [],
+            "hierarchy": [],
+            "aliases": [],
+            "extension_surfaces": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "lib/json/common.rb",
+              "symbol": "JSON"
+            }
+          }
+        ],
+        "members": []
+      }
+    },
+    {
+      "id": "declarations.bifrost.research.ruby-json-probe.affected",
+      "activation": [
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.18.0, <2.18.2"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.19.0, <2.19.3"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [],
+        "members": [
+          {
+            "id": "member.bifrost.research.ruby-json-probe.affected.json.parse",
+            "owner": "type.d027c3e759de02a42e02f078f74168cefce8ac4ed5aeed6ea94e6fbcbcd97347",
+            "name": "parse",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": true,
+            "is_abstract": false,
+            "is_virtual": false,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "source",
+                  "type": {
+                    "kind": "named",
+                    "name": "untyped",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                },
+                {
+                  "name": "allow_control_characters",
+                  "type": {
+                    "kind": "named",
+                    "name": "untyped",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": true,
+                  "variadic": false,
+                  "passing_mode": "named_only"
+                },
+                {
+                  "name": "opts",
+                  "type": {
+                    "kind": "named",
+                    "name": "untyped",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": true,
+                  "variadic": true,
+                  "passing_mode": "named_only"
+                }
+              ],
+              "returns": null
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "lib/json/common.rb",
+              "symbol": "JSON.parse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "declarations.bifrost.research.ruby-json-probe.fixed",
+      "activation": [
+        {
+          "package": {
+            "name": "json",
+            "version": "<2.18.0"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.18.2, <2.19.0"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.19.3"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [],
+        "members": [
+          {
+            "id": "member.bifrost.research.ruby-json-probe.fixed.json.parse",
+            "owner": "type.d027c3e759de02a42e02f078f74168cefce8ac4ed5aeed6ea94e6fbcbcd97347",
+            "name": "parse",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": true,
+            "is_abstract": false,
+            "is_virtual": false,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "source",
+                  "type": {
+                    "kind": "named",
+                    "name": "untyped",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                },
+                {
+                  "name": "allow_control_characters",
+                  "type": {
+                    "kind": "named",
+                    "name": "untyped",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": true,
+                  "variadic": false,
+                  "passing_mode": "named_only"
+                },
+                {
+                  "name": "opts",
+                  "type": {
+                    "kind": "named",
+                    "name": "untyped",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": true,
+                  "variadic": true,
+                  "passing_mode": "named_only"
+                }
+              ],
+              "returns": null
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "lib/json/common.rb",
+              "symbol": "JSON.parse"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "summaries.bifrost.research.ruby-json-probe",
+      "activation": [
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.18.0, <2.18.2"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.19.0, <2.19.3"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": "<2.18.0"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.18.2, <2.19.0"
+          }
+        },
+        {
+          "package": {
+            "name": "json",
+            "version": ">=2.19.3"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "procedure_summaries",
+        "summaries": [
+          {
+            "id": "summary.bifrost.research.ruby-json-probe.json.parse.1",
+            "target": {
+              "path": "lib/json/common.rb",
+              "symbol": "JSON.parse(source)",
+              "has_receiver": true,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "covers_overrides": true,
+            "locations": [],
+            "transfers": [],
+            "effects": [],
+            "declared_effects": []
+          },
+          {
+            "id": "summary.bifrost.research.ruby-json-probe.json.parse.2",
+            "target": {
+              "path": "lib/json/common.rb",
+              "symbol": "JSON.parse(source, allow_control_characters)",
+              "has_receiver": true,
+              "parameter_count": 2
+            },
+            "completeness": "complete",
+            "covers_overrides": true,
+            "locations": [],
+            "transfers": [],
+            "effects": [],
+            "declared_effects": []
+          },
+          {
+            "id": "summary.bifrost.research.ruby-json-probe.json.parse.3",
+            "target": {
+              "path": "lib/json/common.rb",
+              "symbol": "JSON.parse(source, allow_control_characters, opts)",
+              "has_receiver": true,
+              "parameter_count": 3
+            },
+            "completeness": "complete",
+            "covers_overrides": true,
+            "locations": [],
+            "transfers": [],
+            "effects": [],
+            "declared_effects": []
+          }
+        ]
+      }
+    }
+  ]
+}
