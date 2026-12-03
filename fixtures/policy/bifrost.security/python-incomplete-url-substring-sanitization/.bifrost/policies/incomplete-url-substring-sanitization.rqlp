@@ -1,6 +1,7 @@
 ; CodeQL query: python/ql/src/Security/CWE-020/IncompleteUrlSubstringSanitization.ql
 ; CodeQL commit: ae741615f3e178ce61289a651790dc67fcc18e19
-; Engine contract: Select URL host literals used in unanchored startswith/endswith checks or as the left operand of in; scheme-anchored and boundary-aware checks remain clean.
+; Engine contract: Select DNS host literals checked against URL-named values or host fields, including one string-normalization wrapper. Scheme and boundary-aware checks remain clean.
+; Aliases without URL vocabulary are missed; name-based matching is heuristic, not data-flow provenance.
 (policy
   :schema-version 1
   :id "bifrost.security.python.incomplete-url-substring-sanitization"
@@ -16,17 +17,26 @@
         (union
           (call
             :callee (name/regex "^(startswith|endswith)$")
+            :receiver (or (or (identifier :name/regex "(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint)(?:_|s?$))|(?:^|[a-z0-9])(?:U(?i:rl|ri)|H(?i:ost|ostname)|N(?i:etloc|ext)|D(?i:omain)|O(?i:rigin)|R(?i:eferer|eferrer|edirect)|T(?i:arget)|L(?i:ocation)|E(?i:ndpoint))(?:[A-Z_]|s?$)|(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint))[A-Z]")
+                  (field_access :field (name/regex "(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint)(?:_|s?$))|(?:^|[a-z0-9])(?:U(?i:rl|ri)|H(?i:ost|ostname)|N(?i:etloc|ext)|D(?i:omain)|O(?i:rigin)|R(?i:eferer|eferrer|edirect)|T(?i:arget)|L(?i:ocation)|E(?i:ndpoint))(?:[A-Z_]|s?$)|(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint))[A-Z]")))
+                (call :callee (name/regex "^(lower|casefold|strip|rstrip|lstrip)$")
+                  :receiver (or (identifier :name/regex "(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint)(?:_|s?$))|(?:^|[a-z0-9])(?:U(?i:rl|ri)|H(?i:ost|ostname)|N(?i:etloc|ext)|D(?i:omain)|O(?i:rigin)|R(?i:eferer|eferrer|edirect)|T(?i:arget)|L(?i:ocation)|E(?i:ndpoint))(?:[A-Z_]|s?$)|(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint))[A-Z]")
+                  (field_access :field (name/regex "(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint)(?:_|s?$))|(?:^|[a-z0-9])(?:U(?i:rl|ri)|H(?i:ost|ostname)|N(?i:etloc|ext)|D(?i:omain)|O(?i:rigin)|R(?i:eferer|eferrer|edirect)|T(?i:arget)|L(?i:ocation)|E(?i:ndpoint))(?:[A-Z_]|s?$)|(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint))[A-Z]")))))
             :args [(string_literal
                      (and
-                       (value/regex "^[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$")
+                       (value/regex "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\\.(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]*[A-Za-z0-9])$")
                        (not (or (value/regex "^https?://") (value/regex "^\\.")))))])
           (comparison
             :operator (name "in")
             :left (string_literal
-                    (and
-                      (value/regex "^[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+$")
-                      (not (or (value/regex "^https?://") (value/regex "^\\.")))))
-            :right (name/regex ".*(url|target).*")))))
+                     (and
+                       (value/regex "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\\.(?:[A-Za-z]{2,63}|xn--[A-Za-z0-9-]*[A-Za-z0-9])$")
+                       (not (or (value/regex "^https?://") (value/regex "^\\.")))))
+            :right (or (or (identifier :name/regex "(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint)(?:_|s?$))|(?:^|[a-z0-9])(?:U(?i:rl|ri)|H(?i:ost|ostname)|N(?i:etloc|ext)|D(?i:omain)|O(?i:rigin)|R(?i:eferer|eferrer|edirect)|T(?i:arget)|L(?i:ocation)|E(?i:ndpoint))(?:[A-Z_]|s?$)|(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint))[A-Z]")
+                  (field_access :field (name/regex "(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint)(?:_|s?$))|(?:^|[a-z0-9])(?:U(?i:rl|ri)|H(?i:ost|ostname)|N(?i:etloc|ext)|D(?i:omain)|O(?i:rigin)|R(?i:eferer|eferrer|edirect)|T(?i:arget)|L(?i:ocation)|E(?i:ndpoint))(?:[A-Z_]|s?$)|(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint))[A-Z]")))
+                (call :callee (name/regex "^(lower|casefold|strip|rstrip|lstrip)$")
+                  :receiver (or (identifier :name/regex "(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint)(?:_|s?$))|(?:^|[a-z0-9])(?:U(?i:rl|ri)|H(?i:ost|ostname)|N(?i:etloc|ext)|D(?i:omain)|O(?i:rigin)|R(?i:eferer|eferrer|edirect)|T(?i:arget)|L(?i:ocation)|E(?i:ndpoint))(?:[A-Z_]|s?$)|(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint))[A-Z]")
+                  (field_access :field (name/regex "(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint)(?:_|s?$))|(?:^|[a-z0-9])(?:U(?i:rl|ri)|H(?i:ost|ostname)|N(?i:etloc|ext)|D(?i:omain)|O(?i:rigin)|R(?i:eferer|eferrer|edirect)|T(?i:arget)|L(?i:ocation)|E(?i:ndpoint))(?:[A-Z_]|s?$)|(?i:(?:^|_)(?:url|uri|host|hostname|netloc|domain|origin|referer|referrer|redirect|next|target|location|endpoint))[A-Z]")))))))))
 )
   :classification (classification
     :fallback (classification-id :taxonomy "CWE" :id "20")))

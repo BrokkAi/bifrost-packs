@@ -27,3 +27,42 @@ def safe_parsed_hostname(url):
 
 def unrelated_membership(url):
     return url in "example.com"
+
+
+def additional_cases(u, host, origin, redirect_to, target_url, name, filename, names, url, ghost, artifact):
+    urlparse_host = urllib.parse.urlparse(u).netloc.endswith("example.com")
+    prefix = host.startswith("example.com")
+    normalized = origin.lower().endswith("example.com")
+    redirect = "example.com" in redirect_to
+    oracle_membership = "trusted.example.invalid" in target_url
+    oracle_prefix = origin.startswith("trusted.example.invalid")
+    oracle_safe = origin == "trusted.example.invalid" or origin.endswith(".trusted.example.invalid")
+    unrelated_name = name.endswith("-host.zip")
+    unrelated_file = filename.endswith("setup.py")
+    unrelated_list = "report.json" in names
+    invalid_host = url.endswith("-host.zip")
+    unrelated_ghost = ghost.endswith("example.com")
+    issue_repro = artifact["name"].endswith("-host.zip")
+    return (urlparse_host, prefix, normalized, redirect, oracle_membership, oracle_prefix,
+            oracle_safe, unrelated_name, unrelated_file, unrelated_list, invalid_host,
+            unrelated_ghost, issue_repro)
+
+
+def token_and_dns_cases(targetUrl, request, context, exhaust, url):
+    camel = targetUrl.endswith("example.com")
+    field = request.redirect_to.endswith("example.com")
+    wrapped_membership = "example.com" in targetUrl.strip()
+    punycode = url.endswith("example.xn--p1ai")
+    bad_tld = url.endswith("example.123")
+    bad_label = url.endswith("-example.com")
+    bad_label_end = url.endswith("example-.com")
+    context_name = context.endswith("example.com")
+    exhaust_name = exhaust.endswith("example.com")
+    return (camel, field, wrapped_membership, punycode, bad_tld, bad_label,
+            bad_label_end, context_name, exhaust_name)
+
+
+def camel_token_cases(urlValue, targetURL):
+    first = urlValue.endswith("example.com")
+    second = targetURL.startswith("example.com")
+    return first, second
