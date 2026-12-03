@@ -44,7 +44,7 @@ declares the option as a keyword formal to bind it by name.
 | --- | --- |
 | [`json-parse-source-probe.rqlp`](json-parse-source-probe.rqlp): formal 0 of the affected `JSON.parse` | `proven_by_summary`, 3 definite: lines 7, 12, 17. Keyword calls bind on 0.15.5. |
 | [`json-keyword-row-probe.rqlp`](json-keyword-row-probe.rqlp): the `allow_control_characters` argument row as the sink | `proven_by_summary`, 0, no `empty_selection`: the keyword rows at lines 7 and 12 are selected, and no network value reaches them. On `json-keyword-flag-probe/`, where the option is a `Net::HTTP.get` value, it is 1 definite at `app/flag_reader.rb:7`. |
-| [`json-keyword-literal-true-probe.rqlp`](json-keyword-literal-true-probe.rqlp): the same row, filtered to `literal_value eq "true"` | `complete`, 0, `empty_selection`, on both fixtures. The filter drops the line 7 row, so `true` has no literal value. |
+| [`json-keyword-literal-true-probe.rqlp`](json-keyword-literal-true-probe.rqlp): the same row, filtered to `literal_value eq "true"` | `complete`, 0, `empty_selection`, on both fixtures. The filter drops the line 7 row, so `true` has no literal value. Control (review, not committed as a fixture): with line 12 changed to `allow_control_characters: "yes"`, the filter `literal_value eq "yes"` selects rows (`proven_by_summary`, no `empty_selection`), so the filter works on string literals. |
 | [`json-allow-control-characters-conditional-probe.rqlp`](json-allow-control-characters-conditional-probe.rqlp): formal 0, nested over the keyword row filtered to `true` | `complete`, 0, `empty_selection`. Line 7 is missed and the run still concludes. |
 
 So the engine can't express the option. Call-argument rows carry no literal
