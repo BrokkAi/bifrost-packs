@@ -1,0 +1,39 @@
+; Probe for bifrost-packs#628: formal 0 of JSON.parse only when the allow_control_characters keyword is the literal true.
+(policy
+  :schema-version 1
+  :id "research.ruby.json-allow-control-characters-probe"
+  :name "probe"
+  :message "probe"
+  :severity warning
+  :description "probe"
+  :help-uri "https://osv.dev/vulnerability/GHSA-cjpr-jw2g-fw99"
+  :tags ["probe"]
+  :analysis (analysis
+    :type taint
+    :mode may
+    :call-modeling (call-modeling :unmodeled require-model)
+    :sources (endpoint-set :entries [
+      (source :id net-http-get-body
+        :display-name "Net::HTTP.get response body"
+        :categories [io.external]
+        :selector (rql :schema-version 1
+          (language ruby
+            (resolved-call :resolves-to "Net::HTTP.get" :proof declared
+              (call-bindings (call-shape (call :callee (name "get") :receiver (name "HTTP")))))))
+        :bind return-value
+        :labels [untrusted])])
+    :sinks (endpoint-set :entries [
+      (sink :id json-parse-source-allow-control
+        :display-name "JSON.parse source with allow_control_characters: true"
+        :categories [resource.consumption]
+        :selector (rql :schema-version 1
+          (language ruby
+            (call-argument :formal-index 0
+              (filter :where ((literal_value eq "true"))
+                (call-argument :formal-name "allow_control_characters"
+                  (resolved-call :resolves-to member.bifrost.research.ruby-json-probe.affected.json.parse :proof declared
+                    (call-bindings (call-shape (call :callee (name "parse"))))))))))
+        :dangerous-operand (argument :index 0)
+        :accepts [untrusted])]))
+  :classification (classification
+    :fallback (classification-id :taxonomy "CWE" :id "787")))
