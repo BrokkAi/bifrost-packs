@@ -82,3 +82,16 @@ def whole_generic_tokens(next, targets, location_url):
     next.endswith("example.com")
     targets.endswith("example.com")
     location_url.endswith("example.com")
+
+
+def address_and_collection_cases(host, url, version, allowed_hosts, hosts, allowed_domains, allowedHosts, request):
+    host.endswith("192.0.2.10")
+    "192.0.2.10" in url
+    url.endswith("example.XN--P1AI")
+    version.startswith("1.2.3")
+    host.startswith("10.0.0.")
+    "example.com" in allowed_hosts
+    "example.com" in hosts
+    "example.com" in allowed_domains
+    "example.com" in allowedHosts
+    "example.com" in request.allowed_hosts
