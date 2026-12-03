@@ -21,5 +21,8 @@ fn main() {
     let _ = (localhost_query, loopback_top, ten, one_ninety_two, one_seventy_two);
     let _ = (one_seventy_two_top, ipv6_loopback, ipv6_loopback_long);
     let _ = (ipv6_unique_local, ipv6_unique_local_upper, extra_slash_localhost);
-    let _ = (trailing_dot_loopback, trailing_dot_private);
+    let port = 8080;
+    let formatted_port = format!("http://localhost:{}", port);
+    let named_port = format!("http://127.0.0.1:{port}/health");
+    let _ = (trailing_dot_loopback, trailing_dot_private, formatted_port, named_port);
 }
