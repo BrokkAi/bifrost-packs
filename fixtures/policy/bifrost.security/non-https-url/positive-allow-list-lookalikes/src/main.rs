@@ -12,7 +12,10 @@ fn main() {
     let octet_out_of_range = "http://127.999.0.1/";
     let outside_172_range = "http://172.32.0.1/";
     let short_first_hextet = "http://[fc::1]/";
+    let extra_slash_host = "http:///evil.example/path";
+    let backslash_host = "http://\\evil.example/";
     let _ = (localhost_userinfo, localhost_password, localhost_port_userinfo);
     let _ = (backslash_ends_authority, localhost_subdomain, ten_label, loopback_label);
     let _ = (private_userinfo, octet_out_of_range, outside_172_range, short_first_hextet);
+    let _ = (extra_slash_host, backslash_host);
 }

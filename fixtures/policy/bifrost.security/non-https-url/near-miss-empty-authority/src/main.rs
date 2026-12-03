@@ -1,4 +1,4 @@
-// A literal with an empty authority names no host, so none of these is reported.
+// A literal with an empty host names no host, so none of these is reported.
 fn strip(url: &str) -> &str {
     url.trim_start_matches("http://")
 }
@@ -12,9 +12,10 @@ fn is_plain_http(url: &str) -> bool {
 }
 
 fn main() {
-    let empty_host_path = "http:///index.html";
+    let extra_slash_only = "http:///";
+    let backslash_only = "http://\\";
     let empty_host_query = "http://?q=1";
     let empty_host_fragment = "http://#top";
     let _ = (strip("https://a"), split("https://b"), is_plain_http("https://c"));
-    let _ = (empty_host_path, empty_host_query, empty_host_fragment);
+    let _ = (extra_slash_only, backslash_only, empty_host_query, empty_host_fragment);
 }
