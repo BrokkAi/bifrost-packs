@@ -15,8 +15,9 @@ fn main() {
     let extra_slash_host = "http:///evil.example/path";
     let backslash_host = "http://\\evil.example/";
     let placeholder_userinfo = format!("http://localhost:{}@evil.example/", "pw");
+    let braced_userinfo = "http:///localhost:{pw@evil.example}/";
     let _ = (localhost_userinfo, localhost_password, localhost_port_userinfo);
     let _ = (backslash_ends_authority, localhost_subdomain, ten_label, loopback_label);
     let _ = (private_userinfo, octet_out_of_range, outside_172_range, short_first_hextet);
-    let _ = (extra_slash_host, backslash_host, placeholder_userinfo);
+    let _ = (extra_slash_host, backslash_host, placeholder_userinfo, braced_userinfo);
 }
