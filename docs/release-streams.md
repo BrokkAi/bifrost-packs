@@ -82,6 +82,13 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Go stdlib applicability
+
+The next packs stream is 0.20.0: a minor release because it broadens the
+Go standard-library packs to older toolchains. See the [applicability audit](../semantic-packs/go/go-stdlib-floor-applicability.md)
+for floors, historical sources and the existing HTTP registration approximation.
+Provenance and modeled facts remain unchanged; behavior qualification is pending.
+
 ### Not yet released: result-use taint transfers
 
 The next packs release carries a patch for a false clean in three reviewed
