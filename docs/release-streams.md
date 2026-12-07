@@ -17,11 +17,24 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-01, the latest published streams are `packs/v0.19.0` and
-`rules/v0.19.0`. Both require Bifrost **0.15.5** and are qualified on it.
+As of 2026-12-07, the latest published streams are `packs/v0.19.0` and
+`rules/v0.19.1`. Both require Bifrost **0.15.5** and are qualified on it.
 Consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
-`rules/v0.19.1` is prepared next. It depends exactly on the published
+`rules/v0.19.2` is prepared next. It depends exactly on the published
 `packs/v0.19.0`, so it needs no packs release first.
+
+`rules/v0.19.2` is a patch release on the same packs and engine. All other
+policies, IDs and required capabilities are unchanged from `rules/v0.19.1`.
+
+- `bifrost.security.rust.non-https-url` (`bifrost.security` 3.5.1) reads the
+  host after any userinfo, as a URL parser does. A URL such as
+  `http://user@evil.example@localhost` is judged by its real host, and external
+  hosts that only resembled allow-listed ones are now reported
+  (bifrost-dev#17676 parts 1-2). A bare `"http://"` prefix literal is no longer
+  reported, as with other placeholders.
+- `bifrost.correctness.go-nil-dereference` (`bifrost.code-smells` 4.1.2) is the
+  Go nilness certainty change described below. On released 0.15.5 its findings
+  are unchanged; it takes effect with an engine containing bifrost-dev#17835.
 
 `rules/v0.19.1` is a patch release. It also requires Bifrost 0.15.5, and
 released 0.15.5 reproduces all 314 locked policy identities.
@@ -82,14 +95,14 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
-### Not yet released: Go nilness certainty
+### Released in rules 0.19.2: Go nilness certainty
 
 `bifrost.correctness.go-nil-dereference` publishes explicit possible nilness
 rows as possible findings with their reason. Exact Nil and unconditionally
 reached joined nils remain definite; unmet coverage obligations still make the
 run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
-so this change takes effect with an engine containing bifrost-dev#17678. The
-rules stream version will be selected at release preparation.
+so this change takes effect with an engine containing bifrost-dev#17835, the
+engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
 
 ### Not yet released: result-use taint transfers
 
