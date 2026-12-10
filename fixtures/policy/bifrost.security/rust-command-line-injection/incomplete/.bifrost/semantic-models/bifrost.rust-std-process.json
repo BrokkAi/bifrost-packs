@@ -12,7 +12,7 @@
     "toolchains": []
   },
   "provenance": {
-    "source": "Rust standard library std::process::Command public API declarations and summaries covering CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/process.model.yml command-injection sinks (Command::{new, arg, args}) and builder/execution methods (env, env_clear, env_remove, current_dir, spawn, output, status). Builder summaries keep the stored program, arguments, environment and directory: each value argument flows to the receiver and the returned builder, and spawn/output carry the receiver to their result, so a Command's Debug view or captured output stays tainted for other taint rules.",
+    "source": "Rust standard library std::process::Command public API declarations and summaries covering CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/process.model.yml command-injection sinks (Command::{new, arg, args}) and builder/execution methods (env, env_clear, env_remove, current_dir, spawn, output, status). Builder summaries keep the stored program, arguments, environment, removed environment keys and directory: each value argument flows to the receiver and the returned builder, and spawn/output carry the receiver to their result, so a Command's Debug view or captured output stays tainted for other taint rules.",
     "revision": "rust-std-1.100; CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7"
   },
   "license": "Apache-2.0",
@@ -562,6 +562,26 @@
               {
                 "input": {
                   "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "receiver"
+                }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
                 },
                 "exit_kind": "normal",
                 "output": {
