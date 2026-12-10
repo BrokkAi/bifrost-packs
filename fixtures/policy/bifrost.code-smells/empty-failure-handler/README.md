@@ -33,14 +33,14 @@ from `policy-authoring.json` (archive and executable SHA-256 checked) on
 2026-12-03. On 2026-12-10, after the PEP 758 case was added, released 0.15.5
 and 0.16.0 (`aarch64-apple-darwin`, archive SHA-256 checked) gave the same
 result. No semantic models are needed. The run is `complete`, with no
-diagnostics and 26 definite findings, all in the positive files:
+diagnostics and 27 definite findings, all in the positive files:
 
 - `positive.py:4`, `:11`, `:19`, `:26`, `:34`, `:43`, `:49`, `:56`: a bare
   `except`, `ValueError`, `KeyboardInterrupt`, an `OSError` clause whose only
   comment is a `TODO`, a `StopIteration` clause holding `...`, `except
   Exception` after a non-empty `ImportError` clause, an `ImportError`
   clause with a `TODO` comment, and `except (ImportError, Exception)`.
-- `positive.py:63`, `:70`, `:77`, `:84`, `:92`, `:100`, `:107`, `:114`, `:121`:
+- `positive.py:63`, `:70`, `:77`, `:84`, `:92`, `:100`, `:107`, `:114`, `:121`, `:128`:
   `except OSError` around a `chmod`, `except (OSError, FileNotFoundError)`,
   `except (ProcessLookupError, Exception)`, an `errors.NotFound` clause with
   a `TODO` comment, a `FileNotFoundError` clause with a `FIXME` comment,
@@ -48,7 +48,8 @@ diagnostics and 26 definite findings, all in the positive files:
   a class name, `except (FileNotFoundError, PermissionError)`, which also
   swallows permission failures, `except (errors.NotFound,
   ProcessLookupError)`, a tuple of absent-outcome types, and the Python 3.14
-  unparenthesized form `except FileNotFoundError, PermissionError` (PEP 758).
+  unparenthesized form `except FileNotFoundError, PermissionError` (PEP 758),
+  also with a backslash continuation before the comma.
 - `positive.js:4`, `:10`, `:16`, `:24`: `catch (e) {}`, `catch {}`, a `TODO`
   comment, and a comment that sits after the closing brace.
 - `positive.ts:4`, `:10`: `catch (e) {}` and `catch {}`.
@@ -58,7 +59,7 @@ diagnostics and 26 definite findings, all in the positive files:
 
 The near-miss files produce no findings. On the same fixture the policy
 before the absent-outcome exclusion reports the 4 `near_miss.py` cases from
-line 39 on, plus the same 26 positives. The policy before the intent
+line 39 on, plus the same 27 positives. The policy before the intent
 exclusions also reported the 15 earlier near misses:
 
 - `near_miss.py`: `ImportError`, `ModuleNotFoundError` and
@@ -98,7 +99,8 @@ exclusions also reported the 15 earlier near misses:
   `except (FileNotFoundError, PermissionError)`. The unparenthesized
   Python 3.14 list `except FileNotFoundError, PermissionError:` (PEP 758)
   is not a collection literal, so the rule recognizes it by a comma in the
-  `except` header before the colon, and keeps it reported too.
+  `except` header before the colon, across line continuations, and keeps it
+  reported too.
 - The absent-outcome exclusion reads the caught type, not the operation in
   the `try` body, so `except FileNotFoundError: pass` around a read the
   caller needed is also left out. An empty handler there is as often an

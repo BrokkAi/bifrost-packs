@@ -120,3 +120,11 @@ def discard(os, path):
         os.remove(path)
     except FileNotFoundError, PermissionError:
         pass
+
+
+def discard_continued(os, path):
+    try:
+        os.remove(path)
+    except FileNotFoundError \
+            , ValueError:
+        pass
