@@ -34,3 +34,12 @@
 - Apply the [release versioning guidance](docs/release-versioning.md) when
   selecting independent stream versions; evaluate all included changes before
   tagging.
+- Give every issue exactly one priority label when you open it, and never
+  open one without it: `P0` (a shipped rule lost findings or reports a false
+  clean, or a release is blocked), `P1` (high-value rules: injection,
+  deserialization, XXE, traversal, SSRF, auth and TLS-verification bypasses in
+  widely used stacks, and the model or engine work that unblocks them), `P2`
+  (denial of service, XSS, crypto, disclosure, model coverage, research) or
+  `P3` (code smell, style, micro-performance, exotic platform corners). Rank by
+  value to users, not by ease; a blocked P1 stays P1. Prefer P1 leads over
+  low-value ones when choosing what to work on next.

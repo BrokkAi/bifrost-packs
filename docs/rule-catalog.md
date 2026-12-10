@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 297 unique rule IDs from 14 manifest packs.
+This catalog lists 315 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -34,7 +34,14 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Parsing inside a loop](../rules/bifrost.code-smells/policies/parsing-in-loop.rqlp) | `bifrost.performance.parsing-in-loop` | java, javascript, python, rust, typescript | performance | note |
 | [Cleanup overrides pending control flow](../rules/bifrost.code-smells/policies/pending-cleanup-flow.rqlp) | `bifrost.correctness.pending-cleanup-flow` | javascript, ruby | correctness | warning |
 | [Python absent member](../rules/bifrost.code-smells/policies/python-absent-member.rqlp) | `bifrost.correctness.python-absent-member` | python | correctness | error |
+| [Public function validates an argument with assert](../rules/bifrost.code-smells/policies/python-assert-argument-validation.rqlp) | `bifrost.correctness.python-assert-argument-validation` | python | correctness | note |
 | [Python assert True](../rules/bifrost.code-smells/policies/python-assert-true.rqlp) | `bifrost.correctness.python-assert-true` | python | correctness | warning |
+| [Global numpy RNG used next to a local generator](../rules/bifrost.code-smells/policies/python-numpy-global-rng-with-local-generator.rqlp) | `bifrost.correctness.python-numpy-global-rng-with-local-generator` | python | correctness | warning |
+| [Caller's dict mutated after x = x or {}](../rules/bifrost.code-smells/policies/python-or-default-argument-mutation.rqlp) | `bifrost.correctness.python-or-default-argument-mutation` | python | correctness | warning |
+| [inplace=True on a pandas selection](../rules/bifrost.code-smells/policies/python-pandas-chained-inplace.rqlp) | `bifrost.correctness.python-pandas-chained-inplace` | python | correctness | warning |
+| [Result of an inplace=True pandas call is used](../rules/bifrost.code-smells/policies/python-pandas-inplace-result-used.rqlp) | `bifrost.correctness.python-pandas-inplace-result-used` | python | correctness | warning |
+| [Mutable class attribute mutated through self](../rules/bifrost.code-smells/policies/python-shared-class-attribute-mutation.rqlp) | `bifrost.correctness.python-shared-class-attribute-mutation` | python | correctness | warning |
+| [File extension taken from split('.')\[1\]](../rules/bifrost.code-smells/policies/python-split-file-extension.rqlp) | `bifrost.correctness.python-split-file-extension` | python | correctness | warning |
 | [Rayon parallelism inside a blocking lazy initializer](../rules/bifrost.code-smells/policies/rayon-in-blocking-lazy-init.rqlp) | `bifrost.correctness.rayon-in-blocking-lazy-init` | rust | correctness | warning |
 | [Redundant Boolean return branches](../rules/bifrost.code-smells/policies/redundant-boolean-branches.rqlp) | `bifrost.correctness.redundant-boolean-branches` | c, cpp, csharp, go, java, javascript, kotlin, php, python, ruby, rust, scala, typescript | correctness | warning |
 | [Regular-expression compilation inside a loop](../rules/bifrost.code-smells/policies/regex-compile-in-loop.rqlp) | `bifrost.performance.regex-compile-in-loop` | java, javascript, python, rust, typescript | performance | note |
@@ -267,7 +274,9 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Stored request value reaches pg SQL (TypeScript)](../rules/bifrost.security/policies/declared-storage/typescript-stored-request-to-sql.rqlp) | `bifrost.security.typescript.stored-request-to-sql` | typescript | security | error |
 | [Go network connection decoded with encoding/gob](../rules/bifrost.security/policies/go/gob-decode-network-input.rqlp) | `bifrost.security.go.gob-decode-network-input` | go | security | warning |
 | [Go network connection read to EOF without a size bound](../rules/bifrost.security/policies/go/network-read-all-unbounded.rqlp) | `bifrost.security.go.network-read-all-unbounded` | go | security | warning |
+| [File content decompressed without an output limit](../rules/bifrost.security/policies/javascript/file-content-to-unbounded-decompression.rqlp) | `bifrost.security.javascript.file-content-to-unbounded-decompression` | javascript | security | warning |
 | [Process argument reaches a Node shell command](../rules/bifrost.security/policies/javascript/process-input-to-child-process-command.rqlp) | `bifrost.security.javascript.process-input-to-child-process-command` | javascript | security | warning |
+| [Process argument reaches the fetch URL](../rules/bifrost.security/policies/javascript/process-input-to-fetch-url.rqlp) | `bifrost.security.javascript.process-input-to-fetch-url` | javascript | security | warning |
 | [Process argument reaches a Node fs read, list, test or remove path](../rules/bifrost.security/policies/javascript/process-input-to-fs-path.rqlp) | `bifrost.security.javascript.process-input-to-fs-path` | javascript | security | warning |
 | [Process argument reaches a Node fs write path](../rules/bifrost.security/policies/javascript/process-input-to-fs-write-path.rqlp) | `bifrost.security.javascript.process-input-to-fs-write-path` | javascript | security | warning |
 | [Process argument parsed by legacy url.parse](../rules/bifrost.security/policies/javascript/process-input-to-legacy-url-parse.rqlp) | `bifrost.security.javascript.process-input-to-legacy-url-parse` | javascript | security | warning |
@@ -276,10 +285,15 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Servlet parameter reaches JDBC SQL](../rules/bifrost.security/policies/jvm/servlet-parameter-to-jdbc.rqlp) | `bifrost.security.java.servlet-parameter-to-jdbc` | java | security | error |
 | [Environment variable reaches Runtime.exec](../rules/bifrost.security/policies/jvm/system-getenv-to-runtime-exec.rqlp) | `bifrost.security.java.system-getenv-to-runtime-exec` | java | security | error |
 | [Request value reaches a proc_open command](../rules/bifrost.security/policies/php/request-input-to-proc-open-command.rqlp) | `bifrost.security.php.request-input-to-proc-open-command` | php | security | warning |
+| [aiohttp request or connector with TLS certificate verification disabled](../rules/bifrost.security/policies/python/aiohttp-tls-verification-disabled.rqlp) | `bifrost.security.python.aiohttp-tls-verification-disabled` | python | security | warning |
 | [Python socket binds to all network interfaces](../rules/bifrost.security/policies/python/bind-socket-all-network-interfaces.rqlp) | `bifrost.security.python.bind-socket-all-network-interfaces` | python | security | warning |
 | [Django request value reaches urllib.request.urlopen](../rules/bifrost.security/policies/python/django-request-to-urlopen.rqlp) | `bifrost.security.python.django-request-to-urlopen` | python | security | error |
+| [Flask request value checked only by assert](../rules/bifrost.security/policies/python/flask-request-in-assert.rqlp) | `bifrost.security.python.flask-request-in-assert` | python | security | warning |
+| [Flask request value decompressed without an output bound](../rules/bifrost.security/policies/python/flask-request-to-decompress.rqlp) | `bifrost.security.python.flask-request-to-decompress` | python | security | warning |
+| [Flask request value parsed by parse_qs without max_num_fields](../rules/bifrost.security/policies/python/flask-request-to-parse-qs.rqlp) | `bifrost.security.python.flask-request-to-parse-qs` | python | security | warning |
 | [Flask request value reaches urllib.request.urlopen](../rules/bifrost.security/policies/python/flask-request-to-urlopen.rqlp) | `bifrost.security.python.flask-request-to-urlopen` | python | security | error |
 | [Python hard-coded standard-library credentials](../rules/bifrost.security/policies/python/hardcoded-credentials.rqlp) | `bifrost.security.python.hardcoded-credentials` | python | security | error |
+| [httpx call or client with TLS certificate verification disabled](../rules/bifrost.security/policies/python/httpx-tls-verification-disabled.rqlp) | `bifrost.security.python.httpx-tls-verification-disabled` | python | security | warning |
 | [Python incomplete hostname regular expression](../rules/bifrost.security/policies/python/incomplete-hostname-regexp.rqlp) | `bifrost.security.python.incomplete-hostname-regexp` | python | security | warning |
 | [Python incomplete URL substring sanitization](../rules/bifrost.security/policies/python/incomplete-url-substring-sanitization.rqlp) | `bifrost.security.python.incomplete-url-substring-sanitization` | python | security | warning |
 | [Python SSL default protocol](../rules/bifrost.security/policies/python/insecure-default-protocol.rqlp) | `bifrost.security.python.insecure-default-protocol` | python | security | warning |
@@ -287,10 +301,13 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Python insecure temporary filename](../rules/bifrost.security/policies/python/insecure-temporary-file.rqlp) | `bifrost.security.python.insecure-temporary-file` | python | security | error |
 | [Python overly permissive file mode](../rules/bifrost.security/policies/python/overly-permissive-file.rqlp) | `bifrost.security.python.overly-permissive-file` | python | security | warning |
 | [Python polynomial regular expression backtracking](../rules/bifrost.security/policies/python/polynomial-redos.rqlp) | `bifrost.security.python.polynomial-redos` | python | security | warning |
+| [Python predictable path in the shared temporary directory](../rules/bifrost.security/policies/python/predictable-temporary-path.rqlp) | `bifrost.security.python.predictable-temporary-path` | python | security | warning |
 | [Process input reaches os.system](../rules/bifrost.security/policies/python/process-input-to-os-system.rqlp) | `bifrost.security.python.process-input-to-os-system` | python | security | error |
 | [Process input reaches urllib.request.urlopen](../rules/bifrost.security/policies/python/process-input-to-urlopen.rqlp) | `bifrost.security.python.process-input-to-urlopen` | python | security | warning |
 | [Process input chooses a venv.create directory](../rules/bifrost.security/policies/python/process-input-to-venv-create.rqlp) | `bifrost.security.python.process-input-to-venv-create` | python | security | warning |
 | [Process input reaches webbrowser.open](../rules/bifrost.security/policies/python/process-input-to-webbrowser-open.rqlp) | `bifrost.security.python.process-input-to-webbrowser-open` | python | security | warning |
+| [requests call with TLS certificate verification disabled](../rules/bifrost.security/policies/python/requests-tls-verification-disabled.rqlp) | `bifrost.security.python.requests-tls-verification-disabled` | python | security | warning |
+| [urllib3 pool with TLS certificate or hostname verification disabled](../rules/bifrost.security/policies/python/urllib3-tls-verification-disabled.rqlp) | `bifrost.security.python.urllib3-tls-verification-disabled` | python | security | warning |
 | [Python XML bomb input](../rules/bifrost.security/policies/python/xml-bomb.rqlp) | `bifrost.security.python.xml-bomb` | python | security | warning |
 | [Network input chooses the gem Gem::Installer installs](../rules/bifrost.security/policies/ruby/network-input-to-gem-installer.rqlp) | `bifrost.security.ruby.network-input-to-gem-installer` | ruby | security | warning |
 | [Network-chosen IMAP server on an affected net-imap release](../rules/bifrost.security/policies/ruby/network-input-to-net-imap-host.rqlp) | `bifrost.security.ruby.network-input-to-net-imap-host` | ruby | security | warning |
@@ -299,6 +316,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Network XML parsed by REXML 3.3.3 to 3.4.1](../rules/bifrost.security/policies/ruby/network-xml-to-rexml-repeated-declaration-dos.rqlp) | `bifrost.security.ruby.network-xml-to-rexml-repeated-declaration-dos` | ruby | security | warning |
 | [Caller-supplied code after an invalid-state API](../rules/bifrost.security/policies/rust/callback-after-invalid-state.rqlp) | `bifrost.security.rust.callback-after-invalid-state` | rust | security | warning |
 | [SSH git dependency fetched by a Cargo that skips host-key checks](../rules/bifrost.security/policies/rust/cargo-ssh-git-host-key-unverified.rqlp) | `bifrost.security.rust.cargo-ssh-git-host-key-unverified` | rust | security | warning |
+| [Cleartext logging of sensitive information](../rules/bifrost.security/policies/rust/cleartext-logging.rqlp) | `bifrost.security.rust.cleartext-logging` | rust | security | warning |
 | [Non-HTTPS URL literal](../rules/bifrost.security/policies/rust/non-https-url.rqlp) | `bifrost.security.rust.non-https-url` | rust | security | warning |
 | [Rust uncontrolled allocation size via std::alloc](../rules/bifrost.security/policies/rust/uncontrolled-allocation-size.rqlp) | `bifrost.security.rust.uncontrolled-allocation-size` | rust | security | error |
 | [Stored type parameter lacks a Send or Sync bound](../rules/bifrost.security/policies/rust/unsound-send-sync-impl.rqlp) | `bifrost.security.rust.unsound-send-sync-impl` | rust | security | error |

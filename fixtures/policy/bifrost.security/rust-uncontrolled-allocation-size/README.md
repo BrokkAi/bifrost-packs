@@ -21,29 +21,81 @@ Each workspace copies the reviewed standard-library models into
 
 - `bifrost.rust-std-sql-taint` 0.1.0 (`std::env`, `std::io::stdin`, `Stdin::read_line`, `Args::nth`, `Result::unwrap`, `Option::unwrap`).
 - `bifrost.rust-std-alloc` 0.1.0 (declares and summarizes `std::alloc` / `alloc::alloc`, `Layout`, `GlobalAlloc`, `System`, and `Allocator`, sharing `type.rust-sql.std` with `bifrost.rust-std-sql-taint`).
+- `bifrost.rust-std-transfers` 0.1.0 (#416: `str::parse` and the `Result::unwrap` family), copied unchanged from `semantic-packs/rust-codeql-parity/`.
 
-The policy is opt-in.
+The policy is opt-in. `bifrost.rust-std-alloc` stays source-only: it is not in
+`native-generation.json` (see Known limits).
 
 ## Cases
 
-- **`positive/`** (`src/lib.rs`): `std::env::var` lengths flowing into `std::alloc::realloc` (line 8), `std::alloc::alloc` via `Layout::from_size_align_unchecked` (line 16), `std::alloc::alloc_zeroed` via `Layout::from_size_align` (line 24), `std::alloc::alloc` via `Layout::array::<u64>` (line 32), `std::alloc::alloc` via `Layout::pad_to_align` (line 40), `std::alloc::alloc_zeroed` via `Layout::align_to` (line 48), and `std::alloc::alloc` via `Layout::repeat_packed` (line 57).
-- **`near-miss/`** (`src/lib.rs`): constant layout and size passed to `std::alloc::{alloc, realloc}` with unused environment reads, plus a local `local_lookalike` module defining `alloc` and `realloc` receiving untrusted sizes.
+Sources are realistic: `std::env::var("USER_DATA").unwrap()`, borrowed as
+`&str`, then `parse::<usize>().unwrap()`. All crates compile with
+`rustc 1.99.1 --edition 2021 --crate-type lib`, except `allocator/`, which
+needs `nightly-2026-09-29` for `#![feature(allocator_api)]`.
+
+- **`positive/`**: env-derived sizes reach `alloc::realloc` (line 10),
+  `alloc::alloc` through `Layout::from_size_align_unchecked` (18),
+  `Layout::array` (34), `pad_to_align` (42) and `repeat_packed` (59),
+  `alloc::alloc_zeroed` through `Layout::from_size_align` (26) and `align_to`
+  (50), `System.alloc` (67), `System.realloc` (74), and a generic
+  `GlobalAlloc::alloc_zeroed` (82).
+- **`allocator/`**: `Allocator::allocate` (line 13) and `Allocator::grow` (21)
+  on `System`; `constant_allocate` (27) is the near-miss.
+- **`near-miss/`**: constant layout and size passed to `std::alloc::{alloc, realloc}` with unused environment reads, plus a local `local_lookalike` module defining `alloc` and `realloc` receiving untrusted sizes.
+- **`bounded-size/`**: the size is checked against `MAX_ALLOC` before
+  `alloc::alloc` (line 14). CodeQL treats the guard as a barrier; this rule
+  cannot (Known limits), so a finding here is a known false positive.
+- **`incomplete/`**: the size passes through an unmodeled `extern "C"`
+  `scale_request` before `alloc::alloc` (line 15). The run must stay
+  inconclusive rather than report clean.
 
 ## Validation
 
-Bifrost `v0.15.4` (`bifrost-v0.15.4-x86_64-unknown-linux-gnu`, binary SHA-256
-`9375d159a40f1e3f36fdfc0b53af079e863692f8c6b438e31fa5d4665efc48a3`, build
-identity `ea8da845e8d702206a9acc0c6f28d8bd18fa71c0`), evaluation date
-`2026-11-24`. Each run used `BIFROST_OPEN_PACKS_DISABLE=1`,
-`BIFROST_WORKSPACE_SEMANTIC_MODELS=on`, `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`,
-`--no-builtin-policies`, `--no-incremental`, and a fresh `BIFROST_CACHE_ROOT`.
-Both fixture crates compile cleanly with `rustc 1.99.1 --edition 2021 --crate-type lib`.
+Released Bifrost 0.15.5 and 0.16.0 (aarch64-apple-darwin), evaluated
+2026-12-10 with `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
+`BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
+`--no-incremental` and a fresh cache, with the released open packs bundle
+`packs/v0.19.0` (which selects `bifrost.rust-stdlib`) or with
+`BIFROST_OPEN_PACKS_DISABLE=1`.
 
-- `positive/`: `inconclusive (partial_discovery)`, 7 possible findings at `src/lib.rs` lines 8, 16, 24, 32, 40, 48, and 57.
-- `near-miss/`: `inconclusive (partial_discovery)`, 0 findings.
+| Setup | Engine | `positive/` findings | Run |
+| --- | --- | --- | --- |
+| packs/v0.19.0 | 0.16.0 | 0 | inconclusive: partial discovery |
+| packs/v0.19.0 | 0.15.5 | 0 | inconclusive: partial discovery |
+| open packs disabled | 0.15.5 | 0 | inconclusive: partial discovery |
+
+The rule does not yet report the realistic positive case on any released
+engine. The earlier 0.15.4 result (7 possible findings) used a source that
+reached the size without `parse` or `unwrap`. The runs stay inconclusive, so
+the empty results are not evidence of a clean program.
 
 ## Known limits
 
-- On Bifrost 0.15.4, passing an external `std::alloc::Layout` value by value into `std::alloc::{alloc, alloc_zeroed, realloc}` crosses an external by-value argument boundary, so runs stay `inconclusive (partial_discovery)` and findings are reported as `possible` rather than `definite`.
-- `GlobalAlloc` / `Allocator` trait-method dispatch on external types is declared in the model and policy but does not yet bind trait-method call sites without a trait-impl relation on Bifrost 0.15.4.
-- Source-only model pack; not added to `native-generation.json` or a release manifest.
+- **Blocked: source.** With the shipped stdlib selected, `std::env::var` binds
+  to the stdlib's module function, not to `bifrost.rust-std-sql-taint`'s
+  record on the pseudo-type `type.rust-sql.std-env`, so the source call stays
+  incomplete. #325 (remodel `std.env.var`/`args` as module functions) must
+  land first.
+- **Blocked: `Result::unwrap`.** `bifrost.rust-std-sql-taint` and
+  `bifrost.rust-std-transfers` both declare `std.result.Result.unwrap` under
+  different ids. With both active, `unwrap` dispatch stays open on 0.16.0,
+  although `bifrost.rust-std-transfers` alone binds it (#416). The two records
+  must be unified before both packs are delivered. On 0.15.5 method dispatch
+  on `Result` is open anyway.
+- **Blocked: `parse` without the stdlib.** `bifrost.rust-std-transfers` binds
+  through the stdlib's std aliases, so with open packs disabled `parse` stays
+  unresolved.
+- **Sinks.** The `std.alloc.*` declarations resolve `alloc::alloc` calls
+  ("external std.alloc::alloc", dispatch complete) but keep the call
+  incomplete without an applicable summary. Re-declaring them under the
+  stdlib's canonical names (`alloc.alloc.alloc`, `core.alloc.layout.Layout`,
+  `core.alloc.global.GlobalAlloc`, `core.alloc.Allocator`, `std.alloc.System`)
+  left the sink selectors with no bound call (`CalleeUnresolved`) on 0.16.0,
+  so the pack keeps its original names and stays source-only until the
+  binding works. No native job is added for it.
+- **Bounded sizes.** RQL `:sanitizers` match calls, not comparisons, so an
+  `if size < MAX` guard cannot be expressed; `bounded-size/` records the
+  resulting false positive.
+- `GlobalAlloc` / `Allocator` trait-method dispatch on external types is
+  declared in the model and policy; it has not been seen to bind on a
+  released engine.

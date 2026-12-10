@@ -26,6 +26,61 @@ The request-input route (`$_GET[...]`) is blocked separately by bifrost-dev#9330
 The files under `probe/` are research inputs, not registered pack content.
 They don't change locked policy or semantic-pack content.
 
+## Recheck on Bifrost 0.15.5 (2026-11-30)
+
+This recheck covers the leads whose listed blockers have all closed: the four
+PHP rows (bifrost-dev#9329, #9330 and #9337) and `lit-ruby-09`
+(bifrost-dev#9336). Every other Ruby lead still names an open issue,
+bifrost-dev#9318 or #9335, so they weren't rerun.
+
+**Outcome: the PHP `unserialize` network slice is now viable. The engine part
+of every rechecked lead is unblocked. No lead becomes a rule in this change.**
+
+Engine: the official `v0.15.5` release,
+`bifrost-v0.15.5-universal-apple-darwin.tar.gz`. Archive SHA-256
+`686b1183f9e3a79ea7a94c9298f8bdbb70cb721f7efd4120a804a42fb2302600` matches
+the release `.sha256`. Binary SHA-256
+`a313a589abe5094f5692c23003e25b1e76803d81b6d91c4ca46ffadb82c2254a`, build
+identity `5fddba999212cb83f5e44a7df5675bb13de4e83b`. Production packs:
+`packs/v0.19.0`, `bifrost.public.packs-0.19.0-native.tar.gz`, SHA-256
+`91d63f42af5cef991e065860dd047577a42eac957da8b6749a68aa1508e3b703`, which
+matches its `.sha256`. It holds `bifrost.php-builtin` 2026.9.4, regenerated
+by a producer that contains bifrost-dev#9337: the shard is now
+`53e16fd4176bef2efff24a8f5496aac558619742feedf91299ceb9fea9ffcb23`.
+[`recheck_0155.py`](recheck_0155.py) replays every run below. It saves each
+case separately, and each case gets a fresh `HOME` and cache. The probe inputs
+are unchanged. The only new input is `probe/ruby-file-open/`.
+
+```sh
+python3 -I research/ruby-php-stdlib/recheck_0155.py "$PWD" "$BIFROST" "$OUT" \
+  "$PACKS/bifrost-semantic-packs"
+```
+
+| Case | 0.15.0 | 0.15.5 |
+| --- | --- | --- |
+| `php-unserialize/positive`, `allowed-classes-false`, open packs disabled | definite, `proven_by_summary` | same |
+| `php-unserialize/near-miss-json`, `namespaced-lookalike`, open packs disabled | complete, no sink selected | same |
+| `php-unserialize/positive`, bundle plus the research declarations | `not_run`: `qualified-call-locator-partial` | `not_run`: `qualified-call-locator-ambiguous`. `php-builtin`'s `unserialize` is now a complete identity, so it collides with the research declaration. |
+| All four cases, bundle, research declaration shard dropped (only the research summaries kept) | not run | positives: 1 definite, proven finding each, `proven_by_summary`. Near misses: complete, no sink selected. |
+| `ruby-bindings/*.rql` (the recorded file) | singleton calls 1 target, `callee_unresolved` | 0 targets, `unknown`. `app.rb` also calls `eval`, which opens dispatch for the whole file by design, so these rows can't isolate a call. |
+| New `ruby-file-open/` root: `File.open(path)` and `Net::HTTP.get(uri)` only | not run | `File.open` binds its declared target with exact mapping, exhaustive coverage, 1 target, `unproven`/`open` dispatch. `resolved-call :proof declared` selects it. `f.read` has no target, because nothing declares `IO`. |
+
+bifrost-dev#9336 was fixed by having Ruby singleton calls bind a receiver.
+Summaries for them should be keyed `has_receiver: true` with
+`covers_overrides: true`, and the research model here still keys them
+receiverless. In the `ruby-file-open/` root the declared target binds either
+way. With the keys changed, the residual `call_binding_dispatch_partial`
+diagnostic goes away.
+
+| Lead | 0.15.5 outcome | What remains |
+| --- | --- | --- |
+| #22 lit-php-08 `unserialize`, and `php-runtime-deserialization` | **Viable** (network slice) | No engine blocker. A rule needs a reviewed source and summary pack for the stream functions: `stream_socket_client` as the source, and `fread` and `base64_decode` as transfers. Today they are only research summaries. The request-input source is the `$_GET` read the shipped `proc_open` rule already uses. First, `bifrost.php.result-use-obligations` must stop dropping taint through `trim`, `strtolower` and similar calls. That false clean is in [the PHP OSV recheck](../osv-dataflow-2026-11/php/README.md#recheck-on-bifrost-0155-2026-11-30), which also lists the guard shapes that remain unknown. |
+| #22 lit-php-01 to 07 | Needs qualification | Not probed. Their listed blockers (bifrost-dev#9329, #9330, #9337) are closed. Guard-style request input still meets the open bifrost-dev#12563, #12564 and #17164. |
+| `php-proc-open-paired-ownership` | Needs qualification | `proc_open` now binds complete (see the PHP OSV recheck). The by-reference `$pipes`, its element reads and the blocking order are still not probed. |
+| #23 lit-ruby-09 `File.open`/`IO#close` | Blocked by pack | No engine blocker. `File.open` binds, but no reviewed Ruby `File`/`IO` declaration model exists in `semantic-packs/`, so the `IO#close` side has nothing to bind. Typestate not probed. |
+
+The sections below are the original 0.15.0 evaluation.
+
 ## Engine
 
 Official `v0.15.0` release, `bifrost-v0.15.0-universal-apple-darwin.tar.gz`,

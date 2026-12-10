@@ -3,7 +3,10 @@
 ;
 ; `nilness-operations` publishes only structured dereferences, field accesses,
 ; and receiver calls whose exact operation model requires a non-null receiver.
-; Nil and MaybeNil are complete positive scalar facts. Unknown rows remain
+; Nil and MaybeNil are complete positive scalar facts. A nil proved on one
+; path reaching the operation only through an undecided, possibly correlated
+; branch is published as a possible finding with its reason. Exact Nil and
+; unconditionally reached joined nils stay definite. Unknown rows remain
 ; queryable evidence but cannot become findings.
 ;
 ; Reviewed result/error contracts are composed into the same relation by the
@@ -14,11 +17,12 @@
   :name "Go nil dereference"
   :message "this Go operation may dereference a nil value on a reachable path"
   :severity error
-  :description "A structured pointer dereference, field access, or reviewed receiver operation is reached with an exact Nil or MaybeNil fact. Reviewed API result contracts are also retained as a nilness origin when an operation requiring a valid result occurs before its success condition is proved. Unknown scalar facts, nil-tolerant methods, and unreviewed receiver operations are not findings."
+  :description "A structured pointer dereference, field access, or reviewed receiver operation is reached with an exact Nil or MaybeNil fact. Reviewed API result contracts are also retained as a nilness origin when an operation requiring a valid result occurs before its success condition is proved. A nil proved on one path that reaches the operation only through an undecided, possibly correlated branch is published as a possible finding with its reason. Exact Nil and unconditionally reached joined nils stay definite. Unknown scalar facts, nil-tolerant methods, and unreviewed receiver operations are not findings."
   :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-code-smell-pack"
   :tags ["correctness" "go" "nil" "error-handling"]
   :analysis (analysis
     :type assertion
+    :on-unknown (on-unknown :verdict treat-may-as-finding)
     (bind :name nil-use
       :query (rql :schema-version 1
         (filter :where ((fact in (nil maybe_nil))
