@@ -8,8 +8,8 @@
   },
   "artifact": {
     "file_name": "bifrost.rust-std-process.json",
-    "sha256": "2d916d48db0c97aa33687cfba08e6b241818dfcafaf7149bd702b11e9d3af349",
-    "url": "https://github.com/BrokkAi/bifrost-packs/blob/fe8c98629d3ec1b58f7019b18b6f744571d76fcd/semantic-packs/rust-codeql-parity/bifrost.rust-std-process.json",
+    "sha256": "d577b86a9bd78020403b612e20f7b12eb320b10865bb0e055afb8a9202b37720",
+    "url": "https://github.com/BrokkAi/bifrost-packs/blob/e664474204be03a8a008017e85f4c2647f9b74cb/semantic-packs/rust-codeql-parity/bifrost.rust-std-process.json",
     "container": null
   },
   "compatibility": {
@@ -22,7 +22,7 @@
     }
   ],
   "provenance": {
-    "source": "Rust standard library std::process::Command public API declarations and summaries covering CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/process.model.yml command-injection sinks (Command::{new, arg, args}) and builder/execution methods (env, env_clear, env_remove, current_dir, spawn, output, status). Builder summaries keep the stored program, arguments, environment and directory: each value argument flows to the receiver and the returned builder, and spawn/output carry the receiver to their result, so a Command's Debug view or captured output stays tainted for other taint rules.",
+    "source": "Rust standard library std::process::Command public API declarations and summaries covering CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/process.model.yml command-injection sinks (Command::{new, arg, args}) and builder/execution methods (env, env_clear, env_remove, current_dir, spawn, output, status). Builder summaries keep the stored program, arguments, environment, removed environment keys and directory: each value argument flows to the receiver and the returned builder, and spawn/output carry the receiver to their result, so a Command's Debug view or captured output stays tainted for other taint rules.",
     "revision": "rust-std-1.100; CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7"
   },
   "license": "Apache-2.0",
