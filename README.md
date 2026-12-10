@@ -88,13 +88,12 @@ Regenerate with `python3 tools/rule_stats.py --write`. The
 [inventory guide](docs/rule-stats.md) covers JSON export and the optional
 pre-commit hook; CI checks the generated tables for drift.
 
-The latest releases are `packs/v0.19.0` and `rules/v0.19.2`, which require
-Bifrost **0.15.5**; consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
-`rules/v0.18.1`. `packs/v0.20.0` and `rules/v0.20.0` are prepared next.
-`packs/v0.20.0` broadens the Go standard-library packs to older toolchains and
-fixes result-use taint transfers; it still runs on 0.15.5. `rules/v0.20.0`
-requires Bifrost **0.16.0**, because `identical-conditional-branches` now
-reports only adjacent runs; consumers on 0.15.5 stay on `rules/v0.19.2`.
+The latest releases are `packs/v0.20.0`, which requires Bifrost **0.15.5** or
+later, and `rules/v0.20.0`, which depends exactly on it and requires Bifrost
+**0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`;
+consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+`packs/v0.21.0` is prepared next: it adds the Rust std transfer summaries
+pack and still runs on 0.15.5.
 See [release streams](docs/release-streams.md).
 
 ## Source verification
