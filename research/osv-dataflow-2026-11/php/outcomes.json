@@ -431,7 +431,16 @@
     "https://github.com/BrokkAi/bifrost-packs/issues/318"
    ],
    "probe": "probe/filter-var-url-fetch",
-   "note": "Version-independent slice works with research declarations (proven_by_summary). filter_var is not in the pinned stub slice. Runtime version part not probed."
+   "note": "Version-independent slice works with research declarations (proven_by_summary). filter_var is not in the pinned stub slice. Runtime version part not probed.",
+   "recheck_0155": {
+    "evaluation_date": "2026-11-30",
+    "outcome": "viable",
+    "blocking_issues": [
+     "https://github.com/BrokkAi/bifrost-dev/issues/17164",
+     "https://github.com/BrokkAi/bifrost-packs/issues/318"
+    ],
+    "note": "Filtered-value shape ($url = filter_var(...); file_get_contents($url)) definite and proven_by_summary in production, with $_GET too. The guard shape (=== false) is inconclusive (bifrost-dev#17164). Needs a reviewed filter_var transfer summary (#318 tracks it; the summary alone closes the call) and the result-use false clean fixed first."
+   }
   },
   {
    "issue": 310,
@@ -445,7 +454,15 @@
     "https://github.com/BrokkAi/bifrost-packs/issues/318"
    ],
    "probe": "probe/libxml-noent-untrusted-xml",
-   "note": "Bare LIBXML_NOENT works. A flag union selects no sink (vacuous complete), so a shipped rule needs an operand selector with an unknown fallback. DOMDocument::loadXML binding not probed."
+   "note": "Bare LIBXML_NOENT works. A flag union selects no sink (vacuous complete), so a shipped rule needs an operand selector with an unknown fallback. DOMDocument::loadXML binding not probed.",
+   "recheck_0155": {
+    "evaluation_date": "2026-11-30",
+    "outcome": "blocked_by_pack",
+    "blocking_issues": [
+     "https://github.com/BrokkAi/bifrost-packs/issues/318"
+    ],
+    "note": "Engine unblocked: research positive definite with $_GET. Production not_run: simplexml_load_string has no identity (#318). Flag unions still need an operand selector with an unknown fallback."
+   }
   },
   {
    "issue": 311,
@@ -459,7 +476,13 @@
     "https://github.com/BrokkAi/bifrost-dev/issues/9330"
    ],
    "probe": "probe/proc-open-array-command",
-   "note": "String command works. The array command form drops the flow and reports complete. Windows target evidence not probed."
+   "note": "String command works. The array command form drops the flow and reports complete. Windows target evidence not probed.",
+   "recheck_0155": {
+    "evaluation_date": "2026-11-30",
+    "outcome": "shipped",
+    "blocking_issues": [],
+    "note": "Shipped in BrokkAi/bifrost-packs#406 as bifrost.security.php.request-input-to-proc-open-command. String and array commands definite in every variant; bifrost-dev#9992 fixed."
+   }
   },
   {
    "issue": 312,
@@ -474,7 +497,15 @@
     "https://github.com/BrokkAi/bifrost-dev/issues/9330"
    ],
    "probe": "probe/http-context-header",
-   "note": "Nested http.header element dropped while the run reports complete."
+   "note": "Nested http.header element dropped while the run reports complete.",
+   "recheck_0155": {
+    "evaluation_date": "2026-11-30",
+    "outcome": "blocked_by_engine",
+    "blocking_issues": [
+     "https://github.com/BrokkAi/bifrost-dev/issues/9993"
+    ],
+    "note": "Not in recheck scope. bifrost-dev#9992 is fixed and the positive is found; no selector for the context options (bifrost-dev#9993)."
+   }
   },
   {
    "issue": 313,
@@ -488,7 +519,15 @@
     "https://github.com/BrokkAi/bifrost-dev/issues/9330"
    ],
    "probe": "probe/http-proxy-fulluri",
-   "note": "URL flow found, but proxy and no-proxy contexts give the same finding."
+   "note": "URL flow found, but proxy and no-proxy contexts give the same finding.",
+   "recheck_0155": {
+    "evaluation_date": "2026-11-30",
+    "outcome": "blocked_by_engine",
+    "blocking_issues": [
+     "https://github.com/BrokkAi/bifrost-dev/issues/9993"
+    ],
+    "note": "Not in recheck scope. Proxy and no-proxy contexts still give the same finding."
+   }
   },
   {
    "issue": 314,
@@ -502,7 +541,15 @@
     "https://github.com/BrokkAi/bifrost-dev/issues/9331"
    ],
    "probe": "probe/fsockopen-host-after-check",
-   "note": "Flow found; the !== guard leaves the run inconclusive on 0.15.1 (fixed upstream in PR 9455, unreleased)."
+   "note": "Flow found; the !== guard leaves the run inconclusive on 0.15.1 (fixed upstream in PR 9455, unreleased).",
+   "recheck_0155": {
+    "evaluation_date": "2026-11-30",
+    "outcome": "blocked_by_engine",
+    "blocking_issues": [
+     "https://github.com/BrokkAi/bifrost-dev/issues/12564"
+    ],
+    "note": "Flow found, but the $host !== 'status.example.test' guard leaves every variant inconclusive (bifrost-dev#12564)."
+   }
   },
   {
    "issue": 315,
@@ -515,7 +562,15 @@
     "https://github.com/BrokkAi/bifrost-packs/issues/318"
    ],
    "probe": "probe/openssl-pkcs1-network-ciphertext",
-   "note": "Network bytes to openssl_private_decrypt with default or PKCS1 padding found; OAEP clean. OpenSSL build stays review."
+   "note": "Network bytes to openssl_private_decrypt with default or PKCS1 padding found; OAEP clean. OpenSSL build stays review.",
+   "recheck_0155": {
+    "evaluation_date": "2026-11-30",
+    "outcome": "blocked_by_pack",
+    "blocking_issues": [
+     "https://github.com/BrokkAi/bifrost-packs/issues/318"
+    ],
+    "note": "Engine unblocked: research positives definite, OAEP clean. Production not_run: openssl_private_decrypt has no identity (#318). OpenSSL build stays review."
+   }
   },
   {
    "issue": 316,
@@ -528,7 +583,15 @@
     "https://github.com/BrokkAi/bifrost-packs/issues/318"
    ],
    "probe": "probe/libxml-remote-url-load",
-   "note": "Flow found with research declarations. simplexml_load_file has no identity under php-builtin."
+   "note": "Flow found with research declarations. simplexml_load_file has no identity under php-builtin.",
+   "recheck_0155": {
+    "evaluation_date": "2026-11-30",
+    "outcome": "blocked_by_pack",
+    "blocking_issues": [
+     "https://github.com/BrokkAi/bifrost-packs/issues/318"
+    ],
+    "note": "Engine unblocked: definite with $_GET (research). Production not_run: simplexml_load_file has no identity (#318)."
+   }
   },
   {
    "issue": 471,
@@ -547,6 +610,308 @@
    "outcome": "premium_not_implemented",
    "blocking_issues": [],
    "note": "Composer package contract; placed in premium and not probed here."
+  }
+ ],
+ "rechecks": [
+  {
+   "evaluation_date": "2026-11-30",
+   "bifrost": {
+    "version": "0.15.5",
+    "build_identity": "5fddba999212cb83f5e44a7df5675bb13de4e83b",
+    "archive": "bifrost-v0.15.5-universal-apple-darwin.tar.gz",
+    "archive_sha256": "686b1183f9e3a79ea7a94c9298f8bdbb70cb721f7efd4120a804a42fb2302600",
+    "binary_sha256": "a313a589abe5094f5692c23003e25b1e76803d81b6d91c4ca46ffadb82c2254a"
+   },
+   "packs_bundle": {
+    "release": "packs/v0.19.0",
+    "archive": "bifrost.public.packs-0.19.0-native.tar.gz",
+    "archive_sha256": "91d63f42af5cef991e065860dd047577a42eac957da8b6749a68aa1508e3b703",
+    "php_builtin": {
+     "pack_version": "2026.9.4",
+     "shard_sha256": "53e16fd4176bef2efff24a8f5496aac558619742feedf91299ceb9fea9ffcb23"
+    },
+    "php_result_use_obligations": {
+     "pack_version": "1.0.0",
+     "shard_sha256": "ce97507207b8352befa82aa883de6b58f019a68749eaa4733a0a16294aec11e2"
+    }
+   },
+   "variants": {
+    "research": "open packs disabled, research declarations (recorded)",
+    "production": "bundle, .php-version 8.3.0, research declaration shard dropped (recorded --production), every case",
+    "research-superglobal / production-superglobal": "request_param('x') replaced by $_GET['x'] and the source by (identifier :name \"_GET\") bind matched-value",
+    "all": "BIFROST_WORKSPACE_SEMANTIC_MODELS=on, BIFROST_SEMANTIC_PACK_DOWNLOAD=off, fresh HOME and BIFROST_CACHE_ROOT per case"
+   },
+   "runner": {
+    "path": "tools/recheck_0155.py",
+    "sha256": "c9f78d62c325e3630e37ac5101e94eb58606424e180b4a18a9d7a435ced52929"
+   },
+   "new_inputs": {
+    "probe/engine-call-comparison/.bifrost/policies/call-comparison.rqlp": "7f878bfce818096a5cd863a7e612908a0f890c9d00d519a8b2f6a06af5074f5d",
+    "probe/engine-call-comparison/call-in-if/a.php": "9c544860cd6995ae4e08bd57a7736f6537dfc8a1437f6a08c4caf2dbaeede5cb",
+    "probe/engine-call-comparison/cmp-false-call/a.php": "cc3a795138cbab112d270709336bb050e6455a798ddc57d0305a20853314425d",
+    "probe/engine-call-comparison/cmp-false-var/a.php": "fb5270972548e05d6fc7dcc1cbfa5c1f6b724aebcc64903409b575e55aca3eb1",
+    "probe/engine-call-comparison/cmp-int-call/a.php": "09d8beb8a1b15761665bdedfb90b90fabea1ad27db11a95a29ec289607ad49b7",
+    "probe/engine-call-comparison/control/a.php": "6204763264adfc6dcf612ebad14838ad86f9f30b69657a9a315c5d84e775de29",
+    "probe/engine-call-comparison/get-cmp-false-call/a.php": "cfb49a9c2e6e0f175aaeeb68304b0194bd504977c704a7b351cd345bd6499e75",
+    "probe/engine-call-comparison/get-control/a.php": "a7aa30cd91e4aec9091572304eb928ad87b608042b6077713956bf1a8f431ca3",
+    "probe/engine-call-comparison/not-call/a.php": "6047b2019e7b6a808f7d7da06c022d22367665d94009442183d5ebaedf9a0e7a"
+   },
+   "filed": [
+    "https://github.com/BrokkAi/bifrost-dev/issues/17164"
+   ],
+   "blockers": {
+    "https://github.com/BrokkAi/bifrost-dev/issues/9337": "fixed: php-builtin from packs/v0.19.0 binds file_get_contents, proc_open, stream_context_create, fsockopen; production cases run instead of not_run",
+    "https://github.com/BrokkAi/bifrost-dev/issues/9330": "fixed for these shapes: $_GET sources give the same result as request_param() everywhere",
+    "https://github.com/BrokkAi/bifrost-dev/issues/9331": "fixed for these shapes",
+    "https://github.com/BrokkAi/bifrost-dev/issues/9992": "fixed: list, keyed, nested and list-then-read literals complete with 1 finding; append-then-pass inconclusive (index_memory); proc-open positive-array and http-context-header positive find their flow",
+    "https://github.com/BrokkAi/bifrost-dev/issues/9993": "open: http-proxy-fulluri near-miss-no-proxy gives the same finding as the positive",
+    "https://github.com/BrokkAi/bifrost-dev/issues/12564": "open: string-literal comparison guard ($host !== '...') and ?: leave the procedure unknown",
+    "https://github.com/BrokkAi/bifrost-dev/issues/17164": "new: a strict comparison whose operand is a call result (filter_var(...) === false) leaves the procedure unknown; probe/engine-call-comparison",
+    "https://github.com/BrokkAi/bifrost-packs/issues/318": "open: simplexml_load_string, simplexml_load_file and openssl_private_decrypt have no identity under php-builtin (qualified-call-locator-zero)"
+   },
+   "result_use_false_clean": "bifrost.php.result-use-obligations 1.0.0 declares trim, ltrim, rtrim, str_replace, strtolower, strtoupper and substr complete with no transfers. Production unknown-unmodeled-trim and unknown-unmodeled-strtolower are proven_by_summary with 0 findings (research: inconclusive). The shipped bifrost.security.php.request-input-to-proc-open-command reports 0 findings, proven_by_summary, for proc_open(trim($_GET['cmd'])) and proc_open(strtolower($_GET['cmd'])) with packs/v0.19.0 (1 finding without the wrapper). Not fixed here.",
+   "cases": {
+    "engine-array-literal/append-then-pass": {
+     "research": "inconclusive (index_memory), 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-array-literal/control": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-array-literal/keyed-literal": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-array-literal/list-literal": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-array-literal/list-then-read": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-array-literal/near-miss-constant": {
+     "research": "complete, 0",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-array-literal/nested-literal": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-call-comparison/call-in-if": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-call-comparison/cmp-false-call": {
+     "research": "inconclusive (procedure unknown), 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-call-comparison/cmp-false-var": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-call-comparison/cmp-int-call": {
+     "research": "inconclusive (procedure unknown), 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-call-comparison/control": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-call-comparison/get-cmp-false-call": {
+     "research": "inconclusive (procedure unknown), 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-call-comparison/get-control": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "engine-call-comparison/not-call": {
+     "research": "complete, 1",
+     "research-superglobal": "not run",
+     "production": "not run",
+     "production-superglobal": "not run"
+    },
+    "filter-var-url-fetch/near-miss-constant": {
+     "research": "proven_by_summary, 0",
+     "research-superglobal": "proven_by_summary, 0",
+     "production": "proven_by_summary, 0",
+     "production-superglobal": "proven_by_summary, 0"
+    },
+    "filter-var-url-fetch/positive": {
+     "research": "inconclusive (procedure unknown), 1",
+     "research-superglobal": "inconclusive (procedure unknown), 1",
+     "production": "inconclusive (procedure unknown), 1",
+     "production-superglobal": "inconclusive (procedure unknown), 1"
+    },
+    "filter-var-url-fetch/positive-filtered-value": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "proven_by_summary, 1",
+     "production-superglobal": "proven_by_summary, 1"
+    },
+    "filter-var-url-fetch/unknown-unmodeled-trim": {
+     "research": "inconclusive (unmodeled call), 0",
+     "research-superglobal": "inconclusive (unmodeled call), 0",
+     "production": "proven_by_summary, 0",
+     "production-superglobal": "proven_by_summary, 0"
+    },
+    "fsockopen-host-after-check/near-miss-constant": {
+     "research": "proven_by_summary, 0",
+     "research-superglobal": "proven_by_summary, 0",
+     "production": "proven_by_summary, 0",
+     "production-superglobal": "proven_by_summary, 0"
+    },
+    "fsockopen-host-after-check/positive": {
+     "research": "inconclusive (procedure unknown), 1",
+     "research-superglobal": "inconclusive (procedure unknown), 1",
+     "production": "inconclusive (procedure unknown), 1",
+     "production-superglobal": "inconclusive (procedure unknown), 1"
+    },
+    "fsockopen-host-after-check/unknown-unmodeled-strtolower": {
+     "research": "inconclusive (unmodeled call), 0",
+     "research-superglobal": "inconclusive (unmodeled call), 0",
+     "production": "proven_by_summary, 0",
+     "production-superglobal": "proven_by_summary, 0"
+    },
+    "http-context-header/near-miss-constant-header": {
+     "research": "proven_by_summary, 0",
+     "research-superglobal": "proven_by_summary, 0",
+     "production": "proven_by_summary, 0",
+     "production-superglobal": "proven_by_summary, 0"
+    },
+    "http-context-header/near-miss-method-only": {
+     "research": "inconclusive (procedure unknown), 0",
+     "research-superglobal": "inconclusive (procedure unknown), 0",
+     "production": "inconclusive (procedure unknown), 0",
+     "production-superglobal": "inconclusive (procedure unknown), 0"
+    },
+    "http-context-header/positive": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "proven_by_summary, 1",
+     "production-superglobal": "proven_by_summary, 1"
+    },
+    "http-proxy-fulluri/near-miss-no-proxy": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "proven_by_summary, 1",
+     "production-superglobal": "proven_by_summary, 1"
+    },
+    "http-proxy-fulluri/positive": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "proven_by_summary, 1",
+     "production-superglobal": "proven_by_summary, 1"
+    },
+    "libxml-noent-untrusted-xml/near-miss-default-options": {
+     "research": "complete, no sink, 0",
+     "research-superglobal": "complete, no sink, 0",
+     "production": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_string`",
+     "production-superglobal": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_string`"
+    },
+    "libxml-noent-untrusted-xml/near-miss-nonet": {
+     "research": "complete, no sink, 0",
+     "research-superglobal": "complete, no sink, 0",
+     "production": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_string`",
+     "production-superglobal": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_string`"
+    },
+    "libxml-noent-untrusted-xml/positive": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_string`",
+     "production-superglobal": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_string`"
+    },
+    "libxml-noent-untrusted-xml/unknown-flag-union": {
+     "research": "complete, no sink, 0",
+     "research-superglobal": "complete, no sink, 0",
+     "production": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_string`",
+     "production-superglobal": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_string`"
+    },
+    "libxml-remote-url-load/near-miss-constant": {
+     "research": "proven_by_summary, 0",
+     "research-superglobal": "proven_by_summary, 0",
+     "production": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_file`",
+     "production-superglobal": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_file`"
+    },
+    "libxml-remote-url-load/positive": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_file`",
+     "production-superglobal": "not_run: qualified-call-locator-zero `_php_global_.simplexml_load_file`"
+    },
+    "openssl-pkcs1-network-ciphertext/near-miss-oaep": {
+     "research": "complete, no sink, 0",
+     "research-superglobal": "complete, no sink, 0",
+     "production": "not_run: qualified-call-locator-zero `_php_global_.openssl_private_decrypt`",
+     "production-superglobal": "n/a: no request source"
+    },
+    "openssl-pkcs1-network-ciphertext/positive-default-padding": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "not_run: qualified-call-locator-zero `_php_global_.openssl_private_decrypt`",
+     "production-superglobal": "n/a: no request source"
+    },
+    "openssl-pkcs1-network-ciphertext/positive-explicit-pkcs1": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "not_run: qualified-call-locator-zero `_php_global_.openssl_private_decrypt`",
+     "production-superglobal": "n/a: no request source"
+    },
+    "proc-open-array-command/near-miss-constant": {
+     "research": "proven_by_summary, 0",
+     "research-superglobal": "proven_by_summary, 0",
+     "production": "proven_by_summary, 0",
+     "production-superglobal": "proven_by_summary, 0"
+    },
+    "proc-open-array-command/positive-array": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "proven_by_summary, 1",
+     "production-superglobal": "proven_by_summary, 1"
+    },
+    "proc-open-array-command/positive-string": {
+     "research": "proven_by_summary, 1",
+     "research-superglobal": "proven_by_summary, 1",
+     "production": "proven_by_summary, 1",
+     "production-superglobal": "proven_by_summary, 1"
+    },
+    "proc-open-array-command/unknown-unmodeled-escape": {
+     "research": "inconclusive (unmodeled call), 0",
+     "research-superglobal": "inconclusive (unmodeled call), 0",
+     "production": "inconclusive (unmodeled call), 0",
+     "production-superglobal": "inconclusive (unmodeled call), 0"
+    }
+   }
   }
  ]
 }

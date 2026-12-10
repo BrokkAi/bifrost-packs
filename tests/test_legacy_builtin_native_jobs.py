@@ -15,7 +15,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_COMMIT = "ad82cdd4e2a21d463d0122ebaf006e5c2ccf87d7"
-GO_TOOLCHAIN_SOURCE_COMMIT = "a8f1458142c44fb9a94dcf0cd63771e965238fad"
+GO_TOOLCHAIN_SOURCE_COMMIT = "241a7b537cb219fcb239cf7d01cae05d6cbd5c44"
 # The Go declaration models moved here when they gained callable_family_complete (#213).
 GO_DECLARATIONS_COMMIT = "f9c42f6854fff105e78bb961e7a56c56c63744e3"
 # The rule-only and runtime-value-only models were migrated in a later commit.
@@ -44,6 +44,16 @@ AUTHORED_AFTER_LEGACY = {
     "python-werkzeug-request-summaries",
     "python-django-request-declarations",
     "python-django-request-summaries",
+    "python-httpx-declarations",
+    "python-aiohttp-declarations",
+    "python-urllib3-declarations",
+    "python-untrusted-parsing-declarations",
+    "python-untrusted-parsing-summaries",
+    "node-zlib-javascript-declarations",
+    "node-zlib-javascript-summaries",
+    "web-network-javascript",
+    "rust-core-logging",
+    "rust-std-io-write",
 }
 
 # Embedded pack IDs delivered by these jobs; Go os and the JDK and Python str
@@ -124,9 +134,7 @@ class LegacyBuiltinNativeJobTests(unittest.TestCase):
                 self.assertGreaterEqual(model["schema_version"], 8)
                 self.assertNotIn("bifrost", model["compatibility"])
                 self.assertEqual(spec["artifact"]["sha256"], hashlib.sha256(model_bytes).hexdigest())
-                if job["name"] == "go-stdlib-net-http-declarations":
-                    commit = GO_NET_HTTP_FORM_VALUE_COMMIT
-                elif job["name"].startswith("go-stdlib-"):
+                if job["name"].startswith("go-stdlib-"):
                     commit = GO_TOOLCHAIN_SOURCE_COMMIT
                 elif model["pack_id"] in RULE_ONLY:
                     commit = RULE_ONLY_SOURCE_COMMIT

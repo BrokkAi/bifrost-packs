@@ -380,7 +380,13 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9336"
       ],
       "note": "File.open is unproven. Typestate not probed.",
-      "language": "ruby"
+      "language": "ruby",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "blocked_by_pack",
+        "blocking_issues": [],
+        "note": "No engine blocker: File.open binds its declared target (exact mapping, 1 target) in a clean root. No reviewed Ruby File/IO declaration model exists in semantic-packs, so IO#close has nothing to bind. Typestate not probed."
+      }
     },
     {
       "lead": "BrokkAi/bifrost-packs#22 lit-php-08",
@@ -390,7 +396,13 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9330"
       ],
       "note": "Probed: php-unserialize cases. The network slice works with research declarations.",
-      "language": "php"
+      "language": "php",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "viable",
+        "blocking_issues": [],
+        "note": "Network slice: with php-builtin from packs/v0.19.0 and only the research stream summaries, network bytes reaching unserialize give a definite, proven finding (proven_by_summary); near misses complete. Needs a reviewed source and summary pack for stream_socket_client, fread and base64_decode before a rule. Precondition: bifrost.php.result-use-obligations declares trim, strtolower and similar as complete with no transfers, which drops taint in production (see research/osv-dataflow-2026-11/php recheck)."
+      }
     },
     {
       "lead": "BrokkAi/bifrost-packs#22 lit-php-01..07",
@@ -400,7 +412,13 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9337"
       ],
       "note": "Not probed: each needs request input from superglobals. lit-php-01 (PDO) also needs PHP class-member binding (bifrost-dev#9329).",
-      "language": "php"
+      "language": "php",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "needs_qualification",
+        "blocking_issues": [],
+        "note": "Not probed. Listed blockers bifrost-dev#9329, #9330, #9337 are closed. Guard-style request input still meets open bifrost-dev#12563, #12564 and #17164."
+      }
     },
     {
       "lead": "candidates.md#php-runtime-deserialization",
@@ -410,7 +428,13 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9330"
       ],
       "note": "Same as lit-php-08.",
-      "language": "php"
+      "language": "php",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "viable",
+        "blocking_issues": [],
+        "note": "Same as lit-php-08."
+      }
     },
     {
       "lead": "candidates.md#php-proc-open-paired-ownership",
@@ -420,7 +444,13 @@
         "https://github.com/BrokkAi/bifrost-dev/issues/9330"
       ],
       "note": "proc_open has the same partial family. Not probed: the by-reference $pipes out-parameter, its element reads, or blocking order.",
-      "language": "php"
+      "language": "php",
+      "recheck_0155": {
+        "evaluation_date": "2026-11-30",
+        "outcome": "needs_qualification",
+        "blocking_issues": [],
+        "note": "proc_open binds complete with php-builtin from packs/v0.19.0 (research/osv-dataflow-2026-11/php recheck). The by-reference $pipes, its element reads and blocking order are not probed."
+      }
     },
     {
       "lead": "candidates.md#ruby-marshal-untrusted-load",
@@ -491,6 +521,66 @@
       ],
       "note": "Not probed: Tempfile.create. tempfile 0.3.1 scoping needs runtime evidence.",
       "language": "ruby"
+    }
+  ],
+  "rechecks": [
+    {
+      "evaluation_date": "2026-11-30",
+      "bifrost": {
+        "version": "0.15.5",
+        "build_identity": "5fddba999212cb83f5e44a7df5675bb13de4e83b",
+        "archive": "bifrost-v0.15.5-universal-apple-darwin.tar.gz",
+        "archive_sha256": "686b1183f9e3a79ea7a94c9298f8bdbb70cb721f7efd4120a804a42fb2302600",
+        "binary_sha256": "a313a589abe5094f5692c23003e25b1e76803d81b6d91c4ca46ffadb82c2254a"
+      },
+      "packs_bundle": {
+        "release": "packs/v0.19.0",
+        "archive": "bifrost.public.packs-0.19.0-native.tar.gz",
+        "archive_sha256": "91d63f42af5cef991e065860dd047577a42eac957da8b6749a68aa1508e3b703",
+        "php_builtin": {
+          "pack_version": "2026.9.4",
+          "shard_sha256": "53e16fd4176bef2efff24a8f5496aac558619742feedf91299ceb9fea9ffcb23"
+        }
+      },
+      "environment": {
+        "BIFROST_WORKSPACE_SEMANTIC_MODELS": "on",
+        "BIFROST_SEMANTIC_PACK_DOWNLOAD": "off",
+        "BIFROST_OPEN_PACKS_DISABLE": "1 (research variant only)",
+        "BIFROST_OPEN_SEMANTIC_PACK_BUNDLE": "packs/v0.19.0 bifrost-semantic-packs (bundle variants)",
+        "HOME and BIFROST_CACHE_ROOT": "fresh per run"
+      },
+      "runner": {
+        "path": "recheck_0155.py",
+        "sha256": "9ac28295c46edb886f2ef1c8ce798ef4400dd53d141a1a974778aab965d7e68b"
+      },
+      "new_inputs": {
+        "probe/ruby-file-open/app.rb": "b949c75edd15d10201f7f53ae000b44a256e1e85f45565edaaa06788740c2377",
+        "probe/ruby-file-open/calls.rql": "4c66c1faad085c24628ac381f791644cdca66341330f8616626fd7d458f104fb",
+        "probe/ruby-file-open/file-open.rql": "a019c538764e3d5c97d0b30f20c58979cee8f50f46df069420f0d38c6f825d38"
+      },
+      "scope": "Leads whose listed blockers all closed: the PHP rows (bifrost-dev#9329, #9330, #9337) and lit-ruby-09 (bifrost-dev#9336). Ruby leads that list bifrost-dev#9318 or #9335 (open) were not rerun.",
+      "php_unserialize_probe": {
+        "research (open packs disabled)": {
+          "positive": "proven_by_summary; app.php:7 definite proven complete; exit 1",
+          "allowed-classes-false": "proven_by_summary; app.php:7 definite proven complete; exit 1",
+          "near-miss-json": "complete, vacuous: no sink endpoint; exit 0",
+          "namespaced-lookalike": "complete, vacuous: no sink endpoint; exit 0"
+        },
+        "bundle with research declarations": {
+          "all four cases": "not_run, exit 2: qualified-call-locator-ambiguous: _php_global_.unserialize resolves to member.255b7acd9ce5a0e1ab73b58a92b41964137e7ce4faa9e96fadd62a7bbb37d2b5 (php-builtin) and member.php-stdlib-research.unserialize"
+        },
+        "bundle, research declaration shard dropped": {
+          "positive": "proven_by_summary; app.php:7 definite proven complete; exit 1",
+          "allowed-classes-false": "proven_by_summary; app.php:7 definite proven complete; exit 1",
+          "near-miss-json": "complete, vacuous: no sink endpoint; exit 0",
+          "namespaced-lookalike": "complete, vacuous: no sink endpoint; exit 0"
+        }
+      },
+      "ruby_bindings": {
+        "recorded ruby-bindings/app.rb": "every model-declared singleton call (Net::HTTP.get, Marshal.load/restore, Psych.unsafe_load, Kernel.open, Kernel.eval, File.open) is unknown/open/0 targets, callee_unresolved; app.rb also calls eval, which opens dispatch for the file by design, so the rows cannot isolate a call",
+        "ruby-file-open/ (new root, research models copied)": "File.open(path) and Net::HTTP.get(uri): unproven/open, 1 target, mapping exact, coverage exhaustive; (resolved-call :resolves-to member.ruby-stdlib-research.file.open :proof declared) selects File.open; f.read is unknown/open/0 (no IO declaration)",
+        "summary keys": "bifrost-dev#9336 (PR 9425) binds Ruby singleton calls with a receiver; summaries should be keyed has_receiver true and covers_overrides true. The research model keys them receiverless. With those keys changed, the call_binding_dispatch_partial diagnostic goes away; the binding is the same."
+      }
     }
   ]
 }

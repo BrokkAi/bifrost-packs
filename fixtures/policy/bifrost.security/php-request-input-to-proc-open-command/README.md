@@ -31,6 +31,8 @@ built with it carries the certified shard.
 | `positive-array-batch` | `proc_open(['convert.bat', $name, 'out.png'], …)` | 1 definite (line 8), `proven_by_summary` |
 | `positive-string-concat` | `proc_open('convert ' . $name . ' out.png', …)` | 1 definite (line 7), `proven_by_summary` |
 | `positive-string-whole` | `proc_open($command, [], $pipes, '/srv/tools')` | 1 definite (line 7), `proven_by_summary` |
+| `positive-string-trim` | `$command = trim($_GET['cmd'])`, then `proc_open($command, …)` | 1 definite (line 8), `proven_by_summary` |
+| `positive-str-replace-template` | `str_replace('{file}', $_GET['file'], 'convert {file} out.png')` as the command | 1 definite (line 8), `proven_by_summary` |
 | `positive-import-alias` | `use function proc_open as start_process;` then `start_process($command, …)` | 1 definite (line 9), `proven_by_summary` |
 | `near-miss-constant-array` | the request value is read, the command array is constant | 0, `proven_by_summary` |
 | `unknown-escapeshellarg` | `escapeshellarg($_GET['name'])` concatenated | 0, `inconclusive`: `escapeshellarg` has no reviewed summary |
@@ -39,7 +41,44 @@ built with it carries the certified shard.
 The fixtures avoid `$_GET['x'] ?? ''` followed by `.`, which is inconclusive on
 Bifrost 0.15.3 (bifrost-dev#12563).
 
+## Transformations on the path
+
+`positive-string-trim` and `positive-str-replace-template` put a reviewed pure
+string transformation between the request value and the command. Their
+summaries come from `bifrost.php.result-use-obligations`, which the native
+bundle supplies. Up to 1.0.0 (`packs/v0.19.0` and earlier) those summaries were
+complete with no transfers, so the run was `proven_by_summary` with no finding.
+That is a false clean. 1.0.1 carries the string argument to the result: the
+subject and the replacement for `str_replace`. Until a packs release ships
+1.0.1, these two cases carry a copy of it in `.bifrost/semantic-models`
+(`bifrost.php.result-use-obligations.json`). Remove the copies once the bundle
+the fixtures run with includes 1.0.1.
+
 ## Validation
+
+Bifrost `v0.15.5` (`bifrost-v0.15.5-aarch64-apple-darwin.tar.gz`, archive
+SHA-256 `c039eb473b0df1639def0f951533db9091ad03adcbe93c995aa17072473d7aee`,
+binary SHA-256
+`b6638120da857079eed5f350af4fc803f5ae07382e4e34a8a0d21382f94e384b`, build
+identity `5fddba999212cb83f5e44a7df5675bb13de4e83b`), evaluation date
+`2026-11-30`, with the `packs/v0.19.0` native bundle
+(`bifrost.public.packs-0.19.0-native.tar.gz`, SHA-256
+`91d63f42af5cef991e065860dd047577a42eac957da8b6749a68aa1508e3b703`) as
+`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE`, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
+`BIFROST_SEMANTIC_PACK_DOWNLOAD=off` and a fresh `BIFROST_CACHE_DIR` per run:
+
+| Case | With the 1.0.1 copy | Bundle only (1.0.0) |
+| --- | --- | --- |
+| `positive-string-trim` | 1 definite (line 8), `proven_by_summary` | 0, `proven_by_summary` (false clean) |
+| `positive-str-replace-template` | 1 definite (line 8), `proven_by_summary` | 0, `proven_by_summary` (false clean) |
+
+With 1.0.1, `trim` (one and two arguments), `rtrim`, `strtolower`,
+`strtoupper`, `substr` and `str_replace` with the request value as the subject
+or the replacement each keep the finding. A request value used only as the
+`str_replace` search string is not reported.
+
+The earlier cases were qualified as follows.
+
 
 Bifrost `v0.15.3` (`bifrost-v0.15.3-aarch64-apple-darwin`, binary SHA-256
 `1e8d45ae76f1b2920aa7a113e8e80083346f6acbed839c3e113058ae36c8acbc`, build

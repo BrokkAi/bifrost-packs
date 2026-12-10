@@ -17,35 +17,205 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-11-23, the latest published streams are `packs/v0.15.0` and
-`rules/v0.16.0`. `packs/v0.16.0` and `rules/v0.17.0` are prepared next; tag
-`packs/v0.16.0` first, because `rules/v0.17.0` depends on it exactly. Both load
-on Bifrost **0.15.3** or later and are qualified on 0.15.4.
+As of 2026-12-07, the latest published streams are `packs/v0.19.0` and
+`rules/v0.19.1`. Both require Bifrost **0.15.5** and are qualified on it.
+Consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+`rules/v0.19.2` is prepared next. It depends exactly on the published
+`packs/v0.19.0`, so it needs no packs release first.
 
-`packs/v0.16.0` is a minor release that adds the reviewed, authored
-`bifrost.jdk-object-input-stream-summaries` 0.1.0 (#408). The other 71 packs
-keep their IDs, versions and manifests, and the index stays schema 4. It stays
-on the 0.15.3 producer because a 0.15.4-produced bundle panics Java analysis on
-released 0.15.4 when loaded through `BIFROST_OPEN_SEMANTIC_PACK_BUNDLE` with a
-detected JDK 21.0.8. All 282 open policy fixtures were compared on 0.15.4
-against `packs/v0.15.0`, and 281 are identical. In the other,
-`java-objectinputstream-read-without-filter`, 7 findings become 0, still
-inconclusive, when a workspace also carries its own copy of the new pack;
-removing the copy restores all 7.
+`rules/v0.19.2` is a patch release on the same packs and engine. All other
+policies, IDs and required capabilities are unchanged from `rules/v0.19.1`.
 
-`rules/v0.17.0` is a minor release that depends exactly on `packs/v0.16.0`:
+- `bifrost.security.rust.non-https-url` (`bifrost.security` 3.5.1) reads the
+  host after any userinfo, as a URL parser does. A URL such as
+  `http://user@evil.example@localhost` is judged by its real host, and external
+  hosts that only resembled allow-listed ones are now reported
+  (bifrost-dev#17676 parts 1-2). A bare `"http://"` prefix literal is no longer
+  reported, as with other placeholders.
+- `bifrost.correctness.go-nil-dereference` (`bifrost.code-smells` 4.1.2) is the
+  Go nilness certainty change described below. On released 0.15.5 its findings
+  are unchanged; it takes effect with an engine containing bifrost-dev#17835.
 
-- New opt-in `python.flask-request-to-urlopen` and
-  `python.django-request-to-urlopen` (#409, CWE-918). Their Flask, Werkzeug and
-  Django request packs are source-only and not in `packs/v0.16.0`, so with the
-  released packs alone these flows are not reported and the run is not clean.
-- `java.objectinputstream-read-without-filter` uses the new summary. On Bifrost
-  0.15.4 its fixture reports 7 findings instead of 3, and every run stays
-  inconclusive (#408).
-- The Python SSL rules are narrowed to calls named `wrap_socket` or
-  `SSLContext` (#411).
+`rules/v0.19.1` is a patch release. It also requires Bifrost 0.15.5, and
+released 0.15.5 reproduces all 314 locked policy identities.
+
+- `bifrost.javascript-codeql-quality.file-system-race`
+  (`bifrost.javascript-codeql-quality` 0.2.1) no longer joins every check with
+  every use that shares a path string across files. On large JavaScript
+  workspaces that join could reach the pipeline row cap and the rule deadline
+  (bifrost-dev#15244, #15246). The rule now joins checks to uses through
+  intra-procedural reachability and compares paths in the group filter. This
+  relies on bifrost-dev#15250 and #15414, both in 0.15.5, so the release cannot
+  move to an older engine.
+- On released 0.15.5, its fixture gives byte-identical findings to the old
+  form. On the bifrost-dev JavaScript corpus the findings are also identical,
+  with pipeline rows reduced from 47,224 to 1,975.
+- All other policies, IDs and required capabilities are unchanged from
+  `rules/v0.19.0`.
+
+The `packs/v0.19.0` and `rules/v0.19.0` notes follow.
+
+`packs/v0.19.0` is a minor release, because it raises the consumer requirement
+to Bifrost 0.15.5. It is built by the released, checksum-pinned
+`bifrost-semantic-pack` 0.15.5, which fixes the Java panic that held the
+producer at 0.15.3 (bifrost-dev#15349). The index moves to schema 5, and
+`bifrost.rust-stdlib` moves to model schema 45 with `inherent_impl_bounds`;
+Bifrost 0.15.4 refuses the whole bundle.
+
+- Added: `bifrost.rust-core-logging` 0.2.0 and `bifrost.rust-std-io-write`
+  0.6.0, the models `rust.cleartext-logging` needs.
+- Regenerated with new manifests: `bifrost.jdk`, `bifrost.rust-stdlib`,
+  `bifrost.php-builtin`, `bifrost.python-stdlib`, `bifrost.kotlin-stdlib`,
+  `bifrost.scala-library`, `bifrost.typescript-stdlib` and the generated
+  `bifrost.external.java`.
+- The other 77 packs keep their IDs, versions and manifests. The bundle lists
+  87 packs. See [generation](generation.md).
+
+All 320 open policy fixtures were run on released 0.15.5 with `packs/v0.18.0`
+and with this bundle. 319 give the same completion, reasons and findings.
+`ctor-initialization/app` is inconclusive and loses its finding with
+`packs/v0.18.0` on 0.15.5, and is complete with its finding with this bundle, as
+on 0.15.4. No Java fixture panics.
+
+`rules/v0.19.0` is a minor release that depends exactly on `packs/v0.19.0` and
+requires Bifrost 0.15.5. The rules catalog has no engine-version field, so
+this requirement is stated here and in the release notes. Released 0.15.5
+reproduces all 314 locked policy identities.
+
+- `python.flask-request-to-urlopen` and `python.django-request-to-urlopen`
+  (`bifrost.security` 3.5.0) run by default. With bifrost-dev#15505 in 0.15.5,
+  a repository without the framework reports them as not run; on 0.15.4 it
+  would report them as failed.
+- The default Python rules `insecure-temporary-file`, `overly-permissive-file`
+  and `xml-bomb` complete with their expected findings on 0.15.5, and
+  `polynomial-redos` reports 3 of 4 (inconclusive). On 0.15.4 they did not run
+  (bifrost-dev#14548). The rules themselves are unchanged.
+- `rust.cleartext-logging` can run from the released packs alone. It stays
+  opt-in until bifrost-dev#12054 and #12055 are fixed.
+- `identical-conditional-branches` is unchanged: its engine fix
+  (bifrost-dev#16227) is not in 0.15.5.
+
+### Not yet released: Go stdlib applicability
+
+The next packs stream is 0.20.0: a minor release because it broadens the
+Go standard-library packs to older toolchains. See the [applicability audit](../semantic-packs/go/go-stdlib-floor-applicability.md)
+for floors, historical sources and the existing HTTP registration approximation.
+Provenance and modeled facts remain unchanged; behavior qualification is pending.
+
+### Released in rules 0.19.2: Go nilness certainty
+
+`bifrost.correctness.go-nil-dereference` publishes explicit possible nilness
+rows as possible findings with their reason. Exact Nil and unconditionally
+reached joined nils remain definite; unmet coverage obligations still make the
+run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
+so this change takes effect with an engine containing bifrost-dev#17835, the
+engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
+
+### Not yet released: result-use taint transfers
+
+The next packs release carries a patch for a false clean in three reviewed
+result-use packs: `bifrost.php.result-use-obligations`,
+`bifrost.csharp.bcl-result-use-obligations` and
+`bifrost.ruby.core-result-use-obligations` move from 1.0.0 to 1.0.1. Their
+pure string transformations (PHP `trim`, `ltrim`, `rtrim`, `strtolower`,
+`strtoupper`, `str_replace`, `substr`; C# `String.Trim`, `TrimStart`,
+`TrimEnd`, `ToLower`, `ToUpper`, `ToLowerInvariant`, `ToUpperInvariant`,
+`Replace`, `Substring`; Ruby `String#strip`, `lstrip`, `rstrip`, `downcase`,
+`upcase`, `sub`, `gsub`) were complete summaries with no transfers. So taint
+rules took their results as clean: `proc_open(trim($_GET['cmd']), …)` was
+`proven_by_summary` with no finding. 1.0.1 carries the string argument or
+receiver to the result, plus the replacement for `str_replace`, `Replace`,
+`sub` and `gsub`. Result-use obligations and the summaries' IDs, targets and
+activation are unchanged. It is a patch: it restores the declared behavior and
+does not change consumer requirements. Rules that read these packs can report
+findings they missed.
+
+The `packs/v0.18.0` and `rules/v0.18.1` notes follow.
+
+`packs/v0.18.0` is a minor release. It stays on the 0.15.3 producer
+(bifrost-dev#15349), and the index stays schema 4.
+
+- Added: `bifrost.python-httpx-declarations`, `-aiohttp-declarations` and
+  `-urllib3-declarations`, which activate only on pinned PyPI versions;
+  `bifrost.python-untrusted-parsing-declarations` and `-summaries`;
+  `bifrost.node-zlib-javascript-declarations` and `-summaries`; and
+  `bifrost.web-network-javascript` 1.1.0, now schema 8 without an inner Bifrost
+  gate. See [generation](generation.md).
+- Not delivered: `bifrost.python-requests-declarations` (its shards do not
+  repeat the pack activation), `bifrost.rust-core-logging` and
+  `bifrost.rust-std-io-write` (schema 44, which the 0.15.3 producer rejects),
+  and the review-required `bifrost.node-fs-javascript-*` packs.
+- The other 77 packs keep their IDs, versions and manifests.
+
+All 320 open policy fixtures give the same result on released 0.15.4 with
+`packs/v0.17.0` and with this bundle, including each finding's location,
+certainty and severity. No rule gains `qualified-call-locator-ambiguous` from
+the untrusted-parsing declarations.
+
+`rules/v0.18.1` is a patch release that depends exactly on `packs/v0.18.0`.
+`empty-failure-handler` (`bifrost.code-smells` 4.1.1, #494) no longer reports a
+handler that says why it ignores the failure: a comment inside it, a binding
+named `_`, `ignore`, `ignored`, `expected` or `tolerated`, or a Python clause
+naming only `ImportError` or `ModuleNotFoundError`. A `TODO`, `FIXME` or `XXX`
+comment keeps it reported.
+
+With `packs/v0.18.0` alone, with no workspace models, these opt-in rules now
+report on their fixtures: the httpx, aiohttp and urllib3 TLS-verification rules
+(on pinned package versions), Flask request-to-`parse_qs` and
+request-to-decompress, and Node process-input-to-`fetch`-URL. The requests TLS
+rule and `rust.cleartext-logging` still need packs that are not delivered, and
+Node file-content-to-unbounded-decompression needs the review-required Node fs
+packs. All nine stay opt-in.
 
 The earlier release notes follow.
+
+`packs/v0.17.0` is a minor release. It stays on the 0.15.3 producer, because a
+0.15.4-produced bundle panics Java analysis on released 0.15.4
+(bifrost-dev#15349), and the index stays schema 4.
+
+- Added (#418): the reviewed Flask, Werkzeug and Django request packs
+  (`bifrost.python-flask-request-declarations`,
+  `bifrost.python-werkzeug-request-declarations` and `-summaries`,
+  `bifrost.python-django-request-declarations` and `-summaries`, all 0.1.0).
+  They activate only on pinned `pkg:pypi/flask`, `werkzeug` and `django`
+  versions, and only on Bifrost 0.15.4 or later.
+- Changed: `bifrost.python-performance-summaries` 1.2.0 (#168) models
+  `json.loads`, `json.dumps`, `re.compile` and the missing `pickle` arities, and
+  carries input to the return value so taint is not cut through them.
+  `bifrost.python-stdlib-api-declarations` is regenerated from its updated spec.
+- The other 70 packs keep their IDs, versions and manifests.
+
+All 319 open policy fixtures give the same result on released 0.15.4 with
+`packs/v0.16.0` and with this bundle. A parallel first pass under heavy machine
+load varied on the eight Flask and Django request fixtures with both bundles
+(`endpoint_role_unresolved` failures and an engine panic); run one at a time,
+all eight match.
+
+`rules/v0.18.0` is a minor release that depends exactly on `packs/v0.17.0`:
+
+- New default policies: `python.predictable-temporary-path` (#96) and six
+  Python correctness rules in `bifrost.code-smells` 4.1.0 (NumPy global RNG next
+  to a local generator, `or`-default argument mutation, pandas chained and
+  result-used `inplace`, shared class-attribute mutation and `split('.')[1]`
+  file extensions). On 0.15.4 all seven complete on a plain Python project.
+- New opt-in policies: `python-assert-argument-validation`; the requests,
+  httpx, aiohttp and urllib3 TLS-verification rules (#427); Flask
+  request-in-`assert`, request-to-decompress and request-to-`parse_qs`; Node
+  file-content-to-unbounded-decompression and process-input-to-`fetch`-URL;
+  and the candidate `rust.cleartext-logging` (#94). Except for the assert rules,
+  they need source-only packs that are not in `packs/v0.17.0`, so with the
+  released packs alone those runs are not clean.
+- `python.flask-request-to-urlopen` and `python.django-request-to-urlopen` stay
+  opt-in. Their packs now ship, but on 0.15.4 a default run reports them as
+  failed in every repository without the framework (bifrost-dev#15470, fixed by
+  bifrost-dev#15505, not yet in a release).
+- Changed: `python.hardcoded-credentials` no longer has an ambiguous
+  `hmac.new` sink (#417); `python.insecure-temporary-file` drops Python 2
+  `os.tempnam` and `os.tmpnam` (#488); `comparison-using-is-non-portable` drops
+  an unused capability requirement (#487).
+- Known on 0.15.4: `python.insecure-temporary-file`, `overly-permissive-file`,
+  `polynomial-redos` and `xml-bomb` report `not_run` because typeshed and an
+  authored pack both declare the callable (bifrost-dev#14548, fixed after 0.15.4).
 
 `packs/v0.15.0` is a minor release that raises the consumer requirement to
 Bifrost 0.15.3 (#311). It is built by the released, checksum-pinned

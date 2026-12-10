@@ -3,14 +3,14 @@
   "pack_id": "bifrost.public.rules",
   "repository": "https://github.com/BrokkAi/bifrost-packs",
   "visibility": "public",
-  "release_version": "0.17.0",
+  "release_version": "0.19.2",
   "artifact_role": "source",
-  "notes": "This minor release depends exactly on bifrost.public.packs 0.16.0. Its catalog loads on Bifrost 0.15.3 and later, and it was qualified on released Bifrost 0.15.4; the new behavior below needs 0.15.4. New opt-in policies in bifrost.security 3.3.0 (#409): bifrost.security.python.flask-request-to-urlopen and bifrost.security.python.django-request-to-urlopen (CWE-918). Limitation: they need the source-only Flask, Werkzeug and Django request packs, which are not in bifrost.public.packs 0.16.0, so with the released packs alone they do not report these flows and the run is not clean; a project can supply the models under .bifrost/semantic-models. Changed: bifrost.security.java.objectinputstream-read-without-filter uses the new constructor summary, so on Bifrost 0.15.4 with packs 0.16.0 it also reports streams with an unmodeled call or a second stream before the read (7 findings on its fixture instead of 3); every run stays inconclusive and every finding possible (#408). Changed: the Python SSL rules insecure-default-protocol and insecure-protocol are narrowed to calls named wrap_socket or SSLContext (#411). All other policies, IDs and required capabilities are unchanged from rules 0.16.0. This release does not qualify the full policy set or imply complete analysis.",
+  "notes": "This patch release depends exactly on bifrost.public.packs 0.19.0 and requires Bifrost 0.15.5, like rules 0.19.0 and 0.19.1. It was qualified on released Bifrost 0.15.5. Fixed: bifrost.security.rust.non-https-url (bifrost.security 3.5.1) reads the host after any userinfo, so a URL such as http://user@evil.example@localhost is judged by its real host, and external hosts that only looked like allow-listed ones are reported (bifrost-dev#17676 parts 1-2). A bare \"http://\" prefix literal is no longer reported. Changed: bifrost.correctness.go-nil-dereference (bifrost.code-smells 4.1.2) publishes explicit possible nilness rows as possible findings with their reason (bifrost-dev#17678). Released Bifrost 0.15.5 emits no such rows, so on 0.15.5 its findings are unchanged; the change takes effect with an engine containing bifrost-dev#17835. All other policies, IDs and required capabilities are unchanged from rules 0.19.1. This release does not qualify the full policy set or imply complete analysis.",
   "component": "rules",
   "release_dependencies": [
     {
       "pack_id": "bifrost.public.packs",
-      "release_version": "0.16.0",
+      "release_version": "0.19.0",
       "repository": "https://github.com/BrokkAi/bifrost-packs"
     }
   ]
