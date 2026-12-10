@@ -3,14 +3,14 @@
   "pack_id": "bifrost.public.rules",
   "repository": "https://github.com/BrokkAi/bifrost-packs",
   "visibility": "public",
-  "release_version": "0.19.2",
+  "release_version": "0.20.0",
   "artifact_role": "source",
-  "notes": "This patch release depends exactly on bifrost.public.packs 0.19.0 and requires Bifrost 0.15.5, like rules 0.19.0 and 0.19.1. It was qualified on released Bifrost 0.15.5. Fixed: bifrost.security.rust.non-https-url (bifrost.security 3.5.1) reads the host after any userinfo, so a URL such as http://user@evil.example@localhost is judged by its real host, and external hosts that only looked like allow-listed ones are reported (bifrost-dev#17676 parts 1-2). A bare \"http://\" prefix literal is no longer reported. Changed: bifrost.correctness.go-nil-dereference (bifrost.code-smells 4.1.2) publishes explicit possible nilness rows as possible findings with their reason (bifrost-dev#17678). Released Bifrost 0.15.5 emits no such rows, so on 0.15.5 its findings are unchanged; the change takes effect with an engine containing bifrost-dev#17835. All other policies, IDs and required capabilities are unchanged from rules 0.19.1. This release does not qualify the full policy set or imply complete analysis.",
+  "notes": "This minor release requires Bifrost 0.16.0: the identical-conditional-branches change reads branch_relation.run_start_ordinal, which Bifrost 0.15.5 refuses as an unknown row field. No engine capability names that field, so the requirement is stated here. It depends exactly on bifrost.public.packs 0.20.0. It was qualified on released Bifrost 0.16.0, which reproduces all locked policy identities. Changed: bifrost.correctness.identical-conditional-branches (bifrost.code-smells 4.2.0) reports only runs of adjacent arms with proven-equivalent bodies, one finding per run; equal arms separated by a different arm are no longer reported (#496, bifrost-dev#16227). Fixed: bifrost.correctness.empty-failure-handler (bifrost.code-smells 4.1.3) no longer reports a Python except clause that catches a single absent-outcome type such as FileNotFoundError (bifrost-dev#17681). Fixed: bifrost.security.python.incomplete-url-substring-sanitization (bifrost.security 3.6.0) reports only DNS host or IPv4 literals checked against values with URL or host provenance, so file-name suffix checks are no longer reported (bifrost-dev#17682); values with no URL vocabulary, such as aliases and non-literal keys, are missed (#663). Added (opt-in): bifrost.security.rust.command-line-injection (CWE-78/88) and bifrost.security.rust.path-injection (CWE-22), with the std::env and Stdin::read_line sources and the standard-library sinks of CodeQL's process and fs models; released engines leave their guard barriers undecided, so guarded flows stay possible findings (bifrost.security 3.6.0). All other policies, IDs and required capabilities are unchanged from rules 0.19.2. This release does not qualify the full policy set or imply complete analysis.",
   "component": "rules",
   "release_dependencies": [
     {
       "pack_id": "bifrost.public.packs",
-      "release_version": "0.19.0",
+      "release_version": "0.20.0",
       "repository": "https://github.com/BrokkAi/bifrost-packs"
     }
   ]
