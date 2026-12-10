@@ -17,11 +17,29 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-10, the latest published streams are `packs/v0.19.0` and
-`rules/v0.19.2`. Both require Bifrost **0.15.5** and are qualified on it.
-Consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
-`packs/v0.20.0` and then `rules/v0.20.0` are prepared next. Release the packs
-first: the rules depend exactly on them.
+As of 2026-12-10, the latest published streams are `packs/v0.20.0` and
+`rules/v0.20.0`. `packs/v0.20.0` requires Bifrost 0.15.5 or later;
+`rules/v0.20.0` depends exactly on it and requires Bifrost **0.16.0**.
+Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`, and consumers
+on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+
+`packs/v0.21.0` is prepared next. It is a minor release, because it delivers a
+new native pack. It is built by the same checksum-pinned 0.15.5 producer
+(index schema 5) and requires Bifrost 0.15.5 or later; 0.16.0 also loads it.
+
+- Rust std transfer summaries, described below: `bifrost.rust-std-transfers`
+  0.1.0 is delivered natively for the first time. No released rule reads it
+  yet; `rust.uncontrolled-allocation-size` (#421) will.
+- `bifrost.rust-std-sql-taint` 0.2.1 shares its `Result` and `Result::unwrap`
+  records with that pack, described below.
+- The other 89 packs keep their IDs, versions and manifests. The bundle lists
+  91 packs.
+
+`rules/v0.20.0` depends exactly on `packs/v0.20.0`, so a consumer that pins
+both keeps that pair until a rules release depends on `packs/v0.21.0`. No
+policy changes with this packs release.
+
+The `packs/v0.20.0` and `rules/v0.20.0` notes follow.
 
 `packs/v0.20.0` is a minor release. It is built by the same checksum-pinned
 0.15.5 producer as `packs/v0.19.0` (index schema 5) and still requires
@@ -129,7 +147,7 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
-### Prepared for rules and packs 0.20.0: Rust command injection
+### Released in rules and packs 0.20.0: Rust command injection
 
 `bifrost.security` 3.6.0 adds the opt-in
 `bifrost.security.rust.command-line-injection` (CWE-78/88): reviewed
@@ -149,7 +167,7 @@ facts are unchanged) and the `rust-std-process` job delivers the new
 activate without a toolchain condition, like `bifrost.rust-std-io-write`. See
 [generation](generation.md#rust-process-input-and-stdprocess-jobs).
 
-### Prepared for rules and packs 0.20.0: Rust path injection
+### Released in rules and packs 0.20.0: Rust path injection
 
 `bifrost.security` 3.6.0 also adds the opt-in
 `bifrost.security.rust.path-injection` (CWE-22): the reviewed `std::env` and
@@ -161,16 +179,16 @@ delivers `bifrost.rust-std-fs` 0.1.0 natively (`rust-std-fs` job, after the
 with_file_name, to_path_buf}` taint summaries. It activates without a
 toolchain condition and keeps `review_required: false`.
 
-### Prepared for packs 0.20.0: Go stdlib applicability
+### Released in packs 0.20.0: Go stdlib applicability
 
 The next packs stream is 0.20.0: a minor release because it broadens the
 Go standard-library packs to older toolchains. See the [applicability audit](../semantic-packs/go/go-stdlib-floor-applicability.md)
 for floors, historical sources and the existing HTTP registration approximation.
 Provenance and modeled facts remain unchanged; behavior qualification is pending.
 
-### Not yet released: Rust std transfer summaries
+### Prepared for packs 0.21.0: Rust std transfer summaries
 
-The next packs release adds the direct job `rust-std-transfers`, which delivers
+Packs 0.21.0 adds the direct job `rust-std-transfers`, which delivers
 `bifrost.rust-std-transfers` 0.1.0 (MIT, `review_required: false`). It declares
 and summarizes `str::parse` (receiver to `Result::Ok(0)`),
 `Result::{unwrap, unwrap_or, unwrap_or_default}` and `fs::Metadata::is_dir`,
@@ -190,7 +208,7 @@ sees one `unwrap` member. Its `std.fs` module record likewise reuses
 `bifrost.rust-std-fs`'s id. 0.2.1 adds the `Result` type parameters and the
 `unwrap` return type `T`; its sources, sinks and transfers are unchanged.
 
-### Prepared for rules 0.20.0: Python URL substring sanitization precision
+### Released in rules 0.20.0: Python URL substring sanitization precision
 
 `bifrost.security.python.incomplete-url-substring-sanitization`
 (`bifrost.security` 3.6.0) reports only DNS host or IPv4 literals, so file
@@ -213,7 +231,7 @@ run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
 so this change takes effect with an engine containing bifrost-dev#17835, the
 engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
 
-### Prepared for rules 0.20.0: identical-conditional-branches reports adjacent runs only
+### Released in rules 0.20.0: identical-conditional-branches reports adjacent runs only
 
 `bifrost.correctness.identical-conditional-branches` (`bifrost.code-smells`
 4.2.0) reports only runs of adjacent equal arms, one finding per run
@@ -226,7 +244,7 @@ here: Bifrost 0.15.5 refuses the policy as invalid, and the invocation that
 loads it fails. A rules release carrying this change requires Bifrost 0.16.0,
 so it is a minor release.
 
-### Prepared for rules 0.20.0: empty-failure-handler absent-outcome handlers
+### Released in rules 0.20.0: empty-failure-handler absent-outcome handlers
 
 `bifrost.correctness.empty-failure-handler` (`bifrost.code-smells` 4.1.3) no
 longer reports a Python `except` clause that catches a single absent-outcome
@@ -238,7 +256,7 @@ tuples, unparenthesized PEP 758 lists, and clauses with a `TODO`, `FIXME` or
 `XXX` comment stay reported. It is a patch: it narrows false positives within
 the declared behavior, and consumer requirements are unchanged.
 
-### Prepared for packs 0.20.0: result-use taint transfers
+### Released in packs 0.20.0: result-use taint transfers
 
 The next packs release carries a patch for a false clean in three reviewed
 result-use packs: `bifrost.php.result-use-obligations`,
