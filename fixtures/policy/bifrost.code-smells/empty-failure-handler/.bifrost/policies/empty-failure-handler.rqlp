@@ -12,7 +12,19 @@
 ;   or `tolerated`;
 ; - a Python clause that names ImportError or ModuleNotFoundError, the
 ;   optional-dependency fallback idiom, unless it also names Exception or
-;   BaseException.
+;   BaseException;
+; - a Python clause that catches a single type, FileNotFoundError,
+;   FileExistsError, ProcessLookupError or a capitalized class name
+;   containing NotFound, and does not name Exception, BaseException,
+;   OSError, IOError or EnvironmentError. The except header must be a
+;   single, optionally dotted, type name with an optional `as` binding, so a
+;   tuple, a bare Python 3.14 list (`except A, B:`, PEP 758) or any other
+;   expression stays reported: the clause has no caught-type role to check
+;   every member. The
+;   capital keeps a camelCase binding such as lastNotFoundError from
+;   matching. Removing what is already gone,
+;   creating what already exists and killing a process that has exited
+;   reach the state the caller asked for.
 ; A TODO, FIXME or XXX comment in the clause marks the handling as unfinished
 ; and keeps it reported whatever else the clause says.
 ; Rust and Go handlers are seeded from callables, so these exclusions do not
@@ -26,7 +38,7 @@
   :name "Empty failure handler"
   :message "this failure handler contains no failure-handling statements"
   :severity warning
-  :description "An exact Java, JavaScript, TypeScript, C#, PHP, C++, Kotlin or Scala catch clause, Python except clause, Ruby rescue clause, Rust-native Result::Err failure branch, or Go error/nil or recover failure branch has no body statements other than comments, empty statements, Python pass and ellipsis, or a Scala unit literal. Rust match Err arms and if-let Err consequences, plus empty else arms of if-let Ok, and Go error/nil and recover branches are selected from callable seeds only when the language adapter proves the standard failure representation; unresolved, shadowed, or user-defined types and builtins remain open or outside the result. A C# exception filter selects an exception but does not handle it. Catch clauses that state an intent to ignore the failure are not reported: a comment inside the clause, a caught-exception binding named _, ignore, ignored, expected or tolerated, or a Python clause naming ImportError or ModuleNotFoundError (but not Exception or BaseException). A TODO, FIXME or XXX comment marks the handling as unfinished and keeps the clause reported. These intent exclusions apply only to catch-clause languages, not to Rust or Go failure branches. Promise rejection callbacks, the Ruby rescue modifier, Scala catch expressions outside case blocks, Rust Option arms, and macro token trees are not covered. This is a structural review finding: it does not establish that the handler is reachable or that its exception or failure can occur. Recovered or unavailable syntax is inconclusive. Review whether the failure needs handling or propagation, or state why it is ignored. No automatic fix is supplied."
+  :description "An exact Java, JavaScript, TypeScript, C#, PHP, C++, Kotlin or Scala catch clause, Python except clause, Ruby rescue clause, Rust-native Result::Err failure branch, or Go error/nil or recover failure branch has no body statements other than comments, empty statements, Python pass and ellipsis, or a Scala unit literal. Rust match Err arms and if-let Err consequences, plus empty else arms of if-let Ok, and Go error/nil and recover branches are selected from callable seeds only when the language adapter proves the standard failure representation; unresolved, shadowed, or user-defined types and builtins remain open or outside the result. A C# exception filter selects an exception but does not handle it. Catch clauses that state an intent to ignore the failure are not reported: a comment inside the clause, a caught-exception binding named _, ignore, ignored, expected or tolerated, a Python clause naming ImportError or ModuleNotFoundError (but not Exception or BaseException), or a Python clause catching a single FileNotFoundError, FileExistsError, ProcessLookupError or capitalized NotFound class (and not naming Exception, BaseException, OSError, IOError or EnvironmentError, and whose except header is a single, optionally dotted, type name, so tuples, PEP 758 lists and other expressions stay reported), whose condition already means the requested state holds. A TODO, FIXME or XXX comment marks the handling as unfinished and keeps the clause reported. These intent exclusions apply only to catch-clause languages, not to Rust or Go failure branches. Promise rejection callbacks, the Ruby rescue modifier, Scala catch expressions outside case blocks, Rust Option arms, and macro token trees are not covered. This is a structural review finding: it does not establish that the handler is reachable or that its exception or failure can occur. Recovered or unavailable syntax is inconclusive. Review whether the failure needs handling or propagation, or state why it is ignored. No automatic fix is supplied."
   :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-code-smell-pack"
   :tags ["correctness" "exceptions"]
   :analysis (analysis
@@ -50,7 +62,12 @@
                       (and (not (has (comment)))
                            (not (has (identifier :name/regex "^(?:_+|ignored?|expected|tolerated)$")))
                            (or (not (has (identifier :name/regex "^(?:ImportError|ModuleNotFoundError)$")))
-                               (has (identifier :name/regex "^(?:Exception|BaseException)$")))))))
+                               (has (identifier :name/regex "^(?:Exception|BaseException)$")))
+                           (or (not (has (identifier
+                                 :name/regex "^(?:FileNotFoundError|FileExistsError|ProcessLookupError|(?:[A-Z]\\w*)?NotFound\\w*)$")))
+                               (not (text/regex "^except\\s+[A-Za-z_][\\w.]*\\s*(?:as\\s+\\w+\\s*)?:"))
+                               (has (identifier
+                                 :name/regex "^(?:Exception|BaseException|OSError|IOError|EnvironmentError)$")))))))
               (language rust go (callable)))))))
     (group :name by-handler :by (handler.id)
       (aggregate :name empty-handlers :op count))
