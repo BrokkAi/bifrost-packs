@@ -102,6 +102,20 @@ Go standard-library packs to older toolchains. See the [applicability audit](../
 for floors, historical sources and the existing HTTP registration approximation.
 Provenance and modeled facts remain unchanged; behavior qualification is pending.
 
+### Not yet released: Python URL substring sanitization precision
+
+`bifrost.security.python.incomplete-url-substring-sanitization`
+(`bifrost.security` 3.5.2) reports only DNS host or IPv4 literals, so file
+names such as `artifact["name"].endswith("-host.zip")` are no longer reported
+(bifrost-dev#17682). The checked value must now carry URL or host provenance:
+a URL-named identifier or field, a URL-returning call (`get_host`,
+`build_absolute_uri`, `get_full_path`, `geturl`, URL-named callees), a
+subscript or `.get()` with a URL or header key (`url`, `next`, `HTTP_HOST`,
+`Origin`, ...), or `str()` and chained normalization wrappers around one of
+those. Non-URL strings that the old rule reported are now clean. Values with
+no URL vocabulary in their text, such as aliases and non-literal keys, are
+missed (#663). It runs on released Bifrost 0.15.5.
+
 ### Released in rules 0.19.2: Go nilness certainty
 
 `bifrost.correctness.go-nil-dereference` publishes explicit possible nilness
