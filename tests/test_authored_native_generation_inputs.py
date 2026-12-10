@@ -36,7 +36,8 @@ IDENTITY_VALUE_FIELDS = {"name", "version"}
 SHA256_LENGTH = 64
 AUTHORED_KIND = "authored_semantic_model"
 MIN_MODEL_SCHEMA_VERSION = 8
-# The pinned bifrost-semantic-pack 0.15.5 producer reads authored models through schema 45.
+# Authored models stay at schema 45 or lower; the pinned 0.16.0 producer reads them,
+# and no authored model uses a later schema yet.
 MAX_MODEL_SCHEMA_VERSION = 45
 
 
