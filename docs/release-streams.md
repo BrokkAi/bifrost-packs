@@ -183,6 +183,12 @@ because 0.15.5 leaves method dispatch on `Result` open. See
 `rust.uncontrolled-allocation-size` (#421) will. Adding a pack is a minor packs
 change and does not change consumer requirements.
 
+The same release updates `bifrost.rust-std-sql-taint` to 0.2.1. Both packs
+now declare `std.result.Result` and `Result::unwrap`, and summarize `unwrap`,
+with the same record ids and contents, so a workspace that receives both packs
+sees one `unwrap` member. 0.2.1 adds the `Result` type parameters and the
+`unwrap` return type `T`; its sources, sinks and transfers are unchanged.
+
 ### Prepared for rules 0.20.0: Python URL substring sanitization precision
 
 `bifrost.security.python.incomplete-url-substring-sanitization`
