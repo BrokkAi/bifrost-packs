@@ -128,3 +128,10 @@ def discard_continued(os, path):
     except FileNotFoundError \
             , ValueError:
         pass
+
+
+def discard_grouped(os, path):
+    try:
+        os.remove(path)
+    except (FileNotFoundError), ValueError:
+        pass

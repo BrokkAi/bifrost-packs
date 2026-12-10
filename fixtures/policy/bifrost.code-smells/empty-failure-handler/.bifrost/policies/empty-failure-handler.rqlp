@@ -64,7 +64,7 @@
                            (or (not (has (identifier
                                  :name/regex "^(?:FileNotFoundError|FileExistsError|ProcessLookupError|(?:[A-Z]\\w*)?NotFound\\w*)$")))
                                (has (collection_literal))
-                               (text/regex "^except\\s+[^:(]*,")
+                               (text/regex "^except\\s+[^:]*,")
                                (has (identifier
                                  :name/regex "^(?:Exception|BaseException|OSError|IOError|EnvironmentError)$")))))))
               (language rust go (callable)))))))
