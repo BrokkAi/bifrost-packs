@@ -17,11 +17,43 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-11-30, the latest published streams are `packs/v0.18.0` and
-`rules/v0.18.1`. `packs/v0.19.0` and `rules/v0.19.0` are prepared next; tag
-`packs/v0.19.0` first, because `rules/v0.19.0` depends on it exactly. Both
-require Bifrost **0.15.5** and are qualified on it. Consumers on 0.15.4 or
-earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+As of 2026-12-07, the latest published streams are `packs/v0.19.0` and
+`rules/v0.19.1`. Both require Bifrost **0.15.5** and are qualified on it.
+Consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+`rules/v0.19.2` is prepared next. It depends exactly on the published
+`packs/v0.19.0`, so it needs no packs release first.
+
+`rules/v0.19.2` is a patch release on the same packs and engine. All other
+policies, IDs and required capabilities are unchanged from `rules/v0.19.1`.
+
+- `bifrost.security.rust.non-https-url` (`bifrost.security` 3.5.1) reads the
+  host after any userinfo, as a URL parser does. A URL such as
+  `http://user@evil.example@localhost` is judged by its real host, and external
+  hosts that only resembled allow-listed ones are now reported
+  (bifrost-dev#17676 parts 1-2). A bare `"http://"` prefix literal is no longer
+  reported, as with other placeholders.
+- `bifrost.correctness.go-nil-dereference` (`bifrost.code-smells` 4.1.2) is the
+  Go nilness certainty change described below. On released 0.15.5 its findings
+  are unchanged; it takes effect with an engine containing bifrost-dev#17835.
+
+`rules/v0.19.1` is a patch release. It also requires Bifrost 0.15.5, and
+released 0.15.5 reproduces all 314 locked policy identities.
+
+- `bifrost.javascript-codeql-quality.file-system-race`
+  (`bifrost.javascript-codeql-quality` 0.2.1) no longer joins every check with
+  every use that shares a path string across files. On large JavaScript
+  workspaces that join could reach the pipeline row cap and the rule deadline
+  (bifrost-dev#15244, #15246). The rule now joins checks to uses through
+  intra-procedural reachability and compares paths in the group filter. This
+  relies on bifrost-dev#15250 and #15414, both in 0.15.5, so the release cannot
+  move to an older engine.
+- On released 0.15.5, its fixture gives byte-identical findings to the old
+  form. On the bifrost-dev JavaScript corpus the findings are also identical,
+  with pipeline rows reduced from 47,224 to 1,975.
+- All other policies, IDs and required capabilities are unchanged from
+  `rules/v0.19.0`.
+
+The `packs/v0.19.0` and `rules/v0.19.0` notes follow.
 
 `packs/v0.19.0` is a minor release, because it raises the consumer requirement
 to Bifrost 0.15.5. It is built by the released, checksum-pinned
@@ -62,6 +94,15 @@ reproduces all 314 locked policy identities.
   opt-in until bifrost-dev#12054 and #12055 are fixed.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
+
+### Released in rules 0.19.2: Go nilness certainty
+
+`bifrost.correctness.go-nil-dereference` publishes explicit possible nilness
+rows as possible findings with their reason. Exact Nil and unconditionally
+reached joined nils remain definite; unmet coverage obligations still make the
+run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
+so this change takes effect with an engine containing bifrost-dev#17835, the
+engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
 
 ### Not yet released: result-use taint transfers
 

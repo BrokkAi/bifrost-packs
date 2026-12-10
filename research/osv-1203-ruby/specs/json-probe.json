@@ -1,0 +1,13 @@
+{
+  "pack_id": "bifrost.research.ruby-json-probe",
+  "gem": "json",
+  "bifrost": ">=0.15.3, <1.0.0",
+  "source": "Probe only. ruby/json lib/json/common.rb at v2.18.1 and v2.19.3: JSON.parse(source, opts = nil) and JSON.load(source, proc = nil, options = nil). The opts hash reaches the C parser; allow_control_characters: true accepts raw control characters in strings, and before 2.18.2 / 2.19.3 a backslash followed by a control character skips the parser's bounds check (CVE-2026-141523). Ruby 3 passes trailing bare keywords to an optional positional as one Hash; the probe declares the option as a keyword formal so the keyword binds by name.",
+  "revision": "v2.18.1, v2.19.3",
+  "sides": [["affected", [">=2.18.0, <2.18.2", ">=2.19.0, <2.19.3"]], ["fixed", ["<2.18.0", ">=2.18.2, <2.19.0", ">=2.19.3"]]],
+  "types": [{"key": "json", "name": "JSON", "kind": "module", "path": "lib/json/common.rb"}],
+  "members": [
+    {"key": "json.parse", "owner": "JSON", "name": "parse", "static": true,
+     "params": ["source", "allow_control_characters:?", "**opts"], "path": "lib/json/common.rb", "symbol": "JSON.parse"}
+  ]
+}
