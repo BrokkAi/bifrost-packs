@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "pack_id": "bifrost.rust-std-sql-taint",
+  "pack_version": "0.2.0",
+  "ecosystem": "cargo",
+  "kind": {
+    "artifact_kind": "authored_semantic_model"
+  },
+  "artifact": {
+    "file_name": "bifrost.rust-std-sql-taint.json",
+    "sha256": "d72c9f3c18192e43aab5c299a1ee7e3597dbfbc1e34e3370de72e4a77a1a4603",
+    "url": "https://github.com/BrokkAi/bifrost-packs/blob/729c1f45415800bc1bb8cd7904fbd2fbfe19c6e5/semantic-packs/rust-sql-injection/bifrost.rust-std-sql-taint.json",
+    "container": null
+  },
+  "compatibility": {
+    "toolchains": []
+  },
+  "activation": [
+    {
+      "targets": [],
+      "configurations": []
+    }
+  ],
+  "provenance": {
+    "source": "Rust standard library inputs and value carriers reviewed for SQL-injection taint: std::env::var, std::env::args, std::io::stdin, Stdin::read_line, Args::nth, and the Result and Option unwrap methods. The str, String, Result, and Option operations the engine's in-code std fact table covers (to_owned, len, Ok, Err, Some, String::new) are not repeated here.",
+    "revision": "rust-std-1.100"
+  },
+  "license": "Apache-2.0",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "notices": [
+    "notices/rust-std-sql-taint.txt"
+  ],
+  "measurement_activation": {
+    "targets": [],
+    "configurations": []
+  },
+  "measurement_queries": [
+    {
+      "kind": "type",
+      "name": "std.env.Args"
+    },
+    {
+      "kind": "member",
+      "owner": "std.env",
+      "name": "var"
+    }
+  ]
+}

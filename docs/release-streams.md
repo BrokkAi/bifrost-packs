@@ -95,6 +95,26 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Rust command injection
+
+`bifrost.security` 3.6.0 adds the opt-in
+`bifrost.security.rust.command-line-injection` (CWE-78/88): reviewed
+`std::env` and `Stdin::read_line` inputs reaching
+`std::process::Command::{new, arg, args}` argument 0, the standard-library
+rows of CodeQL's `process.model.yml`. It declares CodeQL's numeric, Boolean
+and fieldless-enum barriers and its allowlist guards (`contains`, `==`, `!=`)
+as RQL barriers and guard barriers; released engines leave the guards
+undecided, so guarded flows stay possible findings. It is a minor rules
+change, so `bifrost.security` moves from the pending patch 3.5.2 to 3.6.0.
+
+The next packs release delivers two Rust packs natively: the
+`rust-std-sql-taint` job delivers `bifrost.rust-std-sql-taint` 0.2.0 (model
+schema 2 to 8, removing `compatibility.bifrost`; shards, identities and
+facts are unchanged) and the `rust-std-process` job delivers the new
+`bifrost.rust-std-process` 0.1.0. Both keep `review_required: false` and
+activate without a toolchain condition, like `bifrost.rust-std-io-write`. See
+[generation](generation.md#rust-process-input-and-stdprocess-jobs).
+
 ### Not yet released: Go stdlib applicability
 
 The next packs stream is 0.20.0: a minor release because it broadens the
