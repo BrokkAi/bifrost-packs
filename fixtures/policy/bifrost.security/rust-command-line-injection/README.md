@@ -37,7 +37,7 @@ use a bundle the 0.15.5 producer merged from only the `rust-std-sql-taint`,
 | Case | 0.15.5, `packs/v0.19.0` | 0.16.0, no rust-stdlib | 0.16.0, `packs/v0.19.0` |
 | --- | --- | --- | --- |
 | positive | inconclusive (partial_discovery); definite at 11, 17, 23, 29, 36, 43; possible at 48, 53 | same | inconclusive; 0 findings |
-| near-miss | `proven_by_summary`; 0 findings | `proven_by_summary`; 0 findings | inconclusive; 0 findings |
+| near-miss | `proven_by_summary`; 0 findings | inconclusive at lines 11, 17; 0 findings | inconclusive; 0 findings |
 | allowlist | inconclusive; possible at 9, 17, 27 | same | inconclusive; 0 findings |
 | incomplete | inconclusive; possible at 15 | inconclusive; definite at 8, possible at 15 | inconclusive; 0 findings |
 
@@ -45,6 +45,11 @@ use a bundle the 0.15.5 producer merged from only the `rust-std-sql-taint`,
   `env::var(...).unwrap()` composition as crossing an authored model
   (`taint-unproven-path`). The same two lines give the same result with the
   rule before the barriers were added, so the barriers do not cause it.
+- The `bifrost.rust-std-process` builder summaries carry each value argument
+  into the receiver and the returned builder, so a `Command`'s `Debug` view and
+  its output keep the taint other rules follow. 0.16.0 marks the near-miss
+  `arg`/`args` calls on a constant builder incomplete ("coverage of reads
+  through the written formal is unproven"); 0.15.5 still proves it clean.
 - **Native delivery.** With the workspace models removed and a bundle of
   `packs/v0.19.0` plus the two new jobs, 0.15.5 gives the positive case the
   same eight findings. With the deref-summaries toolchain bound
