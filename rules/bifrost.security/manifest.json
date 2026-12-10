@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.6.0",
+  "version": "3.7.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1183,6 +1183,26 @@
       ],
       "severity_rationale": "Untrusted process input used as a std::fs path can traverse outside intended directories and read, modify, or delete arbitrary files.",
       "remediation": "Validate or canonicalize user-supplied path components against an expected base directory, or map input through a fixed allowlist before calling std::fs.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/rust/uncontrolled-allocation-size.rqlp",
+      "id": "bifrost.security.rust.uncontrolled-allocation-size",
+      "authored_hash": "de2563a2e9148c5d0c6f7c5335aa29a7c3990309264cce6a1ddf5f453e7ea3ff",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "rust"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Untrusted input controlling a std::alloc Layout or reallocation size can cause excessive memory allocation, allocation failures, or denial of service.",
+      "remediation": "Validate and enforce an explicit upper bound on untrusted sizes before constructing a std::alloc::Layout or calling std::alloc::{alloc, alloc_zeroed, realloc}.",
       "activation": "opt-in"
     },
     {

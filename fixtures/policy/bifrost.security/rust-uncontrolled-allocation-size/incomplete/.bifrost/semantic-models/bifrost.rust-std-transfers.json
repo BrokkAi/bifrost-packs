@@ -1,0 +1,419 @@
+{
+  "schema_version": 35,
+  "pack_id": "bifrost.rust-std-transfers",
+  "version": "0.1.0",
+  "producer": {
+    "name": "bifrost-reviewed-rust-codeql-parity-models",
+    "version": "0.1.0"
+  },
+  "language": "rust",
+  "ecosystem": "cargo",
+  "compatibility": {
+    "toolchains": []
+  },
+  "provenance": {
+    "source": "CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7 (MIT, Copyright (c) GitHub, Inc.): rust/ql/lib/codeql/rust/frameworks/stdlib/core.model.yml:131 (<core::str>::parse -> ReturnValue.Field[core::result::Result::Ok(0)]), rust/ql/lib/codeql/rust/frameworks/stdlib/fs.model.yml:84 (<std::fs::Metadata>::is_dir), and rust/ql/lib/ext/generated/modelgenerator/rust.model.yml:4169,4172-4174 (<core::result::Result>::unwrap, unwrap_or, unwrap_or_default). Declarations follow the public std paths of rust-lang/rust fb6531d550e0075b9eb9a51464f404805eec87d9 (nightly-2026-08-24): std.primitive.str.parse, std.result.Result.{unwrap, unwrap_or, unwrap_or_default} and std.fs.Metadata.is_dir, which are the std aliases of the members the generated bifrost.rust-stdlib pack declares; the std, std.primitive and std.primitive.str records are shared unchanged with bifrost.rust-std-io-write, the std.fs record is shared unchanged with bifrost.rust-std-fs, and the std.result, std.result.Result and Result::unwrap declarations and the unwrap summary are shared unchanged with bifrost.rust-std-sql-taint 0.2.1, so a workspace that receives these packs together sees one record for each. parse writes the receiver to Result::Ok(0), the bifrost.rust-stdlib variant member.593c436f45bdfb0723c1654b44557afc46096c2941607dcb171927fea64b05d9 followed by tuple field 0. The unwrap family reads the whole receiver: released Bifrost 0.15.5 and 0.16.0 hold an external summary whose input reads a variant field as partial, so the Ok(0) input projection is not stated. Only is_dir claims an unchanged ordinary heap and no concurrency effects; parse, unwrap_or_default and unwrap_or can run user FromStr, Default and Drop code, so their effects stay unstated.",
+    "revision": "1be292a1e54696ca543b4ad0f9b4537b9687caa7; rust fb6531d550e0075b9eb9a51464f404805eec87d9"
+  },
+  "license": "MIT",
+  "completeness": "complete",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "shards": [
+    {
+      "id": "declarations.bifrost.rust-std-transfers",
+      "activation": [
+        {
+          "targets": [],
+          "configurations": []
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [
+          {
+            "id": "type.rust-sql.std",
+            "name": "std",
+            "type_kind": "module",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/lib.rs",
+              "symbol": "std"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-primitive",
+            "name": "std.primitive",
+            "type_kind": "module",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/primitive.rs",
+              "symbol": "std.primitive"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-primitive-str",
+            "name": "std.primitive.str",
+            "type_kind": "type_alias",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/str/mod.rs",
+              "symbol": "std.primitive.str"
+            },
+            "hierarchy": [
+              {
+                "hierarchy_kind": "implements",
+                "target": {
+                  "kind": "named",
+                  "name": "std.string.ToString",
+                  "arguments": []
+                }
+              },
+              {
+                "hierarchy_kind": "implements",
+                "target": {
+                  "kind": "named",
+                  "name": "std.borrow.ToOwned",
+                  "arguments": []
+                }
+              }
+            ]
+          },
+          {
+            "id": "type.rust-sql.std-result",
+            "name": "std.result",
+            "type_kind": "module",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/result.rs",
+              "symbol": "std.result"
+            }
+          },
+          {
+            "id": "type.rust-sql.std-result-result",
+            "name": "std.result.Result",
+            "type_kind": "enum",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/result.rs",
+              "symbol": "std.result.Result"
+            },
+            "type_parameters": [
+              "T",
+              "E"
+            ]
+          },
+          {
+            "id": "type.rust-codeql.std-fs",
+            "name": "std.fs",
+            "type_kind": "module",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/fs.rs",
+              "symbol": "std.fs"
+            }
+          },
+          {
+            "id": "type.rust-std-transfers.std-fs-metadata",
+            "name": "std.fs.Metadata",
+            "type_kind": "struct",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/fs.rs",
+              "symbol": "std.fs.Metadata"
+            }
+          }
+        ],
+        "members": [
+          {
+            "id": "member.rust-std-transfers.str-parse",
+            "owner": "type.rust-codeql.std-primitive-str",
+            "name": "parse",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "type_parameters": [
+                "F"
+              ],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "std.result.Result",
+                "arguments": [
+                  {
+                    "kind": "type_parameter",
+                    "name": "F"
+                  },
+                  {
+                    "kind": "named",
+                    "name": "untyped"
+                  }
+                ]
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/str/mod.rs",
+              "symbol": "std.primitive.str.parse"
+            }
+          },
+          {
+            "id": "member.rust-sql.std-result-result.unwrap",
+            "owner": "type.rust-sql.std-result-result",
+            "name": "unwrap",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [],
+              "returns": {
+                "kind": "type_parameter",
+                "name": "T"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/result.rs",
+              "symbol": "std.result.Result.unwrap"
+            }
+          },
+          {
+            "id": "member.rust-std-transfers.result-unwrap-or",
+            "owner": "type.rust-sql.std-result-result",
+            "name": "unwrap_or",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "default",
+                  "type": {
+                    "kind": "type_parameter",
+                    "name": "T"
+                  }
+                }
+              ],
+              "returns": {
+                "kind": "type_parameter",
+                "name": "T"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/result.rs",
+              "symbol": "std.result.Result.unwrap_or"
+            }
+          },
+          {
+            "id": "member.rust-std-transfers.result-unwrap-or-default",
+            "owner": "type.rust-sql.std-result-result",
+            "name": "unwrap_or_default",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [],
+              "returns": {
+                "kind": "type_parameter",
+                "name": "T"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/result.rs",
+              "symbol": "std.result.Result.unwrap_or_default"
+            }
+          },
+          {
+            "id": "member.rust-std-transfers.metadata-is-dir",
+            "owner": "type.rust-std-transfers.std-fs-metadata",
+            "name": "is_dir",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/fs.rs",
+              "symbol": "std.fs.Metadata.is_dir"
+            }
+          }
+        ],
+        "relations": []
+      }
+    },
+    {
+      "id": "summaries.bifrost.rust-std-transfers",
+      "activation": [
+        {
+          "targets": [],
+          "configurations": []
+        }
+      ],
+      "payload": {
+        "kind": "procedure_summaries",
+        "summaries": [
+          {
+            "id": "summary.rust-sql.std-result-result.unwrap",
+            "target": {
+              "path": "library/core/src/result.rs",
+              "symbol": "std.result.Result.unwrap",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.core-result-unwrap-or",
+            "target": {
+              "path": "library/core/src/result.rs",
+              "symbol": "std.result.Result.unwrap_or",
+              "has_receiver": true,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.core-result-unwrap-or-default",
+            "target": {
+              "path": "library/core/src/result.rs",
+              "symbol": "std.result.Result.unwrap_or_default",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.std-fs-metadata-is-dir",
+            "target": {
+              "path": "library/std/src/fs.rs",
+              "symbol": "std.fs.Metadata.is_dir",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [],
+            "ordinary_heap_unchanged": true,
+            "no_concurrency_effects": true
+          },
+          {
+            "id": "summary.rust-codeql.core-str-parse",
+            "target": {
+              "path": "library/core/src/str/mod.rs",
+              "symbol": "std.primitive.str.parse",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return",
+                  "path": [
+                    {
+                      "variant": {
+                        "declaration": "member.593c436f45bdfb0723c1654b44557afc46096c2941607dcb171927fea64b05d9"
+                      }
+                    },
+                    {
+                      "tuple": 0
+                    }
+                  ]
+                }
+              }
+            ],
+            "effects": []
+          }
+        ]
+      }
+    }
+  ]
+}

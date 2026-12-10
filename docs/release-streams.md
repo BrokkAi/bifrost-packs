@@ -168,6 +168,16 @@ Go standard-library packs to older toolchains. See the [applicability audit](../
 for floors, historical sources and the existing HTTP registration approximation.
 Provenance and modeled facts remain unchanged; behavior qualification is pending.
 
+### Not yet released: Rust uncontrolled allocation size (opt-in)
+
+`bifrost.security` 3.7.0 adds the opt-in policy
+`bifrost.security.rust.uncontrolled-allocation-size` (CWE-770/789), translated
+from CodeQL `1be292a1` `alloc.model.yml`. Adding a policy is a minor change. It
+reads the source-only `bifrost.rust-std-alloc` model from the workspace, which
+no packs release delivers yet, together with `bifrost.rust-std-sql-taint` and
+`bifrost.rust-std-transfers` for its sources and the parse transfer. It stays
+opt-in; see the fixture README for its results on released 0.15.5 and 0.16.0.
+
 ### Not yet released: Rust std transfer summaries
 
 The next packs release adds the direct job `rust-std-transfers`, which delivers

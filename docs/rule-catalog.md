@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 316 unique rule IDs from 14 manifest packs.
+This catalog lists 317 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -320,4 +320,5 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Rust OS command injection via std::process::Command](../rules/bifrost.security/policies/rust/command-line-injection.rqlp) | `bifrost.security.rust.command-line-injection` | rust | security | error |
 | [Non-HTTPS URL literal](../rules/bifrost.security/policies/rust/non-https-url.rqlp) | `bifrost.security.rust.non-https-url` | rust | security | warning |
 | [Rust uncontrolled data used in std::fs path expression](../rules/bifrost.security/policies/rust/path-injection.rqlp) | `bifrost.security.rust.path-injection` | rust | security | error |
+| [Rust uncontrolled allocation size via std::alloc](../rules/bifrost.security/policies/rust/uncontrolled-allocation-size.rqlp) | `bifrost.security.rust.uncontrolled-allocation-size` | rust | security | error |
 | [Stored type parameter lacks a Send or Sync bound](../rules/bifrost.security/policies/rust/unsound-send-sync-impl.rqlp) | `bifrost.security.rust.unsound-send-sync-impl` | rust | security | error |
