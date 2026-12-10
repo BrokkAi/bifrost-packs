@@ -95,3 +95,30 @@ def address_and_collection_cases(host, url, version, allowed_hosts, hosts, allow
     "example.com" in allowed_domains
     "example.com" in allowedHosts
     "example.com" in request.allowed_hosts
+
+
+def request_provenance_cases(request, redirect_url, get_url, parsed):
+    request.get_host().endswith("example.com")
+    request.META["HTTP_HOST"].endswith("example.com")
+    request.META.get("HTTP_REFERER", "").startswith("example.com")
+    request.headers.get("Origin").endswith("example.com")
+    request.args.get("next").startswith("example.com")
+    request.args["url"].endswith("example.com")
+    str(redirect_url).endswith("example.com")
+    "example.com" in get_url()
+    request.host.lower().strip().endswith("example.com")
+    request.build_absolute_uri().startswith("example.com")
+    request.get_full_path().startswith("example.com")
+    parsed.geturl().endswith("example.com")
+    request.headers["X-Forwarded-Host"].endswith("example.com")
+    "example.com" in request.GET.get("redirect", "")
+
+
+def request_provenance_near_misses(request, artifact, filename, get_name, config):
+    request.args["file"].endswith("setup.py")
+    config.get("name").endswith("example.com")
+    str(filename).endswith("setup.py")
+    get_name().endswith("example.com")
+    artifact.get("name").endswith("-host.zip")
+    request.get_host().endswith(".example.com")
+    "example.com" in request.GET.get("names", "")
