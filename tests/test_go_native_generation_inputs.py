@@ -11,9 +11,9 @@ from scripts.content import read_lock
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_COMMIT = "a8f1458142c44fb9a94dcf0cd63771e965238fad"
+SOURCE_COMMIT = "241a7b537cb219fcb239cf7d01cae05d6cbd5c44"
 # The Go declaration models moved here when they gained callable_family_complete (#213).
-GO_DECLARATIONS_COMMIT = "a8f1458142c44fb9a94dcf0cd63771e965238fad"
+GO_DECLARATIONS_COMMIT = "241a7b537cb219fcb239cf7d01cae05d6cbd5c44"
 BASE_JOBS = {
     "jdk21-result-use",
     "c-libc-result-use",

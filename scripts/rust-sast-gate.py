@@ -13,7 +13,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES = ('unsound-send-sync-impl', 'callback-after-invalid-state',
-         'cargo-ssh-git-host-key-unverified')
+         'cargo-ssh-git-host-key-unverified', 'non-https-url')
 
 
 def digest(path):
@@ -113,11 +113,22 @@ def main():
                 expected_hash = identities[spec['policy_id']]['resolved_semantic_hash']
                 if not expected_hash or result.get('policy_hash') != expected_hash:
                     raise ValueError('runtime semantic identity differs from manifest')
+                if case.get('anchor_lines') is not None:
+                    lines = [f.get('primary', {}).get('region', {}).get('start_line')
+                             for f in findings]
+                    if None in lines:
+                        raise ValueError('finding has no start line')
+                    if sorted(lines) != sorted(case['anchor_lines']):
+                        raise ValueError(f"expected findings on lines {sorted(case['anchor_lines'])}, "
+                                         f'got {sorted(lines)}')
                 for finding in findings:
                     if case.get('anchor_line') is not None and finding.get('primary', {}).get('region', {}).get('start_line') != case['anchor_line']:
                         raise ValueError('finding does not anchor on the expected line')
                     if finding.get('certainty', {}).get('type') not in ('definite', 'possible'):
                         raise ValueError('missing or invalid finding certainty')
+                    if case.get('certainty') is not None and finding['certainty']['type'] != case['certainty']:
+                        raise ValueError(f"expected {case['certainty']} certainty, got "
+                                         f"{finding['certainty']['type']}")
                     if finding.get('policy_id') != spec['policy_id']:
                         raise ValueError('finding policy identity differs from request')
                     if finding.get('policy_hash') != expected_hash:

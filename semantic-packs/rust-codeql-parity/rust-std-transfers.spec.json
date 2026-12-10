@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "pack_id": "bifrost.rust-std-transfers",
+  "pack_version": "0.1.0",
+  "ecosystem": "cargo",
+  "kind": {
+    "artifact_kind": "authored_semantic_model"
+  },
+  "artifact": {
+    "file_name": "bifrost.rust-std-transfers.json",
+    "sha256": "7bd941a1b9e582dafee17bfc5c1811f2ac7952d678c25a8a85ee3b2721e981ed",
+    "url": "https://github.com/BrokkAi/bifrost-packs/blob/0000000000000000000000000000000000000000/semantic-packs/rust-codeql-parity/bifrost.rust-std-transfers.json",
+    "container": null
+  },
+  "compatibility": {
+    "toolchains": []
+  },
+  "activation": [
+    {
+      "targets": [],
+      "configurations": []
+    }
+  ],
+  "provenance": {
+    "source": "CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7 (MIT, Copyright (c) GitHub, Inc.): rust/ql/lib/codeql/rust/frameworks/stdlib/core.model.yml:131 (<core::str>::parse -> ReturnValue.Field[core::result::Result::Ok(0)]), rust/ql/lib/codeql/rust/frameworks/stdlib/fs.model.yml:84 (<std::fs::Metadata>::is_dir), and rust/ql/lib/ext/generated/modelgenerator/rust.model.yml:4169,4172-4174 (<core::result::Result>::unwrap, unwrap_or, unwrap_or_default). Declarations follow the public std paths of rust-lang/rust fb6531d550e0075b9eb9a51464f404805eec87d9 (nightly-2026-08-24): std.primitive.str.parse, std.result.Result.{unwrap, unwrap_or, unwrap_or_default} and std.fs.Metadata.is_dir, which are the std aliases of the members the generated bifrost.rust-stdlib pack declares; the std, std.primitive and std.primitive.str records are shared unchanged with bifrost.rust-std-io-write. parse writes the receiver to Result::Ok(0), the bifrost.rust-stdlib variant member.593c436f45bdfb0723c1654b44557afc46096c2941607dcb171927fea64b05d9 followed by tuple field 0. The unwrap family reads the whole receiver: released Bifrost 0.15.5 and 0.16.0 hold an external summary whose input reads a variant field as partial, so the Ok(0) input projection is not stated. The summaries claim no ordinary heap writes and no concurrency effects for the standard FromStr and Default implementations that parse and unwrap_or_default call; a user implementation that writes state is outside that claim.",
+    "revision": "1be292a1e54696ca543b4ad0f9b4537b9687caa7; rust fb6531d550e0075b9eb9a51464f404805eec87d9"
+  },
+  "license": "MIT",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "notices": [
+    "notices/rust-std-transfers.txt",
+    "notices/CODEQL-MIT.txt"
+  ],
+  "measurement_activation": {
+    "targets": [],
+    "configurations": []
+  },
+  "measurement_queries": [
+    {
+      "kind": "type",
+      "name": "std.result.Result"
+    },
+    {
+      "kind": "member",
+      "owner": "std.result.Result",
+      "name": "unwrap"
+    },
+    {
+      "kind": "member",
+      "owner": "std.primitive.str",
+      "name": "parse"
+    },
+    {
+      "kind": "member",
+      "owner": "std.fs.Metadata",
+      "name": "is_dir"
+    }
+  ]
+}

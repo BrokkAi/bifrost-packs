@@ -42,6 +42,57 @@ spec pins the commit that made the change. Pack completeness stays
 identities and provenance are unchanged. The schema-2 errgroup and embed
 declaration models are not jobs and are left as they were.
 
+## Python web-request jobs
+
+Five authored jobs deliver the reviewed Flask, Werkzeug and Django request-read
+models from `semantic-packs/python/web-request/` (all 0.1.0, Apache-2.0). Their
+shards activate on `pkg:pypi/flask`, `pkg:pypi/werkzeug` and `pkg:pypi/django`
+version ranges, so they stay inactive until a workspace pins one of those
+distributions and the engine is Bifrost 0.15.4 or later (bifrost-dev#14581). The
+specs pin commit `b208ba26f90c74652eee6ace2418b5b75250f4d3`. `packs/v0.17.0` is
+the first packs release that delivers them. The rules that use them,
+`python.flask-request-to-urlopen` and `python.django-request-to-urlopen`, were
+opt-in through `rules/v0.18.1` and run by default from `rules/v0.19.0`. A
+default run needs an engine that reports a taint rule whose source identities
+are absent as not run, not failed (bifrost-dev#15470, fixed by
+bifrost-dev#15505). Bifrost 0.15.5 carries that fix: in a Python repository with
+neither framework, both rules report `not_run` on 0.15.5 and `failed` on 0.15.4.
+A rules release that runs them by default therefore needs Bifrost 0.15.5.
+
+## Python HTTP-client, untrusted-parsing, Node zlib and fetch jobs
+
+Eight authored jobs deliver packs that `packs/v0.17.0` shipped source-only.
+All of them set `safety.review_required: false`.
+
+| Jobs | Packs | Spec commit |
+| --- | --- | --- |
+| `python-httpx-declarations`, `python-aiohttp-declarations`, `python-urllib3-declarations` | `bifrost.python-{httpx,aiohttp,urllib3}-declarations` 0.1.0 (#493) | `03088bb6a8e0519b55bceab2d35be1ef0445da66` |
+| `python-untrusted-parsing-declarations`, `python-untrusted-parsing-summaries` | `bifrost.python-untrusted-parsing-declarations` and `-summaries` 0.1.0 (#492) | `a60010e105d843765019f2e8a088e0531b66aaac` |
+| `node-zlib-javascript-declarations`, `node-zlib-javascript-summaries` | `bifrost.node-zlib-javascript-declarations` and `-summaries` 0.1.0 (#486) | `507dfebabc0baded936250a5466159adf7a05839` |
+| `web-network-javascript` | `bifrost.web-network-javascript` 1.1.0 | `c74a25cf1f0e53542c02d8bc644bf27a144232f1` |
+
+The HTTP-client shards activate only on pinned `pkg:pypi/httpx`, `aiohttp` and
+`urllib3` versions. The untrusted-parsing shards activate on CPython toolchains,
+the summaries only on 3.13.5. The Node and fetch shards have no package or
+toolchain condition. `bifrost.web-network-javascript` moves from schema 2 to the
+version-independent schema 8 by removing `compatibility.bifrost`, as the legacy
+built-in packs did; its shards, identities and version are unchanged.
+
+Four source-only packs stay out:
+
+- `bifrost.python-requests-declarations`: its two `Session.get` shards activate
+  on narrower requests ranges than its shared shard. The 0.15.3 producer
+  requires every shard of an authored model to repeat the spec's activation
+  exactly, so the pack must be restructured before it can be a job.
+- `bifrost.rust-core-logging` and its companion `bifrost.rust-std-io-write`:
+  both are schema 44 (`target_independent`), which the 0.15.3 producer does not
+  read. They become jobs with the 0.15.5 producer; see
+  [Bifrost 0.15.5 producer and authoring pin](#bifrost-0155-producer-and-authoring-pin).
+- `bifrost.node-fs-javascript-declarations` and `-summaries` set
+  `review_required: true`; changing that flag needs an owner decision.
+
+The rules that use these packs stay opt-in.
+
 ## Go gob jobs and net interface summaries
 
 Two authored jobs follow the legacy set: `go-stdlib-encoding-gob-declarations`
@@ -85,6 +136,40 @@ specs pin commit `65b68f55b537ab77b7ecd8569b0c838aac9be0ea`.
 `bifrost.security.go.network-read-all-unbounded` depends on the Go net, gzip
 and io packs. The io declarations pack does not yet declare the `io.Reader`
 family of interfaces that #209 asks for.
+
+## Python performance summaries 1.2.0
+
+`bifrost.python-performance-summaries` 1.2.0 (#168) adds declared effects for
+`json.loads` (parsing), `json.dumps` (serialization) and `re.compile` (regex
+compile), and fills the `pickle.loads` and `pickle.dumps` call arities that 1.1.0
+skipped. Before it, a loop that called one of them made `parsing-in-loop`,
+`serialization-in-loop` or `regex-compile-in-loop` inconclusive
+(`CalleeUnmodeled`), because those effects were only in the golden-core and
+3.13.5-only security-sink models, which the native release does not ship to
+other interpreters.
+
+Bifrost binds a Python summary on owner, member and the call site's argument
+count, and a target's path and symbol must be unique. So each supported call
+arity has its own summary, named after the stub's leading parameters, for
+example `json.loads(s, *, cls)` for any one-keyword call. Arities run from the
+leading positional parameters through every named keyword in the pinned
+typeshed stub (`json.loads` 1 to 7, `json.dumps` 1 to 10, `re.compile` 1 and 2,
+`pickle.loads` 1 to 5, `pickle.dumps` 1 to 4). A call with extra `**kwds`
+beyond those stays unmodeled and open. The identities are unchanged across
+CPython 3.10 to 3.14 in that stub (`json.loads` gains `array_hook` only in
+3.15). On a 3.13.5 workspace the security-sink pack's `re.compile(pattern,
+flags)` summary is active too, and the run stays complete.
+Taint rules read these summaries too. A `complete` summary with no transfers
+claims that nothing reaches the return value, and that cut the flow in
+`urlopen(json.loads(sys.argv[1]))`, reporting it clean. 1.2.0 therefore declares
+input-to-return transfers on every summary whose result carries input data:
+all parameters for `json` and `pickle`, the pattern for `re.compile` (as the 3.13.5
+security-sink summary declares, so the two agree), the iterable for `sorted`,
+`args` for `subprocess.run`, and the receiver for buffered `read` and
+`sqlite3.Cursor.execute`. 1.1.0 already had that gap for `pickle.loads`.
+`fixtures/policy/bifrost.code-smells/python-performance-stdlib-models/` holds
+the positives, the near misses and the taint pass-through case. The job, spec and activation range are
+otherwise unchanged; the spec's artifact URL pins the model commit.
 
 ## Previous native packaging repair
 
@@ -190,6 +275,86 @@ exports, panics during Java analysis (`generated production digest`). The same
 bundle runs after `install-semantic-packs`, and the 0.15.3-produced bundle runs
 through both. Do not move the producer past v0.15.3 until an engine release
 fixes this. The contract keeps accepting schema 5 for that later move.
+
+## Bifrost 0.15.5 producer and authoring pin
+
+Bifrost 0.15.5 fixes the Java panic (bifrost-dev#15349), so both pins move to
+the v0.15.5 release. Its binaries report build identity
+`5fddba999212cb83f5e44a7df5675bb13de4e83b`, the public projection of
+2026-11-27, while the `v0.15.5` tag points at the later projection
+`cfe20b4efbea5039625983bf82baf1dd9dc76e89`. Fixes merged in bifrost-dev after
+that build identity's source cut are not in the release.
+
+- Authoring CLI (`policy-authoring.json`):
+  `bifrost-v0.15.5-x86_64-unknown-linux-gnu.tar.gz` (archive SHA-256
+  `58830a5e4c8d9ecb5cac2951ad373ea5c4ad42c2c48e3ef8fe031bcb3ef6fba7`, executable
+  SHA-256 `4fa82752c5370062e7319afa565424e038d0f08760860b7ca9da7092524d192f`).
+  The released 0.15.5 CLI reproduces all 314 locked authoring identities
+  unchanged.
+- Native producer (`native-generation.json`):
+  `bifrost-semantic-pack-v0.15.5-x86_64-unknown-linux-gnu.tar.gz` (archive
+  SHA-256 `5d14ed6bb2d35c6804817527d8ece3223d2ee282ec01244e0947e6c10837f76d`,
+  executable SHA-256
+  `df661aa250dcf23040c9985d19b31a8addd719ca842740e14235716a8116ea35`). It
+  writes index schema 5. Against the `packs/v0.18.0` bundle, the same 85 packs
+  are listed and seven get new manifests, the same seven as the withdrawn
+  0.15.4 pin: `bifrost.jdk`, `bifrost.rust-stdlib` (model schema 45, now with
+  `inherent_impl_bounds`), `bifrost.php-builtin`, `bifrost.python-stdlib`,
+  `bifrost.kotlin-stdlib`, `bifrost.scala-library` and
+  `bifrost.typescript-stdlib`, plus the generated `bifrost.external.java`.
+
+**Consumer requirement.** Released Bifrost 0.15.4 refuses the whole
+0.15.5-produced bundle (`unknown field inherent_impl_bounds` in
+`bifrost.rust-stdlib`); 0.15.5 installs it. A packs release built by this
+producer is a minor release that requires Bifrost 0.15.5. Because 0.15.4 never
+loads it, the 0.15.4 Java panic cannot reach 0.15.4 users through it.
+
+**Qualification.** All 320 policy fixtures were run on released 0.15.5 (macOS
+arm64, JDK 21.0.8, through `BIFROST_OPEN_SEMANTIC_PACK_BUNDLE`) with
+`packs/v0.18.0` and with the 0.15.5-produced bundle from the native-packs
+workflow. 319 give the same completion, reasons and findings.
+`ctor-initialization/app` differs: with `packs/v0.18.0` on 0.15.5 it is
+inconclusive (`code_query`) and loses its finding, while with the
+0.15.5-produced bundle it is complete with its one finding, as on 0.15.4. A
+rules release that requires 0.15.5 should therefore depend on a packs release
+from this producer. No Java fixture panics.
+
+**Rust logging packs.** The 0.15.5 producer reads schema 44, so
+`bifrost.rust-core-logging` 0.2.0 and `bifrost.rust-std-io-write` 0.6.0 become
+direct jobs, pinned to the commits that last changed them (`ab3ecee0` and
+`3074c8dd`). Both keep `review_required: false`. They are what the opt-in
+`rust.cleartext-logging` rule needs. With them added, the bundle lists 87 packs
+and no other pack changes. On 0.15.5 the five Rust policy fixtures give the same
+results as without them, and the cleartext-logging cases, run from the bundle
+alone with no workspace models or `packs.json`, give the same findings and
+completions as with both models installed in the workspace (see
+`tests/cases/rust-cleartext-logging/README.md`). The rule stays opt-in.
+
+## Rust std transfer summaries job
+
+`rust-std-transfers` delivers `bifrost.rust-std-transfers` 0.1.0, the five
+CodeQL `1be292a1` transfer rows for `str::parse`, `Result::unwrap`,
+`unwrap_or`, `unwrap_or_default` and `fs::Metadata::is_dir`. The spec pins the
+commit that last changed the model. `tests/test_rust_std_transfers.py` pins the
+job.
+
+The summaries target the pack's own declarations, not the generated
+`bifrost.rust-stdlib` locators (`core.json` / `std.json` `#member.<hash>`). On
+released 0.15.5 and 0.16.0, summaries that target those locators are loaded
+but never applied to an ordinary method call: the call stays `external ...
+transfers require an applicable summary`. Declarations named by the std path
+that the stdlib lists as an alias (`std.primitive.str.parse`,
+`std.result.Result.unwrap`, `std.fs.Metadata.is_dir`) are matched to the
+stdlib member and its summary is applied, as `bifrost.rust-std-io-write`
+already does for `str::trim`. The `std`, `std.primitive` and
+`std.primitive.str` records are byte-identical copies of the io-write ones.
+
+Two engine limits shape the model. A summary whose input reads a variant
+field (`Result::Ok(0)` on the receiver) is selected but kept partial
+("retains unknown effects"), so the unwrap family reads the whole receiver;
+`parse` still writes only `Ok(0)`, the stdlib's
+`member.593c436f…` variant. On 0.15.5, method dispatch on `Result` is open, so
+only `parse` and `is_dir` bind there.
 
 ## Pinned native candidate
 

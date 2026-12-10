@@ -1,7 +1,7 @@
 {
-  "schema_version": 2,
+  "schema_version": 44,
   "pack_id": "bifrost.rust-std-io-write",
-  "version": "0.2.0",
+  "version": "0.6.0",
   "producer": {
     "name": "bifrost-reviewed-rust-codeql-parity-models",
     "version": "0.1.0"
@@ -9,14 +9,13 @@
   "language": "rust",
   "ecosystem": "cargo",
   "compatibility": {
-    "bifrost": ">=0.12.0, <1.0.0",
     "toolchains": []
   },
   "provenance": {
-    "source": "Rust 1.100 standard-library io::Write declarations and File/Stdout/Stderr implementors. CodeQL 2.27.1 rust-all 0.2.22 codeql/rust/frameworks/log.model.yml:11-16 marks print/eprint and StdoutLock/StderrLock write/write_all arguments as log-injection sinks; File write and the Write::write_fmt API receive declarations only.",
-    "revision": "rust-std-1.100; CodeQL rust-all 0.2.22; CodeQL source revision ae741615f3e178ce61289a651790dc67fcc18e19"
+    "source": "Rust 1.100 standard-library io::Write declarations and File/Stdout/Stderr implementors. CodeQL 2.27.1 rust-all 0.2.22 codeql/rust/frameworks/log.model.yml:11-16 marks print/eprint and StdoutLock/StderrLock write/write_all arguments as log-injection sinks; File write and the Write::write_fmt API receive declarations only. String::as_str receiver-to-return taint summary translated from github/codeql codeql/rust/frameworks/stdlib/alloc.model.yml:51 at dd4405c2c2a8cd5ee7d200e7230ab8dd52e13dc6 (MIT, Copyright (c) GitHub, Inc.; see licenses/CodeQL-MIT.txt): Argument[self].Reference -> ReturnValue.Reference. References are represented by the existing logical receiver/normal_return ports, as for String::as_bytes. Conversion summaries translate pinned CodeQL core.model.yml:87 (Clone value flow),92 (From taint), and alloc.model.yml:53 (ToString),61 (ToOwned), MIT Copyright (c) GitHub, Inc. They retain trait-owner identities and logical receiver/parameter-to-return flow; Clone adds no alias or copy-identity claim. Into element projections are not flattened into whole-value transfers; into_bytes has no row in the pinned stdlib models. Target independence (reviewed): StdoutLock::write, StdoutLock::write_all and StderrLock::write declare callable_family_complete on callables whose owner, name, receiver form and arity family has the same members on every target std is built for. Evidence, rust-lang/rust at fb6531d55 (nightly-2026-08-24): library/std/src/io/stdio.rs:848 impl Write for StdoutLock (write :849, write_all :862) and :1080 impl Write for StderrLock (write :1081), all stable since 1.0.0; none carries a target cfg, and the only target cfg in stdio.rs gates StdinLock::as_mut_buf (a different member). str::trim receiver-to-return taint summary translated from github/codeql codeql/rust/frameworks/stdlib/core.model.yml:132 at 1be292a1e54696ca543b4ad0f9b4537b9687caa7 (MIT, Copyright (c) GitHub, Inc.; see licenses/CodeQL-MIT.txt): Argument[self].Reference -> ReturnValue.Reference, taint. It uses the same logical receiver/normal_return ports as str::as_bytes.",
+    "revision": "rust-std-1.100; CodeQL rust-all 0.2.22; CodeQL source revision ae741615f3e178ce61289a651790dc67fcc18e19; String::as_str CodeQL source revision dd4405c2c2a8cd5ee7d200e7230ab8dd52e13dc6; conversion source revision dd4405c2c2a8cd5ee7d200e7230ab8dd52e13dc6; str::trim CodeQL source revision 1be292a1e54696ca543b4ad0f9b4537b9687caa7"
   },
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND MIT",
   "completeness": "complete",
   "safety": {
     "generated_code_only": false,
@@ -102,13 +101,13 @@
           },
           {
             "id": "type.rust-codeql.std-io-stdout-lock",
-            "name": "std.io.StdoutLock",
+            "name": "std.io.stdio.StdoutLock",
             "type_kind": "struct",
             "visibility": "public",
             "locator": {
               "kind": "artifact",
               "path": "library/std/src/io/stdio.rs",
-              "symbol": "std.io.StdoutLock"
+              "symbol": "std.io.stdio.StdoutLock"
             },
             "hierarchy": [
               {
@@ -120,17 +119,20 @@
                   "nullable": false
                 }
               }
+            ],
+            "aliases": [
+              "std.io.StdoutLock"
             ]
           },
           {
             "id": "type.rust-codeql.std-io-stderr-lock",
-            "name": "std.io.StderrLock",
+            "name": "std.io.stdio.StderrLock",
             "type_kind": "struct",
             "visibility": "public",
             "locator": {
               "kind": "artifact",
               "path": "library/std/src/io/stdio.rs",
-              "symbol": "std.io.StderrLock"
+              "symbol": "std.io.stdio.StderrLock"
             },
             "hierarchy": [
               {
@@ -142,6 +144,9 @@
                   "nullable": false
                 }
               }
+            ],
+            "aliases": [
+              "std.io.StderrLock"
             ]
           },
           {
@@ -175,7 +180,25 @@
               "kind": "artifact",
               "path": "library/core/src/str/mod.rs",
               "symbol": "std.primitive.str"
-            }
+            },
+            "hierarchy": [
+              {
+                "hierarchy_kind": "implements",
+                "target": {
+                  "kind": "named",
+                  "name": "std.string.ToString",
+                  "arguments": []
+                }
+              },
+              {
+                "hierarchy_kind": "implements",
+                "target": {
+                  "kind": "named",
+                  "name": "std.borrow.ToOwned",
+                  "arguments": []
+                }
+              }
+            ]
           },
           {
             "id": "type.rust-codeql.std-string",
@@ -197,7 +220,41 @@
               "kind": "artifact",
               "path": "library/alloc/src/string.rs",
               "symbol": "std.string.String"
-            }
+            },
+            "hierarchy": [
+              {
+                "hierarchy_kind": "implements",
+                "target": {
+                  "kind": "named",
+                  "name": "std.clone.Clone",
+                  "arguments": []
+                }
+              },
+              {
+                "hierarchy_kind": "implements",
+                "target": {
+                  "kind": "named",
+                  "name": "std.string.ToString",
+                  "arguments": []
+                }
+              },
+              {
+                "hierarchy_kind": "implements",
+                "target": {
+                  "kind": "named",
+                  "name": "std.convert.From",
+                  "arguments": [
+                    {
+                      "kind": "by_ref",
+                      "element": {
+                        "kind": "named",
+                        "name": "std.primitive.str"
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
           },
           {
             "id": "type.rust-codeql.std-io-write",
@@ -232,6 +289,94 @@
                   "nullable": false
                 }
               }
+            ]
+          },
+          {
+            "id": "type.rust-codeql.std-clone",
+            "name": "std.clone",
+            "type_kind": "module",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/clone.rs",
+              "symbol": "std.clone"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-borrow",
+            "name": "std.borrow",
+            "type_kind": "module",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/alloc/src/borrow.rs",
+              "symbol": "std.borrow"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-convert",
+            "name": "std.convert",
+            "type_kind": "module",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/convert/mod.rs",
+              "symbol": "std.convert"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-clone-clone",
+            "name": "std.clone.Clone",
+            "type_kind": "trait",
+            "visibility": "public",
+            "is_abstract": true,
+            "callable_surface_complete": false,
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/clone.rs",
+              "symbol": "std.clone.Clone"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-string-tostring",
+            "name": "std.string.ToString",
+            "type_kind": "trait",
+            "visibility": "public",
+            "is_abstract": true,
+            "callable_surface_complete": false,
+            "locator": {
+              "kind": "artifact",
+              "path": "library/alloc/src/string.rs",
+              "symbol": "std.string.ToString"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-borrow-toowned",
+            "name": "std.borrow.ToOwned",
+            "type_kind": "trait",
+            "visibility": "public",
+            "is_abstract": true,
+            "callable_surface_complete": false,
+            "locator": {
+              "kind": "artifact",
+              "path": "library/alloc/src/borrow.rs",
+              "symbol": "std.borrow.ToOwned"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-convert-from",
+            "name": "std.convert.From",
+            "type_kind": "trait",
+            "visibility": "public",
+            "is_abstract": true,
+            "callable_surface_complete": false,
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/convert/mod.rs",
+              "symbol": "std.convert.From"
+            },
+            "type_parameters": [
+              "T"
             ]
           }
         ],
@@ -500,6 +645,7 @@
             "visibility": "public",
             "is_static": false,
             "callable_family_complete": true,
+            "target_independent": true,
             "signature": {
               "parameters": [
                 {
@@ -517,9 +663,12 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "library/std/src/io/mod.rs",
-              "symbol": "std.io.StdoutLock.write"
-            }
+              "path": "library/std/src/io/stdio.rs",
+              "symbol": "std.io.stdio.StdoutLock.write"
+            },
+            "aliases": [
+              "std.io.StdoutLock.write"
+            ]
           },
           {
             "id": "member.rust-codeql.std-io-stdout-lock-write-all",
@@ -529,6 +678,7 @@
             "visibility": "public",
             "is_static": false,
             "callable_family_complete": true,
+            "target_independent": true,
             "signature": {
               "parameters": [
                 {
@@ -546,9 +696,12 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "library/std/src/io/mod.rs",
-              "symbol": "std.io.StdoutLock.write_all"
-            }
+              "path": "library/std/src/io/stdio.rs",
+              "symbol": "std.io.stdio.StdoutLock.write_all"
+            },
+            "aliases": [
+              "std.io.StdoutLock.write_all"
+            ]
           },
           {
             "id": "member.rust-codeql.std-io-stderr-lock-write",
@@ -558,6 +711,7 @@
             "visibility": "public",
             "is_static": false,
             "callable_family_complete": true,
+            "target_independent": true,
             "signature": {
               "parameters": [
                 {
@@ -575,9 +729,12 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "library/std/src/io/mod.rs",
-              "symbol": "std.io.StderrLock.write"
-            }
+              "path": "library/std/src/io/stdio.rs",
+              "symbol": "std.io.stdio.StderrLock.write"
+            },
+            "aliases": [
+              "std.io.StderrLock.write"
+            ]
           },
           {
             "id": "member.rust-codeql.std-io-stderr-lock-write-all",
@@ -604,9 +761,12 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "library/std/src/io/mod.rs",
-              "symbol": "std.io.StderrLock.write_all"
-            }
+              "path": "library/std/src/io/stdio.rs",
+              "symbol": "std.io.stdio.StderrLock.write_all"
+            },
+            "aliases": [
+              "std.io.StderrLock.write_all"
+            ]
           },
           {
             "id": "member.rust-codeql.std-primitive-str-as-bytes",
@@ -617,12 +777,46 @@
             "is_static": false,
             "callable_family_complete": true,
             "signature": {
-              "parameters": []
+              "parameters": [],
+              "returns": {
+                "kind": "by_ref",
+                "element": {
+                  "kind": "slice",
+                  "element": {
+                    "kind": "named",
+                    "name": "u8"
+                  }
+                }
+              }
             },
             "locator": {
               "kind": "artifact",
               "path": "library/core/src/str/mod.rs",
               "symbol": "std.primitive.str.as_bytes"
+            }
+          },
+          {
+            "id": "member.rust-codeql.std-primitive-str-trim",
+            "owner": "type.rust-codeql.std-primitive-str",
+            "name": "trim",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [],
+              "returns": {
+                "kind": "by_ref",
+                "element": {
+                  "kind": "named",
+                  "name": "std.primitive.str"
+                }
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/str/mod.rs",
+              "symbol": "std.primitive.str.trim"
             }
           },
           {
@@ -634,12 +828,46 @@
             "is_static": false,
             "callable_family_complete": true,
             "signature": {
-              "parameters": []
+              "parameters": [],
+              "returns": {
+                "kind": "by_ref",
+                "element": {
+                  "kind": "slice",
+                  "element": {
+                    "kind": "named",
+                    "name": "u8"
+                  }
+                }
+              }
             },
             "locator": {
               "kind": "artifact",
               "path": "library/alloc/src/string.rs",
               "symbol": "std.string.String.as_bytes"
+            }
+          },
+          {
+            "id": "member.rust-codeql.std-string-string-as-str",
+            "owner": "type.rust-codeql.std-string-string",
+            "name": "as_str",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [],
+              "returns": {
+                "kind": "by_ref",
+                "element": {
+                  "kind": "named",
+                  "name": "std.primitive.str"
+                }
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/alloc/src/string.rs",
+              "symbol": "std.string.String.as_str"
             }
           },
           {
@@ -935,8 +1163,11 @@
             "locator": {
               "kind": "artifact",
               "path": "library/std/src/io/stdio.rs",
-              "symbol": "std.io.StdoutLock.write_fmt"
-            }
+              "symbol": "std.io.stdio.StdoutLock.write_fmt"
+            },
+            "aliases": [
+              "std.io.StdoutLock.write_fmt"
+            ]
           },
           {
             "id": "member.rust-codeql.std-io-stderr-lock-write-fmt",
@@ -964,7 +1195,94 @@
             "locator": {
               "kind": "artifact",
               "path": "library/std/src/io/stdio.rs",
-              "symbol": "std.io.StderrLock.write_fmt"
+              "symbol": "std.io.stdio.StderrLock.write_fmt"
+            },
+            "aliases": [
+              "std.io.StderrLock.write_fmt"
+            ]
+          },
+          {
+            "id": "member.rust-codeql.std-clone-clone-clone",
+            "owner": "type.rust-codeql.std-clone-clone",
+            "name": "clone",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": []
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/clone.rs",
+              "symbol": "std.clone.Clone.clone"
+            }
+          },
+          {
+            "id": "member.rust-codeql.std-string-tostring-to-string",
+            "owner": "type.rust-codeql.std-string-tostring",
+            "name": "to_string",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "std.string.String"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/alloc/src/string.rs",
+              "symbol": "std.string.ToString.to_string"
+            }
+          },
+          {
+            "id": "member.rust-codeql.std-borrow-toowned-to-owned",
+            "owner": "type.rust-codeql.std-borrow-toowned",
+            "name": "to_owned",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": true,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": []
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/alloc/src/borrow.rs",
+              "symbol": "std.borrow.ToOwned.to_owned"
+            }
+          },
+          {
+            "id": "member.rust-codeql.std-convert-from-from",
+            "owner": "type.rust-codeql.std-convert-from",
+            "name": "from",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": true,
+            "is_abstract": true,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "kind": "type_parameter",
+                    "name": "T"
+                  }
+                }
+              ]
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/core/src/convert/mod.rs",
+              "symbol": "std.convert.From.from"
             }
           }
         ],
@@ -1147,8 +1465,8 @@
           {
             "id": "summary.rust-codeql.std-io-stdout-lock-write",
             "target": {
-              "path": "library/std/src/io/mod.rs",
-              "symbol": "std.io.StdoutLock.write",
+              "path": "library/std/src/io/stdio.rs",
+              "symbol": "std.io.stdio.StdoutLock.write",
               "has_receiver": true,
               "parameter_count": 1
             },
@@ -1160,8 +1478,8 @@
           {
             "id": "summary.rust-codeql.std-io-stdout-lock-write-all",
             "target": {
-              "path": "library/std/src/io/mod.rs",
-              "symbol": "std.io.StdoutLock.write_all",
+              "path": "library/std/src/io/stdio.rs",
+              "symbol": "std.io.stdio.StdoutLock.write_all",
               "has_receiver": true,
               "parameter_count": 1
             },
@@ -1173,8 +1491,8 @@
           {
             "id": "summary.rust-codeql.std-io-stderr-lock-write",
             "target": {
-              "path": "library/std/src/io/mod.rs",
-              "symbol": "std.io.StderrLock.write",
+              "path": "library/std/src/io/stdio.rs",
+              "symbol": "std.io.stdio.StderrLock.write",
               "has_receiver": true,
               "parameter_count": 1
             },
@@ -1186,8 +1504,8 @@
           {
             "id": "summary.rust-codeql.std-io-stderr-lock-write-all",
             "target": {
-              "path": "library/std/src/io/mod.rs",
-              "symbol": "std.io.StderrLock.write_all",
+              "path": "library/std/src/io/stdio.rs",
+              "symbol": "std.io.stdio.StderrLock.write_all",
               "has_receiver": true,
               "parameter_count": 1
             },
@@ -1220,10 +1538,56 @@
             "effects": []
           },
           {
+            "id": "summary.rust-codeql.std-primitive-str-trim",
+            "target": {
+              "path": "library/core/src/str/mod.rs",
+              "symbol": "std.primitive.str.trim",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
             "id": "summary.rust-codeql.std-string-string-as-bytes",
             "target": {
               "path": "library/alloc/src/string.rs",
               "symbol": "std.string.String.as_bytes",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.std-string-string-as-str",
+            "target": {
+              "path": "library/alloc/src/string.rs",
+              "symbol": "std.string.String.as_str",
               "has_receiver": true,
               "parameter_count": 0
             },
@@ -1383,7 +1747,7 @@
             "id": "summary.rust-codeql.std-io-stdout-lock-write-fmt",
             "target": {
               "path": "library/std/src/io/stdio.rs",
-              "symbol": "std.io.StdoutLock.write_fmt",
+              "symbol": "std.io.stdio.StdoutLock.write_fmt",
               "has_receiver": true,
               "parameter_count": 1
             },
@@ -1396,13 +1760,106 @@
             "id": "summary.rust-codeql.std-io-stderr-lock-write-fmt",
             "target": {
               "path": "library/std/src/io/stdio.rs",
-              "symbol": "std.io.StderrLock.write_fmt",
+              "symbol": "std.io.stdio.StderrLock.write_fmt",
               "has_receiver": true,
               "parameter_count": 1
             },
             "completeness": "complete",
             "locations": [],
             "transfers": [],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.std-clone-clone-clone",
+            "target": {
+              "path": "library/core/src/clone.rs",
+              "symbol": "std.clone.Clone.clone",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.std-string-tostring-to-string",
+            "target": {
+              "path": "library/alloc/src/string.rs",
+              "symbol": "std.string.ToString.to_string",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.std-borrow-toowned-to-owned",
+            "target": {
+              "path": "library/alloc/src/borrow.rs",
+              "symbol": "std.borrow.ToOwned.to_owned",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.std-convert-from-from",
+            "target": {
+              "path": "library/core/src/convert/mod.rs",
+              "symbol": "std.convert.From.from",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
             "effects": []
           }
         ]
