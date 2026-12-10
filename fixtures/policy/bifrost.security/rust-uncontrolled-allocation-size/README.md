@@ -57,15 +57,20 @@ needs `nightly-2026-09-29` for `#![feature(allocator_api)]`.
 Released Bifrost 0.15.5 and 0.16.0 (aarch64-apple-darwin), evaluated
 2026-12-10 with `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
 `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
-`--no-incremental` and a fresh cache, with the released open packs bundle
-`packs/v0.19.0` (which selects `bifrost.rust-stdlib`) or with
-`BIFROST_OPEN_PACKS_DISABLE=1`.
+`--no-incremental` and a fresh cache, with a released open packs bundle
+(which selects `bifrost.rust-stdlib`) or with `BIFROST_OPEN_PACKS_DISABLE=1`.
 
 | Setup | Engine | `positive/` findings | Run |
 | --- | --- | --- | --- |
+| packs/v0.20.0 | 0.16.0 | 0 | inconclusive: partial discovery |
+| packs/v0.20.0 | 0.15.5 | 0 | inconclusive: partial discovery |
 | packs/v0.19.0 | 0.16.0 | 0 | inconclusive: partial discovery |
 | packs/v0.19.0 | 0.15.5 | 0 | inconclusive: partial discovery |
 | open packs disabled | 0.15.5 | 0 | inconclusive: partial discovery |
+
+With packs/v0.20.0 the other fixtures are also inconclusive with no findings
+on both engines, except `allocator/` on 0.15.5, which fails with
+`endpoint_role_unresolved` (it did with packs/v0.19.0 as well).
 
 The rule does not yet report the realistic positive case on any released
 engine. The earlier 0.15.4 result (7 possible findings) used a source that
@@ -79,12 +84,10 @@ the empty results are not evidence of a clean program.
   record on the pseudo-type `type.rust-sql.std-env`, so the source call stays
   incomplete. #325 (remodel `std.env.var`/`args` as module functions) must
   land first.
-- **Blocked: `Result::unwrap`.** `bifrost.rust-std-sql-taint` and
-  `bifrost.rust-std-transfers` both declare `std.result.Result.unwrap` under
-  different ids. With both active, `unwrap` dispatch stays open on 0.16.0,
-  although `bifrost.rust-std-transfers` alone binds it (#416). The two records
-  must be unified before both packs are delivered. On 0.15.5 method dispatch
-  on `Result` is open anyway.
+- **`Result::unwrap` (resolved).** `bifrost.rust-std-sql-taint` 0.2.1 and
+  `bifrost.rust-std-transfers` now share one `Result::unwrap` record (#416),
+  so delivering both packs no longer leaves `unwrap` dispatch open on 0.16.0.
+  On 0.15.5 method dispatch on `Result` is open anyway.
 - **Blocked: `parse` without the stdlib.** `bifrost.rust-std-transfers` binds
   through the stdlib's std aliases, so with open packs disabled `parse` stays
   unresolved.
