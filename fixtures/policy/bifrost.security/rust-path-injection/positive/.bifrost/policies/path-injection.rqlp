@@ -138,23 +138,34 @@
                 (resolved-call :resolves-to "std.fs.File.create" :proof declared
                   (call-bindings (call-shape (call :callee (name "create") :arity 1)))))
               (call-argument :formal-index 0
-                (resolved-call :resolves-to "std.fs.File.create_buffered" :proof declared
-                  (call-bindings (call-shape (call :callee (name "create_buffered") :arity 1)))))
-              (call-argument :formal-index 0
                 (resolved-call :resolves-to "std.fs.File.create_new" :proof declared
                   (call-bindings (call-shape (call :callee (name "create_new") :arity 1)))))
               (call-argument :formal-index 0
                 (resolved-call :resolves-to "std.fs.File.open" :proof declared
                   (call-bindings (call-shape (call :callee (name "open") :arity 1)))))
               (call-argument :formal-index 0
-                (resolved-call :resolves-to "std.fs.File.open_buffered" :proof declared
-                  (call-bindings (call-shape (call :callee (name "open_buffered") :arity 1)))))
-              (call-argument :formal-index 0
                 (resolved-call :resolves-to "std.fs.OpenOptions.open" :proof declared
                   (call-bindings (call-shape (call :callee (name "open") :arity 1)))))
               (call-argument :formal-index 0
                 (resolved-call :resolves-to "std.fs.DirBuilder.create" :proof declared
                   (call-bindings (call-shape (call :callee (name "create") :arity 1))))))))
+        :dangerous-operand (argument :index 0)
+        :accepts [attacker-controlled])
+      ; File::{create_buffered, open_buffered} are unstable (file_buffered). They
+      ; are a separate entry so a locator they leave unresolved cannot drop the
+      ; stable File, OpenOptions and DirBuilder sinks above.
+      (sink :id rust-std-fs-file-buffered-arg0
+        :display-name "std::fs::File buffered constructor path (argument 0)"
+        :categories [file.path]
+        :selector (rql :schema-version 1
+          (language rust
+            (union
+              (call-argument :formal-index 0
+                (resolved-call :resolves-to "std.fs.File.create_buffered" :proof declared
+                  (call-bindings (call-shape (call :callee (name "create_buffered") :arity 1)))))
+              (call-argument :formal-index 0
+                (resolved-call :resolves-to "std.fs.File.open_buffered" :proof declared
+                  (call-bindings (call-shape (call :callee (name "open_buffered") :arity 1))))))))
         :dangerous-operand (argument :index 0)
         :accepts [attacker-controlled])
       (sink :id rust-std-fs-free-2arg-arg1

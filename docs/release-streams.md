@@ -115,6 +115,18 @@ facts are unchanged) and the `rust-std-process` job delivers the new
 activate without a toolchain condition, like `bifrost.rust-std-io-write`. See
 [generation](generation.md#rust-process-input-and-stdprocess-jobs).
 
+### Not yet released: Rust path injection
+
+`bifrost.security` 3.6.0 also adds the opt-in
+`bifrost.security.rust.path-injection` (CWE-22): the reviewed `std::env` and
+`Stdin::read_line` inputs reaching the 24 standard-library path-injection sinks
+of CodeQL's `fs.model.yml`. It declares CodeQL's `contains("..")` guard as guard
+barriers; released engines leave the guard undecided. The next packs release
+delivers `bifrost.rust-std-fs` 0.1.0 natively (`rust-std-fs` job, after the
+`rust-std-sql-taint` source job), with `std::path::Path::{new, join,
+with_file_name, to_path_buf}` taint summaries. It activates without a
+toolchain condition and keeps `review_required: false`.
+
 ### Not yet released: Go stdlib applicability
 
 The next packs stream is 0.20.0: a minor release because it broadens the

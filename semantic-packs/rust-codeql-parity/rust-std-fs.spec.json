@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "pack_id": "bifrost.rust-std-fs",
+  "pack_version": "0.1.0",
+  "ecosystem": "cargo",
+  "kind": {
+    "artifact_kind": "authored_semantic_model"
+  },
+  "artifact": {
+    "file_name": "bifrost.rust-std-fs.json",
+    "sha256": "af7b51fe6ea54f89e97294d24f0eb2483bb84eb0cb102bdd59a42ff4319ebf1b",
+    "url": "https://github.com/BrokkAi/bifrost-packs/blob/d7d3371ff6027c1b47c825a42f3ea285fc6d9b6a/semantic-packs/rust-codeql-parity/bifrost.rust-std-fs.json",
+    "container": null
+  },
+  "compatibility": {
+    "toolchains": []
+  },
+  "activation": [
+    {
+      "targets": [],
+      "configurations": []
+    }
+  ],
+  "provenance": {
+    "source": "Rust standard library std::fs public API declarations and summaries covering all 24 CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/fs.model.yml path-injection sinks (17 free functions, File::{create, create_buffered, create_new, open, open_buffered}, OpenOptions::open, DirBuilder::create) plus OpenOptions/DirBuilder builder methods. Shares type.rust-sql.std and type.rust-codeql.std-fs-file with bifrost.rust-std-sql-taint and bifrost.rust-std-io-write. std::path::Path::{new, join, with_file_name, to_path_buf} taint summaries follow the matching CodeQL fs.model.yml summary rows at the same revision (MIT, Copyright (c) GitHub, Inc.; see licenses/CodeQL-MIT.txt): Argument[0] or Argument[self] to ReturnValue, represented by parameter/receiver to normal_return transfers.",
+    "revision": "rust-std-1.100; CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7"
+  },
+  "license": "Apache-2.0 AND MIT",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "notices": [
+    "notices/rust-std-fs.txt",
+    "notices/CODEQL-MIT.txt"
+  ],
+  "measurement_activation": {
+    "targets": [],
+    "configurations": []
+  },
+  "measurement_queries": [
+    {
+      "kind": "type",
+      "name": "std.fs.OpenOptions"
+    },
+    {
+      "kind": "member",
+      "owner": "std.fs",
+      "name": "read"
+    }
+  ]
+}
