@@ -111,6 +111,18 @@ run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
 so this change takes effect with an engine containing bifrost-dev#17835, the
 engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
 
+### Not yet released: empty-failure-handler absent-outcome handlers
+
+`bifrost.correctness.empty-failure-handler` (`bifrost.code-smells` 4.1.3) no
+longer reports a Python `except` clause that catches a single absent-outcome
+type: `FileNotFoundError`, `FileExistsError`, `ProcessLookupError` or a
+capitalized class name containing `NotFound` (bifrost-dev#17681). The caller
+already has the state it asked for. Clauses that also name a broad type
+(`Exception`, `BaseException`, `OSError`, `IOError`, `EnvironmentError`),
+tuples, unparenthesized PEP 758 lists, and clauses with a `TODO`, `FIXME` or
+`XXX` comment stay reported. It is a patch: it narrows false positives within
+the declared behavior, and consumer requirements are unchanged.
+
 ### Not yet released: result-use taint transfers
 
 The next packs release carries a patch for a false clean in three reviewed

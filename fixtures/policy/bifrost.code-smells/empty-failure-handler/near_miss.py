@@ -34,3 +34,35 @@ def close(handle):
         handle.close()
     except OSError as ignored:
         pass
+
+
+def replace(path, os):
+    try:
+        os.unlink(path)
+    except FileNotFoundError:
+        pass
+    os.symlink("target", path)
+
+
+def ensure(path, os):
+    try:
+        os.mkdir(path)
+    except FileExistsError:
+        pass
+
+
+def terminate(os, pid, signal):
+    try:
+        os.killpg(pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+
+
+def provision(client, name):
+    try:
+        client.describe_db_instances(DBInstanceIdentifier=name)
+    except client.exceptions.DBInstanceNotFoundFault:
+        pass
+    else:
+        raise SystemExit(f"{name} already exists")
+    client.create_db_instance(DBInstanceIdentifier=name)
