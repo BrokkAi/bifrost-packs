@@ -1,0 +1,40 @@
+; Report structurally equivalent arms only when compared references have
+; proven identities. Only runs of adjacent equal arms are reported, one
+; finding per run: branch_relation.run_start_ordinal is set only when every
+; adjacent pair between the two arms is proven identical, so equal arms with
+; a different arm between them, which cannot be merged without reordering the
+; conditional, are not reported (BrokkAi/bifrost-packs#496). The field needs
+; Bifrost 0.16.0; older engines refuse the policy. Java field and method selectors require one exact indexed
+; target and equivalent receivers; unresolved members remain open.
+(policy
+  :schema-version 1
+  :id "bifrost.correctness.identical-conditional-branches"
+  :name "Identical conditional branches"
+  :message "adjacent branches of this conditional have equivalent bodies under proven reference identities"
+  :severity warning
+  :description "Two or more adjacent arms of the same ordered conditional have equivalent structured bodies under proven reference identities. Each run of adjacent equal arms is reported once; equal arms separated by a different arm are not reported, because merging them would reorder the conditional. This may be a copy/paste error or redundant control flow. Inspect the condition and branch intent; removing the conditional requires preserving condition evaluation, bindings, and scope. Ordinary local or parameter references and calls through the same lexical callee binding qualify. Java fields and calls qualify only with one exact indexed target, equivalent receivers, and equivalent arguments. Rust if-let pattern bindings use their consequence-only lexical interval, while nested closures remain deferred. Unresolved or ambiguous callees, other property operations, and unresolved binding identities remain open."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-code-smell-pack"
+  :tags ["correctness" "conditional" "code-smell"]
+  :analysis (analysis
+    :type assertion
+    (bind :name branch
+      :query (rql :schema-version 1
+        (filter :where ((verdict eq proven) (run_start_ordinal ge 0))
+          (branch-relations :relation [identical-bodies]
+            (union
+              (language java (if))
+              (language javascript (if))
+              (language typescript (if))
+              (language python (if))
+              (language rust (if))
+              (language scala (if))
+              (language php (if))
+              (language ruby (if))
+              (language kotlin (if))
+              (language csharp (if))
+              (language go (if))
+              (language c (if))
+              (language cpp (if)))))))
+    (group :name by-run :by (branch.owner_id branch.run_start_ordinal)
+      (aggregate :name violations :op count))
+    (assert :group by-run :value violations :cardinality (exactly 0))))
