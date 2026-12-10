@@ -12,10 +12,10 @@
     "toolchains": []
   },
   "provenance": {
-    "source": "Rust standard library std::fs public API declarations and summaries covering all 24 CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/fs.model.yml path-injection sinks (17 free functions, File::{create, create_buffered, create_new, open, open_buffered}, OpenOptions::open, DirBuilder::create) plus OpenOptions/DirBuilder builder methods. Shares type.rust-sql.std and type.rust-codeql.std-fs-file with bifrost.rust-std-sql-taint and bifrost.rust-std-io-write.",
+    "source": "Rust standard library std::fs public API declarations and summaries covering all 24 CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/fs.model.yml path-injection sinks (17 free functions, File::{create, create_buffered, create_new, open, open_buffered}, OpenOptions::open, DirBuilder::create) plus OpenOptions/DirBuilder builder methods. Shares type.rust-sql.std and type.rust-codeql.std-fs-file with bifrost.rust-std-sql-taint and bifrost.rust-std-io-write. std::path::Path::{new, join, with_file_name, to_path_buf} taint summaries follow the matching CodeQL fs.model.yml summary rows at the same revision (MIT, Copyright (c) GitHub, Inc.; see licenses/CodeQL-MIT.txt): Argument[0] or Argument[self] to ReturnValue, represented by parameter/receiver to normal_return transfers.",
     "revision": "rust-std-1.100; CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7"
   },
-  "license": "Apache-2.0",
+  "license": "Apache-2.0 AND MIT",
   "completeness": "complete",
   "safety": {
     "generated_code_only": false,
@@ -86,6 +86,39 @@
               "kind": "artifact",
               "path": "library/std/src/fs.rs",
               "symbol": "std.fs.DirBuilder"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-path",
+            "name": "std.path",
+            "type_kind": "module",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-path-path",
+            "name": "std.path.Path",
+            "type_kind": "struct",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.Path"
+            }
+          },
+          {
+            "id": "type.rust-codeql.std-path-pathbuf",
+            "name": "std.path.PathBuf",
+            "type_kind": "struct",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.PathBuf"
             }
           }
         ],
@@ -1072,6 +1105,117 @@
               "path": "library/std/src/fs.rs",
               "symbol": "std.fs.DirBuilder.create"
             }
+          },
+          {
+            "id": "member.rust-codeql.std-path-path-new",
+            "owner": "type.rust-codeql.std-path-path",
+            "name": "new",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": true,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "s",
+                  "type": {
+                    "kind": "named",
+                    "name": "untyped"
+                  }
+                }
+              ],
+              "returns": {
+                "kind": "by_ref",
+                "element": {
+                  "kind": "named",
+                  "name": "std.path.Path"
+                }
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.Path.new"
+            }
+          },
+          {
+            "id": "member.rust-codeql.std-path-path-join",
+            "owner": "type.rust-codeql.std-path-path",
+            "name": "join",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "path",
+                  "type": {
+                    "kind": "named",
+                    "name": "untyped"
+                  }
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "std.path.PathBuf"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.Path.join"
+            }
+          },
+          {
+            "id": "member.rust-codeql.std-path-path-with-file-name",
+            "owner": "type.rust-codeql.std-path-path",
+            "name": "with_file_name",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "file_name",
+                  "type": {
+                    "kind": "named",
+                    "name": "untyped"
+                  }
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "std.path.PathBuf"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.Path.with_file_name"
+            }
+          },
+          {
+            "id": "member.rust-codeql.std-path-path-to-path-buf",
+            "owner": "type.rust-codeql.std-path-path",
+            "name": "to_path_buf",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "std.path.PathBuf"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.Path.to_path_buf"
+            }
           }
         ],
         "relations": []
@@ -1595,6 +1739,119 @@
             "transfers": [],
             "effects": [],
             "covers_overrides": true
+          },
+          {
+            "id": "summary.rust-codeql.std-path-path-new",
+            "target": {
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.Path.new",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.std-path-path-join",
+            "target": {
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.Path.join",
+              "has_receiver": true,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.std-path-path-with-file-name",
+            "target": {
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.Path.with_file_name",
+              "has_receiver": true,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "summary.rust-codeql.std-path-path-to-path-buf",
+            "target": {
+              "path": "library/std/src/path.rs",
+              "symbol": "std.path.Path.to_path_buf",
+              "has_receiver": true,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "locations": [],
+            "transfers": [
+              {
+                "input": {
+                  "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
           }
         ]
       }

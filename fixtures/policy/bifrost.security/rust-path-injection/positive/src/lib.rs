@@ -143,3 +143,21 @@ pub fn dir_builder_path(builder: &mut DirBuilder) -> io::Result<()> {
     let p: &str = &raw;
     builder.recursive(true).create(p)
 }
+
+pub fn path_join_to_read() -> io::Result<Vec<u8>> {
+    let raw = env::var("USER_PATH").unwrap();
+    let full = std::path::Path::new("/srv/data").join(&raw);
+    fs::read(full)
+}
+
+pub fn path_new_to_path_buf_to_open() -> io::Result<File> {
+    let raw = env::var("USER_PATH").unwrap();
+    let owned = std::path::Path::new(&raw).to_path_buf();
+    File::open(owned)
+}
+
+pub fn path_with_file_name_to_remove() -> io::Result<()> {
+    let raw = env::var("USER_PATH").unwrap();
+    let target = std::path::Path::new("/srv/data/report.txt").with_file_name(&raw);
+    fs::remove_file(target)
+}

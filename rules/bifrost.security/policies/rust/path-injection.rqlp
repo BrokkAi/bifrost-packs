@@ -9,7 +9,15 @@
 ;
 ; Engine contract:
 ; - Sources: reviewed standard-library untrusted process inputs in bifrost.rust-std-sql-taint.
-; - Sinks: reviewed std::fs declarations and complete summaries in bifrost.rust-std-fs.
+; - Sinks: reviewed std::fs declarations and complete summaries in bifrost.rust-std-fs,
+;   which also carries the std::path::Path::{new, join, with_file_name,
+;   to_path_buf} taint summaries from the same fs.model.yml.
+; - Guard barriers: CodeQL TaintedPathExtensions.qll DotDotCheck. A false
+;   `contains` call on the path with a "..", "../" or "..\\" literal argument
+;   cleans its receiver. CodeQL limits the target to String/str::contains; this
+;   rule matches any `contains` method with that literal argument. The
+;   canonicalize-then-Path::starts_with state barrier is not modeled: both calls
+;   are unmodeled here, so such flows stay incomplete rather than clean.
 (policy
   :schema-version 1
   :id "bifrost.security.rust.path-injection"
@@ -168,6 +176,31 @@
                 (resolved-call :resolves-to "std.fs.soft_link" :proof declared
                   (call-bindings (call-shape (call :callee (name "soft_link") :arity 2))))))))
         :dangerous-operand (argument :index 1)
-        :accepts [attacker-controlled])]))
+        :accepts [attacker-controlled])])
+    :guard-barriers [
+      (guard-barrier :id dot-dot-check-1
+        :predicate (call-guard
+          :selector (rql :schema-version 1
+            (language rust (call :callee (name "contains") :arity 1)))
+          :operand receiver
+          :requires [(argument :index 0 :equals "..")])
+        :clean-when false
+        :removes [attacker-controlled])
+      (guard-barrier :id dot-dot-check-2
+        :predicate (call-guard
+          :selector (rql :schema-version 1
+            (language rust (call :callee (name "contains") :arity 1)))
+          :operand receiver
+          :requires [(argument :index 0 :equals "../")])
+        :clean-when false
+        :removes [attacker-controlled])
+      (guard-barrier :id dot-dot-check-3
+        :predicate (call-guard
+          :selector (rql :schema-version 1
+            (language rust (call :callee (name "contains") :arity 1)))
+          :operand receiver
+          :requires [(argument :index 0 :equals "..\\")])
+        :clean-when false
+        :removes [attacker-controlled])])
   :classification (classification
     :fallback (classification-id :taxonomy "CWE" :id "22")))
