@@ -2,7 +2,7 @@
 
 `bifrost.go.stdlib.net-http-declarations` and
 `bifrost.go.stdlib.database-sql-declarations` select released Go toolchains
-`>=1.26.0, <2.0.0`. This applicability is for the direct public declarations
+`>=1.0.0, <2.0.0`. This applicability is for the direct public declarations
 listed in those partial packs. It is not a complete inventory of either
 package, a behavior or ABI model, or an assertion about prerelease builds.
 
@@ -22,3 +22,5 @@ name collisions. It does not promise binary compatibility or unchanged
 behavior. The range above is a bounded source-declaration selection rule for
 these published APIs, subject to those documented exceptions. Qualification
 of an activated pack and actual call bindings remains a separate requirement.
+
+See [the Go floor audit](go-stdlib-floor-applicability.md) for the floor source.

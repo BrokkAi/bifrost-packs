@@ -24,9 +24,13 @@ requirements as well as from a declared Python environment with wheel archives
 these members `:proof exact`. Earlier engines report `incompatible: no
 activation evidence names package pkg:pypi/<name>`.
 
-`native-generation.json` builds all five, so the first packs release cut after
-this change delivers them; `packs/v0.16.0` and earlier do not. The Flask and
-Django request rules stay opt-in. The fixtures qualify the packs on 0.15.4.
+`native-generation.json` builds all five. `packs/v0.17.0` is the first packs
+release that delivers them; `packs/v0.16.0` and earlier do not. The Flask and
+Django request rules run by default from `rules/v0.19.0`, and need Bifrost
+0.15.5, the first release with bifrost-dev#15505 (fixes #15470). On 0.15.4 a
+default run reports them as failed in every repository without the framework;
+on 0.15.5 it reports them as not run. The fixtures qualify the packs on 0.15.4
+and 0.15.5.
 
 ## Reviewed claims
 
