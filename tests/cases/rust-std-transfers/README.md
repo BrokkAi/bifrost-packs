@@ -8,6 +8,8 @@ metadata, separate from the locked production content and native recipe.
   into the `Result::Ok(0)` payload (`?`, `Result::unwrap`, `Result::unwrap_or`,
   `Result::unwrap_or_default`, `if let Ok`), the `Result::unwrap_or` fallback
   argument (`unwrap_or_fallback_arg_flows`), and `<std::fs::Metadata>::is_dir`.
+- `err-payload-limit`: only the `Err` payload is sensitive and `unwrap_or(0)`
+  discards it. CodeQL reports nothing; this pack reports it (see the gaps).
 - `parse-err-near-miss`: reads only the `Result::Err` side of
   `<core::str>::parse` (via `unwrap_err` and `if let Err`), which must not be
   tainted because the `str::parse` transfer targets `Result::Ok(0)` only.
@@ -60,6 +62,8 @@ approximately.
 | `parse-ok-positive` | 0.15.5 | 1, definite/complete: `is_dir` | inconclusive: partial discovery |
 | `parse-err-near-miss` | 0.16.0 | 0 | inconclusive: partial discovery |
 | `parse-err-near-miss` | 0.15.5 | 0 | inconclusive: partial discovery |
+| `err-payload-limit` | 0.16.0 | 1, definite/complete (the over-report described below) | proven by summary |
+| `err-payload-limit` | 0.15.5 | 0 (`unwrap_or` does not bind) | inconclusive: partial discovery |
 
 Without the pack (0.15.5), or with the stdlib-locator draft (both engines),
 the positive case has no findings, and `parse`, `is_dir` and the unwrap
@@ -75,9 +79,13 @@ Remaining gaps, all engine-side:
   implementation after autoderef"), so no unwrap-family summary applies there.
 - The near-miss stays inconclusive because `unwrap_err` is not modeled.
 - An external summary whose input reads `Result::Ok(0)` is held partial
-  ("retains unknown effects of selected partial summary"), so the unwrap
-  family reads the whole receiver. The `Err`-only near-miss stays clean
-  because `parse` writes only `Ok(0)`.
+  ("retains unknown effects of selected partial summary", bifrost-dev#20699),
+  so the unwrap family reads the whole receiver. A `parse` result stays
+  precise, because `parse` writes only `Ok(0)`, but a `Result` built with a
+  sensitive `Err` payload over-reports (`err-payload-limit`).
+- Only `is_dir` claims an unchanged heap and no concurrency effects. `parse`,
+  `unwrap_or_default` and `unwrap_or` can run user `FromStr`, `Default` and
+  `Drop` code, so they claim neither; the results are the same either way.
 - Summaries that target the generated stdlib's own locators
   (`core.json` `core.result.Result.unwrap#member.…`) load but are never applied
   to these calls, on either engine. The pack therefore declares the std alias

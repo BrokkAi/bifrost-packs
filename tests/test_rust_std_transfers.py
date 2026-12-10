@@ -89,8 +89,12 @@ class RustStdTransfersTests(unittest.TestCase):
                 self.assertEqual(len(member["signature"]["parameters"]), target["parameter_count"])
                 self.assertTrue(target["has_receiver"])
                 self.assertEqual(summary["completeness"], "complete")
-                self.assertTrue(summary["ordinary_heap_unchanged"])
-                self.assertTrue(summary["no_concurrency_effects"])
+                # parse, unwrap_or_default and unwrap_or can run user FromStr,
+                # Default and Drop code; only is_dir claims no heap or
+                # concurrency effects.
+                pure = symbol == "std.fs.Metadata.is_dir"
+                self.assertEqual(summary.get("ordinary_heap_unchanged", False), pure)
+                self.assertEqual(summary.get("no_concurrency_effects", False), pure)
                 self.assertEqual(summary["effects"], [])
                 self.assertNotIn("covers_overrides", summary)
 
@@ -142,6 +146,8 @@ class RustStdTransfersTests(unittest.TestCase):
             "tests/cases/rust-std-transfers/parse-ok-positive/src/lib.rs",
             "tests/cases/rust-std-transfers/parse-err-near-miss/Cargo.toml",
             "tests/cases/rust-std-transfers/parse-err-near-miss/src/lib.rs",
+            "tests/cases/rust-std-transfers/err-payload-limit/Cargo.toml",
+            "tests/cases/rust-std-transfers/err-payload-limit/src/lib.rs",
         ):
             self.assertTrue((ROOT / rel).is_file(), rel)
 

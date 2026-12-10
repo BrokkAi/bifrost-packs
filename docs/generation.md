@@ -351,7 +351,9 @@ already does for `str::trim`. The `std`, `std.primitive` and
 
 Two engine limits shape the model. A summary whose input reads a variant
 field (`Result::Ok(0)` on the receiver) is selected but kept partial
-("retains unknown effects"), so the unwrap family reads the whole receiver;
+("retains unknown effects", bifrost-dev#20699), so the unwrap family reads the
+whole receiver and over-reports a `Result` whose only sensitive part is its
+`Err` payload;
 `parse` still writes only `Ok(0)`, the stdlib's
 `member.593c436f…` variant. On 0.15.5, method dispatch on `Result` is open, so
 only `parse` and `is_dir` bind there.
