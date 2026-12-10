@@ -113,3 +113,10 @@ def forget(api, key, errors):
         api.delete(key)
     except (errors.NotFound, ProcessLookupError):
         pass
+
+
+def discard(os, path):
+    try:
+        os.remove(path)
+    except FileNotFoundError, PermissionError:
+        pass
