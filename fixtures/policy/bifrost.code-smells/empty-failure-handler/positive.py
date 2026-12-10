@@ -135,3 +135,10 @@ def discard_grouped(os, path):
         os.remove(path)
     except (FileNotFoundError), ValueError:
         pass
+
+
+def discard_called(os, path, get_error):
+    try:
+        os.remove(path)
+    except get_error("a:b"), FileNotFoundError:
+        pass
