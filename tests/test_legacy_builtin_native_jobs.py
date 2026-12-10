@@ -54,6 +54,8 @@ AUTHORED_AFTER_LEGACY = {
     "web-network-javascript",
     "rust-core-logging",
     "rust-std-io-write",
+    "rust-std-sql-taint",
+    "rust-std-process",
 }
 
 # Embedded pack IDs delivered by these jobs; Go os and the JDK and Python str

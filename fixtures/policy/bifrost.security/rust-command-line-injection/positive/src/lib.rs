@@ -42,3 +42,13 @@ pub fn env_var_to_chained_command_args(cmd: &mut Command) -> &mut Command {
     let extra = [arg];
     cmd.arg("--").args(extra)
 }
+
+pub fn env_var_borrowed_to_command_new() -> Command {
+    let raw = env::var("USER_CMD").unwrap();
+    Command::new(&raw)
+}
+
+pub fn env_var_owned_to_command_arg(cmd: &mut Command) -> &mut Command {
+    let raw = env::var("USER_ARG").unwrap();
+    cmd.arg(raw)
+}

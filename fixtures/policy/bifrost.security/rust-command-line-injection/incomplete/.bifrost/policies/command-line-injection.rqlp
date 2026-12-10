@@ -11,6 +11,18 @@
 ;   and std::io::Stdin::read_line).
 ; - Sinks: reviewed std::process::Command declarations and complete summaries in
 ;   bifrost.rust-std-process.
+; - Barriers (CodeQL CommandInjectionExtensions.qll at the same revision, MIT,
+;   Copyright (c) GitHub, Inc.; see licenses/CodeQL-MIT.txt): numeric, Boolean
+;   and fieldless-enum value types stop taint; allowlist guards clean the
+;   checked operand on the accepting branch: any `contains` method call
+;   (argument 0, true branch), `==` (true branch) and `!=` (false branch).
+;   CodeQL also accepts nested operands of the contains argument; a guard
+;   barrier here removes labels only after the engine proves the exact operand
+;   version and its exclusive owned storage, so guards on references stay
+;   undecided and keep the finding (see the fixture README).
+; - Out of scope: tokio::process::Command and other third-party command
+;   builders, and CodeQL's models-as-data barrier rows (none in the pinned
+;   standard-library models).
 (policy
   :schema-version 1
   :id "bifrost.security.rust.command-line-injection"
@@ -70,6 +82,26 @@
                 (resolved-call :resolves-to "std.process.Command.args" :proof declared
                   (call-bindings (call-shape (call :callee (name "args") :arity 1))))))))
         :dangerous-operand (argument :index 0)
-        :accepts [attacker-controlled])]))
+        :accepts [attacker-controlled])])
+    :guard-barriers [
+      (guard-barrier :id allowlist-contains
+        :predicate (call-guard
+          :selector (rql :schema-version 1
+            (language rust (call :callee (name "contains") :arity 1)))
+          :operand (argument :index 0))
+        :clean-when true
+        :removes [attacker-controlled])
+      (guard-barrier :id allowlist-equality
+        :predicate (comparison-guard :relation equality :operand either)
+        :clean-when true
+        :removes [attacker-controlled])
+      (guard-barrier :id allowlist-inequality
+        :predicate (comparison-guard :relation inequality :operand either)
+        :clean-when false
+        :removes [attacker-controlled])]
+    :barriers (endpoint-set :entries [
+      (barrier :id numeric :value-type (intrinsic numeric))
+      (barrier :id boolean :value-type (intrinsic bool))
+      (barrier :id fieldless-enum :value-type (enum :fieldless true))]))
   :classification (classification
     :fallback (classification-id :taxonomy "CWE" :id "78")))
