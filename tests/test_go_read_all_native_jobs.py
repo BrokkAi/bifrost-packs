@@ -16,10 +16,10 @@ from scripts.content import read_lock
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_COMMITS = {
-    "go-stdlib-compress-gzip": "a8f1458142c44fb9a94dcf0cd63771e965238fad",
-    "go-stdlib-compress-gzip-declarations": "a8f1458142c44fb9a94dcf0cd63771e965238fad",
-    "go-stdlib-io": "ab31a1ea90098012f6063c2663a62d4a0af9236a",
-    "go-stdlib-io-declarations": "21151aab8d92052e3a766620c5d531f92bf87089",
+    "go-stdlib-compress-gzip": "241a7b537cb219fcb239cf7d01cae05d6cbd5c44",
+    "go-stdlib-compress-gzip-declarations": "241a7b537cb219fcb239cf7d01cae05d6cbd5c44",
+    "go-stdlib-io": "241a7b537cb219fcb239cf7d01cae05d6cbd5c44",
+    "go-stdlib-io-declarations": "241a7b537cb219fcb239cf7d01cae05d6cbd5c44",
 }
 JOBS = {
     "go-stdlib-compress-gzip": {

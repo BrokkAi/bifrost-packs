@@ -15,9 +15,9 @@ from scripts.content import read_lock
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_COMMIT = "a8f1458142c44fb9a94dcf0cd63771e965238fad"
+SOURCE_COMMIT = "241a7b537cb219fcb239cf7d01cae05d6cbd5c44"
 # The gob summaries dropped Decode and DecodeValue in a later commit.
-GOB_SUMMARIES_COMMIT = "a8f1458142c44fb9a94dcf0cd63771e965238fad"
+GOB_SUMMARIES_COMMIT = "241a7b537cb219fcb239cf7d01cae05d6cbd5c44"
 GOB_JOBS = {
     "go-stdlib-encoding-gob": {
         "spec": "semantic-packs/go/go-stdlib-encoding-gob.spec.json",
@@ -120,7 +120,7 @@ class GoGobNativeJobTests(unittest.TestCase):
 
     def test_net_interface_summaries_claim_every_implementation(self):
         model = _load(NET_MODEL)
-        self.assertEqual(model["version"], "3.0.0")
+        self.assertEqual(model["version"], "3.1.0")
         summaries = model["shards"][0]["payload"]["summaries"]
         claimed = {row["target"]["symbol"] for row in summaries if row.get("covers_overrides")}
         self.assertEqual(claimed, INTERFACE_SUMMARIES)
@@ -131,7 +131,7 @@ class GoGobNativeJobTests(unittest.TestCase):
                     self.assertEqual(row["completeness"], "complete")
                     self.assertEqual(row["transfers"], [])
         spec = _load("semantic-packs/go/go-stdlib-net.spec.json")
-        self.assertEqual(spec["pack_version"], "3.0.0")
+        self.assertEqual(spec["pack_version"], "3.1.0")
         self.assertEqual(
             spec["artifact"]["url"],
             f"https://github.com/BrokkAi/bifrost-packs/blob/{SOURCE_COMMIT}/{NET_MODEL}",

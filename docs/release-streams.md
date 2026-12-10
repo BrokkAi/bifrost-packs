@@ -95,6 +95,13 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Go stdlib applicability
+
+The next packs stream is 0.20.0: a minor release because it broadens the
+Go standard-library packs to older toolchains. See the [applicability audit](../semantic-packs/go/go-stdlib-floor-applicability.md)
+for floors, historical sources and the existing HTTP registration approximation.
+Provenance and modeled facts remain unchanged; behavior qualification is pending.
+
 ### Released in rules 0.19.2: Go nilness certainty
 
 `bifrost.correctness.go-nil-dereference` publishes explicit possible nilness
@@ -103,6 +110,18 @@ reached joined nils remain definite; unmet coverage obligations still make the
 run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
 so this change takes effect with an engine containing bifrost-dev#17835, the
 engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
+
+### Not yet released: empty-failure-handler absent-outcome handlers
+
+`bifrost.correctness.empty-failure-handler` (`bifrost.code-smells` 4.1.3) no
+longer reports a Python `except` clause that catches a single absent-outcome
+type: `FileNotFoundError`, `FileExistsError`, `ProcessLookupError` or a
+capitalized class name containing `NotFound` (bifrost-dev#17681). The caller
+already has the state it asked for. Clauses that also name a broad type
+(`Exception`, `BaseException`, `OSError`, `IOError`, `EnvironmentError`),
+tuples, unparenthesized PEP 758 lists, and clauses with a `TODO`, `FIXME` or
+`XXX` comment stay reported. It is a patch: it narrows false positives within
+the declared behavior, and consumer requirements are unchanged.
 
 ### Not yet released: result-use taint transfers
 
