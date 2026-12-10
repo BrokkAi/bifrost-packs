@@ -43,6 +43,13 @@ headers, `semantic-packs/**/notices/`, and corpus PROVENANCE.md files.
   Inc.; see `licenses/CodeQL-MIT.txt`. The `bifrost.rust-std-process` and
   `bifrost.rust-std-sql-taint` models are authored by Bifrost and are
   Apache-2.0.
+- The Rust path-injection policy follows the standard-library sink rows of
+  `codeql/rust/frameworks/stdlib/fs.model.yml` and the DotDotCheck guard of
+  `codeql/rust/security/TaintedPathExtensions.qll` at
+  `1be292a1e54696ca543b4ad0f9b4537b9687caa7`, and the `bifrost.rust-std-fs`
+  `std::path::Path` summaries translate that `fs.model.yml`; MIT, Copyright (c)
+  GitHub, Inc.; see `licenses/CodeQL-MIT.txt`. Other `bifrost.rust-std-fs`
+  entries are Apache-2.0.
 - Generated Java CodeQL security catalogs, JDK summary pack, generation summaries,
   and gate scope lists are MIT, Copyright (c) GitHub, Inc., derived from
   `github/codeql` at

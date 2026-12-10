@@ -332,7 +332,7 @@ completions as with both models installed in the workspace (see
 
 ## Rust process-input and std::process jobs
 
-Two authored jobs follow `rust-std-io-write`:
+Three authored jobs follow `rust-std-io-write`:
 
 - `rust-std-sql-taint` delivers `bifrost.rust-std-sql-taint` 0.2.0, the
   reviewed `std::env` and `Stdin::read_line` sources and the `unwrap` and
@@ -344,8 +344,12 @@ Two authored jobs follow `rust-std-io-write`:
 - `rust-std-process` delivers `bifrost.rust-std-process` 0.1.0 (schema 32),
   the `std::process::Command` declarations and summaries that
   `rust.command-line-injection` needs.
+- `rust-std-fs` delivers `bifrost.rust-std-fs` 0.1.0 (schema 32), the 24
+  `std::fs` path-injection sinks and the `std::path::Path::{new, join,
+  with_file_name, to_path_buf}` summaries that `rust.path-injection` needs. Its
+  model is `Apache-2.0 AND MIT` and ships the CodeQL notice.
 
-Both keep `review_required: false`, use their own notice files, and pin the
+All three keep `review_required: false`, use their own notice files, and pin the
 commit that last changed their model. They activate without a toolchain
 condition, like `bifrost.rust-core-logging` and `bifrost.rust-std-io-write`,
 rather than on `rust =1.100.0-nightly` like `bifrost.rust-std-deref-summaries`.
@@ -361,10 +365,10 @@ approximately, but only alongside the approximately selected
 README). The models describe target-independent public APIs; their Rust 1.100
 provenance is recorded in the notices.
 
-The released 0.15.5 producer generates both jobs with no rejected entries
-(Linux x86_64 under Docker, checksum-pinned binary). Merged into the
-`packs/v0.19.0` bundle they make 89 packs. CI's native-packs `generate` job on
-the pull request remains the authority for the full plan. The rule stays
+The released 0.15.5 producer generates all three jobs with no rejected
+entries (Linux x86_64 under Docker, checksum-pinned binary). Merged into the
+`packs/v0.19.0` bundle they make 90 packs. CI's native-packs `generate` job on
+the pull request remains the authority for the full plan. Both rules stay
 opt-in.
 
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
