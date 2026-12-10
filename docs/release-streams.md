@@ -145,6 +145,19 @@ run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
 so this change takes effect with an engine containing bifrost-dev#17835, the
 engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
 
+### Not yet released: identical-conditional-branches reports adjacent runs only
+
+`bifrost.correctness.identical-conditional-branches` (`bifrost.code-smells`
+4.2.0) reports only runs of adjacent equal arms, one finding per run
+(#496). Equal arms with a different arm between them, which can't be merged
+without reordering the conditional, are no longer reported. On the #494
+labelled sample, 33 of the rule's 49 false positives were of this kind. The
+rule reads `branch_relation.run_start_ordinal`, which only Bifrost 0.16.0
+provides. No engine capability names that field, so the requirement is stated
+here: Bifrost 0.15.5 refuses the policy as invalid, and the invocation that
+loads it fails. A rules release carrying this change requires Bifrost 0.16.0,
+so it is a minor release.
+
 ### Not yet released: empty-failure-handler absent-outcome handlers
 
 `bifrost.correctness.empty-failure-handler` (`bifrost.code-smells` 4.1.3) no

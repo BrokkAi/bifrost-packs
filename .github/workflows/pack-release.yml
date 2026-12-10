@@ -77,15 +77,15 @@ jobs:
           archive=$(find "$RUNNER_TEMP/dist" -name '*.tar.gz')
           python3 -B release-contract/release.py verify-artifact \
             --manifest "$RUNNER_TEMP/dist/pack-release.json" --artifact "$archive"
-      - name: Test current locked rules with matching Bifrost v0.15.5 binary
+      - name: Test current locked rules with matching Bifrost v0.16.0 binary
         if: ${{ startsWith(github.ref_name, 'rules/') || inputs.component == 'rules' }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          engine_asset=bifrost-v0.15.5-x86_64-unknown-linux-gnu.tar.gz
-          engine_checksum=58830a5e4c8d9ecb5cac2951ad373ea5c4ad42c2c48e3ef8fe031bcb3ef6fba7
-          gh release download v0.15.5 --repo BrokkAi/bifrost \
+          engine_asset=bifrost-v0.16.0-x86_64-unknown-linux-gnu.tar.gz
+          engine_checksum=d2dda80875df29a5ecf8c1710a9608ebb4353ea595d80dd070db8073d2f39af3
+          gh release download v0.16.0 --repo BrokkAi/bifrost \
             --pattern "$engine_asset" --pattern "$engine_asset.sha256" --dir "$RUNNER_TEMP"
           test "$(awk '{print $1}' "$RUNNER_TEMP/$engine_asset.sha256")" = "$engine_checksum"
           (cd "$RUNNER_TEMP" && sha256sum -c "$engine_asset.sha256")
