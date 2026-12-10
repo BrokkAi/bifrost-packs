@@ -117,6 +117,20 @@ because 0.15.5 leaves method dispatch on `Result` open. See
 `rust.uncontrolled-allocation-size` (#421) will. Adding a pack is a minor packs
 change and does not change consumer requirements.
 
+### Not yet released: Python URL substring sanitization precision
+
+`bifrost.security.python.incomplete-url-substring-sanitization`
+(`bifrost.security` 3.5.2) reports only DNS host or IPv4 literals, so file
+names such as `artifact["name"].endswith("-host.zip")` are no longer reported
+(bifrost-dev#17682). The checked value must now carry URL or host provenance:
+a URL-named identifier or field, a URL-returning call (`get_host`,
+`build_absolute_uri`, `get_full_path`, `geturl`, URL-named callees), a
+subscript or `.get()` with a URL or header key (`url`, `next`, `HTTP_HOST`,
+`Origin`, ...), or `str()` and chained normalization wrappers around one of
+those. Non-URL strings that the old rule reported are now clean. Values with
+no URL vocabulary in their text, such as aliases and non-literal keys, are
+missed (#663). It runs on released Bifrost 0.15.5.
+
 ### Released in rules 0.19.2: Go nilness certainty
 
 `bifrost.correctness.go-nil-dereference` publishes explicit possible nilness
@@ -125,6 +139,31 @@ reached joined nils remain definite; unmet coverage obligations still make the
 run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
 so this change takes effect with an engine containing bifrost-dev#17835, the
 engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
+
+### Not yet released: identical-conditional-branches reports adjacent runs only
+
+`bifrost.correctness.identical-conditional-branches` (`bifrost.code-smells`
+4.2.0) reports only runs of adjacent equal arms, one finding per run
+(#496). Equal arms with a different arm between them, which can't be merged
+without reordering the conditional, are no longer reported. On the #494
+labelled sample, 33 of the rule's 49 false positives were of this kind. The
+rule reads `branch_relation.run_start_ordinal`, which only Bifrost 0.16.0
+provides. No engine capability names that field, so the requirement is stated
+here: Bifrost 0.15.5 refuses the policy as invalid, and the invocation that
+loads it fails. A rules release carrying this change requires Bifrost 0.16.0,
+so it is a minor release.
+
+### Not yet released: empty-failure-handler absent-outcome handlers
+
+`bifrost.correctness.empty-failure-handler` (`bifrost.code-smells` 4.1.3) no
+longer reports a Python `except` clause that catches a single absent-outcome
+type: `FileNotFoundError`, `FileExistsError`, `ProcessLookupError` or a
+capitalized class name containing `NotFound` (bifrost-dev#17681). The caller
+already has the state it asked for. Clauses that also name a broad type
+(`Exception`, `BaseException`, `OSError`, `IOError`, `EnvironmentError`),
+tuples, unparenthesized PEP 758 lists, and clauses with a `TODO`, `FIXME` or
+`XXX` comment stay reported. It is a patch: it narrows false positives within
+the declared behavior, and consumer requirements are unchanged.
 
 ### Not yet released: result-use taint transfers
 

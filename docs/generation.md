@@ -358,6 +358,37 @@ whole receiver and over-reports a `Result` whose only sensitive part is its
 `member.593c436f…` variant. On 0.15.5, method dispatch on `Result` is open, so
 only `parse` and `is_dir` bind there.
 
+## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
+
+The authoring CLI moves to the released Bifrost v0.16.0. Its binaries report
+build identity `e9c1103f2e2af93cd645de4d832b74bd80131016`, the projection just
+before the `v0.16.0` tag (`6a26189b`). `candidate/v0.16.0-rc` differs from that
+cut only by a launcher-checksum commit.
+
+- Authoring CLI (`policy-authoring.json`):
+  `bifrost-v0.16.0-x86_64-unknown-linux-gnu.tar.gz` (archive SHA-256
+  `d2dda80875df29a5ecf8c1710a9608ebb4353ea595d80dd070db8073d2f39af3`,
+  executable SHA-256
+  `ea62c461e7a769830d890978f34656280b7f53bab3e4b1bf31df006fb81fdc09`).
+  Released 0.16.0 reproduces all 314 locked authoring identities unchanged.
+- Native producer (`native-generation.json`): stays on the 0.15.5 producer
+  above. The 0.16.0 producer
+  (`bifrost-semantic-pack-v0.16.0-x86_64-unknown-linux-gnu.tar.gz`, archive
+  SHA-256 `10a9edf40e091c4ff21eccd12cb67e5efdf3756fa9ab7cc8f9d5721cb4635026`)
+  refuses `bifrost.scala-library` 2.13.16 as not activation-ready (partial
+  completeness with `reject_count=2`), which 0.15.5 accepts with five warnings
+  (bifrost-dev#20684). Packs built by 0.15.5 load on both 0.15.5 and 0.16.0.
+  The producer moves once a release fixes #20684; until then the
+  producer-only gains for Rust (`0.16.0+rust-pack-18`) and Ruby model schema 49
+  are not delivered.
+
+**Consumer requirement.** Policies may now use 0.16.0-only RQL. The first is
+`identical-conditional-branches` (`branch_relation.run_start_ordinal`), which
+0.15.5 refuses as invalid, so a rules release containing it requires Bifrost
+0.16.0. No engine capability names that field (bifrost-dev#20695), so the
+requirement is stated in the release notes. The rules release smoke test runs
+on 0.16.0.
+
 ## Pinned native candidate
 
 The published `packs/v0.6.0`, `rules/v0.5.0`, `packs/v0.5.0`, `rules/v0.4.0`,
