@@ -36,6 +36,13 @@ headers, `semantic-packs/**/notices/`, and corpus PROVENANCE.md files.
   translates `core.model.yml:132` at
   `1be292a1e54696ca543b4ad0f9b4537b9687caa7`, under the same MIT terms. Other
   authored entries retain Apache-2.0.
+- The Rust command-line-injection policy follows the standard-library sink
+  rows of `codeql/rust/frameworks/stdlib/process.model.yml` and the barriers
+  and allowlist guards of `codeql/rust/security/CommandInjectionExtensions.qll`
+  at `1be292a1e54696ca543b4ad0f9b4537b9687caa7`, MIT, Copyright (c) GitHub,
+  Inc.; see `licenses/CodeQL-MIT.txt`. The `bifrost.rust-std-process` and
+  `bifrost.rust-std-sql-taint` models are authored by Bifrost and are
+  Apache-2.0.
 - Generated Java CodeQL security catalogs, JDK summary pack, generation summaries,
   and gate scope lists are MIT, Copyright (c) GitHub, Inc., derived from
   `github/codeql` at

@@ -358,6 +358,43 @@ whole receiver and over-reports a `Result` whose only sensitive part is its
 `member.593c436f…` variant. On 0.15.5, method dispatch on `Result` is open, so
 only `parse` and `is_dir` bind there.
 
+## Rust process-input and std::process jobs
+
+Two authored jobs follow `rust-std-io-write`:
+
+- `rust-std-sql-taint` delivers `bifrost.rust-std-sql-taint` 0.2.0, the
+  reviewed `std::env` and `Stdin::read_line` sources and the `unwrap` and
+  `Args::nth` carriers. It was model schema 2 with `compatibility.bifrost`,
+  which the authored-job preflight and the 0.15.5 producer do not take; 0.2.0
+  is schema 8 without that field, as `bifrost.web-network-javascript` did.
+  Its shards, IDs and facts are unchanged. It is delivered first because the
+  Rust taint rules that use std sources read it.
+- `rust-std-process` delivers `bifrost.rust-std-process` 0.1.0 (schema 32),
+  the `std::process::Command` declarations and summaries that
+  `rust.command-line-injection` needs.
+
+Both keep `review_required: false`, use their own notice files, and pin the
+commit that last changed their model. They activate without a toolchain
+condition, like `bifrost.rust-core-logging` and `bifrost.rust-std-io-write`,
+rather than on `rust =1.100.0-nightly` like `bifrost.rust-std-deref-summaries`.
+The review asked for the deref-summaries bound. It was tested and not taken:
+with `rust =1.100.0-nightly` activation, released 0.15.5 reports
+`bifrost.rust-std-process` incompatible ("no activation evidence names
+toolchain rust") on a workspace without a matching `rust-toolchain.toml`, and
+the rule is `not_run` (`qualified-call-locator-zero`). Without the bound the
+same bundle gives the positive fixture's findings (six definite, two
+possible) from the released packs alone, as with workspace models. Bifrost 0.16.0 would select the bounded pack
+approximately, but only alongside the approximately selected
+`bifrost.rust-stdlib`, where the rule binds no endpoints (see the fixture
+README). The models describe target-independent public APIs; their Rust 1.100
+provenance is recorded in the notices.
+
+The released 0.15.5 producer generates both jobs with no rejected entries
+(Linux x86_64 under Docker, checksum-pinned binary). Merged into the
+`packs/v0.19.0` bundle they make 89 packs. CI's native-packs `generate` job on
+the pull request remains the authority for the full plan. The rule stays
+opt-in.
+
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
 
 The authoring CLI moves to the released Bifrost v0.16.0. Its binaries report
