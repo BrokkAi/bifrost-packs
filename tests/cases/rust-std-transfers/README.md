@@ -90,3 +90,7 @@ Remaining gaps, all engine-side:
   (`core.json` `core.result.Result.unwrap#member.…`) load but are never applied
   to these calls, on either engine. The pack therefore declares the std alias
   paths itself; see `docs/generation.md`.
+- `parse` writes only `Ok(0)`, as CodeQL's row does. That is right for the
+  standard `FromStr` implementations, whose errors do not carry the input, but
+  a user `FromStr` that returns the input in its `Err` is reported clean
+  (#667).
