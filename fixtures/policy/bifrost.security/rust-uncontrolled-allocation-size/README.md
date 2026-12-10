@@ -14,7 +14,10 @@ CWE-789), aligned with CodeQL 0.1.46
   `grow_zeroed` (arg 2).
 - `Layout` transfers: `from_size_align`, `from_size_align_unchecked`, `array`,
   `repeat`, `repeat_packed`, `extend`, `extend_packed`, `align_to`,
-  `pad_to_align`, and `size`.
+  `pad_to_align`, and `size`. Beyond CodeQL, the alignment argument of
+  `from_size_align`, `from_size_align_unchecked` and `align_to` also reaches
+  the returned `Layout`: an untrusted alignment can force a huge padded
+  allocation.
 
 Each workspace copies the reviewed standard-library models into
 `.bifrost/semantic-models`:

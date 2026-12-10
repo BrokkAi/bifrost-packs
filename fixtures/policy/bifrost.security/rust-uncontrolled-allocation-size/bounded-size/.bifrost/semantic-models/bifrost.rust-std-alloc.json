@@ -12,7 +12,7 @@
     "toolchains": []
   },
   "provenance": {
-    "source": "Rust standard library std::alloc / alloc::alloc public API declarations and summaries covering CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/alloc.model.yml alloc-layout and alloc-size sinks (alloc, alloc_zeroed, realloc; GlobalAlloc::{alloc, alloc_zeroed, realloc}; Allocator::{allocate, allocate_zeroed, grow, grow_zeroed}) and Layout taint-transfer summaries. Shares type.rust-sql.std with bifrost.rust-std-sql-taint.",
+    "source": "Rust standard library std::alloc / alloc::alloc public API declarations and summaries covering CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/alloc.model.yml alloc-layout and alloc-size sinks (alloc, alloc_zeroed, realloc; GlobalAlloc::{alloc, alloc_zeroed, realloc}; Allocator::{allocate, allocate_zeroed, grow, grow_zeroed}) and Layout taint-transfer summaries. Shares type.rust-sql.std with bifrost.rust-std-sql-taint. Beyond CodeQL, the alignment argument of Layout::from_size_align, from_size_align_unchecked and align_to also reaches the returned Layout, since an untrusted alignment can force an arbitrarily large padded allocation.",
     "revision": "rust-std-1.100; CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7"
   },
   "license": "Apache-2.0",
@@ -1371,6 +1371,16 @@
                 "output": {
                   "kind": "normal_return"
                 }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 1
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
               }
             ],
             "effects": []
@@ -1390,6 +1400,16 @@
                 "input": {
                   "kind": "parameter",
                   "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 1
                 },
                 "exit_kind": "normal",
                 "output": {
@@ -1578,6 +1598,16 @@
                 "output": {
                   "kind": "normal_return"
                 }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
               }
             ],
             "effects": [],
@@ -1651,6 +1681,16 @@
                 "output": {
                   "kind": "normal_return"
                 }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 1
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
               }
             ],
             "effects": []
@@ -1670,6 +1710,16 @@
                 "input": {
                   "kind": "parameter",
                   "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 1
                 },
                 "exit_kind": "normal",
                 "output": {
@@ -1853,6 +1903,16 @@
               {
                 "input": {
                   "kind": "receiver"
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              },
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
                 },
                 "exit_kind": "normal",
                 "output": {
