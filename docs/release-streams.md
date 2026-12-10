@@ -186,7 +186,8 @@ change and does not change consumer requirements.
 The same release updates `bifrost.rust-std-sql-taint` to 0.2.1. Both packs
 now declare `std.result.Result` and `Result::unwrap`, and summarize `unwrap`,
 with the same record ids and contents, so a workspace that receives both packs
-sees one `unwrap` member. 0.2.1 adds the `Result` type parameters and the
+sees one `unwrap` member. Its `std.fs` module record likewise reuses
+`bifrost.rust-std-fs`'s id. 0.2.1 adds the `Result` type parameters and the
 `unwrap` return type `T`; its sources, sinks and transfers are unchanged.
 
 ### Prepared for rules 0.20.0: Python URL substring sanitization precision
