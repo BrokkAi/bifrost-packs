@@ -168,6 +168,28 @@ Go standard-library packs to older toolchains. See the [applicability audit](../
 for floors, historical sources and the existing HTTP registration approximation.
 Provenance and modeled facts remain unchanged; behavior qualification is pending.
 
+### Not yet released: Rust std transfer summaries
+
+The next packs release adds the direct job `rust-std-transfers`, which delivers
+`bifrost.rust-std-transfers` 0.1.0 (MIT, `review_required: false`). It declares
+and summarizes `str::parse` (receiver to `Result::Ok(0)`),
+`Result::{unwrap, unwrap_or, unwrap_or_default}` and `fs::Metadata::is_dir`,
+translated from CodeQL `1be292a1` model rows. Its declarations use the std
+paths the generated `bifrost.rust-stdlib` aliases, so a workspace with the
+stdlib enabled binds them. On Bifrost 0.16.0, a parse result read through the
+unwrap family is a definite, complete finding; on 0.15.5 only `is_dir` binds,
+because 0.15.5 leaves method dispatch on `Result` open. See
+`tests/cases/rust-std-transfers/README.md`. No released rule reads it yet;
+`rust.uncontrolled-allocation-size` (#421) will. Adding a pack is a minor packs
+change and does not change consumer requirements.
+
+The same release updates `bifrost.rust-std-sql-taint` to 0.2.1. Both packs
+now declare `std.result.Result` and `Result::unwrap`, and summarize `unwrap`,
+with the same record ids and contents, so a workspace that receives both packs
+sees one `unwrap` member. Its `std.fs` module record likewise reuses
+`bifrost.rust-std-fs`'s id. 0.2.1 adds the `Result` type parameters and the
+`unwrap` return type `T`; its sources, sinks and transfers are unchanged.
+
 ### Prepared for rules 0.20.0: Python URL substring sanitization precision
 
 `bifrost.security.python.incomplete-url-substring-sanitization`

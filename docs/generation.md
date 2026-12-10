@@ -330,6 +330,34 @@ alone with no workspace models or `packs.json`, give the same findings and
 completions as with both models installed in the workspace (see
 `tests/cases/rust-cleartext-logging/README.md`). The rule stays opt-in.
 
+## Rust std transfer summaries job
+
+`rust-std-transfers` delivers `bifrost.rust-std-transfers` 0.1.0, the five
+CodeQL `1be292a1` transfer rows for `str::parse`, `Result::unwrap`,
+`unwrap_or`, `unwrap_or_default` and `fs::Metadata::is_dir`. The spec pins the
+commit that last changed the model. `tests/test_rust_std_transfers.py` pins the
+job.
+
+The summaries target the pack's own declarations, not the generated
+`bifrost.rust-stdlib` locators (`core.json` / `std.json` `#member.<hash>`). On
+released 0.15.5 and 0.16.0, summaries that target those locators are loaded
+but never applied to an ordinary method call: the call stays `external ...
+transfers require an applicable summary`. Declarations named by the std path
+that the stdlib lists as an alias (`std.primitive.str.parse`,
+`std.result.Result.unwrap`, `std.fs.Metadata.is_dir`) are matched to the
+stdlib member and its summary is applied, as `bifrost.rust-std-io-write`
+already does for `str::trim`. The `std`, `std.primitive` and
+`std.primitive.str` records are byte-identical copies of the io-write ones.
+
+Two engine limits shape the model. A summary whose input reads a variant
+field (`Result::Ok(0)` on the receiver) is selected but kept partial
+("retains unknown effects", bifrost-dev#20699), so the unwrap family reads the
+whole receiver and over-reports a `Result` whose only sensitive part is its
+`Err` payload;
+`parse` still writes only `Ok(0)`, the stdlib's
+`member.593c436f…` variant. On 0.15.5, method dispatch on `Result` is open, so
+only `parse` and `is_dir` bind there.
+
 ## Rust process-input and std::process jobs
 
 Three authored jobs follow `rust-std-io-write`:
