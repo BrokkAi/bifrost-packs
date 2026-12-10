@@ -32,8 +32,11 @@ the 0.16.0 producer refuses `bifrost.scala-library` (bifrost-dev#20684).
   a minor version with older toolchain floors.
 - Result-use taint transfers, described below: the PHP, C# and Ruby
   result-use obligation packs move to 1.0.1.
+- Rust command and path injection, described below: `bifrost.rust-std-sql-taint`
+  0.2.0, `bifrost.rust-std-process` 0.1.0 and `bifrost.rust-std-fs` 0.1.0 are
+  delivered natively for the first time.
 - The other 56 packs keep their IDs, versions and manifests. The bundle lists
-  87 packs.
+  90 packs.
 
 `rules/v0.20.0` is a minor release that depends exactly on `packs/v0.20.0`
 and requires Bifrost **0.16.0**. Bifrost 0.15.5 refuses
@@ -45,8 +48,10 @@ and requires Bifrost **0.16.0**. Bifrost 0.15.5 refuses
   requirement.
 - `empty-failure-handler` (`bifrost.code-smells` 4.1.3) skips absent-outcome
   Python handlers, described below.
-- `python.incomplete-url-substring-sanitization` (`bifrost.security` 3.5.2)
-  requires host literals and URL provenance, described below.
+- `python.incomplete-url-substring-sanitization` requires host literals and
+  URL provenance, described below.
+- `bifrost.security` 3.6.0 adds two opt-in Rust rules,
+  `rust.command-line-injection` and `rust.path-injection`, described below.
 - All other policies, IDs and required capabilities are unchanged from
   `rules/v0.19.2`.
 
@@ -144,6 +149,18 @@ facts are unchanged) and the `rust-std-process` job delivers the new
 activate without a toolchain condition, like `bifrost.rust-std-io-write`. See
 [generation](generation.md#rust-process-input-and-stdprocess-jobs).
 
+### Prepared for rules and packs 0.20.0: Rust path injection
+
+`bifrost.security` 3.6.0 also adds the opt-in
+`bifrost.security.rust.path-injection` (CWE-22): the reviewed `std::env` and
+`Stdin::read_line` inputs reaching the 24 standard-library path-injection sinks
+of CodeQL's `fs.model.yml`. It declares CodeQL's `contains("..")` guard as guard
+barriers; released engines leave the guard undecided. The next packs release
+delivers `bifrost.rust-std-fs` 0.1.0 natively (`rust-std-fs` job, after the
+`rust-std-sql-taint` source job), with `std::path::Path::{new, join,
+with_file_name, to_path_buf}` taint summaries. It activates without a
+toolchain condition and keeps `review_required: false`.
+
 ### Prepared for packs 0.20.0: Go stdlib applicability
 
 The next packs stream is 0.20.0: a minor release because it broadens the
@@ -154,7 +171,7 @@ Provenance and modeled facts remain unchanged; behavior qualification is pending
 ### Prepared for rules 0.20.0: Python URL substring sanitization precision
 
 `bifrost.security.python.incomplete-url-substring-sanitization`
-(`bifrost.security` 3.5.2) reports only DNS host or IPv4 literals, so file
+(`bifrost.security` 3.6.0) reports only DNS host or IPv4 literals, so file
 names such as `artifact["name"].endswith("-host.zip")` are no longer reported
 (bifrost-dev#17682). The checked value must now carry URL or host provenance:
 a URL-named identifier or field, a URL-returning call (`get_host`,

@@ -56,6 +56,7 @@ AUTHORED_AFTER_LEGACY = {
     "rust-std-io-write",
     "rust-std-sql-taint",
     "rust-std-process",
+    "rust-std-fs",
 }
 
 # Embedded pack IDs delivered by these jobs; Go os and the JDK and Python str
