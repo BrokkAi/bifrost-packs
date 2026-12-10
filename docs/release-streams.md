@@ -103,7 +103,9 @@ reproduces all 314 locked policy identities.
 `std::process::Command::{new, arg, args}` argument 0, the standard-library
 rows of CodeQL's `process.model.yml`. It declares CodeQL's numeric, Boolean
 and fieldless-enum barriers and its allowlist guards (`contains`, `==`, `!=`)
-as RQL barriers and guard barriers. It is a minor rules change.
+as RQL barriers and guard barriers; released engines leave the guards
+undecided, so guarded flows stay possible findings. It is a minor rules
+change, so `bifrost.security` moves from the pending patch 3.5.2 to 3.6.0.
 
 The next packs release delivers two Rust packs natively: the
 `rust-std-sql-taint` job delivers `bifrost.rust-std-sql-taint` 0.2.0 (model

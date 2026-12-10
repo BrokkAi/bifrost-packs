@@ -354,8 +354,8 @@ with `rust =1.100.0-nightly` activation, released 0.15.5 reports
 `bifrost.rust-std-process` incompatible ("no activation evidence names
 toolchain rust") on a workspace without a matching `rust-toolchain.toml`, and
 the rule is `not_run` (`qualified-call-locator-zero`). Without the bound the
-same bundle gives the positive fixture's six definite findings from the
-released packs alone. Bifrost 0.16.0 would select the bounded pack
+same bundle gives the positive fixture's findings (six definite, two
+possible) from the released packs alone, as with workspace models. Bifrost 0.16.0 would select the bounded pack
 approximately, but only alongside the approximately selected
 `bifrost.rust-stdlib`, where the rule binds no endpoints (see the fixture
 README). The models describe target-independent public APIs; their Rust 1.100
