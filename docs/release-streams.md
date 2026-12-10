@@ -17,11 +17,45 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-07, the latest published streams are `packs/v0.19.0` and
-`rules/v0.19.1`. Both require Bifrost **0.15.5** and are qualified on it.
+As of 2026-12-10, the latest published streams are `packs/v0.19.0` and
+`rules/v0.19.2`. Both require Bifrost **0.15.5** and are qualified on it.
 Consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
-`rules/v0.19.2` is prepared next. It depends exactly on the published
-`packs/v0.19.0`, so it needs no packs release first.
+`packs/v0.20.0` and then `rules/v0.20.0` are prepared next. Release the packs
+first: the rules depend exactly on them.
+
+`packs/v0.20.0` is a minor release. It is built by the same checksum-pinned
+0.15.5 producer as `packs/v0.19.0` (index schema 5) and still requires
+Bifrost 0.15.5; 0.16.0 also loads it. The producer stays on 0.15.5 because
+the 0.16.0 producer refuses `bifrost.scala-library` (bifrost-dev#20684).
+
+- Go stdlib applicability, described below: 28 Go standard-library packs take
+  a minor version with older toolchain floors.
+- Result-use taint transfers, described below: the PHP, C# and Ruby
+  result-use obligation packs move to 1.0.1.
+- Rust command and path injection, described below: `bifrost.rust-std-sql-taint`
+  0.2.0, `bifrost.rust-std-process` 0.1.0 and `bifrost.rust-std-fs` 0.1.0 are
+  delivered natively for the first time.
+- The other 56 packs keep their IDs, versions and manifests. The bundle lists
+  90 packs.
+
+`rules/v0.20.0` is a minor release that depends exactly on `packs/v0.20.0`
+and requires Bifrost **0.16.0**. Bifrost 0.15.5 refuses
+`identical-conditional-branches` as invalid, so consumers on 0.15.5 stay on
+`rules/v0.19.2`. Released 0.16.0 reproduces all locked policy identities.
+
+- `identical-conditional-branches` (`bifrost.code-smells` 4.2.0) reports
+  adjacent runs only, described below. This change sets the engine
+  requirement.
+- `empty-failure-handler` (`bifrost.code-smells` 4.1.3) skips absent-outcome
+  Python handlers, described below.
+- `python.incomplete-url-substring-sanitization` requires host literals and
+  URL provenance, described below.
+- `bifrost.security` 3.6.0 adds two opt-in Rust rules,
+  `rust.command-line-injection` and `rust.path-injection`, described below.
+- All other policies, IDs and required capabilities are unchanged from
+  `rules/v0.19.2`.
+
+The `rules/v0.19.2` notes follow.
 
 `rules/v0.19.2` is a patch release on the same packs and engine. All other
 policies, IDs and required capabilities are unchanged from `rules/v0.19.1`.
@@ -95,7 +129,39 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
-### Not yet released: Go stdlib applicability
+### Prepared for rules and packs 0.20.0: Rust command injection
+
+`bifrost.security` 3.6.0 adds the opt-in
+`bifrost.security.rust.command-line-injection` (CWE-78/88): reviewed
+`std::env` and `Stdin::read_line` inputs reaching
+`std::process::Command::{new, arg, args}` argument 0, the standard-library
+rows of CodeQL's `process.model.yml`. It declares CodeQL's numeric, Boolean
+and fieldless-enum barriers and its allowlist guards (`contains`, `==`, `!=`)
+as RQL barriers and guard barriers; released engines leave the guards
+undecided, so guarded flows stay possible findings. It is a minor rules
+change, so `bifrost.security` moves from the pending patch 3.5.2 to 3.6.0.
+
+The next packs release delivers two Rust packs natively: the
+`rust-std-sql-taint` job delivers `bifrost.rust-std-sql-taint` 0.2.0 (model
+schema 2 to 8, removing `compatibility.bifrost`; shards, identities and
+facts are unchanged) and the `rust-std-process` job delivers the new
+`bifrost.rust-std-process` 0.1.0. Both keep `review_required: false` and
+activate without a toolchain condition, like `bifrost.rust-std-io-write`. See
+[generation](generation.md#rust-process-input-and-stdprocess-jobs).
+
+### Prepared for rules and packs 0.20.0: Rust path injection
+
+`bifrost.security` 3.6.0 also adds the opt-in
+`bifrost.security.rust.path-injection` (CWE-22): the reviewed `std::env` and
+`Stdin::read_line` inputs reaching the 24 standard-library path-injection sinks
+of CodeQL's `fs.model.yml`. It declares CodeQL's `contains("..")` guard as guard
+barriers; released engines leave the guard undecided. The next packs release
+delivers `bifrost.rust-std-fs` 0.1.0 natively (`rust-std-fs` job, after the
+`rust-std-sql-taint` source job), with `std::path::Path::{new, join,
+with_file_name, to_path_buf}` taint summaries. It activates without a
+toolchain condition and keeps `review_required: false`.
+
+### Prepared for packs 0.20.0: Go stdlib applicability
 
 The next packs stream is 0.20.0: a minor release because it broadens the
 Go standard-library packs to older toolchains. See the [applicability audit](../semantic-packs/go/go-stdlib-floor-applicability.md)
@@ -104,20 +170,40 @@ Provenance and modeled facts remain unchanged; behavior qualification is pending
 
 ### Not yet released: Rust uncontrolled allocation size (opt-in)
 
-`bifrost.security` 3.6.0 adds the opt-in policy
+`bifrost.security` 3.7.0 adds the opt-in policy
 `bifrost.security.rust.uncontrolled-allocation-size` (CWE-770/789), translated
 from CodeQL `1be292a1` `alloc.model.yml`. Adding a policy is a minor change. It
-reads the source-only `bifrost.rust-std-alloc` and `bifrost.rust-std-sql-taint`
-models from the workspace; neither is delivered by a packs release yet, and
-the policy's parse source needs `bifrost.rust-std-transfers` (#416). On
-released 0.15.5 and 0.16.0 its realistic positive fixture reports no
-findings, with or without the shipped `bifrost.rust-stdlib`; see the
-fixture README for the blockers. It stays opt-in until they are fixed.
+reads the source-only `bifrost.rust-std-alloc` model from the workspace, which
+no packs release delivers yet, together with `bifrost.rust-std-sql-taint` and
+`bifrost.rust-std-transfers` for its sources and the parse transfer. It stays
+opt-in; see the fixture README for its results on released 0.15.5 and 0.16.0.
 
-### Not yet released: Python URL substring sanitization precision
+### Not yet released: Rust std transfer summaries
+
+The next packs release adds the direct job `rust-std-transfers`, which delivers
+`bifrost.rust-std-transfers` 0.1.0 (MIT, `review_required: false`). It declares
+and summarizes `str::parse` (receiver to `Result::Ok(0)`),
+`Result::{unwrap, unwrap_or, unwrap_or_default}` and `fs::Metadata::is_dir`,
+translated from CodeQL `1be292a1` model rows. Its declarations use the std
+paths the generated `bifrost.rust-stdlib` aliases, so a workspace with the
+stdlib enabled binds them. On Bifrost 0.16.0, a parse result read through the
+unwrap family is a definite, complete finding; on 0.15.5 only `is_dir` binds,
+because 0.15.5 leaves method dispatch on `Result` open. See
+`tests/cases/rust-std-transfers/README.md`. No released rule reads it yet;
+`rust.uncontrolled-allocation-size` (#421) will. Adding a pack is a minor packs
+change and does not change consumer requirements.
+
+The same release updates `bifrost.rust-std-sql-taint` to 0.2.1. Both packs
+now declare `std.result.Result` and `Result::unwrap`, and summarize `unwrap`,
+with the same record ids and contents, so a workspace that receives both packs
+sees one `unwrap` member. Its `std.fs` module record likewise reuses
+`bifrost.rust-std-fs`'s id. 0.2.1 adds the `Result` type parameters and the
+`unwrap` return type `T`; its sources, sinks and transfers are unchanged.
+
+### Prepared for rules 0.20.0: Python URL substring sanitization precision
 
 `bifrost.security.python.incomplete-url-substring-sanitization`
-(`bifrost.security` 3.5.2) reports only DNS host or IPv4 literals, so file
+(`bifrost.security` 3.6.0) reports only DNS host or IPv4 literals, so file
 names such as `artifact["name"].endswith("-host.zip")` are no longer reported
 (bifrost-dev#17682). The checked value must now carry URL or host provenance:
 a URL-named identifier or field, a URL-returning call (`get_host`,
@@ -137,7 +223,7 @@ run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
 so this change takes effect with an engine containing bifrost-dev#17835, the
 engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
 
-### Not yet released: identical-conditional-branches reports adjacent runs only
+### Prepared for rules 0.20.0: identical-conditional-branches reports adjacent runs only
 
 `bifrost.correctness.identical-conditional-branches` (`bifrost.code-smells`
 4.2.0) reports only runs of adjacent equal arms, one finding per run
@@ -150,7 +236,7 @@ here: Bifrost 0.15.5 refuses the policy as invalid, and the invocation that
 loads it fails. A rules release carrying this change requires Bifrost 0.16.0,
 so it is a minor release.
 
-### Not yet released: empty-failure-handler absent-outcome handlers
+### Prepared for rules 0.20.0: empty-failure-handler absent-outcome handlers
 
 `bifrost.correctness.empty-failure-handler` (`bifrost.code-smells` 4.1.3) no
 longer reports a Python `except` clause that catches a single absent-outcome
@@ -162,7 +248,7 @@ tuples, unparenthesized PEP 758 lists, and clauses with a `TODO`, `FIXME` or
 `XXX` comment stay reported. It is a patch: it narrows false positives within
 the declared behavior, and consumer requirements are unchanged.
 
-### Not yet released: result-use taint transfers
+### Prepared for packs 0.20.0: result-use taint transfers
 
 The next packs release carries a patch for a false clean in three reviewed
 result-use packs: `bifrost.php.result-use-obligations`,

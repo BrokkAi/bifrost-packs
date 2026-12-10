@@ -1,0 +1,30 @@
+(policy
+  :schema-version 1
+  :id "bifrost.test.rust.std-transfers-probe"
+  :name "Rust std transfer summary probe"
+  :message "sensitive parameter reaches a local sink"
+  :severity warning
+  :description "Probe: a sensitive-named parameter reaches a local sink function through standard-library transfer summaries."
+  :tags ["test" "rust"]
+  :analysis (analysis
+    :type taint
+    :mode may
+    :call-modeling (call-modeling :unmodeled require-model)
+    :sources (endpoint-set :entries [
+      (source :id sensitive-parameter
+        :display-name "Sensitive parameter read"
+        :categories [data.sensitive]
+        :selector (rql :schema-version 1
+          (language rust
+            (occurrences-in :role [value_reference receiver_position] :namespace value
+              (identifier :name/regex "(?i).*(password|secret).*"))))
+        :bind matched-value :labels [sensitive])])
+    :sinks (endpoint-set :entries [
+      (sink :id local-sink
+        :display-name "Local sink argument"
+        :categories [logging.cleartext]
+        :selector (rql :schema-version 1
+          (language rust
+            (call-argument :formal-index 0
+              (call-bindings (call-shape (call :callee (name/regex "sink_.*")))))))
+        :dangerous-operand (argument :index 0) :accepts [sensitive])])))

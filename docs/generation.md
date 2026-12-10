@@ -330,6 +330,75 @@ alone with no workspace models or `packs.json`, give the same findings and
 completions as with both models installed in the workspace (see
 `tests/cases/rust-cleartext-logging/README.md`). The rule stays opt-in.
 
+## Rust std transfer summaries job
+
+`rust-std-transfers` delivers `bifrost.rust-std-transfers` 0.1.0, the five
+CodeQL `1be292a1` transfer rows for `str::parse`, `Result::unwrap`,
+`unwrap_or`, `unwrap_or_default` and `fs::Metadata::is_dir`. The spec pins the
+commit that last changed the model. `tests/test_rust_std_transfers.py` pins the
+job.
+
+The summaries target the pack's own declarations, not the generated
+`bifrost.rust-stdlib` locators (`core.json` / `std.json` `#member.<hash>`). On
+released 0.15.5 and 0.16.0, summaries that target those locators are loaded
+but never applied to an ordinary method call: the call stays `external ...
+transfers require an applicable summary`. Declarations named by the std path
+that the stdlib lists as an alias (`std.primitive.str.parse`,
+`std.result.Result.unwrap`, `std.fs.Metadata.is_dir`) are matched to the
+stdlib member and its summary is applied, as `bifrost.rust-std-io-write`
+already does for `str::trim`. The `std`, `std.primitive` and
+`std.primitive.str` records are byte-identical copies of the io-write ones.
+
+Two engine limits shape the model. A summary whose input reads a variant
+field (`Result::Ok(0)` on the receiver) is selected but kept partial
+("retains unknown effects", bifrost-dev#20699), so the unwrap family reads the
+whole receiver and over-reports a `Result` whose only sensitive part is its
+`Err` payload;
+`parse` still writes only `Ok(0)`, the stdlib's
+`member.593c436f…` variant. On 0.15.5, method dispatch on `Result` is open, so
+only `parse` and `is_dir` bind there.
+
+## Rust process-input and std::process jobs
+
+Three authored jobs follow `rust-std-io-write`:
+
+- `rust-std-sql-taint` delivers `bifrost.rust-std-sql-taint` 0.2.0, the
+  reviewed `std::env` and `Stdin::read_line` sources and the `unwrap` and
+  `Args::nth` carriers. It was model schema 2 with `compatibility.bifrost`,
+  which the authored-job preflight and the 0.15.5 producer do not take; 0.2.0
+  is schema 8 without that field, as `bifrost.web-network-javascript` did.
+  Its shards, IDs and facts are unchanged. It is delivered first because the
+  Rust taint rules that use std sources read it.
+- `rust-std-process` delivers `bifrost.rust-std-process` 0.1.0 (schema 32),
+  the `std::process::Command` declarations and summaries that
+  `rust.command-line-injection` needs.
+- `rust-std-fs` delivers `bifrost.rust-std-fs` 0.1.0 (schema 32), the 24
+  `std::fs` path-injection sinks and the `std::path::Path::{new, join,
+  with_file_name, to_path_buf}` summaries that `rust.path-injection` needs. Its
+  model is `Apache-2.0 AND MIT` and ships the CodeQL notice.
+
+All three keep `review_required: false`, use their own notice files, and pin the
+commit that last changed their model. They activate without a toolchain
+condition, like `bifrost.rust-core-logging` and `bifrost.rust-std-io-write`,
+rather than on `rust =1.100.0-nightly` like `bifrost.rust-std-deref-summaries`.
+The review asked for the deref-summaries bound. It was tested and not taken:
+with `rust =1.100.0-nightly` activation, released 0.15.5 reports
+`bifrost.rust-std-process` incompatible ("no activation evidence names
+toolchain rust") on a workspace without a matching `rust-toolchain.toml`, and
+the rule is `not_run` (`qualified-call-locator-zero`). Without the bound the
+same bundle gives the positive fixture's findings (six definite, two
+possible) from the released packs alone, as with workspace models. Bifrost 0.16.0 would select the bounded pack
+approximately, but only alongside the approximately selected
+`bifrost.rust-stdlib`, where the rule binds no endpoints (see the fixture
+README). The models describe target-independent public APIs; their Rust 1.100
+provenance is recorded in the notices.
+
+The released 0.15.5 producer generates all three jobs with no rejected
+entries (Linux x86_64 under Docker, checksum-pinned binary). Merged into the
+`packs/v0.19.0` bundle they make 90 packs. CI's native-packs `generate` job on
+the pull request remains the authority for the full plan. Both rules stay
+opt-in.
+
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
 
 The authoring CLI moves to the released Bifrost v0.16.0. Its binaries report
