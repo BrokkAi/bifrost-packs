@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "pack_id": "bifrost.rust-std-process",
+  "pack_version": "0.1.0",
+  "ecosystem": "cargo",
+  "kind": {
+    "artifact_kind": "authored_semantic_model"
+  },
+  "artifact": {
+    "file_name": "bifrost.rust-std-process.json",
+    "sha256": "d3e519c81a737ae3f7c7323d71a91301ebe85529c9d351e4a25dbc081e933727",
+    "url": "https://github.com/BrokkAi/bifrost-packs/blob/54a21680f876243c63b6f89776a60937b1a8c768/semantic-packs/rust-codeql-parity/bifrost.rust-std-process.json",
+    "container": null
+  },
+  "compatibility": {
+    "toolchains": []
+  },
+  "activation": [
+    {
+      "targets": [],
+      "configurations": []
+    }
+  ],
+  "provenance": {
+    "source": "Rust standard library std::process::Command public API declarations and summaries covering CodeQL 0.1.46 (github/codeql@1be292a1e54696ca543b4ad0f9b4537b9687caa7) frameworks/stdlib/process.model.yml command-injection sinks (Command::{new, arg, args}) and builder/execution methods (env, env_clear, env_remove, current_dir, spawn, output, status).",
+    "revision": "rust-std-1.100; CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7"
+  },
+  "license": "Apache-2.0",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "notices": [
+    "notices/rust-std-process.txt"
+  ],
+  "measurement_activation": {
+    "targets": [],
+    "configurations": []
+  },
+  "measurement_queries": [
+    {
+      "kind": "type",
+      "name": "std.process.Command"
+    },
+    {
+      "kind": "member",
+      "owner": "std.process.Command",
+      "name": "new"
+    }
+  ]
+}

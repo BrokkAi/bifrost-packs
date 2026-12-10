@@ -95,12 +95,46 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Rust command injection
+
+`bifrost.security` 3.6.0 adds the opt-in
+`bifrost.security.rust.command-line-injection` (CWE-78/88): reviewed
+`std::env` and `Stdin::read_line` inputs reaching
+`std::process::Command::{new, arg, args}` argument 0, the standard-library
+rows of CodeQL's `process.model.yml`. It declares CodeQL's numeric, Boolean
+and fieldless-enum barriers and its allowlist guards (`contains`, `==`, `!=`)
+as RQL barriers and guard barriers; released engines leave the guards
+undecided, so guarded flows stay possible findings. It is a minor rules
+change, so `bifrost.security` moves from the pending patch 3.5.2 to 3.6.0.
+
+The next packs release delivers two Rust packs natively: the
+`rust-std-sql-taint` job delivers `bifrost.rust-std-sql-taint` 0.2.0 (model
+schema 2 to 8, removing `compatibility.bifrost`; shards, identities and
+facts are unchanged) and the `rust-std-process` job delivers the new
+`bifrost.rust-std-process` 0.1.0. Both keep `review_required: false` and
+activate without a toolchain condition, like `bifrost.rust-std-io-write`. See
+[generation](generation.md#rust-process-input-and-stdprocess-jobs).
+
 ### Not yet released: Go stdlib applicability
 
 The next packs stream is 0.20.0: a minor release because it broadens the
 Go standard-library packs to older toolchains. See the [applicability audit](../semantic-packs/go/go-stdlib-floor-applicability.md)
 for floors, historical sources and the existing HTTP registration approximation.
 Provenance and modeled facts remain unchanged; behavior qualification is pending.
+
+### Not yet released: Python URL substring sanitization precision
+
+`bifrost.security.python.incomplete-url-substring-sanitization`
+(`bifrost.security` 3.5.2) reports only DNS host or IPv4 literals, so file
+names such as `artifact["name"].endswith("-host.zip")` are no longer reported
+(bifrost-dev#17682). The checked value must now carry URL or host provenance:
+a URL-named identifier or field, a URL-returning call (`get_host`,
+`build_absolute_uri`, `get_full_path`, `geturl`, URL-named callees), a
+subscript or `.get()` with a URL or header key (`url`, `next`, `HTTP_HOST`,
+`Origin`, ...), or `str()` and chained normalization wrappers around one of
+those. Non-URL strings that the old rule reported are now clean. Values with
+no URL vocabulary in their text, such as aliases and non-literal keys, are
+missed (#663). It runs on released Bifrost 0.15.5.
 
 ### Released in rules 0.19.2: Go nilness certainty
 
