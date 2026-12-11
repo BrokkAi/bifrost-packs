@@ -8,13 +8,14 @@ group-readable modes, so the upstream `0o550` case is a deliberate near miss.
 Candidate calls (#625) are `os.chmod`/`os.open` on an `os` receiver
 everywhere, and, in a file that imports `os as X` or `chmod`/`open` (or `*`)
 from `os`, or that assigns `os`, `chmod`/`open` or a `.chmod`/`.open`
-attribute to a name, any `chmod`/`open` call and any bare-name call. Other
-calls are never resolved against `os.chmod` or `os.open`, so they cannot leave
-the run inconclusive. Inside such a gated file an unrelated candidate (for
-example `round(x, 2)` next to `from os import chmod as set_mode`) can still
-leave the run inconclusive, and so can rebindings the engine cannot resolve
-(`fs = os; fs.chmod(...)`, `set_mode = chmod`, `from os import *`, a
-backslash-continued import): they fail safe, never clean.
+attribute to a name (alone or in a tuple), every call of the right shape
+through a bare name or on an identifier receiver. Other calls are never
+resolved against `os.chmod` or `os.open`, so they cannot leave the run
+inconclusive. Inside such a gated file an unrelated candidate (for example
+`round(x, 2)` next to `from os import chmod as set_mode`) can still leave the
+run inconclusive, and so can rebindings the engine cannot resolve
+(`fs = os; fs.chmod(...)`, `set_mode = chmod`, `self.set_mode = os.chmod`,
+`from os import *`, a backslash-continued import): they fail safe, never clean.
 
 Expected findings: `main.py:7, 9`; `group_modes.py:11, 12, 19, 20, 28, 29, 37, 38`;
 `aliased_imports.py:10, 11, 15, 20, 21, 23, 24`;
@@ -43,8 +44,8 @@ Semantic models: `bifrost.python-stdlib-api-declarations.json`.
 Validation: **Complete**, 22 definite findings at the lines above. The
 previous policy gives the same 22 findings, but is inconclusive
 (`partial_discovery`) at `lookalikes.py:20-23, 29-32`. Authored
-policy hash `388663026f7c367b2376ca183c57ef165d4700015ff0f661837f6746e09e0ec0`;
-resolved hash `28c3d9a7f07af9a61a6600c1cdc69b99ca44b0dec3f1d44045cd84fa76635770`
+policy hash `fd6f174990e5ccecd84032dea924dec43e21b874aa56e3e635d71d96a299c785`;
+resolved hash `2521c245ce26d211df0296f16ebd4c5d99122d83fb1b27fadc396eb544ce159e`
 with the `packs/v0.21.0` native bundle. Validated with released Bifrost 0.16.0
 (`aarch64-apple-darwin`, build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`, binary SHA-256
