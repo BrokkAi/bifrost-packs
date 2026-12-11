@@ -162,7 +162,9 @@ bare name or on an identifier or attribute receiver. Unrelated calls such as
 gap sites, and the new one is complete. Findings are unchanged, and the two
 mode classes are merged into one mask (`23`: world bits or group-write). Inside
 a gated file, unrelated candidates and rebindings the engine cannot resolve
-still leave the run inconclusive, as before. Released Bifrost 0.16.0 gives a
+still leave the run inconclusive, as before. Value-flow aliases outside the
+gates, such as `backends[0].chmod(...)`, are not candidates (#676). Released
+Bifrost 0.16.0 gives a
 complete run on the updated fixture. It is a patch: the policy ID, capabilities
 and consumer requirements are unchanged.
 

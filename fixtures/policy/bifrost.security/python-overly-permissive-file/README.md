@@ -16,6 +16,9 @@ run inconclusive. Inside such a gated file an unrelated candidate (for example
 run inconclusive, and so can rebindings the engine cannot resolve
 (`fs = os; fs.chmod(...)`, `set_mode = chmod`, `self.set_mode = os.chmod`,
 `from os import *`, a backslash-continued import): they fail safe, never clean.
+Value-flow aliases outside these gates, such as a tuple with a non-name element
+or a subscripted receiver (`backends[0].chmod(...)`), are not candidates
+(#676, bifrost-dev#21001).
 
 Expected findings: `main.py:7, 9`; `group_modes.py:11, 12, 19, 20, 28, 29, 37, 38`;
 `aliased_imports.py:10, 11, 15, 20, 21, 23, 24`;
