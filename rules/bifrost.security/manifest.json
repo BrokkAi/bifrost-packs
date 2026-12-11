@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1010,6 +1010,25 @@
       ],
       "severity_rationale": "Certificate or hostname verification is off for this urllib3 pool, so a network attacker can present any certificate, or one issued for another host, and read or change the traffic.",
       "remediation": "Use cert_reqs=\"CERT_REQUIRED\" (the default) and leave assert_hostname unset. To trust a private CA, pass ca_certs with its CA bundle instead.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/urllib3-redirect-credential-forwarding-affected-version.rqlp",
+      "id": "bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version",
+      "authored_hash": "0c7ecab3329933b002c1ff81cfe794fc7022924d538d8e4f4f6b7cdc5a137811",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On the pinned urllib3 release, a redirect to another host receives this request's Cookie, Proxy-Authorization or Authorization header, so that host, or anyone who can make the request redirect, gets the session or proxy credential (CVE-2023-43804, CVE-2024-37891, CVE-2026-44431).",
+      "remediation": "Upgrade urllib3 to 2.7.0 or later. Until then, pass redirect=False (or retries=False) and follow redirects yourself, or pass retries=Retry(remove_headers_on_redirect=[...]) naming every credential header.",
       "activation": "opt-in"
     },
     {
