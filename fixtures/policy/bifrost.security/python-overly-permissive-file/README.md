@@ -9,9 +9,9 @@ Candidate calls (#625) are `os.chmod`/`os.open` on an `os` receiver
 everywhere, and, in a file that imports `os as X` or `chmod`/`open` (or `*`)
 from `os`, or that assigns `os`, `chmod`/`open` or a `.chmod`/`.open`
 attribute to a name (alone or in a tuple), every call of the right shape
-through a bare name or on an identifier receiver. Other calls are never
-resolved against `os.chmod` or `os.open`, so they cannot leave the run
-inconclusive. Inside such a gated file an unrelated candidate (for example
+through a bare name or on an identifier or attribute receiver. Other calls
+are never resolved against `os.chmod` or `os.open`, so they cannot leave the
+run inconclusive. Inside such a gated file an unrelated candidate (for example
 `round(x, 2)` next to `from os import chmod as set_mode`) can still leave the
 run inconclusive, and so can rebindings the engine cannot resolve
 (`fs = os; fs.chmod(...)`, `set_mode = chmod`, `self.set_mode = os.chmod`,
@@ -44,8 +44,8 @@ Semantic models: `bifrost.python-stdlib-api-declarations.json`.
 Validation: **Complete**, 22 definite findings at the lines above. The
 previous policy gives the same 22 findings, but is inconclusive
 (`partial_discovery`) at `lookalikes.py:20-23, 29-32`. Authored
-policy hash `fd6f174990e5ccecd84032dea924dec43e21b874aa56e3e635d71d96a299c785`;
-resolved hash `2521c245ce26d211df0296f16ebd4c5d99122d83fb1b27fadc396eb544ce159e`
+policy hash `38d3417455ac6a83fd740a1e3d821115a0608586f9f5052c9653e83c884eb86c`;
+resolved hash `ba06e759c328da2a4ddd456c7c5b10aa57da1034e5bfd6d1f72641cff8073b72`
 with the `packs/v0.21.0` native bundle. Validated with released Bifrost 0.16.0
 (`aarch64-apple-darwin`, build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`, binary SHA-256
