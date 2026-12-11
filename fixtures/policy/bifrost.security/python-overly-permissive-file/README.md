@@ -49,9 +49,9 @@ Near misses:
   module-attribute calls at lines 20-23 and 29-32. Before #625 each of these
   was a call-binding candidate and the run was inconclusive
   (`partial_discovery`).
-- `lookalikes.py:36-37`: a string literal that mentions `(path, os.chmod)`
-  does not open the gate, and `(client).fetch(path, 0o777)` is not a
-  parenthesized `os` call. If either were a candidate, the unrelated calls in
+- `lookalikes.py:36-38`: string literals that mention `(path, os.chmod)` or,
+  inside triple quotes, `", os, "` do not open the gate, and
+  `(client).fetch(path, 0o777)` is not a parenthesized `os` call. If either were a candidate, the unrelated calls in
   the file would leave the run inconclusive.
 
 Semantic models: `bifrost.python-stdlib-api-declarations.json`.
@@ -59,8 +59,8 @@ Semantic models: `bifrost.python-stdlib-api-declarations.json`.
 Validation: **Complete**, 22 definite findings at the lines above. The
 previous policy gives the same 22 findings, but is inconclusive
 (`partial_discovery`) at `lookalikes.py:20-23, 29-32`. Authored
-policy hash `a5e5721867fad5c60ffb3ffcab8222c6fc0373074a0babca6c17ef079d1bcced`;
-resolved hash `4f8e5c91af789f43e00c68147ea72ffaa924eecc5b069c62b33ef6db84c32aa1`
+policy hash `6cce55005cbf8fb8ba8e1ff20b74a77d9c8eed6c7c93f5712f0b9c9eceda0aa0`;
+resolved hash `c890779202ed71ce07ef47a67b207b68c471864ffdada3588bd1faf36eb2de82`
 with the `packs/v0.21.0` native bundle. Validated with released Bifrost 0.16.0
 (`aarch64-apple-darwin`, build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`, binary SHA-256
