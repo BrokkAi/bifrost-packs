@@ -2,9 +2,9 @@
   :schema-version 1
   :id "bifrost.security.java.servlet-parameter-to-jdbc"
   :name "Servlet parameter reaches JDBC SQL"
-  :message "A servlet request parameter reached the SQL text of Statement.execute(String) or Statement.executeQuery(String)"
+  :message "A request parameter reached the SQL text of Statement.execute(String) or Statement.executeQuery(String)"
   :severity error
-  :description "Reports attacker-controlled ServletRequest.getParameter(String) values that reach the SQL argument of the exact JDBC Statement.execute(String) or Statement.executeQuery(String) overload. The rule does not treat PreparedStatement value binding or unrelated same-named APIs as SQL structure sinks."
+  :description "Reports attacker-controlled ServletRequest.getParameter(String) values, and Spring MVC handler parameters annotated with org.springframework.web.bind.annotation.RequestParam, that reach the SQL argument of the exact JDBC Statement.execute(String) or Statement.executeQuery(String) overload. The rule does not treat PreparedStatement value binding or unrelated same-named APIs as SQL structure sinks."
   :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
   :tags ["security" "java" "sql-injection" "cwe-89"]
   :analysis
@@ -65,6 +65,19 @@
                           (call-shape
                             (call :callee (name "getParameter") (arity 1))))))))
               :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id spring-request-param
+              :display-name "Spring @RequestParam handler parameter"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (decorator-bindings
+                      :annotation-type "org.springframework.web.bind.annotation.RequestParam"
+                      (parameter))))
+              :bind matched-value
               :labels [attacker-controlled])])
       :sinks
         (endpoint-set
