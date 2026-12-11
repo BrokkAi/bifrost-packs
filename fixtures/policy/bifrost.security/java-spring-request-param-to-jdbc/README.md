@@ -15,7 +15,7 @@ workspace semantic models.
 
 ## Cases
 
-- **Positives** (`src/`, spring-web 5.3.39), each reported:
+- **Positives** (`src/`, spring-web 7.0.9), each reported:
   - `LessonController.java:27`: an imported `@RequestParam String query` passed
     straight to `executeQuery`, the shape of WebGoat's `SqlInjectionLesson2`.
   - `LessonController.java:34`: `@RequestParam("name")` concatenated into
