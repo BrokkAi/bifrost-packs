@@ -88,12 +88,16 @@ Regenerate with `python3 tools/rule_stats.py --write`. The
 [inventory guide](docs/rule-stats.md) covers JSON export and the optional
 pre-commit hook; CI checks the generated tables for drift.
 
-The latest releases are `packs/v0.20.0`, which requires Bifrost **0.15.5** or
-later, and `rules/v0.20.0`, which depends exactly on it and requires Bifrost
-**0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`;
-consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
-`packs/v0.21.0` is prepared next: it adds the Rust std transfer summaries
-pack and still runs on 0.15.5.
+The latest releases are `packs/v0.21.0`, which requires Bifrost **0.15.5** or
+later, and `rules/v0.20.0`, which depends exactly on `packs/v0.20.0` and
+requires Bifrost **0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and
+`rules/v0.19.2`; consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
+`rules/v0.18.1`. `packs/v0.22.0` and `rules/v0.21.0` are prepared next: the
+packs split urllib3 into four version-range packs, and the rules add the
+opt-in Java servlet command-injection and urllib3 redirect rules, widen
+`servlet-parameter-to-jdbc` to Spring `@RequestParam`, and fix
+`python.overly-permissive-file` (#95, #625, #676). The rules depend exactly on
+`packs/v0.22.0` and still require 0.16.0.
 See [release streams](docs/release-streams.md).
 
 ## Source verification
