@@ -147,6 +147,16 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Python overly permissive file group mask
+
+`bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.6.1)
+reports group-write (`0o020`) instead of any group bit (`0o070`), as its
+message and bifrost-dev#4341 state. Group-read or group-execute modes without
+world bits, such as `0o640`, `0o650` and CodeQL's `0o550` case, are no longer
+reported (#95); world bits and group-write (`0o660`, `0o666`, `0o620`) still are.
+Released Bifrost 0.16.0 gives a complete run on the updated fixture. It is a
+patch: the policy ID, capabilities and consumer requirements are unchanged.
+
 ### Released in rules and packs 0.20.0: Rust command injection
 
 `bifrost.security` 3.6.0 adds the opt-in
