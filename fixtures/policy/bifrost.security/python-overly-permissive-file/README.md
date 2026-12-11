@@ -6,11 +6,15 @@ reported (#95, bifrost-dev#4341). CodeQL's `WeakFilePermissions` also reports
 group-readable modes, so the upstream `0o550` case is a deliberate near miss.
 
 Candidate calls (#625) are `os.chmod`/`os.open` on an `os` receiver; any
-`chmod`/`open` call in a file that imports `os as X` or imports those names (or
-`*`) from `os`; and any bare-name call in a file that imports them from `os`
-under another name or assigns a `.chmod`/`.open` attribute to a name. Other
-calls are never resolved against `os.chmod` or `os.open`, so they cannot leave
-the run inconclusive.
+`chmod`/`open` call in a file that imports `os as X`, imports those names (or
+`*`) from `os`, or assigns `os` to a name; and any bare-name call in a file
+that imports them from `os` under another name or assigns a `.chmod`/`.open`
+attribute to a name. Other calls are never resolved against `os.chmod` or
+`os.open`, so they cannot leave the run inconclusive. Inside such a gated
+file an unrelated candidate (for example `round(x, 2)` next to
+`from os import chmod as set_mode`) can still leave the run inconclusive, and
+so can rebindings the engine cannot resolve (`fs = os; fs.chmod(...)`,
+`set_mode = os.chmod`, `from os import *`): they fail safe, never clean.
 
 Expected findings: `main.py:7, 9`; `group_modes.py:11, 12, 19, 20, 28, 29, 37, 38`;
 `aliased_imports.py:10, 11, 15, 20, 21, 23, 24`;
@@ -39,8 +43,8 @@ Semantic models: `bifrost.python-stdlib-api-declarations.json`.
 Validation: **Complete**, 22 definite findings at the lines above. The
 previous policy gives the same 22 findings, but is inconclusive
 (`partial_discovery`) at `lookalikes.py:20-23, 29-32`. Authored
-policy hash `5408ad834ea2be27c3132c3d57c6b5a92b92d43f2f337b062443e4c1188c9eba`;
-resolved hash `baa7ba4f80f839300b60a4da8d891d3da64ed974ec2053ed013b334bdbb748e9`
+policy hash `5e7e3f8ad5218d82250e9255f5ecb51beda89b2425e3be94d121bd823bc7c5c1`;
+resolved hash `5ee0f4df91605b4706b338cdc6f0db13f6d525051813c64e81422f785f731b2c`
 with the `packs/v0.21.0` native bundle. Validated with released Bifrost 0.16.0
 (`aarch64-apple-darwin`, build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`, binary SHA-256

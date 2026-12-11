@@ -4,10 +4,11 @@
 ; Group mask: 16 (0o020, group-write) per bifrost-dev#4341; unlike CodeQL, group-read or group-execute alone (0o640, 0o550) is not reported (#95).
 ; Mode mask 23 is world bits (7) or group-write (16).
 ; Candidate calls (#625): os.chmod/os.open on an `os` receiver everywhere. In a file that imports
-; `os as X`, or imports chmod/open (or *) from os, any chmod/open call. In a file that imports
-; chmod/open from os under another name, or assigns a `.chmod`/`.open` attribute to a name, any
-; bare-name call. Other calls, including same-named project functions, are not candidates, so their
-; call bindings cannot leave the run inconclusive.
+; `os as X`, imports chmod/open (or *) from os, or assigns `os` to a name, any chmod/open call. In a
+; file that imports chmod/open from os under another name, or assigns a `.chmod`/`.open` attribute
+; to a name, any bare-name call. Other calls, including same-named project functions, are not
+; candidates, so their call bindings cannot leave the run inconclusive. Inside a gated file an
+; unrelated candidate can still leave the run inconclusive; that fails safe.
 (policy
   :schema-version 1
   :id "bifrost.security.python.overly-permissive-file"
@@ -27,21 +28,21 @@
                 (call-bindings
                   (union
                     (call-shape (language python (call :receiver (name "os") :callee (name "chmod") :arity 2 :args [(capture "path") (numeric_literal :integer-has-any-bits 23)])))
-                    (call-shape (language python (inside (module (has (import (or (text/regex "(?s)^import\\b.*\\bos\\s+as\\s") (text/regex "(?s)^from\\s+os\\s+import\\b.*(?:\\bchmod\\b|\\*)"))))) (call :callee (name "chmod") :arity 2 :args [(capture "path") (numeric_literal :integer-has-any-bits 23)]))))
-                    (call-shape (language python (inside (module (or (has (import (text/regex "(?s)^from\\s+os\\s+import\\b.*\\bchmod\\s+as\\s"))) (has (assignment :right (field_access :field (name "chmod")))))) (call (text/regex "^[A-Za-z_][A-Za-z0-9_]*\\s*\\(") :arity 2 :args [(capture "path") (numeric_literal :integer-has-any-bits 23)]))))
+                    (call-shape (language python (inside (module (or (has (import (or (text/regex "(?s)^import\\b.*\\bos\\s+as\\s") (text/regex "(?s)^from\\s+os\\s+import\\b.*(?:\\bchmod\\b|\\*)")))) (has (assignment :right (identifier :name "os"))))) (call :callee (name "chmod") :arity 2 :args [(capture "path") (numeric_literal :integer-has-any-bits 23)]))))
+                    (call-shape (language python (inside (module (or (has (import (text/regex "(?s)^from\\s+os\\s+import\\b.*\\bchmod\\s+as\\s"))) (has (assignment :right (field_access :field (name "chmod")))))) (call (text/regex "^\\w+\\s*\\(") :arity 2 :args [(capture "path") (numeric_literal :integer-has-any-bits 23)]))))
                     (call-shape (language python (call :receiver (name "os") :callee (name "chmod") :arity 1 :args [(capture "path")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))])))
-                    (call-shape (language python (inside (module (has (import (or (text/regex "(?s)^import\\b.*\\bos\\s+as\\s") (text/regex "(?s)^from\\s+os\\s+import\\b.*(?:\\bchmod\\b|\\*)"))))) (call :callee (name "chmod") :arity 1 :args [(capture "path")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))]))))
-                    (call-shape (language python (inside (module (or (has (import (text/regex "(?s)^from\\s+os\\s+import\\b.*\\bchmod\\s+as\\s"))) (has (assignment :right (field_access :field (name "chmod")))))) (call (text/regex "^[A-Za-z_][A-Za-z0-9_]*\\s*\\(") :arity 1 :args [(capture "path")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))]))))))))
+                    (call-shape (language python (inside (module (or (has (import (or (text/regex "(?s)^import\\b.*\\bos\\s+as\\s") (text/regex "(?s)^from\\s+os\\s+import\\b.*(?:\\bchmod\\b|\\*)")))) (has (assignment :right (identifier :name "os"))))) (call :callee (name "chmod") :arity 1 :args [(capture "path")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))]))))
+                    (call-shape (language python (inside (module (or (has (import (text/regex "(?s)^from\\s+os\\s+import\\b.*\\bchmod\\s+as\\s"))) (has (assignment :right (field_access :field (name "chmod")))))) (call (text/regex "^\\w+\\s*\\(") :arity 1 :args [(capture "path")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))]))))))))
             (call-argument :formal-name "mode"
               (resolved-call :resolves-to "os.open" :proof exact
                 (call-bindings
                   (union
                     (call-shape (language python (call :receiver (name "os") :callee (name "open") :arity 3 :args [(capture "path") (capture "flags") (numeric_literal :integer-has-any-bits 23)])))
-                    (call-shape (language python (inside (module (has (import (or (text/regex "(?s)^import\\b.*\\bos\\s+as\\s") (text/regex "(?s)^from\\s+os\\s+import\\b.*(?:\\bopen\\b|\\*)"))))) (call :callee (name "open") :arity 3 :args [(capture "path") (capture "flags") (numeric_literal :integer-has-any-bits 23)]))))
-                    (call-shape (language python (inside (module (or (has (import (text/regex "(?s)^from\\s+os\\s+import\\b.*\\bopen\\s+as\\s"))) (has (assignment :right (field_access :field (name "open")))))) (call (text/regex "^[A-Za-z_][A-Za-z0-9_]*\\s*\\(") :arity 3 :args [(capture "path") (capture "flags") (numeric_literal :integer-has-any-bits 23)]))))
+                    (call-shape (language python (inside (module (or (has (import (or (text/regex "(?s)^import\\b.*\\bos\\s+as\\s") (text/regex "(?s)^from\\s+os\\s+import\\b.*(?:\\bopen\\b|\\*)")))) (has (assignment :right (identifier :name "os"))))) (call :callee (name "open") :arity 3 :args [(capture "path") (capture "flags") (numeric_literal :integer-has-any-bits 23)]))))
+                    (call-shape (language python (inside (module (or (has (import (text/regex "(?s)^from\\s+os\\s+import\\b.*\\bopen\\s+as\\s"))) (has (assignment :right (field_access :field (name "open")))))) (call (text/regex "^\\w+\\s*\\(") :arity 3 :args [(capture "path") (capture "flags") (numeric_literal :integer-has-any-bits 23)]))))
                     (call-shape (language python (call :receiver (name "os") :callee (name "open") :arity 2 :args [(capture "path") (capture "flags")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))])))
-                    (call-shape (language python (inside (module (has (import (or (text/regex "(?s)^import\\b.*\\bos\\s+as\\s") (text/regex "(?s)^from\\s+os\\s+import\\b.*(?:\\bopen\\b|\\*)"))))) (call :callee (name "open") :arity 2 :args [(capture "path") (capture "flags")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))]))))
-                    (call-shape (language python (inside (module (or (has (import (text/regex "(?s)^from\\s+os\\s+import\\b.*\\bopen\\s+as\\s"))) (has (assignment :right (field_access :field (name "open")))))) (call (text/regex "^[A-Za-z_][A-Za-z0-9_]*\\s*\\(") :arity 2 :args [(capture "path") (capture "flags")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))]))))))))))))
+                    (call-shape (language python (inside (module (or (has (import (or (text/regex "(?s)^import\\b.*\\bos\\s+as\\s") (text/regex "(?s)^from\\s+os\\s+import\\b.*(?:\\bopen\\b|\\*)")))) (has (assignment :right (identifier :name "os"))))) (call :callee (name "open") :arity 2 :args [(capture "path") (capture "flags")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))]))))
+                    (call-shape (language python (inside (module (or (has (import (text/regex "(?s)^from\\s+os\\s+import\\b.*\\bopen\\s+as\\s"))) (has (assignment :right (field_access :field (name "open")))))) (call (text/regex "^\\w+\\s*\\(") :arity 2 :args [(capture "path") (capture "flags")] :kwargs [(mode (numeric_literal :integer-has-any-bits 23))]))))))))))))
     (group :name by-call :by (permissive-modes.site_id)
       (aggregate :name unsafe-modes :op count))
     (assert :group by-call :value unsafe-modes :cardinality (exactly 0))))
