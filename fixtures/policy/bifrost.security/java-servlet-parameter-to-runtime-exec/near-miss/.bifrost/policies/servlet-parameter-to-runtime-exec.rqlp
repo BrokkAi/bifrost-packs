@@ -1,0 +1,278 @@
+(policy
+  :schema-version 1
+  :id "bifrost.security.java.servlet-parameter-to-runtime-exec"
+  :name "Servlet parameter reaches Runtime.exec"
+  :message "A servlet request parameter reached the command argument of Runtime.exec(String)"
+  :severity error
+  :description "Reports attacker-controlled ServletRequest.getParameter(String) values and ServletRequest.getParameterValues(String) elements, for javax and Jakarta servlets, that reach the command argument of the exact Runtime.exec(String) overload. The rule excludes Runtime.exec(String[]), ProcessBuilder and unrelated same-named APIs, and does not treat workspace helpers as sanitizers without a model."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "java" "command-injection" "cwe-78"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparameter
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter
+              :display-name "Jakarta ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparametervalues
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter-values
+              :display-name "Jakarta ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id runtime-exec-command
+              :display-name "Runtime.exec(String) command"
+              :categories [process.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.runtime.exec-string
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "exec") (arity 1))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])])
+      :external-models
+        (endpoint-set
+          :entries [
+            (external-model
+              :id servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparameter
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparametervalues
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id runtime-exec-command-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.runtime.exec-string
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "exec") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "78")))

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.6.1",
+  "version": "3.7.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -446,6 +446,27 @@
       ],
       "severity_rationale": "Attacker-controlled command text can execute unintended operating-system commands with the application's privileges.",
       "remediation": "Avoid passing untrusted text to Runtime.exec. Use a fixed executable and validate arguments against an allowlist."
+    },
+    {
+      "path": "policies/jvm/servlet-parameter-to-runtime-exec.rqlp",
+      "id": "bifrost.security.java.servlet-parameter-to-runtime-exec",
+      "authored_hash": "7177ddfb323420d4889c5389fa49e1a4615b0597633a8599f896893c9d36b741",
+      "resolved_semantic_hash": "7177ddfb323420d4889c5389fa49e1a4615b0597633a8599f896893c9d36b741",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness",
+        "call-argument-conversion"
+      ],
+      "severity_rationale": "A request parameter in command text lets a remote caller run operating-system commands with the application's privileges.",
+      "remediation": "Do not build Runtime.exec command strings from request input. Run a fixed executable with an argument array and check each request value against an allowlist.",
+      "activation": "opt-in"
     },
     {
       "path": "policies/jvm/objectinputstream-read-without-filter.rqlp",

@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 316 unique rule IDs from 14 manifest packs.
+This catalog lists 317 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -283,6 +283,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Process argument reaches Node vm code](../rules/bifrost.security/policies/javascript/process-input-to-vm-code.rqlp) | `bifrost.security.javascript.process-input-to-vm-code` | javascript | security | warning |
 | [ObjectInputStream read before an ObjectInputFilter is set](../rules/bifrost.security/policies/jvm/objectinputstream-read-without-filter.rqlp) | `bifrost.security.java.objectinputstream-read-without-filter` | java | security | warning |
 | [Servlet parameter reaches JDBC SQL](../rules/bifrost.security/policies/jvm/servlet-parameter-to-jdbc.rqlp) | `bifrost.security.java.servlet-parameter-to-jdbc` | java | security | error |
+| [Servlet parameter reaches Runtime.exec](../rules/bifrost.security/policies/jvm/servlet-parameter-to-runtime-exec.rqlp) | `bifrost.security.java.servlet-parameter-to-runtime-exec` | java | security | error |
 | [Environment variable reaches Runtime.exec](../rules/bifrost.security/policies/jvm/system-getenv-to-runtime-exec.rqlp) | `bifrost.security.java.system-getenv-to-runtime-exec` | java | security | error |
 | [Request value reaches a proc_open command](../rules/bifrost.security/policies/php/request-input-to-proc-open-command.rqlp) | `bifrost.security.php.request-input-to-proc-open-command` | php | security | warning |
 | [aiohttp request or connector with TLS certificate verification disabled](../rules/bifrost.security/policies/python/aiohttp-tls-verification-disabled.rqlp) | `bifrost.security.python.aiohttp-tls-verification-disabled` | python | security | warning |
