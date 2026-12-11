@@ -152,12 +152,14 @@ reproduces all 314 locked policy identities.
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.2)
 covers two more alias shapes (#676). A parenthesized module receiver,
 `(os).chmod(...)` or `(os).open(...)`, is now a candidate, as `os.chmod(...)`
-is. The file gate also opens when a tuple or list on an assignment's right side
-has `os`, `chmod`/`open` or a `.chmod`/`.open` attribute as a whole element
-next to any other expression, as in `set_mode, x = os.chmod, f()` or
-`set_mode, label = os.chmod, "mode"`. Call arguments (`register(os.chmod)`), set
-or dict braces, lambda parameters, comments and text inside string literals,
-triple-quoted included, do not count. Released Bifrost 0.16.0 resolves neither shape: before, these calls
+is. The file gate also opens when an assignment's right side is a plain
+comma-separated list, optionally in one pair of brackets, with `os`,
+`chmod`/`open` or a `.chmod`/`.open` attribute as one element and any other
+expressions without top-level spaces as the rest, as in
+`set_mode, x = os.chmod, f()` or `set_mode, label = os.chmod, "mode"`. Strings,
+comments, call arguments (`register(os.chmod)`), set or dict braces,
+comprehensions, lambda parameters and indexed or compared tuples don't open it.
+Released Bifrost 0.16.0 resolves neither shape: before, these calls
 were silently clean, and now they leave the run inconclusive, which fails safe.
 The fixture's 22 findings are unchanged and complete. This repository's own
 Python (58 files) and another 259-file Python project stay complete. A
