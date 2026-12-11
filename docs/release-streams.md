@@ -147,6 +147,26 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Python overly permissive file call candidates
+
+`bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.1) no
+longer treats every two- or three-argument call with a matching integer literal
+as an `os.chmod`/`os.open` candidate (#625). Candidates are now
+`os.chmod`/`os.open` calls on an `os` receiver, and, in a file that imports
+`os as X` or `chmod`/`open` (or `*`) from `os`, or assigns `os`, `chmod`/`open` or
+a `.chmod`/`.open` attribute to a name, every call of the right shape through a
+bare name or on an identifier or attribute receiver. Unrelated calls such as
+`round(x, 2)`, `client.fetch(x, 3)` and same-named project functions
+(`archive_os.chmod(...)`) no longer make the run inconclusive
+(`partial_discovery`): on this repository's own Python the previous rule had 32
+gap sites, and the new one is complete. Findings are unchanged, and the two
+mode classes are merged into one mask (`23`: world bits or group-write). Inside
+a gated file, unrelated candidates and rebindings the engine cannot resolve
+still leave the run inconclusive, as before. Value-flow aliases outside the
+gates, such as `backends[0].chmod(...)`, are not candidates (#676). Released
+Bifrost 0.16.0 gives a
+complete run on the updated fixture. It is a patch: the policy ID, capabilities
+and consumer requirements are unchanged.
 ### Not yet released: urllib3 credential forwarding on redirects
 
 `bifrost.security` 3.9.0 adds the opt-in
