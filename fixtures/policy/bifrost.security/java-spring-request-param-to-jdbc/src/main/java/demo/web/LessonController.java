@@ -6,6 +6,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -32,14 +34,14 @@ public class LessonController {
         return statement.execute("SELECT * FROM users WHERE name = '" + name + "'");
     }
 
-    @PostMapping("/lesson/qualified")
+    @org.springframework.web.bind.annotation.GetMapping("/lesson/qualified")
     public boolean qualified(@org.springframework.web.bind.annotation.RequestParam String id) throws SQLException {
         Statement statement = connection.createStatement();
         ResultSet results = statement.executeQuery("SELECT * FROM users WHERE id = " + id);
         return results.next();
     }
 
-    @PostMapping("/lesson/department")
+    @RequestMapping(value = "/lesson/department", method = RequestMethod.GET)
     public boolean department(@RequestParam(value = "department", required = false) String department) throws SQLException {
         return queries.countByDepartment(department) > 0;
     }
