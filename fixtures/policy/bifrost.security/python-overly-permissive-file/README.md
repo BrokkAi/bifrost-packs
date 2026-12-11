@@ -11,9 +11,9 @@ parenthesized or not, everywhere. In a file that imports `os as X` or
 `chmod`/`open` or a `.chmod`/`.open` attribute as a whole top-level element
 (alone, or in a tuple or list whose other elements may be any expression, as in
 `set_mode, x = os.chmod, f()`; strings, comments, call arguments such as
-`register(os.chmod)` and set or dict braces don't count), every call of the right shape
-through a bare name or on an identifier or attribute receiver is a candidate
-too. Other calls are never resolved against `os.chmod` or `os.open`, so they
+`register(os.chmod)`, set or dict braces and lambda parameters don't count),
+every call of the right shape through a bare name or on an identifier or
+attribute receiver is a candidate too. Other calls are never resolved against `os.chmod` or `os.open`, so they
 cannot leave the run inconclusive. Inside such a gated file an unrelated
 candidate (for example `round(x, 2)` next to `from os import chmod as
 set_mode`) can still leave the run inconclusive, and so can rebindings the
@@ -60,8 +60,8 @@ Semantic models: `bifrost.python-stdlib-api-declarations.json`.
 Validation: **Complete**, 22 definite findings at the lines above. The
 previous policy gives the same 22 findings, but is inconclusive
 (`partial_discovery`) at `lookalikes.py:20-23, 29-32`. Authored
-policy hash `70dddd5ce2714f72c8f44d8ac864055a3e82d24423ee5c78fac9c330d551dfce`;
-resolved hash `552877071d03dfb82479010538ed57454e15e4973aa09d1ef3afc569a4bce319`
+policy hash `981fdaedd25438a86400bcae61c725d0a46a94f41b4987c8464a4727c6c63c3f`;
+resolved hash `af5242e2416f8fd547c2c099d2d4430a3066cb1fb4246ddb30871999993834b8`
 with the `packs/v0.21.0` native bundle. Validated with released Bifrost 0.16.0
 (`aarch64-apple-darwin`, build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`, binary SHA-256
