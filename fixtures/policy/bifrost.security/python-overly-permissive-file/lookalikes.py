@@ -30,3 +30,10 @@ def project_module_lookalikes(path, flags):
     archive_os.chmod(path, mode=0o666)
     archive_os.open(path, flags, 0o666)
     archive_os.open(path, flags, mode=0o777)
+
+
+def wrapped_lookalikes(path, client):
+    usage = "pass (path, os.chmod) pairs with an owner-only mode"
+    template = """apply(", os, ")"""
+    (client).fetch(path, 0o777)
+    return usage, template
