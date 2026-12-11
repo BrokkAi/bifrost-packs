@@ -96,7 +96,14 @@ locators are ambiguous (`not_run`, `qualified-call-locator-ambiguous`).
   that is exactly the header name, and the name in key position in the
   literal's text (opening it or after a comma, then a colon). A dict whose
   value is exactly `"Cookie"` and that also holds `, "Cookie":` inside another
-  string value would still match.
+  string value would still match (bifrost-dev#20990 asks for a key pattern).
+- Retry settings given to a pool's constructor are not read. A connection
+  pool built with `retries=False` or `retries=0` returns a cross-host redirect
+  instead of following it, but its `urlopen(..., assert_same_host=False)` is
+  still reported. On the `PoolManager` path this doesn't arise: before 2.5.0,
+  `PoolManager(retries=False)` did not stop the manager from following
+  redirects (GHSA-pq67-6m6q-mj2v), and that path is affected only before
+  2.2.2.
 - Pools reached through `connection_from_url` or `PoolManager.connection_from_url`
   have no declared type and are not bound.
 - urllib3 1.26.x is affected by all three advisories but has no reviewed
