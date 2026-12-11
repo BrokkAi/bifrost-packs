@@ -68,7 +68,8 @@ not a key; a pool `urlopen` without `assert_same_host=False`, which raises
 variable; an application class whose `request` method takes `headers=`;
 `PoolManager.urlopen` with `False` as its third positional argument
 (`redirect`); `retries=0`, which raises `MaxRetryError` on the first redirect;
-`Cookie` inside a JSON string value; and a commented-out `Cookie` entry.
+`Cookie` inside a JSON string value, after a comma; `Vary: Cookie`; and a
+commented-out `Cookie` entry.
 
 The existing `urllib3-tls-verification-disabled` positive app, pinned to 2.0.5
 and run with the same bundle and no model copies, is complete with its 8
@@ -91,9 +92,11 @@ locators are ambiguous (`not_run`, `qualified-call-locator-ambiguous`).
 - A call that passes `retries=` a `Retry` object or a variable is not
   reported, even when that `Retry` still follows redirects without stripping
   the header; the rule can't read the object's settings.
-- The header name is matched in the literal's source text where it opens the
-  literal or follows a comma, so the text of a comment that ends in a comma
-  can still be read as a key.
+- The rule has no key-only matcher. It needs a string literal in the dict
+  that is exactly the header name, and the name in key position in the
+  literal's text (opening it or after a comma, then a colon). A dict whose
+  value is exactly `"Cookie"` and that also holds `, "Cookie":` inside another
+  string value would still match.
 - Pools reached through `connection_from_url` or `PoolManager.connection_from_url`
   have no declared type and are not bound.
 - urllib3 1.26.x is affected by all three advisories but has no reviewed

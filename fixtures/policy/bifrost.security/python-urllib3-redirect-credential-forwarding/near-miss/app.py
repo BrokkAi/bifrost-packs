@@ -59,7 +59,12 @@ def fetch_with_zero_retries(url, session_cookie):
 
 def fetch_with_embedded_header_text(url):
     http = urllib3.PoolManager()
-    return http.request("GET", url, headers={"X-Replay": '{"Cookie": "redacted"}'})
+    return http.request("GET", url, headers={"X-Replay": '{"kind": "debug", "Cookie": "redacted"}'})
+
+
+def fetch_varying_on_cookie(url):
+    http = urllib3.PoolManager()
+    return http.request("GET", url, headers={"Vary": "Cookie"})
 
 
 def fetch_with_disabled_entry(url):
