@@ -31,7 +31,7 @@ BASE_ID = "bifrost.python-urllib3-declarations"
 RELEASED_COMMIT = "03088bb6a8e0519b55bceab2d35be1ef0445da66"
 RELEASED_SPEC_COMMIT = "4498e78e853e2c3e7068b181417010d63f4d0cde"
 # Commit whose tree holds the generated artifacts; specs pin their URL to it.
-URL_COMMIT = None
+URL_COMMIT = "645a4f31a814026162ac66019caa6b45047c25de"
 
 REVIEWED_TAGS = {
     "2.0.0": "6446fef0cf432ca035169602a1447a0d8ef53e80",

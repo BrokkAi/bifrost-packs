@@ -72,9 +72,12 @@ and run with the same bundle and no model copies, is complete with its 8
 findings: the 2.0.x packs declare the members it binds.
 
 With `packs/v0.21.0` instead (native archive SHA-256 verified against its
-`.sha256` asset), whose urllib3 0.1.0 declares no request members, every case
-is `not_run` (`qualified-call-locator-zero`). A workspace that adds copies of
-the 2.0.x to 2.6.x packs to that bundle selects both them and 0.1.0, and the
+`.sha256` asset), whose urllib3 0.1.0 declares no request members, the pinned
+cases are `not_run` (`qualified-call-locator-partial`: the 0.1.0 model gives
+`HTTPSConnectionPool` no `urlopen` and no runtime ancestry) and `unpinned` is
+`not_run` (`qualified-call-locator-zero`). Adding copies of the 2.0.x to 2.6.x
+packs to the workspace doesn't help while urllib3 0.1.0 is also active, in the
+bundle or in the set compiled into Bifrost 0.16.0: both are selected and the
 locators are ambiguous (`not_run`, `qualified-call-locator-ambiguous`).
 
 ## Known limits

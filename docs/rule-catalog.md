@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 317 unique rule IDs from 14 manifest packs.
+This catalog lists 318 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -308,6 +308,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Process input chooses a venv.create directory](../rules/bifrost.security/policies/python/process-input-to-venv-create.rqlp) | `bifrost.security.python.process-input-to-venv-create` | python | security | warning |
 | [Process input reaches webbrowser.open](../rules/bifrost.security/policies/python/process-input-to-webbrowser-open.rqlp) | `bifrost.security.python.process-input-to-webbrowser-open` | python | security | warning |
 | [requests call with TLS certificate verification disabled](../rules/bifrost.security/policies/python/requests-tls-verification-disabled.rqlp) | `bifrost.security.python.requests-tls-verification-disabled` | python | security | warning |
+| [urllib3 request on an affected release that forwards credentials on cross-host redirects](../rules/bifrost.security/policies/python/urllib3-redirect-credential-forwarding-affected-version.rqlp) | `bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version` | python | security | warning |
 | [urllib3 pool with TLS certificate or hostname verification disabled](../rules/bifrost.security/policies/python/urllib3-tls-verification-disabled.rqlp) | `bifrost.security.python.urllib3-tls-verification-disabled` | python | security | warning |
 | [Python XML bomb input](../rules/bifrost.security/policies/python/xml-bomb.rqlp) | `bifrost.security.python.xml-bomb` | python | security | warning |
 | [Network input chooses the gem Gem::Installer installs](../rules/bifrost.security/policies/ruby/network-input-to-gem-installer.rqlp) | `bifrost.security.ruby.network-input-to-gem-installer` | ruby | security | warning |
