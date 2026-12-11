@@ -152,13 +152,12 @@ reproduces all 314 locked policy identities.
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.8.1)
 no longer treats every two- or three-argument call with a matching integer
 literal as an `os.chmod`/`os.open` candidate (#625). Candidates are now
-`os.chmod`/`os.open` calls on an `os` receiver; `chmod`/`open` calls in a file
-that imports `os as X`, imports those names (or `*`) from `os`, or assigns `os`
-to a name; and bare-name calls in a file that imports them from `os` under
-another name or assigns a `.chmod`/`.open` attribute to a name. Unrelated calls
-such as `round(x, 2)`, `client.fetch(x, 3)` and same-named project functions
-(`archive_os.chmod(...)`) no longer make the run inconclusive
-(`partial_discovery`): on this repository's own Python the previous rule had 32
+`os.chmod`/`os.open` calls on an `os` receiver, and, in a file that imports
+`os as X` or `chmod`/`open` (or `*`) from `os`, or assigns `os`, `chmod`/`open`
+or a `.chmod`/`.open` attribute to a name, any `chmod`/`open` call and any
+bare-name call. Unrelated calls such as `round(x, 2)`, `client.fetch(x, 3)`
+and same-named project functions (`archive_os.chmod(...)`) no longer make the
+run inconclusive (`partial_discovery`): on this repository's own Python the previous rule had 32
 gap sites, and the new one is complete. Findings are unchanged, and the two
 mode classes are merged into one mask (`23`: world bits or group-write). Inside
 a gated file, unrelated candidates and rebindings the engine cannot resolve
