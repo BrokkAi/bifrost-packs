@@ -59,8 +59,8 @@ Semantic models: `bifrost.python-stdlib-api-declarations.json`.
 Validation: **Complete**, 22 definite findings at the lines above. The
 previous policy gives the same 22 findings, but is inconclusive
 (`partial_discovery`) at `lookalikes.py:20-23, 29-32`. Authored
-policy hash `0a861a95c7a7140a4401c28662574e04d99faebb79bd4292f2a5f1f507707555`;
-resolved hash `a6eb586e004aa94e1e4a6b03c13bb7f9f0f8051825f0a6ba1b42b3f2a8461779`
+policy hash `f04dd89a23a8984a6624cf8a20ebcbf3a5bbdd46a55781292a6c95f65e9615b3`;
+resolved hash `7199c23175f2aa3cc38b76e18c4ce144abd2f6fc1dfa75b736ca68920d9accae`
 with the `packs/v0.21.0` native bundle. Validated with released Bifrost 0.16.0
 (`aarch64-apple-darwin`, build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`, binary SHA-256
