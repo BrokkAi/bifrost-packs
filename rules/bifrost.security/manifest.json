@@ -1015,7 +1015,7 @@
     {
       "path": "policies/python/urllib3-redirect-credential-forwarding-affected-version.rqlp",
       "id": "bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version",
-      "authored_hash": "0c7ecab3329933b002c1ff81cfe794fc7022924d538d8e4f4f6b7cdc5a137811",
+      "authored_hash": "90c95f54a48fd82ecbb6c69c4ef9eebce0c0a8648402f6998effbb14e9059101",
       "resolved_semantic_hash": null,
       "category": "security",
       "supported_languages": [
@@ -1028,7 +1028,7 @@
         "semantic-model-provenance"
       ],
       "severity_rationale": "On the pinned urllib3 release, a redirect to another host receives this request's Cookie, Proxy-Authorization or Authorization header, so that host, or anyone who can make the request redirect, gets the session or proxy credential (CVE-2023-43804, CVE-2024-37891, CVE-2026-44431).",
-      "remediation": "Upgrade urllib3 to 2.7.0 or later. Until then, pass redirect=False (or retries=False) and follow redirects yourself, or pass retries=Retry(remove_headers_on_redirect=[...]) naming every credential header.",
+      "remediation": "Upgrade urllib3 to 2.7.0 or later. Until then, pass redirect=False (or retries=False) and follow redirects yourself. On the PoolManager path before 2.2.2, retries=Retry(remove_headers_on_redirect=[...]) naming every credential header also works; a connection pool's urlopen with assert_same_host=False ignores that setting before 2.7.0.",
       "activation": "opt-in"
     },
     {

@@ -45,3 +45,26 @@ class AuditClient:
 
 def record_audit(url, session_cookie):
     return AuditClient().request("GET", url, headers={"Cookie": session_cookie})
+
+
+def fetch_with_positional_redirect_off(url, session_cookie):
+    http = urllib3.PoolManager()
+    return http.urlopen("GET", url, False, headers={"Cookie": session_cookie})
+
+
+def fetch_with_zero_retries(url, session_cookie):
+    http = urllib3.PoolManager()
+    return http.request("GET", url, headers={"Cookie": session_cookie}, retries=0)
+
+
+def fetch_with_embedded_header_text(url):
+    http = urllib3.PoolManager()
+    return http.request("GET", url, headers={"X-Replay": '{"Cookie": "redacted"}'})
+
+
+def fetch_with_disabled_entry(url):
+    http = urllib3.PoolManager()
+    return http.request("GET", url, headers={
+        # "Cookie": "session=debug",
+        "Accept": "text/html",
+    })
