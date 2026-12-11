@@ -149,7 +149,7 @@ reproduces all 314 locked policy identities.
 
 ### Not yet released: Python overly permissive file call candidates
 
-`bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.8.1) no
+`bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.1) no
 longer treats every two- or three-argument call with a matching integer literal
 as an `os.chmod`/`os.open` candidate (#625). Candidates are now
 `os.chmod`/`os.open` calls on an `os` receiver, and, in a file that imports
@@ -167,6 +167,25 @@ gates, such as `backends[0].chmod(...)`, are not candidates (#676). Released
 Bifrost 0.16.0 gives a
 complete run on the updated fixture. It is a patch: the policy ID, capabilities
 and consumer requirements are unchanged.
+### Not yet released: urllib3 credential forwarding on redirects
+
+`bifrost.security` 3.9.0 adds the opt-in
+`bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version`
+(#423; CVE-2023-43804, CVE-2024-37891, CVE-2026-44431; CWE-200). It reports a
+urllib3 request with a credential header in a literal `headers=` dict that
+follows redirects, on a pinned urllib3 release that forwards that header to
+another host. It is a minor rules change.
+
+The next packs release must deliver four urllib3 packs together (see
+[generation](generation.md#urllib3-version-range-jobs)):
+`bifrost.python-urllib3-declarations` 0.2.0 narrows to `>=2.7.0, <2.9.0`, and
+the new `bifrost.python-urllib3-2-0-0-declarations`, `-2-0-6-` and `-2-2-2-`
+0.1.0 cover 2.0.0 up to 2.7.0. The rule needs that packs release: with
+`packs/v0.21.0`, whose urllib3 0.1.0 has no request members, it is not run.
+`urllib3-tls-verification-disabled` binds on every range, as before. On
+released Bifrost 0.16.0 with a bundle of the four generated packs, the
+fixtures give their expected results, including urllib3 versions from
+`uv.lock` and `poetry.lock`.
 
 ### Not yet released: Python overly permissive file group mask
 

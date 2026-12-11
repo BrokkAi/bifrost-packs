@@ -399,6 +399,36 @@ entries (Linux x86_64 under Docker, checksum-pinned binary). Merged into the
 the pull request remains the authority for the full plan. Both rules stay
 opt-in.
 
+## urllib3 version-range jobs
+
+Three authored jobs follow `python-urllib3-declarations`:
+`python-urllib3-2-0-0-declarations`, `-2-0-6-` and `-2-2-2-` deliver
+`bifrost.python-urllib3-2-0-0-declarations`, `-2-0-6-` and `-2-2-2-` 0.1.0 for
+urllib3 `>=2.0.0, <2.0.6`, `>=2.0.6, <2.2.2` and `>=2.2.2, <2.7.0`. The
+existing job now delivers `bifrost.python-urllib3-declarations` 0.2.0, which
+narrows its activation from `>=2.0.0, <2.9.0` to `>=2.7.0, <2.9.0` and adds
+the request members. Its 0.1.0 records keep their IDs. All four declare the
+same members; their record IDs carry the range, which is how
+`python.urllib3-redirect-credential-forwarding-affected-version` (#423) tells
+an affected urllib3 release from a fixed one. Together they cover 2.0.0 up to
+2.9.0, as 0.1.0 did, so the TLS rule binds on the same releases.
+
+They are four packs, not one pack with four shards: the released 0.15.5 and
+0.16.0 producers both refuse a model whose shards activate on different
+ranges ("authored semantic model shards must repeat the pinned activation
+exactly"). The ranges don't overlap, because two selected packs that declare
+the same class make its locators ambiguous. A packs release must deliver all
+four together. Shipping the new packs while a bundle still has urllib3 0.1.0
+would make 2.0.x to 2.6.x ambiguous for both urllib3 rules (not run, not a
+false clean).
+
+`research/python-urllib3-redirect/genpacks.py` writes the models and specs
+from the released 0.1.0 model; `--check` reports stale output. The released
+0.15.5 producer generates all four jobs with no rejected entries (Linux x86_64
+under Docker, checksum-pinned binary), and `merge` combines them. CI's
+native-packs `generate` job on the pull request remains the authority for the
+full plan. Each spec pins the commit that added its model.
+
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
 
 The authoring CLI moves to the released Bifrost v0.16.0. Its binaries report
