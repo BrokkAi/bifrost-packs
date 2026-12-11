@@ -147,6 +147,26 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Python overly permissive file wrapped and tuple aliases
+
+`bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.2)
+covers two more alias shapes (#676). A parenthesized module receiver,
+`(os).chmod(...)` or `(os).open(...)`, is now a candidate, as `os.chmod(...)`
+is. The file gate also opens when a tuple or list on an assignment's right side
+has `os`, `chmod`/`open` or a `.chmod`/`.open` attribute as a whole element
+next to any other expression, as in `set_mode, x = os.chmod, f()` or
+`set_mode, label = os.chmod, "mode"`. Text inside string literals no longer
+counts. Released Bifrost 0.16.0 resolves neither shape: before, these calls
+were silently clean, and now they leave the run inconclusive, which fails safe.
+The fixture's 22 findings are unchanged and complete. This repository's own
+Python (58 files) and another 259-file Python project stay complete. A
+subscripted receiver (`backends[0].chmod(...)`) is still not a candidate:
+every receiver predicate wider than one identifier or attribute makes the run
+inconclusive on 0.16.0 (bifrost-dev#21001). On 0.16.0 one `(os)` call anywhere
+in a workspace leaves every `os.chmod` call binding undecided
+(bifrost-dev#21010), with this rule or the previous one. It is a patch: the
+policy ID, capabilities and consumer requirements are unchanged.
+
 ### Not yet released: Python overly permissive file call candidates
 
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.1) no

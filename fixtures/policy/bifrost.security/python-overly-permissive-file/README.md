@@ -5,20 +5,28 @@ Group-read and group-execute alone, such as `0o640` and `0o650`, are not
 reported (#95, bifrost-dev#4341). CodeQL's `WeakFilePermissions` also reports
 group-readable modes, so the upstream `0o550` case is a deliberate near miss.
 
-Candidate calls (#625) are `os.chmod`/`os.open` on an `os` receiver
-everywhere, and, in a file that imports `os as X` or `chmod`/`open` (or `*`)
-from `os`, or that assigns `os`, `chmod`/`open` or a `.chmod`/`.open`
-attribute to a name (alone or in a tuple), every call of the right shape
-through a bare name or on an identifier or attribute receiver. Other calls
-are never resolved against `os.chmod` or `os.open`, so they cannot leave the
-run inconclusive. Inside such a gated file an unrelated candidate (for example
-`round(x, 2)` next to `from os import chmod as set_mode`) can still leave the
-run inconclusive, and so can rebindings the engine cannot resolve
-(`fs = os; fs.chmod(...)`, `set_mode = chmod`, `self.set_mode = os.chmod`,
-`from os import *`, a backslash-continued import): they fail safe, never clean.
-Value-flow aliases outside these gates, such as a tuple with a non-name element
-or a subscripted receiver (`backends[0].chmod(...)`), are not candidates
-(#676, bifrost-dev#21001).
+Candidate calls (#625, #676) are `os.chmod`/`os.open` on an `os` receiver,
+parenthesized or not, everywhere. In a file that imports `os as X` or
+`chmod`/`open` (or `*`) from `os`, or whose assignment right side has `os`,
+`chmod`/`open` or a `.chmod`/`.open` attribute as a whole element outside
+string literals (alone, or in a tuple or list whose other elements may be any
+expression, as in `set_mode, x = os.chmod, f()`), every call of the right shape
+through a bare name or on an identifier or attribute receiver is a candidate
+too. Other calls are never resolved against `os.chmod` or `os.open`, so they
+cannot leave the run inconclusive. Inside such a gated file an unrelated
+candidate (for example `round(x, 2)` next to `from os import chmod as
+set_mode`) can still leave the run inconclusive, and so can rebindings the
+engine cannot resolve (`fs = os; fs.chmod(...)`, `set_mode = chmod`,
+`set_mode, x = os.chmod, f()`, `self.set_mode = os.chmod`, `from os import *`,
+a backslash-continued import): they fail safe, never clean. A subscripted
+receiver (`backends[0].chmod(...)`) is not a candidate: any receiver predicate
+wider than one identifier or attribute makes the whole run inconclusive on
+0.16.0 (bifrost-dev#21001).
+
+This fixture has no `(os).chmod(...)` positive: on 0.16.0 a single
+parenthesized `(os)` call anywhere in the workspace leaves every `os.chmod`
+call binding undecided, so the run would lose all its findings
+(bifrost-dev#21010). Such a call is a candidate, so it fails safe.
 
 Expected findings: `main.py:7, 9`; `group_modes.py:11, 12, 19, 20, 28, 29, 37, 38`;
 `aliased_imports.py:10, 11, 15, 20, 21, 23, 24`;
@@ -41,14 +49,18 @@ Near misses:
   module-attribute calls at lines 20-23 and 29-32. Before #625 each of these
   was a call-binding candidate and the run was inconclusive
   (`partial_discovery`).
+- `lookalikes.py:36-37`: a string literal that mentions `(path, os.chmod)`
+  does not open the gate, and `(client).fetch(path, 0o777)` is not a
+  parenthesized `os` call. If either were a candidate, the unrelated calls in
+  the file would leave the run inconclusive.
 
 Semantic models: `bifrost.python-stdlib-api-declarations.json`.
 
 Validation: **Complete**, 22 definite findings at the lines above. The
 previous policy gives the same 22 findings, but is inconclusive
 (`partial_discovery`) at `lookalikes.py:20-23, 29-32`. Authored
-policy hash `38d3417455ac6a83fd740a1e3d821115a0608586f9f5052c9653e83c884eb86c`;
-resolved hash `ba06e759c328da2a4ddd456c7c5b10aa57da1034e5bfd6d1f72641cff8073b72`
+policy hash `a5e5721867fad5c60ffb3ffcab8222c6fc0373074a0babca6c17ef079d1bcced`;
+resolved hash `4f8e5c91af789f43e00c68147ea72ffaa924eecc5b069c62b33ef6db84c32aa1`
 with the `packs/v0.21.0` native bundle. Validated with released Bifrost 0.16.0
 (`aarch64-apple-darwin`, build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`, binary SHA-256
