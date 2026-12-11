@@ -155,7 +155,8 @@ covers two more alias shapes (#676). A parenthesized module receiver,
 is. The file gate also opens when a tuple or list on an assignment's right side
 has `os`, `chmod`/`open` or a `.chmod`/`.open` attribute as a whole element
 next to any other expression, as in `set_mode, x = os.chmod, f()` or
-`set_mode, label = os.chmod, "mode"`. Call arguments (`register(os.chmod)`) and
+`set_mode, label = os.chmod, "mode"`. Call arguments (`register(os.chmod)`), set
+or dict braces, comments and
 text inside string literals, triple-quoted included, do not count.
 Released Bifrost 0.16.0 resolves neither shape: before, these calls
 were silently clean, and now they leave the run inconclusive, which fails safe.

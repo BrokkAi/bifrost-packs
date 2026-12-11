@@ -8,9 +8,10 @@ group-readable modes, so the upstream `0o550` case is a deliberate near miss.
 Candidate calls (#625, #676) are `os.chmod`/`os.open` on an `os` receiver,
 parenthesized or not, everywhere. In a file that imports `os as X` or
 `chmod`/`open` (or `*`) from `os`, or whose assignment right side has `os`,
-`chmod`/`open` or a `.chmod`/`.open` attribute as a whole element outside
-string literals (alone, or in a tuple or list whose other elements may be any
-expression, as in `set_mode, x = os.chmod, f()`), every call of the right shape
+`chmod`/`open` or a `.chmod`/`.open` attribute as a whole top-level element
+(alone, or in a tuple or list whose other elements may be any expression, as in
+`set_mode, x = os.chmod, f()`; strings, comments, call arguments such as
+`register(os.chmod)` and set or dict braces don't count), every call of the right shape
 through a bare name or on an identifier or attribute receiver is a candidate
 too. Other calls are never resolved against `os.chmod` or `os.open`, so they
 cannot leave the run inconclusive. Inside such a gated file an unrelated
@@ -59,8 +60,8 @@ Semantic models: `bifrost.python-stdlib-api-declarations.json`.
 Validation: **Complete**, 22 definite findings at the lines above. The
 previous policy gives the same 22 findings, but is inconclusive
 (`partial_discovery`) at `lookalikes.py:20-23, 29-32`. Authored
-policy hash `6cce55005cbf8fb8ba8e1ff20b74a77d9c8eed6c7c93f5712f0b9c9eceda0aa0`;
-resolved hash `c890779202ed71ce07ef47a67b207b68c471864ffdada3588bd1faf36eb2de82`
+policy hash `70dddd5ce2714f72c8f44d8ac864055a3e82d24423ee5c78fac9c330d551dfce`;
+resolved hash `552877071d03dfb82479010538ed57454e15e4973aa09d1ef3afc569a4bce319`
 with the `packs/v0.21.0` native bundle. Validated with released Bifrost 0.16.0
 (`aarch64-apple-darwin`, build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`, binary SHA-256
