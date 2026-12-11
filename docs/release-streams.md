@@ -17,13 +17,56 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-10, the latest published streams are `packs/v0.20.0` and
-`rules/v0.20.0`. `packs/v0.20.0` requires Bifrost 0.15.5 or later;
-`rules/v0.20.0` depends exactly on it and requires Bifrost **0.16.0**.
-Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`, and consumers
-on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+As of 2026-12-11, the latest published streams are `packs/v0.21.0` and
+`rules/v0.20.0`. `packs/v0.21.0` requires Bifrost 0.15.5 or later;
+`rules/v0.20.0` depends exactly on `packs/v0.20.0` and requires Bifrost
+**0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`,
+and consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
 
-`packs/v0.21.0` is prepared next. It is a minor release, because it delivers a
+`packs/v0.22.0` and then `rules/v0.21.0` are prepared next. Release the packs
+first: the rules depend exactly on them.
+
+`packs/v0.22.0` is a minor release, because it delivers three new native
+packs. It is built by the same checksum-pinned 0.15.5 producer (index schema 5)
+and requires Bifrost 0.15.5 or later; 0.16.0 also loads it. The producer stays
+on 0.15.5 because the 0.16.0 producer still refuses `bifrost.scala-library`
+(bifrost-dev#20684).
+
+- urllib3 version ranges, described below: `bifrost.python-urllib3-declarations`
+  0.2.0 narrows to `>=2.7.0, <2.9.0`, and the new
+  `bifrost.python-urllib3-2-0-0-declarations`, `-2-0-6-` and `-2-2-2-` 0.1.0
+  cover 2.0.0 up to 2.7.0. Together they cover the range 0.1.0 covered, and they
+  add the request members the redirect rule reads. Deliver the four together.
+- The other 90 packs keep their IDs, versions and manifests. The bundle lists
+  94 packs.
+
+`rules/v0.21.0` is a minor release that depends exactly on `packs/v0.22.0`
+and, like `rules/v0.20.0`, requires Bifrost **0.16.0**. Released 0.16.0
+reproduces all 318 locked policy identities.
+
+- `bifrost.security` 3.7.0 adds the opt-in
+  `bifrost.security.java.servlet-parameter-to-runtime-exec` (#134, CWE-78):
+  javax and Jakarta `ServletRequest.getParameter` and `getParameterValues`
+  values that reach `Runtime.exec(String)`. It is opt-in because calls in a
+  class that extends a dependency-JAR type such as `HttpServlet` stay
+  unresolved on 0.16.0, so that common shape gives no finding
+  (bifrost-dev#20964).
+- `bifrost.security.java.servlet-parameter-to-jdbc` (`bifrost.security` 3.8.0)
+  also takes Spring `@RequestParam` parameters of request-mapping handlers as a
+  source (#135). The annotation is matched by resolved type; an on-demand
+  import leaves the run inconclusive.
+- `bifrost.security` 3.9.0 adds the opt-in urllib3 redirect rule, described
+  below. It needs `packs/v0.22.0` and is not run with earlier packs.
+- `python.overly-permissive-file` reports world bits or group-write only
+  (3.6.1), limits its candidates to `os.chmod`/`os.open` call shapes (3.9.1),
+  and covers parenthesized `os` receivers and tuple aliases (3.9.2), all
+  described below.
+- All other policies, IDs and required capabilities are unchanged from
+  `rules/v0.20.0`.
+
+The `packs/v0.21.0` notes follow.
+
+`packs/v0.21.0` is a minor release, because it delivers a
 new native pack. It is built by the same checksum-pinned 0.15.5 producer
 (index schema 5) and requires Bifrost 0.15.5 or later; 0.16.0 also loads it.
 
@@ -34,10 +77,6 @@ new native pack. It is built by the same checksum-pinned 0.15.5 producer
   records with that pack, described below.
 - The other 89 packs keep their IDs, versions and manifests. The bundle lists
   91 packs.
-
-`rules/v0.20.0` depends exactly on `packs/v0.20.0`, so a consumer that pins
-both keeps that pair until a rules release depends on `packs/v0.21.0`. No
-policy changes with this packs release.
 
 The `packs/v0.20.0` and `rules/v0.20.0` notes follow.
 
@@ -147,7 +186,7 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
-### Not yet released: Python overly permissive file wrapped and tuple aliases
+### Prepared for rules 0.21.0: Python overly permissive file wrapped and tuple aliases
 
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.2)
 covers two more alias shapes (#676). A parenthesized module receiver,
@@ -170,7 +209,7 @@ in a workspace leaves every `os.chmod` call binding undecided
 (bifrost-dev#21010), with this rule or the previous one. It is a patch: the
 policy ID, capabilities and consumer requirements are unchanged.
 
-### Not yet released: Python overly permissive file call candidates
+### Prepared for rules 0.21.0: Python overly permissive file call candidates
 
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.1) no
 longer treats every two- or three-argument call with a matching integer literal
@@ -190,7 +229,8 @@ gates, such as `backends[0].chmod(...)`, are not candidates (#676). Released
 Bifrost 0.16.0 gives a
 complete run on the updated fixture. It is a patch: the policy ID, capabilities
 and consumer requirements are unchanged.
-### Not yet released: urllib3 credential forwarding on redirects
+
+### Prepared for rules 0.21.0 and packs 0.22.0: urllib3 credential forwarding on redirects
 
 `bifrost.security` 3.9.0 adds the opt-in
 `bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version`
@@ -199,7 +239,7 @@ urllib3 request with a credential header in a literal `headers=` dict that
 follows redirects, on a pinned urllib3 release that forwards that header to
 another host. It is a minor rules change.
 
-The next packs release must deliver four urllib3 packs together (see
+`packs/v0.22.0` delivers four urllib3 packs together (see
 [generation](generation.md#urllib3-version-range-jobs)):
 `bifrost.python-urllib3-declarations` 0.2.0 narrows to `>=2.7.0, <2.9.0`, and
 the new `bifrost.python-urllib3-2-0-0-declarations`, `-2-0-6-` and `-2-2-2-`
@@ -210,7 +250,7 @@ released Bifrost 0.16.0 with a bundle of the four generated packs, the
 fixtures give their expected results, including urllib3 versions from
 `uv.lock` and `poetry.lock`.
 
-### Not yet released: Python overly permissive file group mask
+### Prepared for rules 0.21.0: Python overly permissive file group mask
 
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.6.1)
 reports group-write (`0o020`) instead of any group bit (`0o070`), as its
@@ -259,7 +299,7 @@ Go standard-library packs to older toolchains. See the [applicability audit](../
 for floors, historical sources and the existing HTTP registration approximation.
 Provenance and modeled facts remain unchanged; behavior qualification is pending.
 
-### Prepared for packs 0.21.0: Rust std transfer summaries
+### Released in packs 0.21.0: Rust std transfer summaries
 
 Packs 0.21.0 adds the direct job `rust-std-transfers`, which delivers
 `bifrost.rust-std-transfers` 0.1.0 (MIT, `review_required: false`). It declares
