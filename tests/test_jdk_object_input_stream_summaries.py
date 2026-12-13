@@ -58,12 +58,13 @@ class JdkObjectInputStreamSummariesTests(unittest.TestCase):
         self.assertEqual([job for job in jobs if job["name"] == "jdk-object-input-stream-summaries"],
                          [{"name": "jdk-object-input-stream-summaries", "spec": SPEC, "artifact": PACK}])
 
-    def test_policy_fixture_workspaces_carry_the_released_bytes(self):
-        source = (ROOT / PACK).read_bytes()
+    def test_policy_fixture_workspaces_leave_the_pack_to_the_bundle(self):
+        # A workspace copy displaces the bundled pack and leaves
+        # java.io.ObjectInputStream unresolved (#666).
         for workspace in (FIXTURE, FIXTURE + "/incomplete"):
             with self.subTest(workspace=workspace):
                 copy = ROOT / workspace / ".bifrost/semantic-models" / Path(PACK).name
-                self.assertEqual(copy.read_bytes(), source)
+                self.assertFalse(copy.exists())
 
 
 if __name__ == "__main__":
