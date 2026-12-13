@@ -54,6 +54,22 @@ final class FeedImporter
         return simplexml_load_file(DEFAULT_FEED);
     }
 
+    // The request value picks the entry; the entry itself is stored.
+    public function configuredByRequestKey(): SimpleXMLElement|false
+    {
+        return simplexml_load_file($this->config[$_GET['feed']]);
+    }
+
+    public function lookedUpByRequestKey(): SimpleXMLElement|false
+    {
+        return simplexml_load_file($this->find($_GET['feed']));
+    }
+
+    private function find(string $key): string
+    {
+        return $this->config[$key];
+    }
+
     public function environment(): SimpleXMLElement|false
     {
         return simplexml_load_file(filename: getenv('FEED_URL'));

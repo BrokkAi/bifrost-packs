@@ -25,7 +25,7 @@ final class FeedController
 
     public function shippedRelativePath(): \SimpleXMLElement|false
     {
-        return \simplexml_load_file(__DIR__ . '/default.xml');
+        return \simplexml_load_file(__DIR__ . '/default.xml', null, LIBXML_NONET);
     }
 
     public function fixedList(): \SimpleXMLElement|false
