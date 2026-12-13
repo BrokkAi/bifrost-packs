@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.9.2",
+  "version": "3.10.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -471,8 +471,8 @@
     {
       "path": "policies/jvm/objectinputstream-read-without-filter.rqlp",
       "id": "bifrost.security.java.objectinputstream-read-without-filter",
-      "authored_hash": "2ce2f8532a6a169802337732c4295fc354860a6f2c35620a744ab35dc856e297",
-      "resolved_semantic_hash": "2ce2f8532a6a169802337732c4295fc354860a6f2c35620a744ab35dc856e297",
+      "authored_hash": "47a775adfb248658784651b0f4aacea26d494c638f91141c60a0d4d075089e3c",
+      "resolved_semantic_hash": "47a775adfb248658784651b0f4aacea26d494c638f91141c60a0d4d075089e3c",
       "category": "security",
       "supported_languages": [
         "java"
@@ -484,7 +484,7 @@
         "semantic-model-provenance"
       ],
       "severity_rationale": "An ObjectInputStream without a filter instantiates any serializable class its input names, so a caller who controls the bytes can trigger gadget chains (CVE-2026-41586) on any JDK.",
-      "remediation": "Call setObjectInputFilter with an allow-list filter before the first readObject, or replace Java serialization with a schema-checked format for data the application doesn't produce itself.",
+      "remediation": "Call setObjectInputFilter with an allow-list filter before the first readObject or readUnshared, or replace Java serialization with a schema-checked format for data the application doesn't produce itself.",
       "activation": "opt-in"
     },
     {

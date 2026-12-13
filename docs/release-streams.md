@@ -186,6 +186,21 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: unshared reads of an unfiltered ObjectInputStream
+
+`bifrost.security.java.objectinputstream-read-without-filter`
+(`bifrost.security` 3.10.0) also reports `readUnshared()` before
+`setObjectInputFilter` (#301; CVE-2026-41586). Before, only `readObject()` was
+an event, so such a stream reported nothing. On released Bifrost 0.16.0 with
+`packs/v0.22.0` the fixture gives 9 findings on JDK 17 and 21: the 7 from
+before and 2 new positives. They are still `possible` and the run inconclusive,
+so the rule stays opt-in (#617). The fixture no longer carries a copy of the
+`bifrost.jdk-object-input-stream-summaries` pack, which displaced the bundled
+one and left 0 findings (#666). On a JDK 25 home without `jmods`, such as
+Temurin 25, Bifrost 0.16.0 binds no JDK call, so the rule reports nothing
+(bifrost-dev#21444). It is a minor change: the policy covers one more call. The
+policy ID, capabilities and consumer requirements are unchanged.
+
 ### Prepared for rules 0.21.0: Python overly permissive file wrapped and tuple aliases
 
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.2)
