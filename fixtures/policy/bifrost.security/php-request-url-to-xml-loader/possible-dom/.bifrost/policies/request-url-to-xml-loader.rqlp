@@ -14,12 +14,14 @@
 ; A request value that is only part of the location is reported too: in a local
 ; path it can climb out of the folder, and in a URL it can change the path even
 ; when the host is fixed.
-; Stored locations: when the location is directly a property, an array element
-; or a call result, such as $this->config['feed'] or getenv('FEED_URL'), the
-; engine does not follow where it was stored, so a request value saved earlier
-; would read as clean. sibling-argument keeps these candidates undecided and
-; the run inconclusive. The compared value never matches. A stored location
-; copied to a local variable first is not caught this way.
+; Stored locations: the engine does not follow a value into a property, an
+; array, a file or a later request, so a request value saved earlier would read
+; as clean. sibling-argument therefore keeps every location that uses a
+; variable, a constant, a property, an array element or a call undecided, and
+; the run inconclusive. A location made of literals, __DIR__ and __FILE__ is
+; decided, and so is one that names a request value itself. A request value in
+; a local variable is still found; the run is only inconclusive besides. The
+; compared value never matches.
 ; The sinks match the declaration, not a callee name, so a call through
 ; `use function ... as` is covered. A project class's own load or open is not a
 ; sink. A receiver of unknown type, the spelling `Load`, and a named argument on
@@ -38,7 +40,7 @@
   :name "Request value chooses the location an XML loader opens"
   :message "A request value reaches the file name or URL that an XML loader opens, so the client can make the server request internal URLs or parse local files; choose the location from a fixed list"
   :severity warning
-  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value that reaches the file name or URL of simplexml_load_file, DOMDocument::load or XMLReader::open, whole or as part of it. These loaders accept local paths, http URLs and PHP stream wrappers, so the client can make the server send requests to internal hosts (CWE-918) or parse local files, on every PHP version. A location read directly from a property, an array or a call, such as stored configuration, leaves the run inconclusive. The rule does not check whether the PHP version also has the redirect charset bug CVE-2025-1219."
+  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value that reaches the file name or URL of simplexml_load_file, DOMDocument::load or XMLReader::open, whole or as part of it. These loaders accept local paths, http URLs and PHP stream wrappers, so the client can make the server send requests to internal hosts (CWE-918) or parse local files, on every PHP version. A location that comes from a variable, a property, an array or a call, such as stored configuration, leaves the run inconclusive. The rule does not check whether the PHP version also has the redirect charset bug CVE-2025-1219."
   :help-uri "https://github.com/php/php-src/security/advisories/GHSA-p3x9-6h7p-cgfc"
   :tags ["security" "php" "ssrf" "cwe-918"]
   :analysis
@@ -120,10 +122,10 @@
                             :proof declared
                             (call-bindings
                               (call-shape
-                                (call :callee (name/regex "(?i)^simplexml_load_file$")
+                                (call
                                   (or
-                                    (call :args [(and (or (field_access) (subscript) (call)) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))])
-                                    (call :kwargs [(filename (and (or (field_access) (subscript) (call)) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))])))))))))))
+                                    (call :args [(and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))))))])
+                                    (call :kwargs [(filename (and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$"))))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
@@ -150,10 +152,10 @@
                             :proof declared
                             (call-bindings
                               (call-shape
-                                (call :callee (name/regex "(?i)^load$")
+                                (call
                                   (or
-                                    (call :args [(and (or (field_access) (subscript) (call)) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))])
-                                    (call :kwargs [(filename (and (or (field_access) (subscript) (call)) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))])))))))))))
+                                    (call :args [(and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))))))])
+                                    (call :kwargs [(filename (and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$"))))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
@@ -180,10 +182,10 @@
                             :proof declared
                             (call-bindings
                               (call-shape
-                                (call :callee (name/regex "(?i)^open$")
+                                (call
                                   (or
-                                    (call :args [(and (or (field_access) (subscript) (call)) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))])
-                                    (call :kwargs [(uri (and (or (field_access) (subscript) (call)) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))])))))))))))
+                                    (call :args [(and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))))))])
+                                    (call :kwargs [(uri (and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$"))))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])]))
   :classification

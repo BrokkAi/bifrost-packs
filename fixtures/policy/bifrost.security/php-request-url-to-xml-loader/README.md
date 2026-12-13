@@ -16,14 +16,16 @@ and a copy of `bifrost.php-xml-summaries` 0.2.0 (`semantic-packs/php/xml/`) in
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive-simplexml` | `simplexml_load_file` with the request value directly, through `trim`, as a named `filename:`, inside a local path, and inside a URL with a fixed host | 5 definite (lines 5, 11, 16, 21, 26), `proven_by_summary` |
+| `positive-simplexml` | `simplexml_load_file` with the request value directly, through `trim`, as a named `filename:`, inside a local path, and inside a URL with a fixed host | 5 definite (lines 5, 10, 15, 20, 25), `proven_by_summary` |
+| `positive-local-variable` | `simplexml_load_file($url)` after `$url = trim($_POST['url'])` | 1 definite (line 6), `inconclusive`: a location in a variable is also undecided |
 | `positive-xmlreader` | `XMLReader::open`, static and on an instance | 2 definite (lines 5, 11), `inconclusive`: methods are not certified families (bifrost-dev#21451) |
 | `possible-dom` | `DOMDocument::load` with a request value twice, and once with a shipped path | 2 possible (lines 6, 14), none for the shipped path, `inconclusive`: dispatch is not proven (bifrost-dev#21451) |
 | `near-miss` | a shipped path, a path from `__DIR__`, a request value that only picks from a fixed list, a project class's `load` and `open`, a namespaced `simplexml_load_file` | 0, `proven_by_summary` |
-| `unknown-stored-configuration` | a configuration array element (all three loaders), a property that another method fills from `$_POST`, `getenv` | 0, `inconclusive`: one "candidate selection is undecided" gap on each of the 5 calls |
+| `unknown-stored-configuration` | a configuration array element (all three loaders), a property that another method fills from `$_POST`, directly, through a local and through a function alias, a configured folder, a parameter, a project constant, `getenv` | 0, `inconclusive`: one "candidate selection is undecided" gap on each of the 10 calls |
 | `unknown-call` | `basename` on the value, an untyped receiver, the spelling `Load` (bifrost-dev#18357), `uri:` named on a method (bifrost-dev#21452) | 0, `inconclusive`: one gap on each of the 4 calls |
 
-The `unknown-` cases contain real vulnerabilities, such as `savedFeed`. They pin
+The `unknown-` cases contain real vulnerabilities, such as `savedFeed` after
+`saveFeed`. They pin
 that the engine says it can't decide them.
 
 ## Validation
@@ -52,9 +54,10 @@ Comparison runs on the same engine:
 
 - A request value inside a URL with a fixed host is reported, although the client
   can then change only the path or query on that host.
-- A stored location that is first copied to a local variable is not undecided:
-  `$url = $this->config['feed']; simplexml_load_file($url);` gives no finding
-  and no gap.
+- A location in a variable, constant, property, array element or call result
+  always leaves the run inconclusive, also when it is safe, because the engine
+  does not follow stored values. Literals and `__DIR__` don't. If no file in the
+  run reads a request value, the run is complete: there is nothing to follow.
 - `new SimpleXMLElement($url, 0, true)`, `DOMDocument::loadHTMLFile`, the schema
   and XInclude loaders, and the PHP 8.4 `XMLReader::fromUri` and
   `Dom\XMLDocument::createFromFile` are not sinks.

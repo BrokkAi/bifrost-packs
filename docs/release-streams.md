@@ -191,9 +191,9 @@ reproduces all 314 locked policy identities.
 `bifrost.security` 3.12.0 adds the opt-in
 `bifrost.security.php.request-url-to-xml-loader` (#316, CWE-918): a `$_GET`,
 `$_POST`, `$_REQUEST` or `$_COOKIE` value that reaches the file name or URL of
-`simplexml_load_file`, `DOMDocument::load` or `XMLReader::open`. A location read
-directly from a property, an array or a call, such as stored configuration,
-leaves the run inconclusive. It is a minor rules change.
+`simplexml_load_file`, `DOMDocument::load` or `XMLReader::open`. A location
+that comes from a variable, a property, an array or a call, such as stored
+configuration, leaves the run inconclusive. It is a minor rules change.
 
 It needs the same packs release as the next section: `bifrost.php-builtin`
 2026.12.13. With `packs/v0.22.0` the rule is not run. Without the source-only

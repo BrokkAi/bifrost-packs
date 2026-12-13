@@ -1,0 +1,193 @@
+; Lead: BrokkAi/bifrost-packs#316 (CVE-2025-1219, GHSA-p3x9-6h7p-cgfc),
+; runtime-version-independent part.
+; Product source contract: simplexml_load_file, DOMDocument::load and
+; XMLReader::open open their first argument through PHP streams, so it can be a
+; local path, an http:// or ftp:// URL, or a php:// wrapper. A request value
+; there lets the client make the server send requests to internal hosts or parse
+; local files, on every PHP version. The CVE itself is a wrong charset after an
+; HTTP redirect in PHP before 8.1.32, 8.2.28, 8.3.19 and 8.4.5. The rule does
+; not check the PHP version.
+; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads.
+; The sinks are formal 0 of the three loaders, as declared by
+; bifrost.php-builtin 2026.12.13 or later (BrokkAi/bifrost-packs#318). Calls on
+; the path need the reviewed bifrost.php-xml-summaries 0.2.0.
+; A request value that is only part of the location is reported too: in a local
+; path it can climb out of the folder, and in a URL it can change the path even
+; when the host is fixed.
+; Stored locations: the engine does not follow a value into a property, an
+; array, a file or a later request, so a request value saved earlier would read
+; as clean. sibling-argument therefore keeps every location that uses a
+; variable, a constant, a property, an array element or a call undecided, and
+; the run inconclusive. A location made of literals, __DIR__ and __FILE__ is
+; decided, and so is one that names a request value itself. A request value in
+; a local variable is still found; the run is only inconclusive besides. The
+; compared value never matches.
+; The sinks match the declaration, not a callee name, so a call through
+; `use function ... as` is covered. A project class's own load or open is not a
+; sink. A receiver of unknown type, the spelling `Load`, and a named argument on
+; a method leave the run inconclusive (bifrost-dev#18357, #21452).
+; DOMDocument::load findings are possible, not definite, and any method sink
+; leaves the run inconclusive (bifrost-dev#21451).
+; Not covered: new SimpleXMLElement with dataIsURL, DOMDocument::loadHTMLFile,
+; schema and XInclude loaders, the PHP 8.4 XMLReader::fromUri and
+; Dom\XMLDocument::createFromFile factories, and framework request objects.
+; XML text parsed with external entities is the separate
+; bifrost.security.php.request-xml-external-entities policy; its sinks are
+; different functions.
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.request-url-to-xml-loader"
+  :name "Request value chooses the location an XML loader opens"
+  :message "A request value reaches the file name or URL that an XML loader opens, so the client can make the server request internal URLs or parse local files; choose the location from a fixed list"
+  :severity warning
+  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value that reaches the file name or URL of simplexml_load_file, DOMDocument::load or XMLReader::open, whole or as part of it. These loaders accept local paths, http URLs and PHP stream wrappers, so the client can make the server send requests to internal hosts (CWE-918) or parse local files, on every PHP version. A location that comes from a variable, a property, an array or a call, such as stored configuration, leaves the run inconclusive. The rule does not check whether the PHP version also has the redirect charset bug CVE-2025-1219."
+  :help-uri "https://github.com/php/php-src/security/advisories/GHSA-p3x9-6h7p-cgfc"
+  :tags ["security" "php" "ssrf" "cwe-918"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id php-get
+              :display-name "$_GET value"
+              :categories [input.user-controlled http.request]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (identifier :name "_GET")))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id php-post
+              :display-name "$_POST value"
+              :categories [input.user-controlled http.request]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (identifier :name "_POST")))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id php-request
+              :display-name "$_REQUEST value"
+              :categories [input.user-controlled http.request]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (identifier :name "_REQUEST")))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id php-cookie
+              :display-name "$_COOKIE value"
+              :categories [input.user-controlled http.request]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (identifier :name "_COOKIE")))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id simplexml-load-file
+              :display-name "simplexml_load_file filename"
+              :categories [network.url file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to "_php_global_.simplexml_load_file"
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (sibling-argument :formal-name filename
+                        :where ((site.value eq "undecided location"))
+                        (call-argument :formal-index 0
+                          (resolved-call
+                            :resolves-to "_php_global_.simplexml_load_file"
+                            :proof declared
+                            (call-bindings
+                              (call-shape
+                                (call
+                                  (or
+                                    (call :args [(and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))))))])
+                                    (call :kwargs [(filename (and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$"))))))))])))))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id domdocument-load
+              :display-name "DOMDocument::load filename"
+              :categories [network.url file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to "DOMDocument.load"
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (sibling-argument :formal-name filename
+                        :where ((site.value eq "undecided location"))
+                        (call-argument :formal-index 0
+                          (resolved-call
+                            :resolves-to "DOMDocument.load"
+                            :proof declared
+                            (call-bindings
+                              (call-shape
+                                (call
+                                  (or
+                                    (call :args [(and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))))))])
+                                    (call :kwargs [(filename (and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$"))))))))])))))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id xmlreader-open
+              :display-name "XMLReader::open uri"
+              :categories [network.url file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to "XMLReader.open"
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (sibling-argument :formal-name uri
+                        :where ((site.value eq "undecided location"))
+                        (call-argument :formal-index 0
+                          (resolved-call
+                            :resolves-to "XMLReader.open"
+                            :proof declared
+                            (call-bindings
+                              (call-shape
+                                (call
+                                  (or
+                                    (call :args [(and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))))))])
+                                    (call :kwargs [(uri (and (not (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (not-has (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")) (or (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$")))) (has (or (field_access) (subscript) (call) (and (identifier) (not (name/regex "^__(?:DIR|FILE)__$"))))))))])))))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "918")))

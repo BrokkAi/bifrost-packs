@@ -30,8 +30,7 @@ final class FeedController
 
     public function fixedList(): \SimpleXMLElement|false
     {
-        $feed = $_GET['feed'] === 'news' ? '/srv/app/feeds/news.xml' : '/srv/app/feeds/default.xml';
-        return \simplexml_load_file($feed);
+        return \simplexml_load_file($_GET['feed'] === 'news' ? '/srv/app/feeds/news.xml' : '/srv/app/feeds/default.xml');
     }
 
     public function lookalikeMethod(DraftRepository $drafts): string

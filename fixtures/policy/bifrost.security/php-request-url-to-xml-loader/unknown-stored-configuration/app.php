@@ -1,5 +1,9 @@
 <?php
 
+use function simplexml_load_file as load_feed;
+
+const DEFAULT_FEED = '/srv/app/feeds/default.xml';
+
 final class FeedImporter
 {
     private string $feedUrl = '';
@@ -22,6 +26,32 @@ final class FeedImporter
     public function savedFeed(): SimpleXMLElement|false
     {
         return simplexml_load_file($this->feedUrl);
+    }
+
+    public function savedFeedInLocal(): SimpleXMLElement|false
+    {
+        $url = $this->feedUrl;
+        return simplexml_load_file($url);
+    }
+
+    public function savedFeedThroughAlias(): SimpleXMLElement|false
+    {
+        return load_feed($this->feedUrl);
+    }
+
+    public function configuredFolder(): SimpleXMLElement|false
+    {
+        return simplexml_load_file($this->config['folder'] . '/feed.xml');
+    }
+
+    public function parameter(string $path): SimpleXMLElement|false
+    {
+        return simplexml_load_file($path);
+    }
+
+    public function constant(): SimpleXMLElement|false
+    {
+        return simplexml_load_file(DEFAULT_FEED);
     }
 
     public function environment(): SimpleXMLElement|false

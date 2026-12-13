@@ -7,8 +7,7 @@ function import_feed(): SimpleXMLElement|false
 
 function preview_feed(): SimpleXMLElement|false
 {
-    $url = trim($_POST['url']);
-    return \simplexml_load_file($url, null, LIBXML_NOCDATA);
+    return \simplexml_load_file(trim($_POST['url']), null, LIBXML_NOCDATA);
 }
 
 function named_filename(): SimpleXMLElement|false
