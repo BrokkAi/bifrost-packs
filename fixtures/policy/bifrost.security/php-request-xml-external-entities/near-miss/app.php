@@ -38,6 +38,11 @@ final class ImportController
         return \simplexml_load_string('<defaults><locale>en</locale></defaults>', 'SimpleXMLElement', LIBXML_NOENT);
     }
 
+    public function shippedDocumentWithVariableOptions(int $options): \SimpleXMLElement|false
+    {
+        return \simplexml_load_string('<defaults/>', 'SimpleXMLElement', $options);
+    }
+
     public function lookalikeMethod(): string
     {
         $store = new TemplateStore();

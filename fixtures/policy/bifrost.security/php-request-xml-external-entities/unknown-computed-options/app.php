@@ -70,6 +70,12 @@ final class XmlImporter
         return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NOENT | 8388608);
     }
 
+    // Without strict_types PHP converts '2' and 2.0 to the integer 2.
+    public function stringOption(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', '2');
+    }
+
     public function floatOption(): SimpleXMLElement|false
     {
         return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', 2.0);
