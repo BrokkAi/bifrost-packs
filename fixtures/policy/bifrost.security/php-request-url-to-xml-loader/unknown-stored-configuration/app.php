@@ -34,6 +34,13 @@ final class FeedImporter
         return simplexml_load_file($url);
     }
 
+    // A variable named like an exempt function is still a variable.
+    public function savedFeedInLocalNamedTrim(): SimpleXMLElement|false
+    {
+        $trim = $this->feedUrl;
+        return simplexml_load_file($trim);
+    }
+
     public function savedFeedThroughAlias(): SimpleXMLElement|false
     {
         return load_feed($this->feedUrl);

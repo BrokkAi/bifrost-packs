@@ -22,7 +22,8 @@
 ; and trim, which has a summary, are decided. A request value in a local
 ; variable is still found; the run is only inconclusive besides. The compared
 ; value never matches. An :args pattern matches any argument, so LIBXML_* names
-; and null are left out: they are options, not locations.
+; and null are left out: they are options, not locations. The exemptions match
+; the source text, so a variable $trim is not exempt.
 ; The sinks match the declaration, not a callee name, so a call through
 ; `use function ... as` is covered. A project class's own load or open is not a
 ; sink. A receiver of unknown type, the spelling `Load`, and a named argument on
@@ -129,24 +130,24 @@
                                       (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$"))))
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$"))))
                                       (has (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$"))))))])
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$"))))))])
                                     (call :kwargs [(filename (or
                                       (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$"))))
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$"))))
                                       (has (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$")))))))])))))))))))
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$")))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
@@ -179,24 +180,24 @@
                                       (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$"))))
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$"))))
                                       (has (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$"))))))])
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$"))))))])
                                     (call :kwargs [(filename (or
                                       (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$"))))
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$"))))
                                       (has (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$")))))))])))))))))))
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$")))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
@@ -229,24 +230,24 @@
                                       (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$"))))
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$"))))
                                       (has (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$"))))))])
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$"))))))])
                                     (call :kwargs [(uri (or
                                       (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$"))))
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$"))))
                                       (has (or
                                         (field_access)
                                         (subscript :object (not (or (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$") (subscript :object (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
-                                        (call :callee (not (name/regex "(?i)^trim$")))
-                                        (and (identifier) (not (name/regex "^(?:_GET|_POST|_REQUEST|_COOKIE|__DIR__|__FILE__|LIBXML_[A-Z_]+|(?i:null|trim))$")))))))])))))))))))
+                                        (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                        (and (identifier) (not (identifier :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?:LIBXML_[A-Z_]+|(?i:null|trim)))$")))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])]))
   :classification
