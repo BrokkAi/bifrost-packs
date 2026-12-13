@@ -30,7 +30,7 @@ the reviewed `bifrost.go.stdlib.net`, `bifrost.go.stdlib.compress-gzip` and
 `java-objectinputstream-read-without-filter` is not a CodeQL port. It
 qualifies the version-independent part of the Java CVE lead
 BrokkAi/bifrost-packs#301 (CVE-2026-41586) against the generated JDK members
-for `java.io.ObjectInputStream`. On Bifrost 0.15.1 every run is inconclusive
+for `java.io.ObjectInputStream`. On Bifrost 0.16.0 every run is inconclusive
 and every finding is `possible`; see its `README.md`.
 
 `python-http-client-tls-verification` is not a CodeQL port. It qualifies the
