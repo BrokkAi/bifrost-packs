@@ -196,10 +196,12 @@ reproduces all 314 locked policy identities.
 `LIBXML_DTDLOAD`, `LIBXML_DTDATTR` or `LIBXML_DTDVALID`. Options the engine
 cannot evaluate leave the run inconclusive. It is a minor rules change.
 
-The next packs release must deliver `bifrost.php-builtin` 2026.12.13, which adds
+`packs/v0.22.0` is already released and carries `bifrost.php-builtin` 2026.9.4,
+so the rule is not run with it. It first runs with the packs release after
+`packs/v0.22.0`, which must deliver `bifrost.php-builtin` 2026.12.13. That adds
 the `SimpleXML`, `dom`, `libxml` and `xmlreader` stubs (part of #318). All 4,992
 records of 2026.9.4 keep their IDs and content, and 744 are new, so this is a
-minor packs change. With `packs/v0.22.0` the rule is not run.
+minor packs change.
 `bifrost.php-xml-summaries` 0.1.0 is source-only, like
 `bifrost.php-process-summaries`; without it the rule keeps its findings as
 possible and the run is inconclusive.

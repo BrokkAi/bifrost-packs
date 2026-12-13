@@ -441,8 +441,8 @@ its file name. The recipe script is unchanged.
 The released 0.15.5 producer (Linux x86_64 under Docker, checksum-pinned
 binary) generates 5,736 records with 1,113 rejects, all warnings, where 2026.9.4
 has 4,992 records and 854 rejects. Every old record keeps its ID and content.
-Merged into the `packs/v0.22.0` bundle in place of the old pack, the bundle
-passes `verify`. CI's native-packs `generate` job on the pull request remains
+A local test bundle, the released `packs/v0.22.0` bundle with this pack swapped
+in for the old one, passes `verify`; the released bundle itself is unchanged. CI's native-packs `generate` job on the pull request remains
 the authority for the full plan.
 
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
