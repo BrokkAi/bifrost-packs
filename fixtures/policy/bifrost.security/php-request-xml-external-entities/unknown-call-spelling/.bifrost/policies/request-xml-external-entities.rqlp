@@ -21,12 +21,14 @@
 ; - A dangerous constant, or an integer literal with one of its bits (mask 30:
 ;   NOENT 2, DTDLOAD 4, DTDATTR 8, DTDVALID 16), alone or anywhere in an `|`
 ;   union, is a sink.
-; - Only other LIBXML_* constants and integers, or a union that also has
-;   LIBXML_NO_XXE, is not.
+; - Only the other LIBXML_* parse constants, listed by name, and integers, or a
+;   union that also has LIBXML_NO_XXE or its bit (8388608), is not.
 ; - Everything else goes through sibling-argument: a variable, property,
 ;   project constant, call, conditional or masked expression has no typed
-;   value, so the selection stays undecided and the run is inconclusive, not
-;   clean. The compared value is never expected to match.
+;   value. Nor does a LIBXML_* name that is not a parse option, such as the
+;   save option LIBXML_NOXMLDECL, whose value 2 is LIBXML_NOENT's. So the
+;   selection stays undecided and the run is inconclusive, not clean. The
+;   compared value is never expected to match.
 ; Callees are matched case-insensitively, as PHP does, and then bound to the
 ; exact declaration, so a project method or namespaced function with the same
 ; name is not a sink. A spelling the engine does not bind leaves the run
@@ -115,7 +117,10 @@
                         :proof declared
                         (call-bindings
                           (call-shape
-                            (call :args [(string_literal :text/regex "(?i)^.php://input.$")])))))))
+                            (call :callee (name/regex "(?i)^file_get_contents$")
+                              (or
+                                (call :args [(string_literal :text/regex "(?i)^.php://input.$")])
+                                (call :kwargs [(filename (string_literal :text/regex "(?i)^.php://input.$"))])))))))))
               :bind return-value
               :labels [attacker-controlled])])
       :sinks
@@ -141,23 +146,23 @@
                                   (call :args [(capture "data") (capture "class")
                                     (or
                                       (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
-                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))
                                       (and
                                         (binary_expression :operator (text/regex "^[|]$"))
-                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
                                         (not-has (binary_expression :operator (text/regex "^[^|]")))
                                         (not-has (or (unary_expression) (if) (call)))
-                                        (not-has (name "LIBXML_NO_XXE"))))])
+                                        (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608)))))])
                                   (call :kwargs [(options
                                     (or
                                       (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
-                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))
                                       (and
                                         (binary_expression :operator (text/regex "^[|]$"))
-                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
                                         (not-has (binary_expression :operator (text/regex "^[^|]")))
                                         (not-has (or (unary_expression) (if) (call)))
-                                        (not-has (name "LIBXML_NO_XXE")))))])))))))
+                                        (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608))))))])))))))
                       (sibling-argument :formal-name options
                         :where ((site.value eq "LIBXML_NOENT"))
                         (call-argument :formal-index 0
@@ -171,31 +176,31 @@
                                     (call :args [(capture "data") (capture "class")
                                       (not
                                         (or
-                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
-                                          (numeric_literal)
+                                          (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$")
+                                          (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")
                                           (and
                                             (binary_expression :operator (text/regex "^[|]$"))
                                             (not-has (binary_expression :operator (text/regex "^[^|]")))
                                             (not-has (or (unary_expression) (if) (call)))
                                             (or
-                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (not-has (or (and (identifier) (not (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$"))) (and (numeric_literal) (not (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")))))
                                               (and
-                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
-                                                (not-has (name "LIBXML_NO_XXE")))))))])
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
+                                                (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608))))))))])
                                     (call :kwargs [(options
                                       (not
                                         (or
-                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
-                                          (numeric_literal)
+                                          (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$")
+                                          (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")
                                           (and
                                             (binary_expression :operator (text/regex "^[|]$"))
                                             (not-has (binary_expression :operator (text/regex "^[^|]")))
                                             (not-has (or (unary_expression) (if) (call)))
                                             (or
-                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (not-has (or (and (identifier) (not (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$"))) (and (numeric_literal) (not (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")))))
                                               (and
-                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
-                                                (not-has (name "LIBXML_NO_XXE"))))))))])))))))))))
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
+                                                (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608)))))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
@@ -218,23 +223,23 @@
                                   (call :args [(capture "data")
                                     (or
                                       (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
-                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))
                                       (and
                                         (binary_expression :operator (text/regex "^[|]$"))
-                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
                                         (not-has (binary_expression :operator (text/regex "^[^|]")))
                                         (not-has (or (unary_expression) (if) (call)))
-                                        (not-has (name "LIBXML_NO_XXE"))))])
+                                        (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608)))))])
                                   (call :kwargs [(options
                                     (or
                                       (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
-                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))
                                       (and
                                         (binary_expression :operator (text/regex "^[|]$"))
-                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
                                         (not-has (binary_expression :operator (text/regex "^[^|]")))
                                         (not-has (or (unary_expression) (if) (call)))
-                                        (not-has (name "LIBXML_NO_XXE")))))])))))))
+                                        (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608))))))])))))))
                       (sibling-argument :formal-name options
                         :where ((site.value eq "LIBXML_NOENT"))
                         (call-argument :formal-index 0
@@ -248,31 +253,31 @@
                                     (call :args [(capture "data")
                                       (not
                                         (or
-                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
-                                          (numeric_literal)
+                                          (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$")
+                                          (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")
                                           (and
                                             (binary_expression :operator (text/regex "^[|]$"))
                                             (not-has (binary_expression :operator (text/regex "^[^|]")))
                                             (not-has (or (unary_expression) (if) (call)))
                                             (or
-                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (not-has (or (and (identifier) (not (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$"))) (and (numeric_literal) (not (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")))))
                                               (and
-                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
-                                                (not-has (name "LIBXML_NO_XXE")))))))])
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
+                                                (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608))))))))])
                                     (call :kwargs [(options
                                       (not
                                         (or
-                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
-                                          (numeric_literal)
+                                          (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$")
+                                          (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")
                                           (and
                                             (binary_expression :operator (text/regex "^[|]$"))
                                             (not-has (binary_expression :operator (text/regex "^[^|]")))
                                             (not-has (or (unary_expression) (if) (call)))
                                             (or
-                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (not-has (or (and (identifier) (not (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$"))) (and (numeric_literal) (not (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")))))
                                               (and
-                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
-                                                (not-has (name "LIBXML_NO_XXE"))))))))])))))))))))
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
+                                                (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608)))))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
@@ -295,23 +300,23 @@
                                   (call :args [(capture "source")
                                     (or
                                       (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
-                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))
                                       (and
                                         (binary_expression :operator (text/regex "^[|]$"))
-                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
                                         (not-has (binary_expression :operator (text/regex "^[^|]")))
                                         (not-has (or (unary_expression) (if) (call)))
-                                        (not-has (name "LIBXML_NO_XXE"))))])
+                                        (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608)))))])
                                   (call :kwargs [(options
                                     (or
                                       (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
-                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))
                                       (and
                                         (binary_expression :operator (text/regex "^[|]$"))
-                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
                                         (not-has (binary_expression :operator (text/regex "^[^|]")))
                                         (not-has (or (unary_expression) (if) (call)))
-                                        (not-has (name "LIBXML_NO_XXE")))))])))))))
+                                        (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608))))))])))))))
                       (sibling-argument :formal-name options
                         :where ((site.value eq "LIBXML_NOENT"))
                         (call-argument :formal-index 0
@@ -325,31 +330,31 @@
                                     (call :args [(capture "source")
                                       (not
                                         (or
-                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
-                                          (numeric_literal)
+                                          (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$")
+                                          (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")
                                           (and
                                             (binary_expression :operator (text/regex "^[|]$"))
                                             (not-has (binary_expression :operator (text/regex "^[^|]")))
                                             (not-has (or (unary_expression) (if) (call)))
                                             (or
-                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (not-has (or (and (identifier) (not (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$"))) (and (numeric_literal) (not (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")))))
                                               (and
-                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
-                                                (not-has (name "LIBXML_NO_XXE")))))))])
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
+                                                (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608))))))))])
                                     (call :kwargs [(options
                                       (not
                                         (or
-                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
-                                          (numeric_literal)
+                                          (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$")
+                                          (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")
                                           (and
                                             (binary_expression :operator (text/regex "^[|]$"))
                                             (not-has (binary_expression :operator (text/regex "^[^|]")))
                                             (not-has (or (unary_expression) (if) (call)))
                                             (or
-                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (not-has (or (and (identifier) (not (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$"))) (and (numeric_literal) (not (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")))))
                                               (and
-                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
-                                                (not-has (name "LIBXML_NO_XXE"))))))))])))))))))))
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
+                                                (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608)))))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
@@ -372,23 +377,23 @@
                                   (call :args [(capture "source") (capture "encoding")
                                     (or
                                       (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
-                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))
                                       (and
                                         (binary_expression :operator (text/regex "^[|]$"))
-                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
                                         (not-has (binary_expression :operator (text/regex "^[^|]")))
                                         (not-has (or (unary_expression) (if) (call)))
-                                        (not-has (name "LIBXML_NO_XXE"))))])
+                                        (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608)))))])
                                   (call :kwargs [(flags
                                     (or
                                       (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
-                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))
                                       (and
                                         (binary_expression :operator (text/regex "^[|]$"))
-                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
                                         (not-has (binary_expression :operator (text/regex "^[^|]")))
                                         (not-has (or (unary_expression) (if) (call)))
-                                        (not-has (name "LIBXML_NO_XXE")))))])))))))
+                                        (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608))))))])))))))
                       (sibling-argument :formal-name flags
                         :where ((site.value eq "LIBXML_NOENT"))
                         (call-argument :formal-index 0
@@ -402,31 +407,31 @@
                                     (call :args [(capture "source") (capture "encoding")
                                       (not
                                         (or
-                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
-                                          (numeric_literal)
+                                          (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$")
+                                          (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")
                                           (and
                                             (binary_expression :operator (text/regex "^[|]$"))
                                             (not-has (binary_expression :operator (text/regex "^[^|]")))
                                             (not-has (or (unary_expression) (if) (call)))
                                             (or
-                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (not-has (or (and (identifier) (not (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$"))) (and (numeric_literal) (not (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")))))
                                               (and
-                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
-                                                (not-has (name "LIBXML_NO_XXE")))))))])
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
+                                                (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608))))))))])
                                     (call :kwargs [(flags
                                       (not
                                         (or
-                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
-                                          (numeric_literal)
+                                          (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$")
+                                          (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")
                                           (and
                                             (binary_expression :operator (text/regex "^[|]$"))
                                             (not-has (binary_expression :operator (text/regex "^[^|]")))
                                             (not-has (or (unary_expression) (if) (call)))
                                             (or
-                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (not-has (or (and (identifier) (not (name/regex "^LIBXML_(?:BIGLINES|COMPACT|DTDATTR|DTDLOAD|DTDVALID|HTML_NOIMPLIED|NOBLANKS|NOCDATA|NOENT|NOERROR|NONET|NOWARNING|NO_XXE|NSCLEAN|PARSEHUGE|PEDANTIC|RECOVER|SCHEMA_CREATE|XINCLUDE)$"))) (and (numeric_literal) (not (numeric_literal :text/regex "^(?:[0-9_]+|0[xX][0-9A-Fa-f_]+|0[bBoO][0-7_]+)$")))))
                                               (and
-                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
-                                                (not-has (name "LIBXML_NO_XXE"))))))))])))))))))))
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (and (numeric_literal :integer-has-any-bits 30) (not (numeric_literal :integer-has-any-bits 8388608)))))
+                                                (not-has (or (name "LIBXML_NO_XXE") (numeric_literal :integer-has-any-bits 8388608)))))))))])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])]))
   :classification

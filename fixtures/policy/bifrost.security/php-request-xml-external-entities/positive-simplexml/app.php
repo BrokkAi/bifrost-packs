@@ -20,3 +20,8 @@ function integer_options(): SimpleXMLElement|false
 {
     return simplexml_load_string($_COOKIE['profile'], 'SimpleXMLElement', 2);
 }
+
+function named_body_source(): SimpleXMLElement|false
+{
+    return simplexml_load_string(file_get_contents(filename: 'php://input'), 'SimpleXMLElement', 0x2);
+}

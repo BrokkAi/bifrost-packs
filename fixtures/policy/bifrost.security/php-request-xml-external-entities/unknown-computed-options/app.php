@@ -1,6 +1,7 @@
 <?php
 
 const APP_XML_FLAGS = LIBXML_NOENT;
+const LIBXML_PARSE_OPTIONS = LIBXML_NOENT;
 
 final class XmlImporter
 {
@@ -41,5 +42,25 @@ final class XmlImporter
     public function masked(): SimpleXMLElement|false
     {
         return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NOENT & ~LIBXML_NOENT);
+    }
+
+    public function projectConstantNamedLikeLibxml(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_PARSE_OPTIONS);
+    }
+
+    public function projectConstantInUnion(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_PARSE_OPTIONS | LIBXML_NONET);
+    }
+
+    public function saveOption(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NOXMLDECL);
+    }
+
+    public function floatOption(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', 2.0);
     }
 }
