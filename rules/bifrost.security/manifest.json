@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.11.0",
+  "version": "3.12.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1693,6 +1693,26 @@
       ],
       "severity_rationale": "XML the client sends can name external entities or an external DTD, so parsing it with entity substitution or DTD loading lets an attacker read files the PHP process can read and send requests from the server.",
       "remediation": "Parse untrusted XML with the default options and remove LIBXML_NOENT, LIBXML_DTDLOAD, LIBXML_DTDATTR and LIBXML_DTDVALID. If entities must be substituted on PHP 8.4 or later with libxml 2.13, add LIBXML_NO_XXE.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-url-to-xml-loader.rqlp",
+      "id": "bifrost.security.php.request-url-to-xml-loader",
+      "authored_hash": "e30cbf1513ad087977f120c914fe239ce4d3f81dbafd83dec9dd2cefcd4b1974",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "An XML loader opens local paths, http URLs and PHP stream wrappers, so a client that chooses the location can make the server send requests to internal hosts or parse local files.",
+      "remediation": "Choose the file or URL from a fixed list on the server. If clients must supply a URL, allow only https and known hosts, fetch it with an HTTP client that refuses redirects to other hosts, and parse the response as a string.",
       "activation": "opt-in"
     }
   ]

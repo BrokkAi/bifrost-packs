@@ -186,6 +186,20 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: PHP request values that choose an XML location
+
+`bifrost.security` 3.12.0 adds the opt-in
+`bifrost.security.php.request-url-to-xml-loader` (#316, CWE-918): a `$_GET`,
+`$_POST`, `$_REQUEST` or `$_COOKIE` value that reaches the file name or URL of
+`simplexml_load_file`, `DOMDocument::load` or `XMLReader::open`. A location read
+directly from a property, an array or a call, such as stored configuration,
+leaves the run inconclusive. It is a minor rules change.
+
+It needs the same packs release as the next section: `bifrost.php-builtin`
+2026.12.13. With `packs/v0.22.0` the rule is not run. Without the source-only
+`bifrost.php-xml-summaries` 0.2.0, its findings are possible and the run is
+inconclusive.
+
 ### Not yet released: PHP request XML with external entities
 
 `bifrost.security` 3.11.0 adds the opt-in
@@ -202,7 +216,7 @@ so the rule is not run with it. It first runs with the packs release after
 the `SimpleXML`, `dom`, `libxml` and `xmlreader` stubs (part of #318). All 4,992
 records of 2026.9.4 keep their IDs and content, and 744 are new, so this is a
 minor packs change.
-`bifrost.php-xml-summaries` 0.1.0 is source-only, like
+`bifrost.php-xml-summaries` 0.2.0 is source-only, like
 `bifrost.php-process-summaries`; without it the rule keeps its findings as
 possible and the run is inconclusive.
 
