@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 318 unique rule IDs from 14 manifest packs.
+This catalog lists 319 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -286,6 +286,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Servlet parameter reaches Runtime.exec](../rules/bifrost.security/policies/jvm/servlet-parameter-to-runtime-exec.rqlp) | `bifrost.security.java.servlet-parameter-to-runtime-exec` | java | security | error |
 | [Environment variable reaches Runtime.exec](../rules/bifrost.security/policies/jvm/system-getenv-to-runtime-exec.rqlp) | `bifrost.security.java.system-getenv-to-runtime-exec` | java | security | error |
 | [Request value reaches a proc_open command](../rules/bifrost.security/policies/php/request-input-to-proc-open-command.rqlp) | `bifrost.security.php.request-input-to-proc-open-command` | php | security | warning |
+| [Request XML parsed with external entities enabled](../rules/bifrost.security/policies/php/request-xml-external-entities.rqlp) | `bifrost.security.php.request-xml-external-entities` | php | security | warning |
 | [aiohttp request or connector with TLS certificate verification disabled](../rules/bifrost.security/policies/python/aiohttp-tls-verification-disabled.rqlp) | `bifrost.security.python.aiohttp-tls-verification-disabled` | python | security | warning |
 | [Python socket binds to all network interfaces](../rules/bifrost.security/policies/python/bind-socket-all-network-interfaces.rqlp) | `bifrost.security.python.bind-socket-all-network-interfaces` | python | security | warning |
 | [Django request value reaches urllib.request.urlopen](../rules/bifrost.security/policies/python/django-request-to-urlopen.rqlp) | `bifrost.security.python.django-request-to-urlopen` | python | security | error |

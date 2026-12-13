@@ -1,0 +1,434 @@
+; Lead: BrokkAi/bifrost-packs#310 (CVE-2023-3823, GHSA-3qrf-m4j2-pcrr),
+; runtime-version-independent part.
+; Product source contract: libxml loads external entities and external DTDs
+; only when the parse options ask for it. LIBXML_NOENT substitutes entities,
+; and LIBXML_DTDLOAD, LIBXML_DTDATTR and LIBXML_DTDVALID load the external DTD
+; subset. With any of them, XML the client sends can name a SYSTEM identifier
+; and make the server read local files or call internal URLs, on every PHP
+; version. LIBXML_NONET does not help against local files and PHP stream
+; wrappers, so it does not suppress the finding. LIBXML_NO_XXE (PHP 8.4 with
+; libxml 2.13) does block external entities and suppresses it.
+; The CVE itself is process-global libxml state left enabled by another
+; extension. That needs runtime and loaded-extension evidence the engine does
+; not have, so it is not covered.
+; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads
+; and file_get_contents('php://input'). The sinks are formal 0 of
+; simplexml_load_string, SimpleXMLElement::__construct, DOMDocument::loadXML
+; and XMLReader::XML, as declared by bifrost.php-builtin 2026.12.13 or later
+; (BrokkAi/bifrost-packs#318). Calls on the path need the reviewed
+; bifrost.php-xml-summaries.
+; Option operands have three outcomes:
+; - A dangerous constant, or an integer literal with one of its bits (mask 30:
+;   NOENT 2, DTDLOAD 4, DTDATTR 8, DTDVALID 16), alone or anywhere in an `|`
+;   union, is a sink.
+; - Only other LIBXML_* constants and integers, or a union that also has
+;   LIBXML_NO_XXE, is not.
+; - Everything else goes through sibling-argument: a variable, property,
+;   project constant, call, conditional or masked expression has no typed
+;   value, so the selection stays undecided and the run is inconclusive, not
+;   clean. The compared value is never expected to match.
+; Callees are matched case-insensitively, as PHP does, and then bound to the
+; exact declaration, so a project method or namespaced function with the same
+; name is not a sink. A spelling the engine does not bind leaves the run
+; inconclusive: `loadXml` (bifrost-dev#18357) and a named argument on a method
+; or constructor (bifrost-dev#21452).
+; DOMDocument::loadXML and constructor findings are possible, not definite:
+; their dispatch is not proven. php-builtin does not certify methods as complete
+; families, so any method sink leaves the run inconclusive (bifrost-dev#21451).
+; Not covered: files and URLs (simplexml_load_file, DOMDocument::load,
+; XMLReader::open), DOMDocument::$substituteEntities, $resolveExternals and
+; $validateOnParse, XMLReader::setParserProperty, the PHP 8.4 Dom\XMLDocument
+; and XMLReader::fromString factories, `use function ... as` and `use ... as`
+; aliases of the parsers, and framework request objects.
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.request-xml-external-entities"
+  :name "Request XML parsed with external entities enabled"
+  :message "Request XML is parsed with LIBXML_NOENT or an external-DTD flag, so a SYSTEM entity in it can read local files or reach internal URLs; drop the flag"
+  :severity warning
+  :description "Reports a request value or the php://input body that reaches simplexml_load_string, new SimpleXMLElement, DOMDocument::loadXML or XMLReader::XML with LIBXML_NOENT, LIBXML_DTDLOAD, LIBXML_DTDATTR or LIBXML_DTDVALID in the options. These flags make libxml resolve external entities or load external DTDs, which lets the client read local files and send requests from the server on every PHP version (CWE-611). Options the engine cannot evaluate, such as a variable, leave the run inconclusive. The rule does not detect process-global libxml state (CVE-2023-3823)."
+  :help-uri "https://github.com/php/php-src/security/advisories/GHSA-3qrf-m4j2-pcrr"
+  :tags ["security" "php" "xxe" "cwe-611"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id php-get
+              :display-name "$_GET value"
+              :categories [input.user-controlled http.request]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (identifier :name "_GET")))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id php-post
+              :display-name "$_POST value"
+              :categories [input.user-controlled http.request]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (identifier :name "_POST")))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id php-request
+              :display-name "$_REQUEST value"
+              :categories [input.user-controlled http.request]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (identifier :name "_REQUEST")))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id php-cookie
+              :display-name "$_COOKIE value"
+              :categories [input.user-controlled http.request]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (identifier :name "_COOKIE")))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id php-input
+              :display-name "php://input request body"
+              :categories [input.user-controlled http.request]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to "_php_global_.file_get_contents"
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :args [(string_literal :text/regex "(?i)^.php://input.$")])))))))
+              :bind return-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id simplexml-load-string
+              :display-name "simplexml_load_string data"
+              :categories [parser.xml]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to "_php_global_.simplexml_load_string"
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name/regex "(?i)^simplexml_load_string$")
+                                (or
+                                  (call :args [(capture "data") (capture "class")
+                                    (or
+                                      (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
+                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and
+                                        (binary_expression :operator (text/regex "^[|]$"))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                        (not-has (or (unary_expression) (if) (call)))
+                                        (not-has (name "LIBXML_NO_XXE"))))])
+                                  (call :kwargs [(options
+                                    (or
+                                      (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
+                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and
+                                        (binary_expression :operator (text/regex "^[|]$"))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                        (not-has (or (unary_expression) (if) (call)))
+                                        (not-has (name "LIBXML_NO_XXE")))))])))))))
+                      (sibling-argument :formal-name options
+                        :where ((site.value eq "LIBXML_NOENT"))
+                        (call-argument :formal-index 0
+                          (resolved-call
+                            :resolves-to "_php_global_.simplexml_load_string"
+                            :proof declared
+                            (call-bindings
+                              (call-shape
+                                (call :callee (name/regex "(?i)^simplexml_load_string$")
+                                  (or
+                                    (call :args [(capture "data") (capture "class")
+                                      (not
+                                        (or
+                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
+                                          (numeric_literal)
+                                          (and
+                                            (binary_expression :operator (text/regex "^[|]$"))
+                                            (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                            (not-has (or (unary_expression) (if) (call)))
+                                            (or
+                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (and
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                                (not-has (name "LIBXML_NO_XXE")))))))])
+                                    (call :kwargs [(options
+                                      (not
+                                        (or
+                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
+                                          (numeric_literal)
+                                          (and
+                                            (binary_expression :operator (text/regex "^[|]$"))
+                                            (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                            (not-has (or (unary_expression) (if) (call)))
+                                            (or
+                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (and
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                                (not-has (name "LIBXML_NO_XXE"))))))))])))))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id simplexmlelement-construct
+              :display-name "SimpleXMLElement data"
+              :categories [parser.xml]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to "SimpleXMLElement.__construct"
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name/regex "(?i)^SimpleXMLElement$")
+                                (or
+                                  (call :args [(capture "data")
+                                    (or
+                                      (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
+                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and
+                                        (binary_expression :operator (text/regex "^[|]$"))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                        (not-has (or (unary_expression) (if) (call)))
+                                        (not-has (name "LIBXML_NO_XXE"))))])
+                                  (call :kwargs [(options
+                                    (or
+                                      (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
+                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and
+                                        (binary_expression :operator (text/regex "^[|]$"))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                        (not-has (or (unary_expression) (if) (call)))
+                                        (not-has (name "LIBXML_NO_XXE")))))])))))))
+                      (sibling-argument :formal-name options
+                        :where ((site.value eq "LIBXML_NOENT"))
+                        (call-argument :formal-index 0
+                          (resolved-call
+                            :resolves-to "SimpleXMLElement.__construct"
+                            :proof declared
+                            (call-bindings
+                              (call-shape
+                                (call :callee (name/regex "(?i)^SimpleXMLElement$")
+                                  (or
+                                    (call :args [(capture "data")
+                                      (not
+                                        (or
+                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
+                                          (numeric_literal)
+                                          (and
+                                            (binary_expression :operator (text/regex "^[|]$"))
+                                            (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                            (not-has (or (unary_expression) (if) (call)))
+                                            (or
+                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (and
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                                (not-has (name "LIBXML_NO_XXE")))))))])
+                                    (call :kwargs [(options
+                                      (not
+                                        (or
+                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
+                                          (numeric_literal)
+                                          (and
+                                            (binary_expression :operator (text/regex "^[|]$"))
+                                            (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                            (not-has (or (unary_expression) (if) (call)))
+                                            (or
+                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (and
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                                (not-has (name "LIBXML_NO_XXE"))))))))])))))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id domdocument-loadxml
+              :display-name "DOMDocument::loadXML source"
+              :categories [parser.xml]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to "DOMDocument.loadXML"
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name/regex "(?i)^loadXML$")
+                                (or
+                                  (call :args [(capture "source")
+                                    (or
+                                      (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
+                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and
+                                        (binary_expression :operator (text/regex "^[|]$"))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                        (not-has (or (unary_expression) (if) (call)))
+                                        (not-has (name "LIBXML_NO_XXE"))))])
+                                  (call :kwargs [(options
+                                    (or
+                                      (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
+                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and
+                                        (binary_expression :operator (text/regex "^[|]$"))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                        (not-has (or (unary_expression) (if) (call)))
+                                        (not-has (name "LIBXML_NO_XXE")))))])))))))
+                      (sibling-argument :formal-name options
+                        :where ((site.value eq "LIBXML_NOENT"))
+                        (call-argument :formal-index 0
+                          (resolved-call
+                            :resolves-to "DOMDocument.loadXML"
+                            :proof declared
+                            (call-bindings
+                              (call-shape
+                                (call :callee (name/regex "(?i)^loadXML$")
+                                  (or
+                                    (call :args [(capture "source")
+                                      (not
+                                        (or
+                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
+                                          (numeric_literal)
+                                          (and
+                                            (binary_expression :operator (text/regex "^[|]$"))
+                                            (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                            (not-has (or (unary_expression) (if) (call)))
+                                            (or
+                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (and
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                                (not-has (name "LIBXML_NO_XXE")))))))])
+                                    (call :kwargs [(options
+                                      (not
+                                        (or
+                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
+                                          (numeric_literal)
+                                          (and
+                                            (binary_expression :operator (text/regex "^[|]$"))
+                                            (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                            (not-has (or (unary_expression) (if) (call)))
+                                            (or
+                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (and
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                                (not-has (name "LIBXML_NO_XXE"))))))))])))))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id xmlreader-xml
+              :display-name "XMLReader::XML source"
+              :categories [parser.xml]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language php
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to "XMLReader.XML"
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name/regex "(?i)^XML$")
+                                (or
+                                  (call :args [(capture "source") (capture "encoding")
+                                    (or
+                                      (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
+                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and
+                                        (binary_expression :operator (text/regex "^[|]$"))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                        (not-has (or (unary_expression) (if) (call)))
+                                        (not-has (name "LIBXML_NO_XXE"))))])
+                                  (call :kwargs [(flags
+                                    (or
+                                      (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$")
+                                      (numeric_literal :integer-has-any-bits 30)
+                                      (and
+                                        (binary_expression :operator (text/regex "^[|]$"))
+                                        (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                        (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                        (not-has (or (unary_expression) (if) (call)))
+                                        (not-has (name "LIBXML_NO_XXE")))))])))))))
+                      (sibling-argument :formal-name flags
+                        :where ((site.value eq "LIBXML_NOENT"))
+                        (call-argument :formal-index 0
+                          (resolved-call
+                            :resolves-to "XMLReader.XML"
+                            :proof declared
+                            (call-bindings
+                              (call-shape
+                                (call :callee (name/regex "(?i)^XML$")
+                                  (or
+                                    (call :args [(capture "source") (capture "encoding")
+                                      (not
+                                        (or
+                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
+                                          (numeric_literal)
+                                          (and
+                                            (binary_expression :operator (text/regex "^[|]$"))
+                                            (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                            (not-has (or (unary_expression) (if) (call)))
+                                            (or
+                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (and
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                                (not-has (name "LIBXML_NO_XXE")))))))])
+                                    (call :kwargs [(flags
+                                      (not
+                                        (or
+                                          (name/regex "^LIBXML_[A-Z0-9_]+$")
+                                          (numeric_literal)
+                                          (and
+                                            (binary_expression :operator (text/regex "^[|]$"))
+                                            (not-has (binary_expression :operator (text/regex "^[^|]")))
+                                            (not-has (or (unary_expression) (if) (call)))
+                                            (or
+                                              (not-has (and (identifier) (not (name/regex "^LIBXML_"))))
+                                              (and
+                                                (has (or (name/regex "^LIBXML_(?:NOENT|DTDLOAD|DTDATTR|DTDVALID)$") (numeric_literal :integer-has-any-bits 30)))
+                                                (not-has (name "LIBXML_NO_XXE"))))))))])))))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "611")))

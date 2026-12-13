@@ -1,0 +1,45 @@
+<?php
+
+const APP_XML_FLAGS = LIBXML_NOENT;
+
+final class XmlImporter
+{
+    private int $flags = 0;
+
+    public function parameter(int $flags): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', $flags);
+    }
+
+    public function local(): SimpleXMLElement|false
+    {
+        $flags = LIBXML_NONET;
+        $flags |= LIBXML_NOENT;
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', $flags);
+    }
+
+    public function property(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], options: $this->flags | LIBXML_NONET);
+    }
+
+    public function projectConstant(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', APP_XML_FLAGS);
+    }
+
+    public function configured(): XMLReader|bool
+    {
+        return XMLReader::XML($_POST['xml'], null, (int) getenv('XML_FLAGS'));
+    }
+
+    public function conditional(bool $expand): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', $expand ? LIBXML_NOENT : 0);
+    }
+
+    public function masked(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NOENT & ~LIBXML_NOENT);
+    }
+}

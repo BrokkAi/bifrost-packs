@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.9.2",
+  "version": "3.11.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1673,6 +1673,26 @@
       ],
       "severity_rationale": "A request value in a proc_open command string runs through the system shell, and in an array command it can run commands through cmd.exe on affected Windows runtimes (CVE-2024-1874), so an attacker can execute commands as the PHP process.",
       "remediation": "Pass a constant program and validated arguments in the array form, upgrade PHP to 8.1.28, 8.2.18 or 8.3.5 or later on Windows, and never pass request values to a batch file.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-xml-external-entities.rqlp",
+      "id": "bifrost.security.php.request-xml-external-entities",
+      "authored_hash": "99cfbe2f933fc289e6a6751b951e5271e7114f4b2d35cf5392a3ec1946bb74c8",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "XML the client sends can name external entities or an external DTD, so parsing it with entity substitution or DTD loading lets an attacker read files the PHP process can read and send requests from the server.",
+      "remediation": "Parse untrusted XML with the default options and remove LIBXML_NOENT, LIBXML_DTDLOAD, LIBXML_DTDATTR and LIBXML_DTDVALID. If entities must be substituted on PHP 8.4 or later with libxml 2.13, add LIBXML_NO_XXE.",
       "activation": "opt-in"
     }
   ]

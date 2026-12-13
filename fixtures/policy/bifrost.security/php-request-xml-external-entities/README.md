@@ -1,0 +1,74 @@
+# PHP request XML parsed with external entities fixture
+
+Qualifies `bifrost.security.php.request-xml-external-entities` for the
+runtime-version-independent part of BrokkAi/bifrost-packs#310 (CVE-2023-3823,
+[GHSA-3qrf-m4j2-pcrr](https://github.com/php/php-src/security/advisories/GHSA-3qrf-m4j2-pcrr)).
+The sources are `$_GET`, `$_POST`, `$_REQUEST`, `$_COOKIE` and
+`file_get_contents('php://input')`. The sinks are the XML argument of
+`simplexml_load_string`, `new SimpleXMLElement`, `DOMDocument::loadXML` and
+`XMLReader::XML` when the options turn on entity substitution or external-DTD
+loading. The global-state part of the CVE needs runtime and loaded-extension
+evidence and is not covered.
+
+Each case directory is its own workspace with `.php-version` 8.4.0, the policy,
+and a copy of `bifrost.php-xml-summaries` 0.1.0 (`semantic-packs/php/xml/`) in
+`.bifrost/semantic-models`.
+
+## Cases
+
+| Case | Code | Expected |
+| --- | --- | --- |
+| `positive-simplexml` | `simplexml_load_string` with one dangerous flag: `php://input`, through `trim`, a named `options:` argument, the integer `2` | 4 definite (lines 5, 11, 16, 21), `proven_by_summary` |
+| `positive-flag-union` | `LIBXML_NONET \| LIBXML_NOENT \| LIBXML_NOCDATA`; `$extra \| LIBXML_NOENT` | 2 definite (lines 5, 10), `inconclusive`: an operator leaves PHP procedure semantics unproven (bifrost-dev#4679) |
+| `positive-xmlreader` | `XMLReader::XML`, static and on an instance | 3 definite (lines 5, 11, 17), `inconclusive`: methods are not certified families (bifrost-dev#21451), and `read()` has no summary |
+| `possible-dom-and-constructor` | `DOMDocument::loadXML`, `new SimpleXMLElement` | 3 possible (lines 8, 15, 20), `inconclusive`: dispatch is not proven (bifrost-dev#21451) |
+| `near-miss` | default options, `LIBXML_NONET \| LIBXML_NOCDATA`, `0`, `LIBXML_NOENT \| LIBXML_NO_XXE`, a constant document with `LIBXML_NOENT`, a project class's `loadXML`, a namespaced `simplexml_load_string`, `loadXML` and `XMLReader::XML` with `LIBXML_NONET` | 0, `proven_by_summary` |
+| `unknown-computed-options` | options from a parameter, a local, a property, a project constant, `getenv`, a conditional, a masked expression | 0, `inconclusive`: one "candidate selection is undecided" gap on each of the 7 calls |
+| `unknown-call-spelling` | `loadXml` and `SimpleXML_Load_String` (bifrost-dev#18357, #18312), and `flags:` named on a method (bifrost-dev#21452) | 0, `inconclusive`: one binding gap on each of the 3 calls |
+
+The `unknown-` cases contain real vulnerabilities. They pin that the engine
+says it can't decide them. Move a call to a positive case once it binds.
+
+## Validation
+
+Bifrost `v0.16.0` (`bifrost-v0.16.0-aarch64-apple-darwin.tar.gz`, archive
+SHA-256 `2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`,
+build identity `e9c1103f2e2af93cd645de4d832b74bd80131016`), evaluation date
+`2026-12-13`, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
+`BIFROST_SEMANTIC_PACK_DOWNLOAD=off` and a fresh cache per run.
+
+The bundle is the `packs/v0.22.0` native bundle
+(`bifrost.public.packs-0.22.0-native.tar.gz`, SHA-256
+`8b43a6a4b83742225b50ee4845890bf7cb7aa23b838345845b1612173d93b36a`) with
+`bifrost.php-builtin` replaced by 2026.12.13. That pack comes from
+`scripts/upstream/public/build-pinned-php-semantic-packs.sh` with the released
+`bifrost-semantic-pack` 0.15.5 (archive SHA-256
+`5d14ed6bb2d35c6804817527d8ece3223d2ee282ec01244e0947e6c10837f76d`) in
+linux/amd64 Docker; its shard is
+`b9f088e0906df1992a411dc233f8ff4abb0e45400bbbcb1a02e53d6836a62f8a`. Every case
+matches the table.
+
+Comparison runs on the same engine:
+
+- With the unchanged `packs/v0.22.0` bundle, `positive-simplexml` and
+  `near-miss` are `not_run`: the parser locators do not resolve, because that
+  pack has no XML stubs. The rule does not report a false clean.
+- Without `bifrost.php-xml-summaries`, `positive-simplexml` is inconclusive with
+  its four findings as possible, and `near-miss` is inconclusive with none.
+- The nine `php-request-input-to-proc-open-command` cases and the seven
+  `php-network-effect-boundary` cases give the same outcome and the same
+  findings with the old and the new `bifrost.php-builtin`. Only the resolved
+  policy hash in the taint findings differs.
+
+## Known limits
+
+- The XML must be a string. `simplexml_load_file`, `DOMDocument::load` and
+  `XMLReader::open` take a file or URL (BrokkAi/bifrost-packs#316).
+- Entity loading turned on without an option is not checked:
+  `DOMDocument::$substituteEntities`, `$resolveExternals` and
+  `$validateOnParse`, and `XMLReader::setParserProperty`.
+- `Dom\XMLDocument::createFromString` and `XMLReader::fromString` (PHP 8.4) are
+  not sinks.
+- A parser called through a `use function … as` or `use … as` alias is not a
+  candidate. Nothing in the report says so.
+- Framework request objects are not sources.
