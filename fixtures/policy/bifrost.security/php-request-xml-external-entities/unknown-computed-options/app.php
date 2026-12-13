@@ -81,6 +81,11 @@ final class XmlImporter
         return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NONET | '2');
     }
 
+    public function arrayIndexInUnion(array $flags): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NONET | $flags[2]);
+    }
+
     public function floatOption(): SimpleXMLElement|false
     {
         return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', 2.0);
