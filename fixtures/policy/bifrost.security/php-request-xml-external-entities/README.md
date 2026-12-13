@@ -22,8 +22,8 @@ and a copy of `bifrost.php-xml-summaries` 0.1.0 (`semantic-packs/php/xml/`) in
 | `positive-flag-union` | `LIBXML_NONET \| LIBXML_NOENT \| LIBXML_NOCDATA`; `$extra \| LIBXML_NOENT` | 2 definite (lines 5, 10), `inconclusive`: an operator leaves PHP procedure semantics unproven (bifrost-dev#4679) |
 | `positive-xmlreader` | `XMLReader::XML`, static and on an instance | 3 definite (lines 5, 11, 17), `inconclusive`: methods are not certified families (bifrost-dev#21451), and `read()` has no summary |
 | `possible-dom-and-constructor` | `DOMDocument::loadXML`, `new SimpleXMLElement` | 3 possible (lines 8, 15, 20), `inconclusive`: dispatch is not proven (bifrost-dev#21451) |
-| `near-miss` | default options, `LIBXML_NONET \| LIBXML_NOCDATA`, `0`, `LIBXML_NOENT \| LIBXML_NO_XXE`, the same as the integer `8388610` and as `LIBXML_NOENT \| 8388608`, a constant document with `LIBXML_NOENT`, a project class's `loadXML`, a namespaced `simplexml_load_string`, `loadXML` and `XMLReader::XML` with `LIBXML_NONET` | 0, `proven_by_summary` |
-| `unknown-computed-options` | options from a parameter, a local, a property, a project constant, `getenv`, a conditional, a masked expression, a project constant named `LIBXML_PARSE_OPTIONS` alone and in a union, the save option `LIBXML_NOXMLDECL`, the float `2.0` | 0, `inconclusive`: one "candidate selection is undecided" gap on each of the 11 calls |
+| `near-miss` | default options, `LIBXML_NONET \| LIBXML_NOCDATA`, `0`, `LIBXML_NOENT \| LIBXML_NO_XXE`, a constant document with `LIBXML_NOENT`, a project class's `loadXML`, a namespaced `simplexml_load_string`, `loadXML` and `XMLReader::XML` with `LIBXML_NONET` | 0, `proven_by_summary` |
+| `unknown-computed-options` | options from a parameter, a local, a property, a project constant, `getenv`, a conditional, a masked expression, a project constant named `LIBXML_PARSE_OPTIONS` alone and in a union, the save option `LIBXML_NOXMLDECL`, the integer `8388610` and `LIBXML_NOENT \| 8388608` (libxml before 2.13 ignores that bit), the float `2.0` | 0, `inconclusive`: one "candidate selection is undecided" gap on each of the 13 calls |
 | `unknown-call-spelling` | `loadXml` and `SimpleXML_Load_String` (bifrost-dev#18357, #18312), and `flags:` named on a method (bifrost-dev#21452) | 0, `inconclusive`: one binding gap on each of the 3 calls |
 
 The `unknown-` cases contain real vulnerabilities. They pin that the engine
@@ -71,4 +71,8 @@ Comparison runs on the same engine:
   not sinks.
 - A parser called through a `use function … as` or `use … as` alias is not a
   candidate. Nothing in the report says so.
+- `LIBXML_*` names are matched by name, not resolved to PHP's constant. A
+  namespace that declares its own `LIBXML_NO_XXE` or `LIBXML_NONET`, or a
+  polyfill that defines `LIBXML_NO_XXE` as 0 on an older PHP, can hide a
+  finding (bifrost-dev#21487).
 - Framework request objects are not sources.

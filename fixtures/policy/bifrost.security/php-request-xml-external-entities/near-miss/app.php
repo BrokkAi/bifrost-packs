@@ -32,16 +32,6 @@ final class ImportController
         return \simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NOENT | LIBXML_NO_XXE);
     }
 
-    public function externalEntitiesBlockedByInteger(): \SimpleXMLElement|false
-    {
-        return \simplexml_load_string($_POST['xml'], 'SimpleXMLElement', 8388610);
-    }
-
-    public function externalEntitiesBlockedByIntegerInUnion(): \SimpleXMLElement|false
-    {
-        return \simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NOENT | 8388608);
-    }
-
     public function shippedDocument(): \SimpleXMLElement|false
     {
         $locale = $_GET['locale'];

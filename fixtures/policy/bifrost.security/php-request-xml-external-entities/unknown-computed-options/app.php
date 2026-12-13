@@ -59,6 +59,17 @@ final class XmlImporter
         return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NOXMLDECL);
     }
 
+    // LIBXML_NO_XXE as an integer blocks external entities only from libxml 2.13.
+    public function integerNoXxe(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', 8388610);
+    }
+
+    public function integerNoXxeInUnion(): SimpleXMLElement|false
+    {
+        return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', LIBXML_NOENT | 8388608);
+    }
+
     public function floatOption(): SimpleXMLElement|false
     {
         return simplexml_load_string($_POST['xml'], 'SimpleXMLElement', 2.0);
