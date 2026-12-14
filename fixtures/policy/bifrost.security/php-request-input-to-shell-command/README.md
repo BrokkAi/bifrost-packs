@@ -17,10 +17,11 @@ from the native bundle.
 | --- | --- | --- |
 | `positive-command` | a value joined to the command, interpolated after `trim`, a request header, a whole command in `popen`, a call behind a dispatch on `$_POST['action']`, and a helper that runs its argument | 6 definite (lines 4, 11, 16, 21, 27, 40), `inconclusive`: a command in a variable is also undecided |
 | `positive-escapeshellcmd` | `escapeshellcmd` around a `find` command | 1 definite (line 5), `inconclusive`: a command made by a call is also undecided |
-| `near-miss` | constant commands, also with the `$output` argument, and a request value that only picks one of two | 0, `proven_by_summary` |
+| `near-miss` | constant commands, and a request value that only picks one of two | 0, `proven_by_summary` |
 | `unknown-escapeshellarg` | a quoted value joined to the command, the same through a variable, and a quoted value as the whole command | 0, `inconclusive`: each of the 3 calls is undecided |
-| `unknown-allowlist` | `in_array`, `match` and a fixed map | 0, `inconclusive`: each of the 3 calls is undecided |
+| `unknown-allowlist` | `in_array`, `match`, a fixed map and a comparison with a constant | 0, `inconclusive`: each of the 4 calls is undecided |
 | `unknown-number` | an `(int)` cast in the call and before it, `FILTER_VALIDATE_IP` | 0, `inconclusive`: each of the 3 calls is undecided |
+| `possible-output-argument` | `exec` with an `$output` argument: a constant command, and a request value in the command whose output is run as a second command | 1 possible (line 12), `inconclusive`: both `exec` calls have no summary, and the second command is undecided |
 | `unknown-backtick` | a request value in a backtick command | 0, `inconclusive`: backticks can't be a sink yet (bifrost-dev#21619) |
 | `unknown-file-scope` | the call at file scope | 0, `inconclusive`: the engine doesn't analyze PHP file-scope code (bifrost-dev#21540) |
 
@@ -62,7 +63,9 @@ Every case matches the table.
 - A command in a variable, property, array element or call result always leaves
   the run inconclusive, also when it is safe. Most real projects build commands
   that way.
-- The labels of a command don't reach the `$output` argument of `exec`
-  (bifrost-dev#19233).
+- `exec` with an `$output` or `$result_code` argument has no summary, because a
+  summary can't describe a value written to an argument (bifrost-dev#19233). A
+  finding there is possible and the run is inconclusive, also for a constant
+  command.
 - `pcntl_exec`, the options of `mail`, text written to a `popen` or `proc_open`
   pipe, framework request objects and `filter_input` are not covered.

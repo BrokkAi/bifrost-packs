@@ -2,9 +2,10 @@
 function uptime(): array
 {
     $label = $_GET['label'];
-    exec('uptime', $lines, $status);
+    $last = exec('uptime');
+    passthru('date', $status);
 
-    return [$label, $lines, $status];
+    return [$label, $last, $status];
 }
 
 function disk(): ?string

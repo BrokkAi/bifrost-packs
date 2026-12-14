@@ -496,6 +496,8 @@ released 0.15.5 producer generates both with no rejects.
   inconclusive to complete with no finding on `shell_exec('curl ...')`.
   `finding-child-process` in
   `fixtures/policy/bifrost.effects/php-network-effect-boundary` pins this.
+- `exec` with an `$output` argument has no summary, because a summary can't
+  describe a value written to an argument (bifrost-dev#19233).
 - Functions that take a callback, such as `call_user_func` and `usort`, have no
   summary on purpose. A complete summary would hide a flow through the callback.
 

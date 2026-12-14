@@ -267,6 +267,9 @@ Rules:
   `escapeshellarg` is not reported, but leaves the run inconclusive
   (bifrost-dev#12563), as does a backtick command with a variable
   (bifrost-dev#21619).
+- `request-input-to-proc-open-command` treats `escapeshellarg` as a sanitizer and
+  leaves a call next to it undecided. `rules/v0.22.0` with the new process
+  summaries would report correctly quoted string commands, so don't combine them.
 - `bifrost.security.php.request-value-chooses-callback` (#522, CWE-470) is opt-in.
   Findings are always possible, because the engine doesn't know what the callback
   does. `array_map`, `array_walk` (bifrost-dev#21618) and `$f()` leave the run

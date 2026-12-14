@@ -84,7 +84,7 @@ class NetworkEffectSummaryTests(unittest.TestCase):
 
     def test_fixtures_run_the_shipped_policy_on_the_delivered_packs(self):
         documents = sorted(FIXTURES.glob("*/*/.bifrost/effect-boundaries/*-network-io.rqlp"))
-        self.assertEqual(len(documents), 8)
+        self.assertEqual(len(documents), 9)
         for document in documents:
             workspace = document.parents[2]
             language = document.name.removesuffix("-network-io.rqlp")

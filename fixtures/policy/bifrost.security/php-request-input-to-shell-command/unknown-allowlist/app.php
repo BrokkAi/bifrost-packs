@@ -25,3 +25,13 @@ function mapped(): mixed
 
     return exec($commands[$_GET['command']]);
 }
+
+function constant(): mixed
+{
+    $command = $_GET['command'];
+    if ($command !== SAFE) {
+        return null;
+    }
+
+    return exec($command);
+}

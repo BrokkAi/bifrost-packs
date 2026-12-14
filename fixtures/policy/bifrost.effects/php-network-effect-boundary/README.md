@@ -55,6 +55,18 @@ selection, and carry no workspace model:
 a stream can be a socket. The effect doesn't depend on the argument here either,
 so a boundary that only writes a local file is reported too.
 
+`finding-child-process` (#502, #513) runs the released policy the same way and
+carries no workspace model. It selects five functions that start a command or call
+`unserialize`:
+
+| Case | With `packs/v0.23.0` | With `bifrost.php-process-summaries` 0.2.0 and `bifrost.php-data-summaries` 0.1.0 added |
+| --- | --- | --- |
+| `finding-child-process` | inconclusive, 0 | complete, 5: one for each function |
+
+Both packs declare a `possible` effect: a child process can use the network, and
+`unserialize` can run the project's own methods. Without it this case would be
+complete with no finding.
+
 `finding-stream-url` was added on released Bifrost 0.16.0 with the native
 `bifrost.php-xml-summaries` 0.3.0 from `packs/v0.23.0`. That pack and
 `bifrost.php-network-summaries` 0.2.0 declare a `possible` `bifrost.network_io`

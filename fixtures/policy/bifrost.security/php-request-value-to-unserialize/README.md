@@ -16,7 +16,7 @@ native bundle.
 | Case | Code | Expected |
 | --- | --- | --- |
 | `positive-direct` | a cookie through `base64_decode`, a form value through `urldecode` and `stripslashes`, the request body as a named `data:`, and a value passed to a helper | 4 definite (lines 4, 11, 16, 26), `proven_by_summary` |
-| `positive-allowed-classes-false` | `['allowed_classes' => false]` and a class list | 2 definite (lines 5, 10), `proven_by_summary` |
+| `positive-allowed-classes-false` | `['allowed_classes' => false]` and a class list | 2 definite (lines 5, 10), `inconclusive`: the engine doesn't resolve the class constant in the list |
 | `near-miss` | `json_decode` of the cookie, constant data, a database column | 0, `proven_by_summary` |
 | `unknown-integrity-check` | `hash_equals` with `hash_hmac` before the call, an `md5` comparison of the body | 0, `inconclusive`: both calls are undecided |
 | `unknown-integrity-check-in-caller` | the signature check is in the caller and `unserialize` in a helper | 0, `inconclusive` |

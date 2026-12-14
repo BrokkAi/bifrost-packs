@@ -20,7 +20,7 @@ The claims follow the PHP manual page of each function.
 | --- | --- | --- | --- |
 | `proc_open` | 3 to 6 | none | possible |
 | `shell_exec` | 1 | command to result | possible |
-| `exec` | 1 to 3 | command to result | possible |
+| `exec` | 1 | command to result | possible |
 | `system` | 1, 2 | command to result | possible |
 | `passthru` | 1, 2 | none | possible |
 | `popen` | 2 | command to the returned handle | possible |
@@ -42,11 +42,14 @@ The claims follow the PHP manual page of each function.
 
 ## Arguments that PHP fills
 
-`$pipes` of `proc_open`, `$output` and `$result_code` of `exec`, and
-`$result_code` of `system` and `passthru` are by-reference arguments. A schema 8
-summary can't describe a value written to one (bifrost-dev#19233). So a command's
-labels don't reach `$output`, and a flow that reads it later is not found. This is
-a known gap, not evidence of a clean program. No value flows into `$pipes`.
+`exec` with two or three arguments writes the command's output lines into
+`$output`. A schema 8 summary can't describe a value written to an argument
+(bifrost-dev#19233), and a complete summary without it would hide a flow that
+reads `$output` later. So those two call forms have no summary: a taint finding
+there is possible, and the run is inconclusive.
+
+`$pipes` of `proc_open` gets new pipe resources, and no argument value flows into
+them. `$result_code` of `system` and `passthru` gets only the exit status.
 Output of a `proc_open` or `popen` process reaches PHP through a read call such as
 `fread`, and that call's own model decides whether its result is tainted.
 
