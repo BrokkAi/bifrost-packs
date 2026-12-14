@@ -75,12 +75,12 @@ this case from inconclusive into a clean run. Known limit: the effect doesn't
 depend on the argument, so a boundary that only reads a local file with
 `file_get_contents` is reported too.
 
-Both 0.16.0 and 0.17.0 report a finding from a `possible` effect as `possible`, because the policy sets
-`treat-may-as-finding`. Without it, 0.17.0 withholds the finding and the run ends
-inconclusive (#708).
+Both 0.16.0 and 0.17.0 report a finding from a `possible` effect as `possible`,
+because the policy sets `treat-may-as-finding`. Without it, 0.17.0 withholds the
+finding and the run ends inconclusive (#708).
 
 The corrected verdict depends on exhaustive coverage. Out-of-tree probes on
-the same binary: the `finding` tree without the model, a `curl_exec` call
+Bifrost 0.14.0: the `finding` tree without the model, a `curl_exec` call
 written at arity two, and the `corrected` tree with its loop replaced by the
 unmodeled builtins `array_sum(array_column(...))` each end inconclusive
 (exit 2) with no finding. A second activated pack that also publishes the
