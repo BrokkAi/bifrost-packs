@@ -15,14 +15,14 @@
 ; something without dots, such as '*', can build it again ('.*./'), so it is
 ; undecided. An array with '/' but not '\' is too, because Windows also uses '\'. So is a literal array of preg_replace patterns with a '../' pattern,
 ; and a safe pattern with a limit, which can stop before the last '../'.
-; A removal in a while or do-while loop that may repeat until the text stops
+; A removal in a while, do-while or for(;;) loop that may repeat until the text stops
 ; changing is undecided, not reported: the test compares two variables, looks for
 ; '..', tests a count or is always true. The query can't compare names between two
 ; places, so it can't prove that the test uses the cleaned text. A comparison of the result with
 ; another value is a check, not a filter. basename() around the call or its
 ; subject is safe: no slash is left. It can still return '..', but the
-; input '..' alone does that, and a filter that repeats until stable would not stop
-; it either. So the single pass gives an attacker nothing more here.
+; input '..' alone does that, also for a plain basename($_GET['file']), which #523
+; lists as safe, and a filter that repeats until stable would not stop it either. So the single pass gives an attacker nothing more here.
 ; A function that also calls realpath, or basename on a value, or searches a text
 ; for '..', may confine the path in another way. The rule can't see which value
 ; that call checks, so the removal there is undecided.
@@ -66,6 +66,8 @@
                 (language php
                   (not-inside
                     (or
+                      (loop
+                        (text/regex "(?s)^for\\s*\\([^;]*;(?:\\s*;|[^;]*[\"'][^\"';]*\\.\\\\{0,2}\\.|\\s*\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[A-Za-z0-9_>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$[A-Za-z0-9_>\\-\\[\\]\\'\"$]+\\)?\\s*\\)*\\s*;|\\s*\\(*(?:\\$[A-Za-z0-9_]+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*\\s*;)"))
                       (while_loop
                         :test (text/regex "[\"'][^\"']*\\.\\\\{0,2}\\.|^\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*\\)*$|^\\(*(?:\\$\\w+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*$"))
                       (comparison
@@ -150,6 +152,11 @@
                 (language php
                   (inside
                     (or
+                      (loop
+                        (and
+                          (loop
+                            (text/regex "(?s)^for\\s*\\([^;]*;(?:\\s*;|[^;]*[\"'][^\"';]*\\.\\\\{0,2}\\.|\\s*\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[A-Za-z0-9_>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$[A-Za-z0-9_>\\-\\[\\]\\'\"$]+\\)?\\s*\\)*\\s*;|\\s*\\(*(?:\\$[A-Za-z0-9_]+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*\\s*;)"))
+                          (value/regex "^undecided$")))
                       (while_loop
                         (and
                           (while_loop

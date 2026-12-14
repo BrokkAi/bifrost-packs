@@ -9,7 +9,9 @@
 ; is safe and a computed one undecided. local_cert often means a server context,
 ; where verify_peer is about client certificates, so an off value next to it is
 ; undecided too. The second argument can carry the same options under 'options', so a call
-; with 'options' there is undecided.
+; with 'options' there is undecided. A call with one positional argument and a
+; named params: is too: the (not (call :kwargs [(params ...)])) around both branches
+; keeps it out of the safe one.
 ; Identity is structural, without a semantic pack, as in
 ; unserialize-without-allowed-classes.rqlp: a call without a receiver or
 ; qualifier is the builtin. A same-named function or an import of one anywhere in

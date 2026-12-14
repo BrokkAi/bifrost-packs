@@ -19,7 +19,8 @@ and the other characters in its pattern.
 | `['../', '..\']`, `['../', './']` | an array with `'.'`, with both `'/'` and `'\\'`, or with `'..'` followed only by texts that start or end with a dot |
 | `/\.\.\//`, `#(\.\./)+#`, `~\.\.[/\\]~` | `/\.{2,}\//`, `/\.\.+/`, `/\.\.\/?/` |
 
-`basename` around the call is safe too, as #523 asks. It leaves no slash.
+`basename` around the call is safe too. It leaves no slash, and #523 lists a plain
+`basename($_GET['file'])` as safe.
 It can return `..`, but the plain input `..` does that too, and so would a filter
 that repeats until stable. The single pass gives an attacker nothing more there.
 
@@ -34,7 +35,7 @@ Windows, `['../', '..', '/']` turns `././\secret` into `..\secret`.
 | --- | --- | --- |
 | `positive` | the three functions with literals, literal arrays, an empty replacement array, `'..' . DIRECTORY_SEPARATOR`, all or some arguments named, four patterns, and, at file scope, `basename` around only a part of the path; in `foreach`, in an arrow function and in a `while` loop over rows, which don't repeat the removal; at file scope and in a `<?= ?>` template | 20 definite (`Files.php` 11, 17, 18, 23, 24, 29, 34, 39, 44, 45, 46, 47, 53, 55, 61, 67, 68; `template.php` 2, 5, 6), `complete` |
 | `near-miss` | the safe removals above, a comparison of the result, `basename` around the call or its subject, other texts such as `'../images/'` and `'...'`, the replacement `'/assets/'`, `str_replace($root, '', $path)`, a method named `str_replace` | 0, `complete` |
-| `unknown-guard` | the same function also calls `realpath` or `basename`, or searches for `..`; a loop that repeats until the text or its length stops changing, or while the text has `..`; a loop on the replacement count; `while (true)`; a loop that compares two other variables | 0, `inconclusive`: 12 gaps, on the function (`Files.php` 9, 15, 22, 28, 56) or the loop (40, 47, 58, 61, 71, 80, 89) |
+| `unknown-guard` | the same function also calls `realpath` or `basename`, or searches for `..`; a `do`, `while` or `for` loop that repeats until the text or its length stops changing, or while the text has `..`; a loop on the replacement count; `while (true)`; a loop that compares two other variables | 0, `inconclusive`: 13 gaps, on the function (`Files.php` 9, 15, 22, 28, 56) or the loop (40, 47, 58, 61, 71, 80, 89, 98) |
 | `unknown-pattern` | a pattern in `$search`, `$pattern` or the constant `FORBIDDEN`, or any variable on a `$_GET` value; a variable inside the array; `'*'` after `'..'`; an anchored pattern; a safe pattern with a limit of 1 or `null`, which PHP reads as 0; a literal array of `preg_replace` patterns; `'/'` removed but not `'\'`, with `'../'`, `'..\'` or `'\..'`; a computed pattern, an array or an unreported `preg_replace` pattern in a call with named arguments; `Str_Replace` | 0, `inconclusive`: a gap on each of the 20 calls (`app.php` 7 to 12, 17, 22, 23, 28, 33, 38, 39, 44 to 47, 52, 53, 58) |
 | `unknown-same-name` | a function `App\Support\str_replace` that repeats until the text is stable | 1 finding that is wrong (`functions.php` 15), `inconclusive`: a gap on the declaration (5) |
 

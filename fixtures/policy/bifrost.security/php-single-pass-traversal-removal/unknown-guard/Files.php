@@ -92,4 +92,13 @@ final class Files
         } while (strlen($name) !== $length);
         return $name;
     }
+
+    public function untilStableFor(string $name): string
+    {
+        for ($before = null; $before !== $name;) {
+            $before = $name;
+            $name = str_replace('../', '', $name);
+        }
+        return $name;
+    }
 }
