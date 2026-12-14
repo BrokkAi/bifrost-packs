@@ -67,9 +67,4 @@ final class Files
         $name = str_replace('../', replace: '', subject: $name);
         return str_replace('..\\', '', subject: $name);
     }
-
-    public function partlyBase(string $folder, string $name): string
-    {
-        return str_replace('../', '', basename($folder) . '/' . $name);
-    }
 }
