@@ -18,7 +18,7 @@
 ; engine records a gap at that line, so the run is inconclusive. Inside (and ...)
 ; the marker comes last, after every condition that selects the call.
 ; Undecided here: options, an ssl entry or a value in a variable, constant or
-; call; a key that is not a literal; an unpacked element, except before an off value;
+; call; a key that is not a literal; an unpacked element;
 ; a computed or duplicate key after an off value, or a second argument other
 ; than null, [] or a notification callback; the second argument in a
 ; variable; stream_context_create(...) as a callable; and the spellings
@@ -75,7 +75,8 @@
                                           :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))
                               (not
                                 (or
-                                  (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[^\\s\\x27\\x22,)\\].]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[^\\s\\x27\\x22,)\\].]")
+                                  (has (spread_element))
+                                  (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>")
                                   (has (collection_entry :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$")))))))])
                         (call
                           :kwargs [
@@ -99,7 +100,8 @@
                                             :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))
                                 (not
                                   (or
-                                    (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[^\\s\\x27\\x22,)\\].]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[^\\s\\x27\\x22,)\\].]")
+                                    (has (spread_element))
+                                    (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>")
                                     (has
                                       (collection_entry :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))))))])))))))
             (project :columns ((site_ast_id ast_id) (callee_name callee))
@@ -141,7 +143,8 @@
                                               :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))
                                   (not
                                     (or
-                                      (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[^\\s\\x27\\x22,)\\].]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[^\\s\\x27\\x22,)\\].]")
+                                      (has (spread_element))
+                                      (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>")
                                       (has
                                         (collection_entry :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$")))))))])
                             (call
@@ -167,7 +170,8 @@
                                                 :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))
                                     (not
                                       (or
-                                        (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[^\\s\\x27\\x22,)\\].]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[^\\s\\x27\\x22,)\\].]")
+                                        (has (spread_element))
+                                        (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>")
                                         (has
                                           (collection_entry
                                             :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))))))])
