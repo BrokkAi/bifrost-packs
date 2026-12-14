@@ -17,14 +17,17 @@
 ; or password. The order and the tested value are not compared, so an unrelated
 ; "@" check in the same function hides a finding. For module-level code the whole
 ; file counts.
+; The parser is matched by name, bare or through a module such as urllib.parse or
+; compat. A urlparse method of another object is not the parser.
 ; Undecided: the same split, inside a function without a urlparse or urlsplit
-; call, on a netloc of unknown origin, such as a parameter, or on an attribute
+; call or with a parameter named netloc, on a netloc of unknown origin, such as a parameter, or on an attribute
 ; named authority or raw_authority (yarl). (value/regex "^undecided$") on a name
 ; never matches. A name has no decoded string value, so the engine records a gap at
 ; that line and the run is inconclusive.
 ; Not covered, and silent: urlparse(url)[1], a walrus or conditional assignment, a
 ; netloc local that is changed by anything but lower(), and an unknown netloc
-; outside functions or in a function that also calls urlparse or urlsplit.
+; outside functions or, unless it is a parameter named netloc, in a function that
+; also calls urlparse or urlsplit.
 ; Cost: the exact name netloc (or authority) is a direct constraint of every
 ; branch. Inside "and" or "or" the engine can't use its name index
 ; (bifrost-dev#21683), each branch reads every Python file, and swift, scrapy,
@@ -44,41 +47,41 @@
     :selector (rql :schema-version 1
       (language python
         (union
-          (not-inside (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[0\\]")))
+          (not-inside (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
                 (inside (callable (has (name "netloc")) (and (not (text/regex "b?[\"']@[\"']\\s+(?:not\\s+)?in\\s|\\.(?:r?(?:split|partition|find|index)|count|sub)\\([^()\\n]*@|\\bif\\b[^\\n]*\\.(?:username|password)\\b"))
                            (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
-                  (call :callee (name/regex "^r?(?:split|partition)$") :receiver (or (field_access :object (call :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")) (call :callee (name "lower") :receiver (field_access :object (call :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")))) :args [(text/regex "^b?[\"']:[\"']$")])))
-          (not-inside (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[0\\]")))
+                  (call :callee (name/regex "^r?(?:split|partition)$") :receiver (or (field_access :object (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")) (call :callee (name "lower") :receiver (field_access :object (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")))) :args [(text/regex "^b?[\"']:[\"']$")])))
+          (not-inside (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
                 (inside (callable (has (name "netloc")) (and (not (text/regex "b?[\"']@[\"']\\s+(?:not\\s+)?in\\s|\\.(?:r?(?:split|partition|find|index)|count|sub)\\([^()\\n]*@|\\bif\\b[^\\n]*\\.(?:username|password)\\b"))
-                           (or (has (assignment :left (identifier (capture "value")) :right (or (call :callee (name/regex "^url(?:parse|split)$")) (field_access :object (call :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")) (call :callee (name "lower") :receiver (field_access :object (call :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc"))))))
-                               (and (has (assignment :left (identifier (capture "parsed")) :right (call :callee (name/regex "^url(?:parse|split)$"))))
+                           (or (has (assignment :left (identifier (capture "value")) :right (or (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")) (field_access :object (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")) (call :callee (name "lower") :receiver (field_access :object (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc"))))))
+                               (and (has (assignment :left (identifier (capture "parsed")) :right (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$"))))
                                     (has (assignment :left (identifier (capture "value")) :right (or (field_access :object (identifier (capture "parsed")) :field (name "netloc")) (call :callee (name "lower") :receiver (field_access :object (identifier (capture "parsed")) :field (name "netloc")))))))
-                               (and (has (assignment :left (text/regex "^[(]?[a-z_]+, *netloc *,") :right (call :callee (name/regex "^url(?:parse|split)$"))))
+                               (and (has (assignment :left (text/regex "^[(]?[a-z_]+, *netloc *,") :right (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$"))))
                                     (has (identifier (name "netloc") (capture "value")))))
                            (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
                   (call :callee (name/regex "^r?(?:split|partition)$") :receiver (or (identifier (capture "value")) (field_access :object (identifier (capture "value")) :field (name "netloc")) (call :callee (name "lower") :receiver (field_access :object (identifier (capture "value")) :field (name "netloc")))) :args [(text/regex "^b?[\"']:[\"']$")])))
-          (not-inside (or (callable) (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[0\\]"))))
+          (not-inside (or (callable) (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\("))))
                 (inside (module (has (name "netloc")) (and (not (text/regex "b?[\"']@[\"']\\s+(?:not\\s+)?in\\s|\\.(?:r?(?:split|partition|find|index)|count|sub)\\([^()\\n]*@|\\bif\\b[^\\n]*\\.(?:username|password)\\b"))
-                           (or (has (assignment :left (identifier (capture "value")) :right (or (call :callee (name/regex "^url(?:parse|split)$")) (field_access :object (call :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")))))
-                               (and (has (assignment :left (identifier (capture "parsed")) :right (call :callee (name/regex "^url(?:parse|split)$")))) (has (assignment :left (identifier (capture "value")) :right (field_access :object (identifier (capture "parsed")) :field (name "netloc"))))))
+                           (or (has (assignment :left (identifier (capture "value")) :right (or (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")) (field_access :object (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")))))
+                               (and (has (assignment :left (identifier (capture "parsed")) :right (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")))) (has (assignment :left (identifier (capture "value")) :right (field_access :object (identifier (capture "parsed")) :field (name "netloc"))))))
                            (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
                   (call :callee (name/regex "^r?(?:split|partition)$") :receiver (or (identifier (capture "value")) (field_access :object (identifier (capture "value")) :field (name "netloc"))) :args [(text/regex "^b?[\"']:[\"']$")])))
-          (not-inside (or (callable) (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[0\\]"))))
+          (not-inside (or (callable) (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\("))))
                 (inside (module (has (name "netloc")) (and (not (text/regex "b?[\"']@[\"']\\s+(?:not\\s+)?in\\s|\\.(?:r?(?:split|partition|find|index)|count|sub)\\([^()\\n]*@|\\bif\\b[^\\n]*\\.(?:username|password)\\b"))
                            (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
-                  (call :callee (name/regex "^r?(?:split|partition)$") :receiver (field_access :object (call :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")) :args [(text/regex "^b?[\"']:[\"']$")])))
-          (not-inside (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[0\\]")))
+                  (call :callee (name/regex "^r?(?:split|partition)$") :receiver (field_access :object (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")) :field (name "netloc")) :args [(text/regex "^b?[\"']:[\"']$")])))
+          (not-inside (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
                 (inside (class (has (name "netloc")) (and (not (text/regex "b?[\"']@[\"']\\s+(?:not\\s+)?in\\s|\\.(?:r?(?:split|partition|find|index)|count|sub)\\([^()\\n]*@|\\bif\\b[^\\n]*\\.(?:username|password)\\b"))
-                           (has (assignment :left (field_access (capture "value")) :right (call :callee (name/regex "^url(?:parse|split)$"))))
+                           (has (assignment :left (field_access (capture "value")) :right (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$"))))
                            (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
                   (call :callee (name/regex "^r?(?:split|partition)$") :receiver (field_access :object (field_access (capture "value")) :field (name "netloc")) :args [(text/regex "^b?[\"']:[\"']$")])))
-          (not-inside (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[0\\]")))
+          (not-inside (and (text/regex "^len\\(|^[(]?_[a-z_]*\\s*,[^=]*=|\\.r?(?:split|partition)\\((?:b?[\"']:|[a-z_]+)[^()]*\\)\\[(?:-|[1-9])") (not (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
                 (inside (callable (has (name "netloc")) (and (not (text/regex "b?[\"']@[\"']\\s+(?:not\\s+)?in\\s|\\.(?:r?(?:split|partition|find|index)|count|sub)\\([^()\\n]*@|\\bif\\b[^\\n]*\\.(?:username|password)\\b"))
-                           (has (assignment :left (identifier (capture "value")) :right (call :callee (name/regex "^url(?:parse|split)$"))))
+                           (has (assignment :left (identifier (capture "value")) :right (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$"))))
                            (has (assignment :left (identifier (capture "separator")) :right (text/regex "^b?[\"']:[\"']$")))
                            (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")))
                   (call :callee (name/regex "^r?(?:split|partition)$") :receiver (field_access :object (identifier (capture "value")) :field (name "netloc")) :args [(identifier (capture "separator"))])))
-          (inside (callable (has (name "netloc")) (and (not (has (call :callee (name/regex "^url(?:parse|split)$")))) (not (text/regex "b?[\"']@[\"']\\s+(?:not\\s+)?in\\s|\\.(?:r?(?:split|partition|find|index)|count|sub)\\([^()\\n]*@|\\bif\\b[^\\n]*\\.(?:username|password)\\b"))
+          (inside (callable (has (name "netloc")) (and (or (not (has (call (text/regex "^(?:[a-z0-9_.]*(?:parse|url|compat|lib|moves?)\\.|_)?url(?:parse|split)\\(") :callee (name/regex "^url(?:parse|split)$")))) (text/regex "^[^:]*def [^)]*[(, ]netloc\\b")) (not (text/regex "b?[\"']@[\"']\\s+(?:not\\s+)?in\\s|\\.(?:r?(?:split|partition|find|index)|count|sub)\\([^()\\n]*@|\\bif\\b[^\\n]*\\.(?:username|password)\\b"))
                            (text/regex "\\[0\\]|(?m)^\\s*[(]?[A-Za-z][^,=\\n]*,[^=\\n]*=[^=\\n]*\\.r?(?:split|partition)\\(")
                            (has (call :callee (and (name/regex "^r?(?:split|partition)$") (value/regex "^undecided$"))))))
                   (call :callee (name/regex "^r?(?:split|partition)$") :receiver (or (identifier (name "netloc")) (field_access :field (name "netloc"))) :args [(text/regex "^b?[\"']:[\"']$")]))

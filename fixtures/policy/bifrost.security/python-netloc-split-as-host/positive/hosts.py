@@ -86,3 +86,10 @@ def userinfo_is_read_not_checked(url):
 
 endpoint = urlparse(load_endpoint())
 endpoint_host = endpoint.netloc.split(":")[0]
+
+
+def port_by_index(url):
+    parsed = urlparse(url)
+    parts = parsed.netloc.split(":")
+    port = int(parsed.netloc.split(":")[1])
+    return parts[0], port
