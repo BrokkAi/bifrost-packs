@@ -145,6 +145,15 @@ reach `unserialize`, a shell command, or the callback of functions such as
 0.16.0: `eval` and the global `create_function` with code that is not constant.
 It needs no semantic pack and has `unknown-` workspaces. See its `README.md`.
 
+`php-curl-tls-verification-disabled` and `php-stream-tls-verification-disabled`
+qualify BrokkAi/bifrost-packs#512 on Bifrost 0.16.0: a curl option or a stream
+context option with a literal value that turns TLS certificate checks off. They
+need no semantic pack and have `unknown-` workspaces. See their `README.md` files.
+
+`php-single-pass-traversal-removal` qualifies BrokkAi/bifrost-packs#523 on Bifrost
+0.16.0: a `str_replace`, `str_ireplace` or `preg_replace` that removes `../` once.
+It needs no semantic pack and has `unknown-` workspaces. See its `README.md`.
+
 `ruby-network-input-to-net-imap-host` qualifies BrokkAi/bifrost-packs#284
 (CVE-2026-42245): a `Net::HTTP.get` body that chooses the server of
 `Net::IMAP.new` on an affected net-imap. It needs Bifrost 0.15.3, which binds

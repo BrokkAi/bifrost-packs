@@ -242,7 +242,7 @@ for it with `treat-may-as-finding` (#708). This is a patch change: IDs, scope an
 required capabilities are unchanged. Use these versions before you move to 0.17.0.
 
 - `bifrost.security.python.incomplete-url-alias-sanitization`
-  (`bifrost.security` 3.16.2), when the checked local holds the URL or host on
+  (`bifrost.security` 3.17.1), when the checked local holds the URL or host on
   only some paths.
 - The 12 `bifrost.effects.*.selected-boundary-no-network-io` rules
   (`bifrost.effects` 2.0.1), when a pack declares the network effect as
@@ -252,6 +252,37 @@ These findings are now `possible` on 0.16.0 and 0.17.0. Earlier versions of the
 rules report them as `definite` on 0.16.0, which was too strong, and miss them on
 0.17.0 with an inconclusive run. `slopcop check` lists only `definite` findings by
 default, so pass `--certainty all` to see them there.
+
+### Not yet released: PHP TLS verification and single-pass traversal filters
+
+`bifrost.security` 3.17.0 adds three rules that **run by default**. It is a minor
+rules change. They are structural, need no semantic pack, and also cover code
+outside functions.
+
+- `bifrost.security.php.curl-tls-verification-disabled` (#512, CWE-295) reports
+  `curl_setopt` and `curl_setopt_array` calls that set `CURLOPT_SSL_VERIFYPEER` or
+  `CURLOPT_SSL_VERIFYHOST` to a literal off value. `CURLOPT_SSL_VERIFYHOST` with 1
+  is not reported: libcurl keeps the full check for it since 7.28.1.
+- `bifrost.security.php.stream-tls-verification-disabled` (#512, CWE-295) reports a
+  `stream_context_create` literal that turns off `verify_peer` or
+  `verify_peer_name`, or turns on `allow_self_signed`.
+- `bifrost.security.php.single-pass-traversal-removal` (#523, CWE-22) reports a
+  `str_replace`, `str_ireplace` or `preg_replace` that removes `../` or `..\` once,
+  because `....//` then becomes `../`. A loop that may repeat until the text stops
+  changing is not reported; it leaves the run inconclusive.
+
+A value, option or options array in a variable leaves the TLS rules inconclusive.
+The traversal rule is inconclusive when the same function also calls `realpath` or
+`basename` or searches for `..`.
+
+`bifrost.php-builtin` 2026.12.15 adds the `curl` stubs (part of #501): 59
+declarations, and no change to the 5,743 earlier records. It is a minor packs
+change. The new rules don't read it, so users who have the rules but not the new
+pack get the same results. Without it, a taint rule that names a `curl_*` function
+as its sink (#515) has no target. The pack declares the functions only. It doesn't
+say whether they use the network, so
+`bifrost.effects.php.selected-boundary-no-network-io` stays inconclusive on
+`curl_exec`, as before.
 
 ### Not yet released: faster catalog loading
 
