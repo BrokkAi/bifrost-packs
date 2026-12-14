@@ -14,11 +14,10 @@
 ; '\.\./?'), because no '../' can be left. An array that removes '..' and then
 ; something without dots, such as '*', can build it again ('.*./'), so it is
 ; undecided. So is a literal array of preg_replace patterns with a '../' pattern.
-; A removal that repeats until the text stops changing is safe: a while or
-; do-while loop whose test looks for '..', or compares two variables and whose
-; body saves a variable first ($before = $name) and has no counter. The query
-; can't compare names between two places, so it can't check that the test uses the
-; cleaned text. A loop that compares two variables without that, tests a count, or while (true), is undecided. A comparison of the result with
+; A removal in a while or do-while loop that may repeat until the text stops
+; changing is undecided, not reported: the test compares two variables, looks for
+; '..', tests a count or is always true. The query can't compare names between two
+; places, so it can't prove that the test uses the cleaned text. A comparison of the result with
 ; another value is a check, not a filter. basename() around the call or its
 ; subject is safe.
 ; A function that also calls realpath, or basename on a value, or searches a text
@@ -50,7 +49,7 @@
   :name "Single-pass removal of ../ as a path filter"
   :message "Removing ../ once can put it back: '....//' becomes '../'; check the resolved path with realpath, or use basename"
   :severity warning
-  :description "Reports str_replace, str_ireplace and preg_replace calls that remove '../' or '..\\' from a text in a single pass. The functions don't look at their own result, so '....//' becomes '../' and a path filter built on them can be bypassed (CWE-22, CWE-184). Array arguments and patterns such as '(\\.\\./)+' are covered. Not reported: removing '..' itself or every slash, a loop that repeats until the text stops changing, a comparison of the result, and basename around the call. A function that also calls realpath or basename, or searches for '..', and a pattern in a variable that is named like a filter, such as $search, leave the run inconclusive. Other patterns in variables are not checked, and neither is where the text comes from."
+  :description "Reports str_replace, str_ireplace and preg_replace calls that remove '../' or '..\\' from a text in a single pass. The functions don't look at their own result, so '....//' becomes '../' and a path filter built on them can be bypassed (CWE-22, CWE-184). Array arguments and patterns such as '(\\.\\./)+' are covered. Not reported: removing '..' itself or every slash, a comparison of the result, and basename around the call. A loop that may repeat until the text stops changing, a function that also calls realpath or basename, or searches for '..', and a pattern in a variable that is named like a filter, such as $search, are not reported but leave the run inconclusive. Other patterns in variables are not checked, and neither is where the text comes from."
   :help-uri "https://cwe.mitre.org/data/definitions/184.html"
   :tags ["security" "php" "path-traversal" "cwe-22" "cwe-184"]
   :analysis
@@ -101,16 +100,7 @@
                       (while_loop
                         (and
                           (while_loop
-                            :test (text/regex "^\\(*(?:\\$\\w+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*$"))
-                          (value/regex "^undecided$")))
-                      (while_loop
-                        (and
-                          (while_loop
-                            :test (text/regex "^\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$")
-                            (not
-                              (and
-                                (text/regex "\\$\\w+\\s*=\\s*(?:(?:mb_)?strlen\\(\\s*)?\\$[\\w>\\-\\[\\]\\'\"$]+\\s*\\)?\\s*;")
-                                (not (text/regex "\\+\\+|--|[+-]=")))))
+                            :test (text/regex "[\"'][^\"']*\\.\\\\{0,2}\\.|^\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*\\)*$|^\\(*(?:\\$\\w+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*$"))
                           (value/regex "^undecided$")))
                       (callable
                         (and
@@ -258,16 +248,7 @@
                       (while_loop
                         (and
                           (while_loop
-                            :test (text/regex "^\\(*(?:\\$\\w+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*$"))
-                          (value/regex "^undecided$")))
-                      (while_loop
-                        (and
-                          (while_loop
-                            :test (text/regex "^\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$")
-                            (not
-                              (and
-                                (text/regex "\\$\\w+\\s*=\\s*(?:(?:mb_)?strlen\\(\\s*)?\\$[\\w>\\-\\[\\]\\'\"$]+\\s*\\)?\\s*;")
-                                (not (text/regex "\\+\\+|--|[+-]=")))))
+                            :test (text/regex "[\"'][^\"']*\\.\\\\{0,2}\\.|^\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*\\)*$|^\\(*(?:\\$\\w+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*$"))
                           (value/regex "^undecided$")))
                       (callable
                         (and

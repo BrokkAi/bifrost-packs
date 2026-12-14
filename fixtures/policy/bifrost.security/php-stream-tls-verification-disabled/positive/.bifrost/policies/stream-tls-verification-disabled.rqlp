@@ -47,6 +47,8 @@
                       (call
                         :args [
                           (collection_literal
+                            (not
+                              (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
                             (has
                               (collection_entry :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
                                 :value (collection_literal
@@ -69,6 +71,8 @@
                         :kwargs [
                           (options
                             (collection_literal
+                              (not
+                                (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
                               (has
                                 (collection_entry :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
                                   :value (collection_literal
@@ -98,6 +102,8 @@
                           (call
                             :args [
                               (collection_literal
+                                (not
+                                  (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
                                 (has
                                   (collection_entry :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
                                     :value (collection_literal
@@ -120,6 +126,8 @@
                             :kwargs [
                               (options
                                 (collection_literal
+                                  (not
+                                    (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
                                   (has
                                     (collection_entry
                                       :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
@@ -189,12 +197,15 @@
                                               :value (not
                                                 (collection_literal
                                                   (or
-                                                    (has
-                                                      (collection_entry
-                                                        :key (text/regex "^[bB]?[\"'](?:peer_fingerprint)[\"']$")
-                                                        :value (or
-                                                          (string_literal)
-                                                          (collection_literal (not (has (identifier)))))))
+                                                    (and
+                                                      (has
+                                                        (collection_entry
+                                                          :key (text/regex "^[bB]?[\"'](?:peer_fingerprint)[\"']$")
+                                                          :value (or
+                                                            (string_literal)
+                                                            (collection_literal (not (has (identifier)))))))
+                                                      (not
+                                                        (text/regex "(?s)peer_fingerprint.*peer_fingerprint")))
                                                     (not
                                                       (or
                                                         (has
@@ -227,12 +238,15 @@
                                               :value (not
                                                 (collection_literal
                                                   (or
-                                                    (has
-                                                      (collection_entry
-                                                        :key (text/regex "^[bB]?[\"'](?:peer_fingerprint)[\"']$")
-                                                        :value (or
-                                                          (string_literal)
-                                                          (collection_literal (not (has (identifier)))))))
+                                                    (and
+                                                      (has
+                                                        (collection_entry
+                                                          :key (text/regex "^[bB]?[\"'](?:peer_fingerprint)[\"']$")
+                                                          :value (or
+                                                            (string_literal)
+                                                            (collection_literal (not (has (identifier)))))))
+                                                      (not
+                                                        (text/regex "(?s)peer_fingerprint.*peer_fingerprint")))
                                                     (not
                                                       (or
                                                         (has

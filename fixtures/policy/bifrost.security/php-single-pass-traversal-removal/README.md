@@ -28,15 +28,14 @@ again from `.*./`, so it is undecided.
 | Case | Code | Expected |
 | --- | --- | --- |
 | `positive` | the three functions with literals, literal arrays, an empty replacement array, `'..' . DIRECTORY_SEPARATOR`, named arguments and four patterns; in `foreach`, in an arrow function and in a `while` loop over rows, which don't repeat the removal; at file scope and in a `<?= ?>` template | 17 definite (`Files.php` 11, 17, 18, 23, 24, 29, 34, 39, 44, 45, 46, 47, 53, 55, 61; `template.php` 2, 5), `complete` |
-| `near-miss` | loops that repeat until the text or its length stops changing, the safe removals above, a comparison of the result, `basename` around the call or its subject, other texts such as `'../images/'` and `'...'`, the replacement `'/assets/'`, `str_replace($root, '', $path)`, a method named `str_replace` | 0, `complete` |
-| `unknown-confinement` | the same function also calls `realpath` or `basename`, or searches for `..`; a loop on the replacement count; `while (true)`; a loop that compares two other variables | 0, `inconclusive`: 8 gaps, on the function (`Files.php` 9, 15, 22, 28, 56) or the loop (40, 47, 71) |
+| `near-miss` | the safe removals above, a comparison of the result, `basename` around the call or its subject, other texts such as `'../images/'` and `'...'`, the replacement `'/assets/'`, `str_replace($root, '', $path)`, a method named `str_replace` | 0, `complete` |
+| `unknown-guard` | the same function also calls `realpath` or `basename`, or searches for `..`; a loop that repeats until the text or its length stops changing, or while the text has `..`; a loop on the replacement count; `while (true)`; a loop that compares two other variables | 0, `inconclusive`: 12 gaps, on the function (`Files.php` 9, 15, 22, 28, 56) or the loop (40, 47, 58, 61, 71, 80, 89) |
 | `unknown-pattern` | a pattern in `$search`, `$pattern` or the constant `FORBIDDEN`, or any variable on a `$_GET` value; a variable inside the array; `'*'` after `'..'`; an anchored pattern; a literal array of `preg_replace` patterns; `'..\'` removed with `'/'` but not `'\'`; a computed pattern or an array in a named argument | 0, `inconclusive`: a gap on each of the 11 calls (`app.php` 7 to 12, 17, 22, 23, 28, 33) |
 | `unknown-same-name` | a function `App\Support\str_replace` that repeats until the text is stable | 1 finding that is wrong (`functions.php` 15), `inconclusive`: a gap on the declaration (5) |
 
-`notConfined` in `unknown-confinement` shows why those functions are undecided and
-not safe: its `realpath` call checks another value. `whileFound` there repeats
-correctly. It is still undecided because its loop tests search for `..`, like a check
-that rejects the name.
+`notConfined` and `otherLoop` in `unknown-guard` show why these are undecided and not
+safe: the `realpath` call checks another value, and the loop compares two unrelated
+variables. The `until…` loops are correct, and the rule doesn't report them.
 
 `unknown-same-name` pins a limit, not wanted behavior. The rule can't tell the
 project's own function from the builtin, so it reports the call and says the run is
@@ -57,7 +56,7 @@ Real projects, compared with a list of calls from PHP's own tokenizer:
 
 | Project | Calls | Reported | Undecided |
 | --- | --- | --- | --- |
-| Dolibarr `c74827d4` | 5,187 | 1, in vendored PhpSpreadsheet, `Writer/Xls/Worksheet.php` 1127 | 8 |
+| Dolibarr `c74827d4` | 5,187 | 1, in vendored PhpSpreadsheet, `Writer/Xls/Worksheet.php` 1127 | 10 |
 | symfony `4adfb2f4` | 1,400 | 0 | 0 |
 | WordPress `e9b95eb` | 1,165 | 0 | 3 |
 | Matomo `7469167` | 564 | 0 | 0 |
@@ -70,7 +69,7 @@ its vendored TCPDF, because those 31 oversized files fill the report's list of g
 
 The one finding is not a path guard: it removes the `..\` parts of a directory name
 after counting them. Dolibarr's own filter repeats a removal of `'../'` until the text
-stops changing (`functions.lib.php` 1533 and 1553), and is not reported. None of the
+stops changing (`functions.lib.php` 1533 and 1553). It is undecided, not reported. None of the
 other calls removes a literal `../` with an empty replacement. One finding in 9,083
 calls is quiet, so the rule runs by default.
 
@@ -88,11 +87,9 @@ request value.
 
 ## Known limits
 
-- A loop counts as repeating until stable when its test compares two variables and its
-  body saves a variable first (`$before = $name;`) and counts nothing. The query language
-  can't compare names between two places, so the rule can't check that these are the
-  variables with the cleaned text. A loop that saves the text but compares something
-  else is silent.
+- A loop that repeats the removal until the text stops changing is correct, but
+  undecided. The query language can't compare names between two places, so the rule
+  can't prove that the loop's test uses the cleaned text.
 - The rule doesn't check where the text comes from or whether it becomes a path.
 - A replacement with `'/'` is silent, although `'../'` to `'/'` can also be bypassed.
 - A computed pattern with another name, such as `$prefix`, is silent. So are `strtr`,

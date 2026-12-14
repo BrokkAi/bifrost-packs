@@ -169,9 +169,14 @@
                               (capture "handle")
                               (collection_literal
                                 (or
-                                  (has
-                                    (collection_entry :key (name "CURLOPT_PINNEDPUBLICKEY")
-                                      :value (string_literal)))
+                                  (and
+                                    (has
+                                      (collection_entry :key (name "CURLOPT_PINNEDPUBLICKEY")
+                                        :value (string_literal)))
+                                    (not
+                                      (has
+                                        (collection_entry :key (name "CURLOPT_PINNEDPUBLICKEY")
+                                          :value (not (string_literal))))))
                                   (not
                                     (has
                                       (collection_entry
@@ -189,9 +194,14 @@
                               (options
                                 (collection_literal
                                   (or
-                                    (has
-                                      (collection_entry :key (name "CURLOPT_PINNEDPUBLICKEY")
-                                        :value (string_literal)))
+                                    (and
+                                      (has
+                                        (collection_entry :key (name "CURLOPT_PINNEDPUBLICKEY")
+                                          :value (string_literal)))
+                                      (not
+                                        (has
+                                          (collection_entry :key (name "CURLOPT_PINNEDPUBLICKEY")
+                                            :value (not (string_literal))))))
                                     (not
                                       (has
                                         (collection_entry

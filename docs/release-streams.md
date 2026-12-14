@@ -249,8 +249,8 @@ outside functions.
   `verify_peer_name`, or turns on `allow_self_signed`.
 - `bifrost.security.php.single-pass-traversal-removal` (#523, CWE-22) reports a
   `str_replace`, `str_ireplace` or `preg_replace` that removes `../` or `..\` once,
-  because `....//` then becomes `../`. A loop that repeats until the text stops
-  changing is not reported.
+  because `....//` then becomes `../`. A loop that may repeat until the text stops
+  changing is not reported; it leaves the run inconclusive.
 
 A value, option or options array in a variable leaves the TLS rules inconclusive.
 The traversal rule is inconclusive when the same function also calls `realpath` or

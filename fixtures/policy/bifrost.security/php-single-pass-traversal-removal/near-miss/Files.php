@@ -4,24 +4,6 @@ namespace App\Storage;
 
 final class Files
 {
-    public function untilStable(string $name): string
-    {
-        do {
-            $before = $name;
-            $name = str_replace('../', '', $name);
-        } while ($name !== $before);
-        return $name;
-    }
-
-    public function untilSameLength(string $name): string
-    {
-        do {
-            $length = strlen($name);
-            $name = str_replace('../', '', $name);
-        } while (strlen($name) !== $length);
-        return $name;
-    }
-
     public function dots(string $name): string
     {
         $name = str_replace('..', '', $name);
