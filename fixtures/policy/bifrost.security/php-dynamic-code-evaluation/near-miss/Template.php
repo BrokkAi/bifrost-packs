@@ -41,6 +41,7 @@ final class Template
             eval("return '$$ $\\x';"),
             eval('return ' /* joined */ . '42;' . PHP_EOL),
             eval(('return 1;')),
+            eval('return ' . 0x1F . ' + ' . 1.5e3 . ';'),
             eval(<<<'PHP'
                 $value = 42;
                 return $value;

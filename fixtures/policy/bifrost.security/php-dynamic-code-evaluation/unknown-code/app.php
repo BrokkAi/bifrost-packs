@@ -45,3 +45,4 @@ function other_case_eval($body)
 }
 
 eval(BOOT);
+eval(0x0.BOOT);

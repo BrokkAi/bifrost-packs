@@ -19,8 +19,8 @@ Each case directory is its own workspace with the policy. There is no
 | Case | Code | Expected |
 | --- | --- | --- |
 | `positive` | `eval` of a variable, a concatenation, `"$x"` and `"{$x['k']}"` interpolation, also after a literal `$`, an interpolated heredoc, a property with `@`, a file's content, a conditional, and at file scope; `create_function` with a dynamic body, parameter list, interpolated body or named `code:`, at file scope, and in a closure that uses `$this` | 16 definite (`Expression.php` 11, 16, 21, 26, 31, 38, 43, 48, 53; `legacy.php` 3, 5, 9, 14, 19, 24, 34), `complete` |
-| `near-miss` | constant strings, also joined, in parentheses, with escaped `\$` and literal dollar signs (`$6`, `$$`), with `PHP_EOL`; a nowdoc; a heredoc without interpolation; methods named `eval` and `create_function`; callables in `$eval` and `$create_function`; constant `create_function` code, at file scope too | 0, `complete` |
-| `unknown-code` | a class constant, also joined to a string; a nowdoc joined to a string; a named constant; unpacked arguments; `Create_Function`; `EVAL`; a named constant at file scope | 0, `inconclusive`: a gap on each of the 8 calls (`app.php` 11, 16, 21, 29, 34, 39, 44, 47) |
+| `near-miss` | constant strings, also joined, in parentheses, with escaped `\$` and literal dollar signs (`$6`, `$$`), with `PHP_EOL`, with numbers; a nowdoc; a heredoc without interpolation; methods named `eval` and `create_function`; callables in `$eval` and `$create_function`; constant `create_function` code, at file scope too | 0, `complete` |
+| `unknown-code` | a class constant, also joined to a string; a nowdoc joined to a string; a named constant; unpacked arguments; `Create_Function`; `EVAL`; a named constant at file scope, also joined to a number | 0, `inconclusive`: a gap on each of the 9 calls (`app.php` 11, 16, 21, 29, 34, 39, 44, 47, 48) |
 | `unknown-same-name` | a `create_function` polyfill and calls to it | 2 findings that may be wrong (`polyfill.php` 12, 15), `inconclusive`: a gap on the declaration (line 4) |
 
 `unknown-same-name` pins a limit: the rule can't tell a polyfill from the
