@@ -255,6 +255,17 @@ evidence that would tell them apart is missing on Bifrost 0.16.0 in files with a
 closure that uses `$this` (bifrost-dev#21606) and at file scope
 (bifrost-dev#21540).
 
+### Not yet released: faster python-shared-class-attribute-mutation
+
+`bifrost.correctness.python-shared-class-attribute-mutation`
+(`bifrost.code-smells` 4.2.2) takes about as long as in rules 0.21.0 again
+(#703). Rules 0.22.0 made it 25 to 50 times slower on some Python changes,
+enough to reach a 60 s deadline on `psf/requests`. On Bifrost 0.16.0
+`candidates-of` traces a whole file for a single row (bifrost-dev#21664), so the
+rule now sends it only receivers that can be a shared class attribute. A large
+file with such a receiver still pays for that trace. This is a patch change:
+findings, ID and required capabilities are unchanged.
+
 ### Released in rules 0.22.0: Python URL substring checks through keys, nested calls and locals
 
 `bifrost.security` 3.14.0 widens one rule and adds one (#663). It is a minor
