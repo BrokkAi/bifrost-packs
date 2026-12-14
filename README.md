@@ -89,16 +89,14 @@ Regenerate with `python3 tools/rule_stats.py --write`. The
 pre-commit hook; CI checks the generated tables for drift.
 
 The latest packs release is `packs/v0.23.0`, which requires Bifrost **0.15.5**
-or later. The latest rules release is `rules/v0.21.0`, which depends exactly on
-`packs/v0.22.0` and requires Bifrost **0.16.0**. Consumers on 0.15.5 stay on
-`packs/v0.19.0` and `rules/v0.19.2`; consumers on 0.15.4 or earlier stay on
-`packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.23.0` adds the XML and `filter`
-stubs to `bifrost.php-builtin` and delivers two PHP summary packs.
-`rules/v0.22.0` is prepared next: it adds four opt-in PHP request rules that
-read them, extends the Python URL substring checks (#663) and fixes
-`python-shared-class-attribute-mutation` on 0.16.0 (#683). It depends exactly on
-`packs/v0.23.0` and still requires 0.16.0. See [release
-streams](docs/release-streams.md).
+or later. The latest rules release is `rules/v0.22.0`, which depends exactly on
+it and requires Bifrost **0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0`
+and `rules/v0.19.2`; consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
+`rules/v0.18.1`. `packs/v0.23.0` adds the XML and `filter` stubs to
+`bifrost.php-builtin` and delivers two PHP summary packs. `rules/v0.22.0` adds
+four opt-in PHP request rules that read them, extends the Python URL substring
+checks (#663) and fixes `python-shared-class-attribute-mutation` on 0.16.0
+(#683). See [release streams](docs/release-streams.md).
 
 ## Source verification
 
