@@ -38,3 +38,17 @@ class Table:
 
     def add(self, column):
         self.columns.append(column)
+
+
+class Sheet:
+    cells = []
+
+    class Cursor:
+        @property
+        @vendor.hook
+        def setup(self):
+            self.ready = True
+            self.cells = []
+
+    def add(self, cell):
+        self.cells.append(cell)

@@ -27,7 +27,8 @@
 ;
 ; An assignment in a method with an unresolved decorator also has no candidate,
 ; so an attribute is excluded by name as well when a decorated method in its
-; class assigns it through self. An assignment can only remove a finding, so one that stays unresolved
+; class assigns it through self; owner and members keep a nested class from
+; excluding its outer class's attribute. An assignment can only remove a finding, so one that stays unresolved
 ; does not make the run incomplete.
 (policy
   :schema-version 1
@@ -70,12 +71,18 @@
                     (inside
                       (assignment :left (field_access :object (identifier (name "self")) (capture "attribute")))
                       (field_access :object (identifier (name "self")) (capture "attribute"))))))))
-          (enclosing-decl
-            (language python
-              (inside
-                (class (has (callable :decorators [(capture "decorator")]
-                  (has (assignment :left (field_access :object (identifier (name "self")) :field (capture "name")))))))
-                (assignment :left (identifier (capture "name")))))))
+          (intersect
+            (members (owner
+              (enclosing-decl
+                (language python
+                  (callable :decorators [(capture "decorator")]
+                    (has (assignment :left (field_access :object (identifier (name "self"))))))))))
+            (enclosing-decl
+              (language python
+                (inside
+                  (class (has (callable :decorators [(capture "decorator")]
+                    (has (assignment :left (field_access :object (identifier (name "self")) :field (capture "name")))))))
+                  (assignment :left (identifier (capture "name"))))))))
         (except
           (occurrence-target
             (occurrences-in :class reference :role member_position

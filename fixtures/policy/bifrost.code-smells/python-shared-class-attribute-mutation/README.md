@@ -2,7 +2,7 @@
 
 Exercises `bifrost.correctness.python-shared-class-attribute-mutation` (BrokkAi/bifrost-packs#450).
 
-Validated with the released Bifrost 0.16.0 `aarch64-apple-darwin` binary (archive SHA-256 `2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`, build `e9c1103f2e2af93cd645de4d832b74bd80131016`) and the `packs/v0.22.0` bundle on 2026-12-14. Policy hash `7658ec8cf1ec1d44978f04aa5ec18110997f92305b6988b905779c86e80b64e2`. No semantic models are needed.
+Validated with the released Bifrost 0.16.0 `aarch64-apple-darwin` binary (archive SHA-256 `2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`, build `e9c1103f2e2af93cd645de4d832b74bd80131016`) and the `packs/v0.22.0` bundle on 2026-12-14. Policy hash `6358a00986002c0b3b58886e704ede7dd4cc75b7e7c9efe6bf6bfe72f31e46a9`. No semantic models are needed.
 
 The run is `inconclusive` (`partial_discovery`, "occurrence target resolution is incomplete") with the definite findings below. Bifrost 0.16.0 selects the declaration of a class-body attribute read through `self` but calls the resolution incomplete (BrokkAi/bifrost-dev#21554), so any workspace where a method mutates one ends this way. The previous version of the rule gave no findings at all on 0.16.0.
 
@@ -11,7 +11,8 @@ The run is `inconclusive` (`partial_discovery`, "occurrence target resolution is
 - `positive.py:13`: `Router.routes = {}` with `self.routes.setdefault(...)`.
 - `positive.py:20` and `:21`: `Report.rows` and `Report.totals`. The mutating calls carry unrelated members in their
   arguments, and `rows` is also read on the right-hand side of `self.last_rows = self.rows`, which is not a reassignment.
-- `positive.py:33`: `Table.columns`. A nested class assigns its own `self.columns`, which doesn't shadow this one.
+- `positive.py:33` and `:44`: `Table.columns` and `Sheet.cells`. A nested class assigns its own `self` attribute of the
+  same name, in `Sheet` from a decorated method, which doesn't shadow this one.
 
 The near misses produce no findings:
 
