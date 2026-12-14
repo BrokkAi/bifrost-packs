@@ -478,6 +478,37 @@ pins this. The value transfers are unchanged.
 
 `bifrost.php-process-summaries` 0.1.0 stays source-only.
 
+## Network effects on native summaries
+
+A complete native summary that declares no `bifrost.network_io` effect tells
+`bifrost.effects.*.selected-boundary-no-network-io` that the call does no network
+access. #692 checked every native summary pack for that gap in each language that
+has the policy, on released 0.16.0. Eight packs change after `packs/v0.23.0`; their
+specs pin commit `15771b6abf1aa28f477a8cbdd5ebe66f618aab2a`.
+
+| Language | Result | Packs changed |
+| --- | --- | --- |
+| Go | complete with no finding on `net`, `net/http` server, `io.ReadAll` and `gzip.NewReader` calls | `bifrost.go.stdlib.net` 3.2.0, `-net-http` 3.2.0, `-io` 0.4.0, `-compress-gzip` 0.4.0, `-encoding-gob` 0.4.0 |
+| PHP | complete with no finding on six stream and path builtins | `bifrost.php.result-use-obligations` 1.1.0 |
+| Python | complete with no finding on `urlopen`, on CPython 3.13.5 only | `bifrost.python-security-sink-summaries` 0.7.0 |
+| Java, Kotlin, Scala | complete with no finding on `new ObjectInputStream(stream)` | `bifrost.jdk-object-input-stream-summaries` 0.2.0 |
+| C, C++, C#, Ruby, Rust, JavaScript, TypeScript | no probed network call ends complete without a finding; most are inconclusive | none |
+
+Use `definite` when every execution uses the network, and `possible` when the
+argument or receiver decides. Leave the effect off a summary that only reads local
+state, parses text or wraps a stream without reading it, such as `Conn.RemoteAddr`,
+`url.Parse`, `io.LimitReader` and `gob.NewDecoder`. Two active summaries of one
+procedure that disagree about declared effects are both ignored. So `urlopen` is
+`definite`, as in the source-only `bifrost.web-network-python`, although a `file:`
+URL stays local. The default `bifrost.performance.network-call-in-loop` accepts only
+`definite` effects and now also reports `urlopen` in a loop on CPython 3.13.5, where
+it ended complete with no finding.
+
+`tests/test_network_effect_summaries.py` pins which operations declare the effect.
+The runtime cases are in `fixtures/policy/bifrost.effects`. Starting a child
+process is not a network effect; #697 holds that question and the summaries whose
+calls 0.16.0 does not resolve.
+
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
 
 The authoring CLI moves to the released Bifrost v0.16.0. Its binaries report

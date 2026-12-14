@@ -234,6 +234,27 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: PHP unserialize and dynamic code evaluation
+
+`bifrost.security` 3.15.0 adds two rules. It is a minor rules change. Both are
+structural, need no semantic pack, and also cover code outside functions.
+
+- `bifrost.security.php.dynamic-code-evaluation` (#506, CWE-95) **runs by
+  default**. It reports `eval` and the global `create_function` when the code is
+  not a constant string. Code made of named constants leaves the run
+  inconclusive.
+- `bifrost.security.php.unserialize-without-allowed-classes` (#503, CWE-502) is
+  opt-in. It reports a call to the global `unserialize` without options, or with a
+  literal options array that leaves `allowed_classes` out or sets it to `true`. It
+  doesn't check where the data comes from, so most findings are hardening work.
+  Options in a variable leave the run inconclusive.
+
+A project that declares its own `unserialize` or `create_function` in a namespace
+gets findings on calls to it, and the run is inconclusive. The exact dispatch
+evidence that would tell them apart is missing on Bifrost 0.16.0 in files with a
+closure that uses `$this` (bifrost-dev#21606) and at file scope
+(bifrost-dev#21540).
+
 ### Released in rules 0.22.0: Python URL substring checks through keys, nested calls and locals
 
 `bifrost.security` 3.14.0 widens one rule and adds one (#663). It is a minor

@@ -1,7 +1,7 @@
 {
   "schema_version": 8,
   "pack_id": "bifrost.go.stdlib.net-http",
-  "version": "3.1.0",
+  "version": "3.2.0",
   "producer": {
     "name": "bifrost",
     "version": "0.11.3"
@@ -166,6 +166,13 @@
                   "ordinal": 1
                 }
               }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
             ]
           },
           {
@@ -185,6 +192,13 @@
                   "kind": "parameter",
                   "ordinal": 1
                 }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "definite"
               }
             ]
           },

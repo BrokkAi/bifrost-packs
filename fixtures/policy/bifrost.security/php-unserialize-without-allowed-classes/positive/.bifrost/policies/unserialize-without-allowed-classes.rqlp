@@ -1,0 +1,162 @@
+; Lead: BrokkAi/bifrost-packs#503.
+; Product source contract: unserialize($data, array $options = []) creates
+; objects of any class unless $options has the key 'allowed_classes' with the
+; value false or a class list (PHP 7.0+). No options, an empty options array, an
+; array with only max_depth, and 'allowed_classes' => true all allow every class.
+; Created objects run __wakeup, __unserialize and __destruct, so data from an
+; attacker can start a gadget chain (CWE-502). The rule states missing hardening.
+; It does not check where the data comes from.
+; Identity is structural, without a semantic pack. Nobody can redeclare
+; unserialize in the global namespace, so a call without a receiver or qualifier
+; is the builtin unless the file's namespace declares a function unserialize or
+; the file imports one. Such a call is reported too, but a same-named function, a
+; namespaced import or an alias (use function unserialize as u) anywhere in the
+; workspace leaves the run inconclusive. The exact forms lose findings on Bifrost
+; 0.16.0: dispatch-targets returns no row in a file with a closure that uses
+; $this (bifrost-dev#21606), and none at file scope (bifrost-dev#21540). An
+; anti-join on the declarations is withheld whole when any file is too large to
+; read or only partly parsed.
+; Names are exact because the engine can only use its name index for those. A
+; name regex reads every PHP file and ran out of budget on laravel/framework.
+; Undecided calls: (value/regex "^undecided$") on a name never matches. A name has
+; no decoded string value, so the engine records a gap at that line and the run
+; is inconclusive. The arm with it selects every call that is neither reported
+; nor safe: options in a variable, constant or call, a class list in a variable,
+; an unpacked argument, an options array with anything but the two known keys,
+; and unserialize(...) as a callable. PHP function names are case-insensitive, so
+; the spellings Unserialize, UnSerialize, unSerialize and UNSERIALIZE are marked
+; too, in calls and declarations. Any other mixed-case spelling is not covered,
+; and silent.
+; Option arrays are read by source text: PHP array literals have no keyed
+; elements in the engine yet (bifrost-dev#21012). The text must match completely,
+; so an unexpected form stays undecided.
+; Not covered, and silent: the name as a callback string
+; (array_map('unserialize', $rows)), wrappers such as WordPress
+; maybe_unserialize, and other functions that unserialize data.
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.unserialize-without-allowed-classes"
+  :name "unserialize call that allows every class"
+  :message "This unserialize call can create an object of any class; pass ['allowed_classes' => false] or a list of the classes you expect"
+  :severity warning
+  :description "Reports a call to PHP's global unserialize that has no options argument, or a literal options array that leaves allowed_classes out or sets it to true. PHP then creates objects of any class named in the data and runs their __wakeup, __unserialize and __destruct methods, so data an attacker can change may run code (CWE-502). The rule checks the hardening only; it does not check where the data comes from. A literal false or class list is accepted. Options the engine can't read, such as a variable, leave the run inconclusive. Unusual letter case in the name, such as uNserialize, is not checked."
+  :help-uri "https://www.php.net/manual/en/function.unserialize.php"
+  :tags ["security" "php" "deserialization" "cwe-502"]
+  :analysis
+    (analysis :type assertion
+      (bind :name site
+        :query (rql :schema-version 1
+          (union
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "unserialize")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (or
+                      (call
+                        (not
+                          (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*+[^*/])*\\*+/|(?://|#)[^\\n]*\\n)*\\.\\.\\."))
+                        (or
+                          (call (arity 1) (not (call :kwargs [(options (capture "options"))])))
+                          (call
+                            (arity 0)
+                            :kwargs [(data (capture "data"))]
+                            (not (call :kwargs [(options (capture "options"))])))))
+                      (or
+                        (call
+                          (arity 2)
+                          :args [
+                            (capture "data")
+                            (collection_literal
+                              (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']max_depth[\"']\\s*=>\\s*\\d+|(?:[\"']max_depth[\"']\\s*=>\\s*\\d+\\s*,\\s*)?[\"']allowed_classes[\"']\\s*=>\\s*(?i:true)(?:\\s*,\\s*[\"']max_depth[\"']\\s*=>\\s*\\d+)?)?\\s*,?\\s*[\\])]$"))])
+                        (call
+                          :kwargs [
+                            (options
+                              (collection_literal
+                                (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']max_depth[\"']\\s*=>\\s*\\d+|(?:[\"']max_depth[\"']\\s*=>\\s*\\d+\\s*,\\s*)?[\"']allowed_classes[\"']\\s*=>\\s*(?i:true)(?:\\s*,\\s*[\"']max_depth[\"']\\s*=>\\s*\\d+)?)?\\s*,?\\s*[\\])]$")))])))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "unserialize")
+                    (not
+                      (or
+                        (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)"))
+                        (or
+                          (call
+                            (arity 2)
+                            :args [
+                              (capture "data")
+                              (collection_literal
+                                (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']max_depth[\"']\\s*=>\\s*\\d+\\s*,\\s*)?[\"']allowed_classes[\"']\\s*=>\\s*(?:(?i:false)|\\[[^\\[\\]]*\\]|(?i:array)\\s*\\([^()]*\\))(?:\\s*,\\s*[\"']max_depth[\"']\\s*=>\\s*\\d+)?\\s*,?\\s*[\\])]$"))])
+                          (call
+                            :kwargs [
+                              (options
+                                (collection_literal
+                                  (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']max_depth[\"']\\s*=>\\s*\\d+\\s*,\\s*)?[\"']allowed_classes[\"']\\s*=>\\s*(?:(?i:false)|\\[[^\\[\\]]*\\]|(?i:array)\\s*\\([^()]*\\))(?:\\s*,\\s*[\"']max_depth[\"']\\s*=>\\s*\\d+)?\\s*,?\\s*[\\])]$")))]))
+                        (or
+                          (call
+                            (not
+                              (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*+[^*/])*\\*+/|(?://|#)[^\\n]*\\n)*\\.\\.\\."))
+                            (or
+                              (call (arity 1) (not (call :kwargs [(options (capture "options"))])))
+                              (call
+                                (arity 0)
+                                :kwargs [(data (capture "data"))]
+                                (not (call :kwargs [(options (capture "options"))])))))
+                          (or
+                            (call
+                              (arity 2)
+                              :args [
+                                (capture "data")
+                                (collection_literal
+                                  (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']max_depth[\"']\\s*=>\\s*\\d+|(?:[\"']max_depth[\"']\\s*=>\\s*\\d+\\s*,\\s*)?[\"']allowed_classes[\"']\\s*=>\\s*(?i:true)(?:\\s*,\\s*[\"']max_depth[\"']\\s*=>\\s*\\d+)?)?\\s*,?\\s*[\\])]$"))])
+                            (call
+                              :kwargs [
+                                (options
+                                  (collection_literal
+                                    (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']max_depth[\"']\\s*=>\\s*\\d+|(?:[\"']max_depth[\"']\\s*=>\\s*\\d+\\s*,\\s*)?[\"']allowed_classes[\"']\\s*=>\\s*(?i:true)(?:\\s*,\\s*[\"']max_depth[\"']\\s*=>\\s*\\d+)?)?\\s*,?\\s*[\\])]$")))])))))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "Unserialize")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "UnSerialize")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "unSerialize")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "UNSERIALIZE")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "unserialize") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "Unserialize") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "UnSerialize") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "unSerialize") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "UNSERIALIZE") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (import
+                  (text/regex "(?is)\\bfunction\\b[^;]*(?:\\w\\\\unserialize\\b|\\{[^}]*\\bunserialize\\b|\\bas\\s+unserialize\\b)|\\bfunction\\b[^;]*\\bunserialize\\s+as\\b")
+                  (has (identifier (name "unserialize") (value/regex "^undecided$")))))))))
+      (group :name by-site :by (site.ast_id) (aggregate :name calls :op count))
+      (assert :group by-site :value calls :cardinality (exactly 0)))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "502")))
