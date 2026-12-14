@@ -234,6 +234,22 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Python host taken from netloc
+
+`bifrost.security` 3.18.0 adds one rule that **runs by default**. It is a minor
+rules change. It is structural and needs no semantic pack.
+
+- `bifrost.security.python.netloc-split-as-host` (#425, CWE-20) reports
+  `urlparse(url).netloc.split(":")[0]` and the same with `urlsplit`, `rsplit`,
+  `partition`, unpacking, or the parsed URL or netloc in a local. For
+  `http://trusted.example:@attacker.example/` that text is `trusted.example`, but
+  the request goes to `attacker.example`. `hostname` is the correct attribute.
+  This is the defect behind requests CVE-2024-47081.
+
+It reports the split, not a later use of the host. A function that checks for `@`
+or `username`, or removes the userinfo, is left out. In a function, a netloc of
+unknown origin and yarl's `authority` leave the run inconclusive.
+
 ### Not yet released: PHP TLS verification and single-pass traversal filters
 
 `bifrost.security` 3.17.0 adds three rules that **run by default**. It is a minor

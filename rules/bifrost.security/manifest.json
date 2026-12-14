@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.17.0",
+  "version": "3.18.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -674,6 +674,21 @@
       "severity_rationale": "An unanchored hostname substring check can accept attacker-controlled authorities, also when the URL or host was first stored in a local variable.",
       "remediation": "Parse the URL and compare its hostname, or use a boundary-aware, scheme-anchored check.",
       "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/netloc-split-as-host.rqlp",
+      "id": "bifrost.security.python.netloc-split-as-host",
+      "authored_hash": "fd751679312f74195458d6a1e2e835b6c59249d51d379209231895821be932c5",
+      "resolved_semantic_hash": "fd751679312f74195458d6a1e2e835b6c59249d51d379209231895821be932c5",
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "structural-match"
+      ],
+      "severity_rationale": "The text before a colon in netloc is the username when a URL has userinfo, so a credential lookup, allowlist test or address check can decide about a different host than the one contacted.",
+      "remediation": "Use the hostname attribute of the urlparse or urlsplit result, and port for the port."
     },
     {
       "path": "policies/python/incomplete-url-substring-sanitization.rqlp",
