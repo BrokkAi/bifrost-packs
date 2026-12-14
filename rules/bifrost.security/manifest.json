@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.16.1",
+  "version": "3.17.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1865,6 +1865,54 @@
       "severity_rationale": "A client that chooses the function or method PHP calls can run any accessible code, such as system or a method that skips the permission check. The finding is a warning because the engine does not know which functions the callback can reach.",
       "remediation": "Look the request value up in a fixed map of callbacks and reject unknown keys. Do not rely on method_exists, function_exists or is_callable, because they accept every existing function.",
       "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/curl-tls-verification-disabled.rqlp",
+      "id": "bifrost.security.php.curl-tls-verification-disabled",
+      "authored_hash": "323fc51e8e24b3e39f86d6c88a1a22f03468311a4a838d32a59f17b61059caaa",
+      "resolved_semantic_hash": "323fc51e8e24b3e39f86d6c88a1a22f03468311a4a838d32a59f17b61059caaa",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "Without peer or host verification curl accepts any certificate, so an attacker on the network path can read and change the request and the response, including credentials.",
+      "remediation": "Remove the option; verification is on by default. For a private or self-signed certificate, pass its CA with CURLOPT_CAINFO, or pin the key with CURLOPT_PINNEDPUBLICKEY."
+    },
+    {
+      "path": "policies/php/stream-tls-verification-disabled.rqlp",
+      "id": "bifrost.security.php.stream-tls-verification-disabled",
+      "authored_hash": "6f677d8a17e7dee053b9d973b914a85d28e27d8a0f742965e90cb0bc714e185f",
+      "resolved_semantic_hash": "6f677d8a17e7dee053b9d973b914a85d28e27d8a0f742965e90cb0bc714e185f",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "Without peer or name verification, or with any self-signed certificate allowed, an attacker on the network path can read and change the data of an https:// or ssl:// stream, including credentials.",
+      "remediation": "Remove the option; verification is on by default since PHP 5.6. For a private or self-signed certificate, pass its CA with cafile, or pin it with peer_fingerprint."
+    },
+    {
+      "path": "policies/php/single-pass-traversal-removal.rqlp",
+      "id": "bifrost.security.php.single-pass-traversal-removal",
+      "authored_hash": "8f43c5ab43ae62b7e4e069a99dda03cd05d13757c3886edf6ecefeb0037f0e6a",
+      "resolved_semantic_hash": "8f43c5ab43ae62b7e4e069a99dda03cd05d13757c3886edf6ecefeb0037f0e6a",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "A filter that removes ../ once can be bypassed with '....//', so the path can leave its directory and reach other files. The rule doesn't prove that an attacker controls the text.",
+      "remediation": "Resolve the full path with realpath and check that it starts with the allowed directory followed by a separator. If only a file name is allowed, use basename. Don't repair a path; refuse one that contains '..'."
     }
   ]
 }

@@ -455,6 +455,18 @@ records are the `filter_*` functions. The other 5,736 keep their IDs and
 content, except for the source-set digest in their locator path. A local test
 bundle, `packs/v0.22.0` with this pack swapped in, passes `verify`.
 
+## PHP builtin cURL extension
+
+The same spec pins `curl/curl.php`, `curl/curl_d.php` and
+`curl/CURLStringFile.php`, 75 stub files in all (#512, #515, part of #501). The
+source-set digest moves to `a69fa751…3cea` and the pack version from 2026.12.14 to
+2026.12.15. The released 0.15.5 producer, run as in the previous section,
+generates 5,802 records with 1,149 rejects, all warnings: 59 more records and 36
+more rejects than 2026.12.14. The records are the `curl_*` functions and the cURL
+classes. The `CURLOPT_*` constants are written with `define()`, for which the
+producer publishes nothing. A local test bundle, `packs/v0.23.0` with this pack
+swapped in, passes `verify`.
+
 ## PHP XML and network summary jobs
 
 Two authored jobs, `php-xml-summaries` and `php-network-summaries`, deliver the
