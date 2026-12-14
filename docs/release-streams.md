@@ -17,14 +17,39 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-11, the latest published streams are `packs/v0.21.0` and
-`rules/v0.20.0`. `packs/v0.21.0` requires Bifrost 0.15.5 or later;
-`rules/v0.20.0` depends exactly on `packs/v0.20.0` and requires Bifrost
-**0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`,
-and consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+As of 2026-12-14, the latest published streams are `packs/v0.22.0` and
+`rules/v0.21.0`. `packs/v0.22.0` requires Bifrost 0.15.5 or later;
+`rules/v0.21.0` depends exactly on it and requires Bifrost **0.16.0**.
+Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`, and consumers
+on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
 
-`packs/v0.22.0` and then `rules/v0.21.0` are prepared next. Release the packs
-first: the rules depend exactly on them.
+`packs/v0.23.0` is prepared next. It is a minor release, because it delivers two
+new native packs and adds declarations to a third. It is built by the same
+checksum-pinned 0.15.5 producer (index schema 5) and requires Bifrost 0.15.5 or
+later; 0.16.0 also loads it. The producer stays on 0.15.5 because the 0.16.0
+producer still refuses `bifrost.scala-library` (bifrost-dev#20684).
+
+- `bifrost.php-builtin` 2026.12.14 adds the `SimpleXML`, `dom`, `libxml`,
+  `xmlreader` and `filter` stubs (part of #318): 751 new records. All 4,992
+  records of 2026.9.4 keep their IDs.
+- `bifrost.php-xml-summaries` 0.3.0 and `bifrost.php-network-summaries` 0.2.0 are
+  delivered natively for the first time. They let the four opt-in PHP request
+  rules described below report definite findings. See
+  [generation](generation.md#php-xml-and-network-summary-jobs).
+- Both summary packs declare a `possible` network effect on the builtins that can
+  open a URL or a socket. So the opt-in
+  `bifrost.effects.php.selected-boundary-no-network-io` now reports a selected
+  function that calls one of them, where it was inconclusive before. It also
+  reports a call that only reads a local file, because the effect does not depend
+  on the argument.
+- The other 93 packs keep their IDs, versions and manifests. The bundle lists
+  96 packs.
+
+`rules/v0.21.0` depends exactly on `packs/v0.22.0`, so a consumer that pins both
+keeps that pair until the next rules release, which depends on `packs/v0.23.0`
+and adds the four PHP request rules.
+
+The `packs/v0.22.0` and `rules/v0.21.0` notes follow.
 
 `packs/v0.22.0` is a minor release, because it delivers three new native
 packs. It is built by the same checksum-pinned 0.15.5 producer (index schema 5)
@@ -246,13 +271,13 @@ reach it are still reported.
 What they need for definite findings:
 
 - `bifrost.php-builtin` 2026.12.14, which adds the `filter` stub (part of #318)
-  to the XML stubs of 2026.12.13. It is a minor packs change. Only the URL rule
-  needs it; the host rule works with `packs/v0.22.0`.
-- `bifrost.php-network-summaries` 0.1.0, which is new and source-only. The URL
-  rule also uses `bifrost.php-xml-summaries` 0.2.0.
+  to the XML stubs of 2026.12.13. Only the URL rule needs it; the host rule works
+  with the declarations of `packs/v0.22.0`.
+- `bifrost.php-network-summaries`. The URL rule also uses
+  `bifrost.php-xml-summaries`.
 
-Without these the rules keep their findings as possible and the run is
-inconclusive.
+`packs/v0.23.0` delivers all three. With `packs/v0.22.0` the rules keep their
+findings as possible and the run is inconclusive.
 
 ### Not yet released: PHP request values that choose an XML location
 
@@ -263,10 +288,8 @@ inconclusive.
 that comes from a variable, a property, an array or a call, such as stored
 configuration, leaves the run inconclusive. It is a minor rules change.
 
-It needs the same packs release as the next section: `bifrost.php-builtin`
-2026.12.13. With `packs/v0.22.0` the rule is not run. Without the source-only
-`bifrost.php-xml-summaries` 0.2.0, its findings are possible and the run is
-inconclusive.
+Like the rule in the next section it needs `packs/v0.23.0`, which delivers the XML
+stubs and `bifrost.php-xml-summaries`. With `packs/v0.22.0` the rule is not run.
 
 ### Not yet released: PHP request XML with external entities
 
@@ -278,15 +301,11 @@ inconclusive.
 `LIBXML_DTDLOAD`, `LIBXML_DTDATTR` or `LIBXML_DTDVALID`. Options the engine
 cannot evaluate leave the run inconclusive. It is a minor rules change.
 
-`packs/v0.22.0` is already released and carries `bifrost.php-builtin` 2026.9.4,
-so the rule is not run with it. It first runs with the packs release after
-`packs/v0.22.0`, which must deliver `bifrost.php-builtin` 2026.12.13. That adds
-the `SimpleXML`, `dom`, `libxml` and `xmlreader` stubs (part of #318). All 4,992
-records of 2026.9.4 keep their IDs and content, and 744 are new, so this is a
-minor packs change.
-`bifrost.php-xml-summaries` 0.2.0 is source-only, like
-`bifrost.php-process-summaries`; without it the rule keeps its findings as
-possible and the run is inconclusive.
+The rule needs `packs/v0.23.0`. Its `bifrost.php-builtin` adds the `SimpleXML`,
+`dom`, `libxml` and `xmlreader` stubs (part of #318), and it delivers
+`bifrost.php-xml-summaries`, without which the findings would be possible and the
+run inconclusive. With `packs/v0.22.0`, which carries `bifrost.php-builtin`
+2026.9.4, the rule is not run.
 
 ### Not yet released: unshared reads of an unfiltered ObjectInputStream
 
@@ -303,7 +322,7 @@ Temurin 25, Bifrost 0.16.0 binds no JDK call, so the rule reports nothing
 (bifrost-dev#21444). It is a minor change: the policy covers one more call. The
 policy ID, capabilities and consumer requirements are unchanged.
 
-### Prepared for rules 0.21.0: Python overly permissive file wrapped and tuple aliases
+### Released in rules 0.21.0: Python overly permissive file wrapped and tuple aliases
 
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.2)
 covers two more alias shapes (#676). A parenthesized module receiver,
@@ -326,7 +345,7 @@ in a workspace leaves every `os.chmod` call binding undecided
 (bifrost-dev#21010), with this rule or the previous one. It is a patch: the
 policy ID, capabilities and consumer requirements are unchanged.
 
-### Prepared for rules 0.21.0: Python overly permissive file call candidates
+### Released in rules 0.21.0: Python overly permissive file call candidates
 
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.1) no
 longer treats every two- or three-argument call with a matching integer literal
@@ -347,7 +366,7 @@ Bifrost 0.16.0 gives a
 complete run on the updated fixture. It is a patch: the policy ID, capabilities
 and consumer requirements are unchanged.
 
-### Prepared for rules 0.21.0 and packs 0.22.0: urllib3 credential forwarding on redirects
+### Released in rules 0.21.0 and packs 0.22.0: urllib3 credential forwarding on redirects
 
 `bifrost.security` 3.9.0 adds the opt-in
 `bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version`
@@ -367,7 +386,7 @@ released Bifrost 0.16.0 with a bundle of the four generated packs, the
 fixtures give their expected results, including urllib3 versions from
 `uv.lock` and `poetry.lock`.
 
-### Prepared for rules 0.21.0: Python overly permissive file group mask
+### Released in rules 0.21.0: Python overly permissive file group mask
 
 `bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.6.1)
 reports group-write (`0o020`) instead of any group bit (`0o070`), as its

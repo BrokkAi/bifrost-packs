@@ -9,9 +9,9 @@ the socket functions can read a different host from the same text, so a comparis
 of the `parse_url` result is not a sanitizer. The null-byte bug itself needs PHP
 runtime version evidence and is not covered.
 
-Each case directory is its own workspace with `.php-version` 8.4.0, the policy,
-and a copy of `bifrost.php-network-summaries` 0.1.0
-(`semantic-packs/php/network/`) in `.bifrost/semantic-models`.
+Each case directory is its own workspace with `.php-version` 8.4.0 and the
+policy. `bifrost.php-network-summaries` (`semantic-packs/php/network/`) comes
+from the native bundle.
 
 ## Cases
 
@@ -40,7 +40,8 @@ Same engine, bundle and settings as
 [`php-request-url-to-stream-open`](../php-request-url-to-stream-open/README.md#validation).
 Every case matches the table.
 
-Comparison runs on the same engine:
+Comparison runs on the same engine, made with a workspace copy of the summary
+pack:
 
 - With the unchanged `packs/v0.22.0` bundle, and with `bifrost.php-builtin`
   2026.12.13, `positive-direct` has the same five definite findings. The

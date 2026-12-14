@@ -8,9 +8,9 @@ file name or URL of `simplexml_load_file`, `DOMDocument::load` and
 `XMLReader::open`. The redirect charset bug itself needs PHP runtime version
 evidence and is not covered.
 
-Each case directory is its own workspace with `.php-version` 8.4.0, the policy,
-and a copy of `bifrost.php-xml-summaries` 0.2.0 (`semantic-packs/php/xml/`) in
-`.bifrost/semantic-models`.
+Each case directory is its own workspace with `.php-version` 8.4.0 and the
+policy. `bifrost.php-xml-summaries` (`semantic-packs/php/xml/`) comes from the
+native bundle.
 
 ## Cases
 
@@ -31,12 +31,11 @@ that the engine says it can't decide them.
 ## Validation
 
 Same engine, bundle and settings as
-[`php-request-xml-external-entities`](../php-request-xml-external-entities/README.md#validation):
-released Bifrost `v0.16.0`, the `packs/v0.22.0` native bundle with
-`bifrost.php-builtin` replaced by 2026.12.13, evaluation date `2026-12-13`.
-Every case matches the table.
+[`php-request-xml-external-entities`](../php-request-xml-external-entities/README.md#validation),
+evaluation date `2026-12-14`. Every case matches the table.
 
-Comparison runs on the same engine:
+Comparison runs on the same engine, made with a workspace copy of the summary
+pack:
 
 - With the unchanged `packs/v0.22.0` bundle, `positive-simplexml` and
   `near-miss` are `not_run`: the loader locators do not resolve. The rule does

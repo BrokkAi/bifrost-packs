@@ -1,6 +1,6 @@
 # PHP URL and socket summaries
 
-`bifrost.php-network-summaries` 0.1.0 is a source-only pack with reviewed
+`bifrost.php-network-summaries` 0.2.0 is a pack with reviewed
 procedure summaries for the PHP builtin functions on the path from a request
 value to a fetched URL or a socket host. The `request-url-to-stream-open`
 (BrokkAi/bifrost-packs#309) and `request-host-to-socket`
@@ -36,9 +36,12 @@ count has its own summary.
   hold the host name. The schema has no output for a by-reference argument, so
   these calls have no summary and stay incomplete (BrokkAi/bifrost-dev#19233).
 
-The summaries describe value flow only. They don't record the file or network
-access.
+The summaries of `fopen`, `fsockopen` and `stream_socket_client` also declare a
+`possible` `bifrost.network_io` effect, because the argument decides whether the
+call leaves the machine. Without it, a complete summary would tell a
+network-effect policy that the call does no network access. File access is not
+recorded.
 
 The pack carries the repository's `Apache-2.0` model license and sets
-`safety.review_required: false`. It is source-only: no native release recipe
-includes it yet.
+`safety.review_required: false`. The native job `php-network-summaries` delivers it from
+`packs/v0.23.0` on; its spec is `semantic-packs/php/php-network-summaries.spec.json`.
