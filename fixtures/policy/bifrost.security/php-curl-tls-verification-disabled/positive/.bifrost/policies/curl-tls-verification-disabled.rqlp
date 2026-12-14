@@ -79,14 +79,14 @@
                               :args [
                                 (capture "handle")
                                 (and
-                                  (text/regex "^\\\\?CURL[A-Z0-9_]+$")
+                                  (text/regex "^\\\\?CURL(?:OPT_[A-Z0-9_]+|INFO_HEADER_OUT)$")
                                   (not (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")))
                                 (capture "value")])
                             (call
                               :kwargs [
                                 (option
                                   (and
-                                    (text/regex "^\\\\?CURL[A-Z0-9_]+$")
+                                    (text/regex "^\\\\?CURL(?:OPT_[A-Z0-9_]+|INFO_HEADER_OUT)$")
                                     (not (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$"))))
                                 (value (capture "value"))]))
                           (or
@@ -124,7 +124,7 @@
                                     :key (not
                                       (or
                                         (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
-                                        (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))
+                                        (text/regex "^\\\\?CURL(?:OPT_[A-Z0-9_]+|INFO_HEADER_OUT)$")))))
                                 (has (identifier (name "CURLOPT_PINNEDPUBLICKEY"))))))])
                       (call
                         :kwargs [
@@ -143,7 +143,7 @@
                                       :key (not
                                         (or
                                           (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
-                                          (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))
+                                          (text/regex "^\\\\?CURL(?:OPT_[A-Z0-9_]+|INFO_HEADER_OUT)$")))))
                                   (has (identifier (name "CURLOPT_PINNEDPUBLICKEY")))))))]))))))
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape
@@ -170,7 +170,7 @@
                                         :key (not
                                           (or
                                             (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
-                                            (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))
+                                            (text/regex "^\\\\?CURL(?:OPT_[A-Z0-9_]+|INFO_HEADER_OUT)$")))))
                                     (has (identifier (name "CURLOPT_PINNEDPUBLICKEY"))))))])
                           (call
                             :kwargs [
@@ -189,7 +189,7 @@
                                           :key (not
                                             (or
                                               (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
-                                              (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))
+                                              (text/regex "^\\\\?CURL(?:OPT_[A-Z0-9_]+|INFO_HEADER_OUT)$")))))
                                       (has (identifier (name "CURLOPT_PINNEDPUBLICKEY")))))))]))
                         (or
                           (call
@@ -219,7 +219,7 @@
                                         :key (not
                                           (or
                                             (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
-                                            (text/regex "^\\\\?CURL[A-Z0-9_]+$"))))))))])
+                                            (text/regex "^\\\\?CURL(?:OPT_[A-Z0-9_]+|INFO_HEADER_OUT)$"))))))))])
                           (call
                             :kwargs [
                               (options
@@ -247,7 +247,7 @@
                                           :key (not
                                             (or
                                               (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
-                                              (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))))))]))))
+                                              (text/regex "^\\\\?CURL(?:OPT_[A-Z0-9_]+|INFO_HEADER_OUT)$")))))))))]))))
                     (and (call :callee (name "curl_setopt_array")) (call :callee (value/regex "^undecided$")))))))
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape

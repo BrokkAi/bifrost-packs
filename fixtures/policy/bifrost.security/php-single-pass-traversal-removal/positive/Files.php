@@ -64,6 +64,7 @@ final class Files
 
     public function partlyNamed(string $name): string
     {
-        return str_replace('../', replace: '', subject: $name);
+        $name = str_replace('../', replace: '', subject: $name);
+        return str_replace('..\\', '', subject: $name);
     }
 }
