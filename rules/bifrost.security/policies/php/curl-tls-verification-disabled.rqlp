@@ -22,7 +22,10 @@
 ; form. Other mixed-case spellings are silent. A query for any letter case
 ; marks every file that the PHP parser can't fully read, which made clean projects
 ; inconclusive.
-; Not covered, and silent: a comment between the function name and its '('; a project's own constant with a CURLOPT_ name, which is
+; Comments inside a call are not parsed: one between the function name and its
+; '(' makes the call silent, and one next to a key, '=>' or an argument can hide
+; what the rule looks for there, such as a duplicate key, so the result can be
+; wrong either way. Not covered, and silent: a project's own constant with a CURLOPT_ name, which is
 ; taken for PHP's option (marking its declaration also marks every file that the PHP
 ; parser can't fully read); the proxy and DNS-over-HTTPS options
 ; (CURLOPT_PROXY_SSL_VERIFYPEER, CURLOPT_DOH_SSL_VERIFYPEER) and wrappers such as

@@ -63,8 +63,10 @@ finding needs a literal that turns the check off, so it runs by default.
 
 ## Known limits
 
-- A call with a comment between the name and the parenthesis, such as
-  `stream_context_create /* … */ (…)`, is silent.
+- Comments inside a call aren't parsed. `stream_context_create /* … */ (…)` is silent,
+  and a comment next to a key, `=>` or an argument can hide what the rule looks for
+  there, so the result can be wrong either way. An off value with a
+  later duplicate key written `'verify_peer' /* … */ => true` is reported, for example.
 - `stream_context_set_option`, `stream_context_set_options`,
   `stream_context_set_default` and `stream_context_set_params` are silent.
 - An off value under `options` in the second argument is undecided, not reported.

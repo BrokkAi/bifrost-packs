@@ -93,8 +93,9 @@ request value.
 
 ## Known limits
 
-- A call with a comment between the name and the parenthesis, such as
-  `str_replace /* … */ (…)`, is silent.
+- Comments inside a call aren't parsed. `str_replace /* … */ (…)` is silent,
+  and a comment next to a key, `=>` or an argument can hide what the rule looks for
+  there, so the result can be wrong either way.
 - A loop that repeats the removal until the text stops changing is correct, but
   undecided. The query language can't compare names between two places, so the rule
   can't prove that the loop's test uses the cleaned text.
