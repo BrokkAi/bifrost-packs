@@ -186,6 +186,26 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: PHP request XML with external entities
+
+`bifrost.security` 3.11.0 adds the opt-in
+`bifrost.security.php.request-xml-external-entities` (#310, CWE-611): a `$_GET`,
+`$_POST`, `$_REQUEST` or `$_COOKIE` value or the `php://input` body that reaches
+`simplexml_load_string`, `SimpleXMLElement::__construct`,
+`DOMDocument::loadXML` or `XMLReader::XML` with `LIBXML_NOENT`,
+`LIBXML_DTDLOAD`, `LIBXML_DTDATTR` or `LIBXML_DTDVALID`. Options the engine
+cannot evaluate leave the run inconclusive. It is a minor rules change.
+
+`packs/v0.22.0` is already released and carries `bifrost.php-builtin` 2026.9.4,
+so the rule is not run with it. It first runs with the packs release after
+`packs/v0.22.0`, which must deliver `bifrost.php-builtin` 2026.12.13. That adds
+the `SimpleXML`, `dom`, `libxml` and `xmlreader` stubs (part of #318). All 4,992
+records of 2026.9.4 keep their IDs and content, and 744 are new, so this is a
+minor packs change.
+`bifrost.php-xml-summaries` 0.1.0 is source-only, like
+`bifrost.php-process-summaries`; without it the rule keeps its findings as
+possible and the run is inconclusive.
+
 ### Not yet released: unshared reads of an unfiltered ObjectInputStream
 
 `bifrost.security.java.objectinputstream-read-without-filter`

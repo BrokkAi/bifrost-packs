@@ -429,6 +429,22 @@ under Docker, checksum-pinned binary), and `merge` combines them. CI's
 native-packs `generate` job on the pull request remains the authority for the
 full plan. Each spec pins the commit that added its model.
 
+## PHP builtin XML extensions
+
+`semantic-packs/php/phpstorm-stubs-2026.8.29.json` pins six more stub files from
+the same phpstorm-stubs revision and archive: `SimpleXML/SimpleXML.php`,
+`dom/dom.php`, `dom/dom_c.php`, `dom/dom_n.php`, `libxml/libxml.php` and
+`xmlreader/xmlreader.php` (#310, part of #318). The source-set digest moves to
+`a2ca3edc…fd70` and the pack version from 2026.9.4 to 2026.12.13; the spec keeps
+its file name. The recipe script is unchanged.
+
+The released 0.15.5 producer (Linux x86_64 under Docker, checksum-pinned
+binary) generates 5,736 records with 1,113 rejects, all warnings, where 2026.9.4
+has 4,992 records and 854 rejects. Every old record keeps its ID and content.
+A local test bundle, the released `packs/v0.22.0` bundle with this pack swapped
+in for the old one, passes `verify`; the released bundle itself is unchanged. CI's native-packs `generate` job on the pull request remains
+the authority for the full plan.
+
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
 
 The authoring CLI moves to the released Bifrost v0.16.0. Its binaries report
