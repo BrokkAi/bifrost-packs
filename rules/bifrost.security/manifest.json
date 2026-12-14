@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.12.0",
+  "version": "3.13.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1713,6 +1713,46 @@
       ],
       "severity_rationale": "An XML loader opens local paths, http URLs and PHP stream wrappers, so a client that chooses the location can make the server send requests to internal hosts or parse local files.",
       "remediation": "Choose the file or URL from a fixed list on the server. If clients must supply a URL, allow only https and known hosts, fetch it with an HTTP client that refuses redirects to other hosts, and parse the response as a string.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-url-to-stream-open.rqlp",
+      "id": "bifrost.security.php.request-url-to-stream-open",
+      "authored_hash": "c27583ab10163e7d66bc61cfd5259808de1454d3a5446a3f2f51b96c5874168e",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "PHP stream functions open local paths, http URLs and php:// wrappers, and FILTER_VALIDATE_URL accepts all of them as URLs, so a client that chooses the location can make the server send requests to internal hosts or read local files.",
+      "remediation": "Choose the file or URL from a fixed list on the server. If clients must supply a URL, allow only https and compare the parsed host with a fixed list, then fetch it with an HTTP client that refuses redirects to other hosts.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-host-to-socket.rqlp",
+      "id": "bifrost.security.php.request-host-to-socket",
+      "authored_hash": "97dcfac8533f4d34d691487dd239b43e5ca82acc885a31425e993b06cdc7c6b4",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A client that chooses the host of a socket can make the server connect to internal services that trust it, and a check on the parse_url result can pass for a host that is not the one connected to.",
+      "remediation": "Choose the host from a fixed list on the server, or compare the exact string that is passed to the socket function with a fixed list. Do not check the result of parse_url instead.",
       "activation": "opt-in"
     }
   ]

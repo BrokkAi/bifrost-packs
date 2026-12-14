@@ -20,8 +20,8 @@ no target. With it active, they resolve to a published declaration.
 ## The pinned slice
 
 `phpstorm-stubs-2026.8.29.json` pins `phpstorm-stubs` revision
-`748ab87d16253a5b5d648b5fe4dae1ff4152bb03` and lists 71 stub files, about 2.3
-MB of PHP source, from sixteen extension directories:
+`748ab87d16253a5b5d648b5fe4dae1ff4152bb03` and lists 72 stub files, about 2.3
+MB of PHP source, from seventeen extension directories:
 
 | Extension | Pinned stub files |
 | --- | --- |
@@ -38,6 +38,7 @@ MB of PHP source, from sixteen extension directories:
 | `intl` | `intl/intl.php`, `intl/IntlChar.php`, `intl/IntlDatePatternGenerator.php`, `intl/IntlListFormatter.php`, `intl/IntlNumberRangeFormatter.php` |
 | `SimpleXML` | `SimpleXML/SimpleXML.php` |
 | `dom` | `dom/dom.php`, `dom/dom_c.php`, `dom/dom_n.php` |
+| `filter` | `filter/filter.php` |
 | `libxml` | `libxml/libxml.php` |
 | `xmlreader` | `xmlreader/xmlreader.php` |
 | `redis` | `redis/Redis.php`, `redis/RedisArray.php`, `redis/RedisCluster.php`, `redis/RedisSentinel.php` |
@@ -54,8 +55,10 @@ name's absence from this pack as a statement about PHP.
 
 The four XML extensions were added in pack version 2026.12.13 for the XML parser
 sinks of BrokkAi/bifrost-packs#310 and #316. That version only adds records: all
-4,992 records of 2026.9.4 keep their IDs and content. `filter`, `openssl` and
-`sockets` are still not pinned (BrokkAi/bifrost-packs#318).
+4,992 records of 2026.9.4 keep their IDs and content. Pack version 2026.12.14
+adds `filter` and its seven functions for BrokkAi/bifrost-packs#309, again with
+no other change. `openssl` and `sockets` are still not pinned
+(BrokkAi/bifrost-packs#318).
 
 `redis` is a PECL extension rather than a bundled one; it is pinned because the
 census names `\Redis` explicitly. `Relay`, which the census names beside it,
@@ -165,6 +168,6 @@ cargo run --locked --release --features release-tooling -p brokk-bifrost-semanti
   /path/to/output
 ```
 
-At the pinned revision the 0.15.5 producer's pack holds 5,736 records in one
-shard, 522,464 stored bytes over 3,917,964 raw bytes, from a 2,313,535-byte
+At the pinned revision the 0.15.5 producer's pack holds 5,743 records in one
+shard, 523,224 stored bytes over 3,924,359 raw bytes, from a 2,328,935-byte
 pinned source set.

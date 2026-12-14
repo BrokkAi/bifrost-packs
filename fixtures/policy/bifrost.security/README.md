@@ -116,6 +116,19 @@ that chooses the file or URL an XML loader opens. It has the same model needs as
 `php-request-xml-external-entities`, and `possible-` and `unknown-` workspaces.
 See its `README.md`.
 
+`php-request-url-to-stream-open` qualifies the runtime-version-independent part
+of BrokkAi/bifrost-packs#309 (CVE-2024-5458) on Bifrost 0.16.0: a request value
+that chooses the URL or file that `file_get_contents` or `fopen` opens, also
+after `FILTER_VALIDATE_URL`. It needs `bifrost.php-builtin` 2026.12.14 or later,
+which adds `filter_var`, and the reviewed `bifrost.php-network-summaries` and
+`bifrost.php-xml-summaries`. See its `README.md`.
+
+`php-request-host-to-socket` qualifies the runtime-version-independent part of
+BrokkAi/bifrost-packs#314 (CVE-2025-1220) on Bifrost 0.16.0: a request value that
+chooses the host of `fsockopen` or `stream_socket_client`, also after a
+comparison of its `parse_url` result. It needs the reviewed
+`bifrost.php-network-summaries`. See its `README.md`.
+
 `ruby-network-input-to-net-imap-host` qualifies BrokkAi/bifrost-packs#284
 (CVE-2026-42245): a `Net::HTTP.get` body that chooses the server of
 `Net::IMAP.new` on an affected net-imap. It needs Bifrost 0.15.3, which binds

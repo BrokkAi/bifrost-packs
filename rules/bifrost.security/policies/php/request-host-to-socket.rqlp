@@ -1,0 +1,506 @@
+; Lead: BrokkAi/bifrost-packs#314 (CVE-2025-1220, GHSA-3cr5-j632-f35r),
+; runtime-version-independent part.
+; Product source contract: fsockopen connects to its first argument, and
+; stream_socket_client to the address in its first argument. A request value
+; there lets the client make the server connect to internal hosts, on every PHP
+; version. A check on parse_url("http://$host") is not a check on $host: the
+; parsed host can differ from the host that is connected to. The CVE is one such
+; difference, a NUL byte in the host name before PHP 8.1.33, 8.2.29, 8.3.23 and
+; 8.4.10. The rule does not check the PHP version.
+; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads.
+; The sinks are formal 0 of the two functions, as declared by
+; bifrost.php-builtin. Calls on the path need the reviewed
+; bifrost.php-network-summaries 0.1.0.
+; Error arguments: fsockopen and stream_socket_client write an error message
+; that can hold the host name into a by-reference argument. A summary can't say
+; that, so calls with three or more arguments have none. Their findings are
+; possible, not definite, and the run is inconclusive (BrokkAi/bifrost-dev#19233).
+; Allowlists: the engine can't prove yet that a check guards a PHP value
+; (BrokkAi/bifrost-dev#21539). So a function that also compares a value with a string or
+; a constant, looks one up (in_array, isset on a map, str_ends_with, switch,
+; match), or passes one to a check whose name says so (isAllowed, validateHost)
+; is never reported. Its calls are undecided and the run is inconclusive. A
+; direct comparison of a parse_url result is not such a check.
+; Request values read there carry the checked-request-value label, which no
+; sink accepts; a sink in another function gets them through a variable, which
+; is undecided as well. These patterns only withhold findings. They are never
+; evidence of a clean program.
+; Configured hosts: sibling-argument keeps every host that uses a variable, a
+; constant, a property, an array element or a call undecided, because it can
+; come from configuration or DNS, which the engine can't see. The compared
+; value never matches.
+; A cast to int, float or bool rarely chooses a host, but it can complete a
+; numeric IP address, so it is not reported and stays undecided. A cast assigned to a
+; variable is not a source, and a cast inside a stream_socket_client call leaves
+; it undecided (BrokkAi/bifrost-dev#21541).
+; Not covered: pfsockopen, socket_connect, curl, framework request objects, and
+; code outside functions, which the engine does not resolve
+; (BrokkAi/bifrost-dev#21540). The port is not checked.
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.request-host-to-socket"
+  :name "Request value chooses the host a PHP socket connects to"
+  :message "A request value reaches the host that fsockopen or stream_socket_client connects to, so the client can make the server connect to internal hosts; compare the exact host with a fixed list, not the result of parse_url"
+  :severity warning
+  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value that reaches the host name of fsockopen or the address of stream_socket_client, whole or as part of it, also after a comparison of its parse_url result. The client can then make the server connect to internal hosts (CWE-918), on every PHP version. A function that checks the host against a fixed list, and a host that comes from a variable, a property, an array or a call, such as configuration or DNS, leave the run inconclusive. The rule does not check whether the PHP version also has the NUL byte bug CVE-2025-1220."
+  :help-uri "https://github.com/php/php-src/security/advisories/GHSA-3cr5-j632-f35r"
+  :tags ["security" "php" "ssrf" "cwe-918"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries
+            [(source
+               :id php-request-value
+               :display-name "$_GET, $_POST, $_REQUEST or $_COOKIE value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (not-inside
+                       (or
+                         (callable
+                           (or
+                             (text/regex
+                               "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|[$]_(?:GET|POST|REQUEST|COOKIE)\\s*\\[[^\\]]*\\]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:\\\\?(?:\\w+\\\\)*)?(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))\\b)")
+                             (text/regex
+                               "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))|::\\w+(?:\\[[^\\]]*\\])?)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|[$]_(?:GET|POST|REQUEST|COOKIE)|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                             (text/regex
+                               "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\bmatch)\\s*\\(")
+                             (has (switch))
+                             (has
+                               (call
+                                 :callee
+                                   (name/regex
+                                     "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|call_user_func(?:_array)?|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                 :args
+                                   [(or
+                                      (identifier :text/regex "^[$]")
+                                      (has (identifier :text/regex "^[$]")))]))
+                             (has
+                               (call
+                                 :callee (name/regex "(?i)^filter_var$")
+                                 :args [(identifier :name "FILTER_VALIDATE_IP")]))))
+                         (assignment
+                           :text/regex "^[$]\\w+\\s*=\\s*\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\s*(?:\\[[^\\[\\]]*\\]\\s*)+;?$"))
+                       (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
+               :bind matched-value
+               :labels [attacker-controlled])
+             (source
+               :id php-checked-request-value
+               :display-name "request value in a function that also checks a value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (inside
+                       (or
+                         (callable
+                           (or
+                             (text/regex
+                               "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|[$]_(?:GET|POST|REQUEST|COOKIE)\\s*\\[[^\\]]*\\]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:\\\\?(?:\\w+\\\\)*)?(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))\\b)")
+                             (text/regex
+                               "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))|::\\w+(?:\\[[^\\]]*\\])?)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|[$]_(?:GET|POST|REQUEST|COOKIE)|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                             (text/regex
+                               "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\bmatch)\\s*\\(")
+                             (has (switch))
+                             (has
+                               (call
+                                 :callee
+                                   (name/regex
+                                     "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|call_user_func(?:_array)?|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                 :args
+                                   [(or
+                                      (identifier :text/regex "^[$]")
+                                      (has (identifier :text/regex "^[$]")))]))
+                             (has
+                               (call
+                                 :callee (name/regex "(?i)^filter_var$")
+                                 :args [(identifier :name "FILTER_VALIDATE_IP")]))))
+                         (assignment
+                           :text/regex "^[$]\\w+\\s*=\\s*\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\s*(?:\\[[^\\[\\]]*\\]\\s*)+;?$"))
+                       (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
+               :bind matched-value
+               :labels [checked-request-value])])
+      :sinks
+        (endpoint-set
+          :entries
+            [(sink
+               :id fsockopen
+               :display-name "fsockopen hostname"
+               :categories [network.host]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.fsockopen"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                                   (or
+                                     (text/regex
+                                       "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|[$]_(?:GET|POST|REQUEST|COOKIE)\\s*\\[[^\\]]*\\]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:\\\\?(?:\\w+\\\\)*)?(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))\\b)")
+                                     (text/regex
+                                       "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))|::\\w+(?:\\[[^\\]]*\\])?)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|[$]_(?:GET|POST|REQUEST|COOKIE)|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                     (text/regex
+                                       "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\bmatch)\\s*\\(")
+                                     (has (switch))
+                                     (has
+                                       (call
+                                         :callee
+                                           (name/regex
+                                             "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|call_user_func(?:_array)?|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                         :args
+                                           [(or
+                                              (identifier :text/regex "^[$]")
+                                              (has (identifier :text/regex "^[$]")))]))
+                                     (has
+                                       (call
+                                         :callee (name/regex "(?i)^filter_var$")
+                                         :args [(identifier :name "FILTER_VALIDATE_IP")]))))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name hostname
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.fsockopen"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (or
+                                     (call
+                                       :args
+                                         [(or
+                                            (or
+                                              (field_access)
+                                              (subscript
+                                                :object
+                                                  (not
+                                                    (or
+                                                      (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                      (subscript
+                                                        :object
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                              (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                              (and
+                                                (identifier)
+                                                (not
+                                                  (identifier
+                                                    :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                            (has
+                                              (or
+                                                (field_access)
+                                                (subscript
+                                                  :object
+                                                    (not
+                                                      (or
+                                                        (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                        (subscript
+                                                          :object
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))))])
+                                     (call
+                                       :kwargs
+                                         [(hostname
+                                            (or
+                                              (or
+                                                (field_access)
+                                                (subscript
+                                                  :object
+                                                    (not
+                                                      (or
+                                                        (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                        (subscript
+                                                          :object
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                              (has
+                                                (or
+                                                  (field_access)
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (call
+                                                    :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                  (and
+                                                    (identifier)
+                                                    (not
+                                                      (identifier
+                                                        :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$")))))))]))))))))
+                       (sibling-argument
+                         :formal-name hostname
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.fsockopen"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                                     (or
+                                       (text/regex
+                                         "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|[$]_(?:GET|POST|REQUEST|COOKIE)\\s*\\[[^\\]]*\\]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:\\\\?(?:\\w+\\\\)*)?(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))\\b)")
+                                       (text/regex
+                                         "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))|::\\w+(?:\\[[^\\]]*\\])?)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|[$]_(?:GET|POST|REQUEST|COOKIE)|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                       (text/regex
+                                         "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\bmatch)\\s*\\(")
+                                       (has (switch))
+                                       (has
+                                         (call
+                                           :callee
+                                             (name/regex
+                                               "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|call_user_func(?:_array)?|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                           :args
+                                             [(or
+                                                (identifier :text/regex "^[$]")
+                                                (has (identifier :text/regex "^[$]")))]))
+                                       (has
+                                         (call
+                                           :callee (name/regex "(?i)^filter_var$")
+                                           :args [(identifier :name "FILTER_VALIDATE_IP")]))))
+                                   (call
+                                     (or
+                                       (call
+                                         :args
+                                           [(or
+                                              (or (identifier) (call) (field_access))
+                                              (has (or (identifier) (call) (field_access))))])
+                                       (call
+                                         :kwargs
+                                           [(hostname
+                                              (or
+                                                (or (identifier) (call) (field_access))
+                                                (has (or (identifier) (call) (field_access)))))]))))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [attacker-controlled])
+             (sink
+               :id stream-socket-client
+               :display-name "stream_socket_client address"
+               :categories [network.host]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.stream_socket_client"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                                   (or
+                                     (text/regex
+                                       "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|[$]_(?:GET|POST|REQUEST|COOKIE)\\s*\\[[^\\]]*\\]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:\\\\?(?:\\w+\\\\)*)?(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))\\b)")
+                                     (text/regex
+                                       "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))|::\\w+(?:\\[[^\\]]*\\])?)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|[$]_(?:GET|POST|REQUEST|COOKIE)|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                     (text/regex
+                                       "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\bmatch)\\s*\\(")
+                                     (has (switch))
+                                     (has
+                                       (call
+                                         :callee
+                                           (name/regex
+                                             "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|call_user_func(?:_array)?|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                         :args
+                                           [(or
+                                              (identifier :text/regex "^[$]")
+                                              (has (identifier :text/regex "^[$]")))]))
+                                     (has
+                                       (call
+                                         :callee (name/regex "(?i)^filter_var$")
+                                         :args [(identifier :name "FILTER_VALIDATE_IP")]))))
+                                 (call
+                                   (not
+                                     (text/regex
+                                       "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))
+                       (sibling-argument
+                         :formal-name address
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.stream_socket_client"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (or
+                                     (call
+                                       :args
+                                         [(or
+                                            (or
+                                              (field_access)
+                                              (subscript
+                                                :object
+                                                  (not
+                                                    (or
+                                                      (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                      (subscript
+                                                        :object
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                              (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                              (and
+                                                (identifier)
+                                                (not
+                                                  (identifier
+                                                    :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                            (has
+                                              (or
+                                                (field_access)
+                                                (subscript
+                                                  :object
+                                                    (not
+                                                      (or
+                                                        (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                        (subscript
+                                                          :object
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))))])
+                                     (call
+                                       :kwargs
+                                         [(address
+                                            (or
+                                              (or
+                                                (field_access)
+                                                (subscript
+                                                  :object
+                                                    (not
+                                                      (or
+                                                        (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                        (subscript
+                                                          :object
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                              (has
+                                                (or
+                                                  (field_access)
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (call
+                                                    :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                  (and
+                                                    (identifier)
+                                                    (not
+                                                      (identifier
+                                                        :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$")))))))]))))))))
+                       (sibling-argument
+                         :formal-name address
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.stream_socket_client"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                                     (or
+                                       (text/regex
+                                         "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|[$]_(?:GET|POST|REQUEST|COOKIE)\\s*\\[[^\\]]*\\]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:\\\\?(?:\\w+\\\\)*)?(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))\\b)")
+                                       (text/regex
+                                         "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?i:(?:[abcdeghijklmopqrsuvwxyz_]\\w*|n(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|t(?:[abcdefghijklmnopqstuvwxyz0123456789_]\\w*|r(?:[abcdefghijklmnopqrstvwxyz0123456789_]\\w*|u(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?|f(?:[bcdefghijklmnopqrstuvwxyz0123456789_]\\w*|a(?:[abcdefghijkmnopqrstuvwxyz0123456789_]\\w*|l(?:[abcdefghijklmnopqrtuvwxyz0123456789_]\\w*|s(?:[abcdfghijklmnopqrstuvwxyz0123456789_]\\w*|e(?:[abcdefghijklmnopqrstuvwxyz0123456789_]\\w*))?)?)?)?))|::\\w+(?:\\[[^\\]]*\\])?)\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|[$]_(?:GET|POST|REQUEST|COOKIE)|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                       (text/regex
+                                         "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\bmatch)\\s*\\(")
+                                       (has (switch))
+                                       (has
+                                         (call
+                                           :callee
+                                             (name/regex
+                                               "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|call_user_func(?:_array)?|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                           :args
+                                             [(or
+                                                (identifier :text/regex "^[$]")
+                                                (has (identifier :text/regex "^[$]")))]))
+                                       (has
+                                         (call
+                                           :callee (name/regex "(?i)^filter_var$")
+                                           :args [(identifier :name "FILTER_VALIDATE_IP")]))))
+                                   (call
+                                     (or
+                                       (call
+                                         :args
+                                           [(or
+                                              (or (identifier) (call) (field_access))
+                                              (has (or (identifier) (call) (field_access))))])
+                                       (call
+                                         :kwargs
+                                           [(address
+                                              (or
+                                                (or (identifier) (call) (field_access))
+                                                (has (or (identifier) (call) (field_access)))))])))))))))
+                       (sibling-argument
+                         :formal-name address
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.stream_socket_client"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (text/regex
+                                     "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [attacker-controlled])]))
+  :classification
+    (classification :fallback (classification-id :taxonomy "CWE" :id "918")))

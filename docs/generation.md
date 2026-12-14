@@ -445,6 +445,16 @@ A local test bundle, the released `packs/v0.22.0` bundle with this pack swapped
 in for the old one, passes `verify`; the released bundle itself is unchanged. CI's native-packs `generate` job on the pull request remains
 the authority for the full plan.
 
+## PHP builtin filter extension
+
+The same spec pins `filter/filter.php` as its 72nd stub file (#309, part of
+#318). The source-set digest moves to `bb7211e3…339f` and the pack version from
+2026.12.13 to 2026.12.14. The released 0.15.5 producer, run as in the previous
+section, generates 5,743 records with the same 1,113 rejects. The seven new
+records are the `filter_*` functions. The other 5,736 keep their IDs and
+content, except for the source-set digest in their locator path. A local test
+bundle, `packs/v0.22.0` with this pack swapped in, passes `verify`.
+
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
 
 The authoring CLI moves to the released Bifrost v0.16.0. Its binaries report
