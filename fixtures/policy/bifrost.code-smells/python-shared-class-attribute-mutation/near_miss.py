@@ -70,3 +70,15 @@ class VendorChild(Base):
 
     def add(self, entry):
         self.entries.append(entry)
+
+
+class Decorated:
+    results = []
+
+    @Base.hook
+    def setup(self):
+        self.ready = True
+        self.results = []
+
+    def add(self, result):
+        self.results.append(result)

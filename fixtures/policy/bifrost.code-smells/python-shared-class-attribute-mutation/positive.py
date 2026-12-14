@@ -27,3 +27,14 @@ class Report:
 
     def snapshot(self):
         self.last_rows = self.rows
+
+
+class Table:
+    columns = []
+
+    class Cursor:
+        def __init__(self):
+            self.columns = []
+
+    def add(self, column):
+        self.columns.append(column)
