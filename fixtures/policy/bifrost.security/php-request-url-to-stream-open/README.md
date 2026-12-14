@@ -8,11 +8,10 @@ file name or URL of `file_get_contents` and `fopen`. `FILTER_VALIDATE_URL` only
 checks the syntax of a URL, so it is not a sanitizer on any PHP version. The
 filter bug itself needs PHP runtime version evidence and is not covered.
 
-Each case directory is its own workspace with `.php-version` 8.4.0, the policy,
-and copies of `bifrost.php-network-summaries` 0.1.0
-(`semantic-packs/php/network/`) and `bifrost.php-xml-summaries` 0.2.0
-(`semantic-packs/php/xml/`) in `.bifrost/semantic-models`. The second one models
-`file_get_contents`.
+Each case directory is its own workspace with `.php-version` 8.4.0 and the
+policy. `bifrost.php-network-summaries` (`semantic-packs/php/network/`) and
+`bifrost.php-xml-summaries` (`semantic-packs/php/xml/`), which models
+`file_get_contents`, come from the native bundle.
 
 ## Cases
 
@@ -42,18 +41,19 @@ build identity `e9c1103f2e2af93cd645de4d832b74bd80131016`), evaluation date
 `2026-12-14`, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
 `BIFROST_SEMANTIC_PACK_DOWNLOAD=off` and a fresh cache per run.
 
-The bundle is the `packs/v0.22.0` native bundle
-(`bifrost.public.packs-0.22.0-native.tar.gz`, SHA-256
+The bundle holds the packs that `packs/v0.23.0` delivers: the `packs/v0.22.0`
+native bundle (`bifrost.public.packs-0.22.0-native.tar.gz`, SHA-256
 `8b43a6a4b83742225b50ee4845890bf7cb7aa23b838345845b1612173d93b36a`) with
-`bifrost.php-builtin` replaced by 2026.12.14. That pack comes from
-`scripts/upstream/public/build-pinned-php-semantic-packs.sh` with the released
-`bifrost-semantic-pack` 0.15.5 (archive SHA-256
-`5d14ed6bb2d35c6804817527d8ece3223d2ee282ec01244e0947e6c10837f76d`) in
-linux/amd64 Docker; its shard is
-`68bb147728db1779c5290b343f98ade296538ebdf04c9c0f12db1855d8c90122`. Every case
-matches the table.
+`bifrost.php-builtin` 2026.12.14 (shard
+`68bb147728db1779c5290b343f98ade296538ebdf04c9c0f12db1855d8c90122`),
+`bifrost.php-xml-summaries` 0.3.0 and `bifrost.php-network-summaries` 0.2.0. The
+released `bifrost-semantic-pack` 0.15.5 (archive SHA-256
+`5d14ed6bb2d35c6804817527d8ece3223d2ee282ec01244e0947e6c10837f76d`) generated
+them in linux/amd64 Docker. The workspaces hold no copy of the summary packs, so
+the cases test the delivered ones. Every case matches the table.
 
-Comparison runs on the same engine:
+Comparison runs on the same engine, made with workspace copies of the two
+summary packs:
 
 - With the unchanged `packs/v0.22.0` bundle, or with `bifrost.php-builtin`
   2026.12.13, `positive-direct` is inconclusive with its five findings as

@@ -1,6 +1,6 @@
 # PHP XML parser summaries
 
-`bifrost.php-xml-summaries` 0.2.0 is a source-only pack with reviewed procedure
+`bifrost.php-xml-summaries` 0.3.0 is a pack with reviewed procedure
 summaries for the PHP calls on the path from a request value to an XML parser or loader.
 The `request-xml-external-entities` (BrokkAi/bifrost-packs#310) and
 `request-url-to-xml-loader` (BrokkAi/bifrost-packs#316) security policies use
@@ -37,9 +37,15 @@ supported argument count has its own summary.
   such as `read`, `expand` or `readOuterXml`. Those have no summary, so a flow
   through them is inconclusive, not clean.
 
-The summaries describe value flow only. They don't record the file or network
-access that a parser makes for an external entity.
+The summaries also declare a `possible` `bifrost.network_io` effect where a call can
+open a URL: `file_get_contents`, `simplexml_load_file`, `DOMDocument::load` and
+`XMLReader::open` through their location; `simplexml_load_string`,
+`SimpleXMLElement::__construct` and `XMLReader::XML` when they get options, which
+can turn on external entities or a DTD; and `DOMDocument::loadXML` always,
+because properties of the document can turn them on. Without the effect, a
+complete summary would tell a network-effect policy that the call does no
+network access. File access is not recorded.
 
 The pack carries the repository's `Apache-2.0` model license and sets
-`safety.review_required: false`. It is source-only: no native release recipe
-includes it yet.
+`safety.review_required: false`. The native job `php-xml-summaries` delivers it from
+`packs/v0.23.0` on; its spec is `semantic-packs/php/php-xml-summaries.spec.json`.

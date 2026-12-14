@@ -35,10 +35,22 @@ bifrost --root fixtures/policy/bifrost.effects/php-network-effect-boundary/<case
 | `finding` | 1 | complete | 1, `PriceCalculator.php:10` | `App.total -> App.record -> App.deliver -> _php_global_.curl_exec/1` |
 | `direct` | 1 | complete | 1, `PriceCalculator.php:8` | `App.total -> _php_global_.curl_exec/1` (written `\curl_exec`) |
 | `recursion` | 1 | complete | 1, `PriceCalculator.php:6` | `App.total -> App.accumulate -> App.record -> App.deliver -> _php_global_.curl_exec/1` |
+| `finding-stream-url` | 1 | complete | 1, `PriceCalculator.php:7` | `App.total -> _php_global_.file_get_contents/1` (see below) |
 | `corrected` | 0 | complete | 0 | the caller owns the transfer; the boundary reaches only `sum_lines` |
 | `near-miss-namespaced-curl-exec` | 0 | complete | 0 | `curl_exec` resolves to the userland `App\curl_exec` |
 | `near-miss-uncalled-helper` | 0 | complete | 0 | `deliver` reaches the builtin, but nothing selected calls it |
 | `unresolved` | 2 | inconclusive (`capability_incomplete`) | 0 | `\Vendor\Billing\dispatch` has no definition and no model |
+
+`finding-stream-url` was added on released Bifrost 0.16.0 with the native
+`bifrost.php-xml-summaries` 0.3.0 from `packs/v0.23.0`. That pack and
+`bifrost.php-network-summaries` 0.2.0 declare a `possible` `bifrost.network_io`
+effect on the builtins that can open a URL or a socket: `file_get_contents`,
+`fopen`, `fsockopen`, `stream_socket_client`, `simplexml_load_file`,
+`DOMDocument::load`, `DOMDocument::loadXML`, `XMLReader::open`, and the XML string
+parsers when they get options. A native summary without that effect would turn
+this case from inconclusive into a clean run. Known limit: the effect doesn't
+depend on the argument, so a boundary that only reads a local file with
+`file_get_contents` is reported too.
 
 The corrected verdict depends on exhaustive coverage. Out-of-tree probes on
 the same binary: the `finding` tree without the model, a `curl_exec` call

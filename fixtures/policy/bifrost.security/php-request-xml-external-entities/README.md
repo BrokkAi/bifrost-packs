@@ -10,9 +10,9 @@ The sources are `$_GET`, `$_POST`, `$_REQUEST`, `$_COOKIE` and
 loading. The global-state part of the CVE needs runtime and loaded-extension
 evidence and is not covered.
 
-Each case directory is its own workspace with `.php-version` 8.4.0, the policy,
-and a copy of `bifrost.php-xml-summaries` 0.2.0 (`semantic-packs/php/xml/`) in
-`.bifrost/semantic-models`.
+Each case directory is its own workspace with `.php-version` 8.4.0 and the
+policy. `bifrost.php-xml-summaries` (`semantic-packs/php/xml/`) comes from the
+native bundle.
 
 ## Cases
 
@@ -34,21 +34,22 @@ says it can't decide them. Move a call to a positive case once it binds.
 Bifrost `v0.16.0` (`bifrost-v0.16.0-aarch64-apple-darwin.tar.gz`, archive
 SHA-256 `2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`,
 build identity `e9c1103f2e2af93cd645de4d832b74bd80131016`), evaluation date
-`2026-12-13`, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
+`2026-12-14`, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
 `BIFROST_SEMANTIC_PACK_DOWNLOAD=off` and a fresh cache per run.
 
-The bundle is the `packs/v0.22.0` native bundle
-(`bifrost.public.packs-0.22.0-native.tar.gz`, SHA-256
+The bundle holds the packs that `packs/v0.23.0` delivers: the `packs/v0.22.0`
+native bundle (`bifrost.public.packs-0.22.0-native.tar.gz`, SHA-256
 `8b43a6a4b83742225b50ee4845890bf7cb7aa23b838345845b1612173d93b36a`) with
-`bifrost.php-builtin` replaced by 2026.12.13. That pack comes from
-`scripts/upstream/public/build-pinned-php-semantic-packs.sh` with the released
-`bifrost-semantic-pack` 0.15.5 (archive SHA-256
-`5d14ed6bb2d35c6804817527d8ece3223d2ee282ec01244e0947e6c10837f76d`) in
-linux/amd64 Docker; its shard is
-`b9f088e0906df1992a411dc233f8ff4abb0e45400bbbcb1a02e53d6836a62f8a`. Every case
-matches the table.
+`bifrost.php-builtin` 2026.12.14 (shard
+`68bb147728db1779c5290b343f98ade296538ebdf04c9c0f12db1855d8c90122`),
+`bifrost.php-xml-summaries` 0.3.0 and `bifrost.php-network-summaries` 0.2.0. The
+released `bifrost-semantic-pack` 0.15.5 (archive SHA-256
+`5d14ed6bb2d35c6804817527d8ece3223d2ee282ec01244e0947e6c10837f76d`) generated
+them in linux/amd64 Docker. The workspaces hold no copy of the summary packs, so
+the cases test the delivered ones. Every case matches the table.
 
-Comparison runs on the same engine:
+Comparison runs on the same engine, made with a workspace copy of the summary
+pack:
 
 - With the unchanged `packs/v0.22.0` bundle, `positive-simplexml` and
   `near-miss` are `not_run`: the parser locators do not resolve, because that

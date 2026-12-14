@@ -455,6 +455,29 @@ records are the `filter_*` functions. The other 5,736 keep their IDs and
 content, except for the source-set digest in their locator path. A local test
 bundle, `packs/v0.22.0` with this pack swapped in, passes `verify`.
 
+## PHP XML and network summary jobs
+
+Two authored jobs, `php-xml-summaries` and `php-network-summaries`, deliver the
+summaries that the PHP request rules of #309, #310, #314 and #316 read. Their
+specs are `semantic-packs/php/php-{xml,network}-summaries.spec.json`.
+`packs/v0.23.0` is the first packs release with them. Both models are schema 8
+with no activation condition, like `bifrost.php-builtin`, and set
+`safety.review_required: false`. The released 0.15.5 producer generates 33 and 12
+records with no rejects.
+
+Before this, both packs were source-only at 0.2.0 and 0.1.0. As a native pack,
+a complete summary with no declared effect tells a network-effect policy that the
+call does no network access. A test bundle with those versions turned
+`bifrost.effects.php.selected-boundary-no-network-io` from inconclusive to
+complete with no finding on `file_get_contents`, `fopen`, `fsockopen`,
+`stream_socket_client` and `simplexml_load_file` of a remote address. 0.3.0 and
+0.2.0 declare a `possible` `bifrost.network_io` effect on each builtin that can
+open a URL or a socket, and the policy reports those calls.
+`finding-stream-url` in `fixtures/policy/bifrost.effects/php-network-effect-boundary`
+pins this. The value transfers are unchanged.
+
+`bifrost.php-process-summaries` 0.1.0 stays source-only.
+
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
 
 The authoring CLI moves to the released Bifrost v0.16.0. Its binaries report
