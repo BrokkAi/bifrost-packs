@@ -186,6 +186,24 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Python URL substring checks through keys, nested calls and locals
+
+`bifrost.security` 3.14.0 widens one rule and adds one (#663). It is a minor
+rules change. Existing IDs and required capabilities are unchanged.
+
+- `bifrost.security.python.incomplete-url-substring-sanitization` now also
+  accepts keys that are names with URL vocabulary (`request.META[HOST_KEY]`) on
+  request and environment mappings, nested calls in `.get(...)` defaults and in
+  the arguments of URL-returning calls, `request.args.getlist("next")[0]`, and
+  `removeprefix`/`removesuffix`. Subscripts are still matched on source text,
+  because 0.16.0 has no Python `subscript` kind (bifrost-dev#7432).
+- `bifrost.security.python.incomplete-url-alias-sanitization` is new and opt-in.
+  It reports a local that is assigned a URL or host and then checked with a host
+  literal, such as `h = request.get_host(); h.endswith("example.com")`. It needs
+  no semantic model and never reports a check the first rule reports. A run with
+  a finding is often inconclusive until bifrost-dev#21567 is fixed; the finding
+  stays definite. #694 lists the aliases it doesn't follow.
+
 ### Not yet released: rules that read a whole call or assignment
 
 Three rules selected names with `occurrences-in` over a whole call or

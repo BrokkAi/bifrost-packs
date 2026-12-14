@@ -153,6 +153,10 @@ each `README.md`.
 BrokkAi/bifrost-packs#443 (requests CVE-2026-25645) on Bifrost 0.15.4. It needs
 only the typeshed stdlib pack from the open bundle. See its `README.md`.
 
+`python-incomplete-url-alias-sanitization` qualifies #663: a URL or host stored in
+a local and then checked with an unanchored host literal (opt-in). It needs no
+semantic model. See its `README.md`.
+
 `python-flask-request-in-assert` qualifies BrokkAi/bifrost-packs#433 (aiohttp
 CVE-2025-69227): a Flask request value that reaches an `assert` statement (opt-in).
 It needs only the Flask and Werkzeug request packs. See its `README.md`.

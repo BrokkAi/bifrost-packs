@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.13.0",
+  "version": "3.14.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -658,10 +658,28 @@
       "remediation": "Escape literal dots and anchor the expression to the complete hostname."
     },
     {
+      "path": "policies/python/incomplete-url-alias-sanitization.rqlp",
+      "id": "bifrost.security.python.incomplete-url-alias-sanitization",
+      "authored_hash": "d56e8ad10150bc0c7d398782291597333e226d86a7cf29fd89f4e92e8094d669",
+      "resolved_semantic_hash": "d56e8ad10150bc0c7d398782291597333e226d86a7cf29fd89f4e92e8094d669",
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "reaching-definitions",
+        "semantic-control-flow"
+      ],
+      "severity_rationale": "An unanchored hostname substring check can accept attacker-controlled authorities, also when the URL or host was first stored in a local variable.",
+      "remediation": "Parse the URL and compare its hostname, or use a boundary-aware, scheme-anchored check.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/python/incomplete-url-substring-sanitization.rqlp",
       "id": "bifrost.security.python.incomplete-url-substring-sanitization",
-      "authored_hash": "b5514ea1e200aedd60d532c86e72034e1e7fb5a87b5cc673fb1790ddc3f3ba2e",
-      "resolved_semantic_hash": "b5514ea1e200aedd60d532c86e72034e1e7fb5a87b5cc673fb1790ddc3f3ba2e",
+      "authored_hash": "0f6b58aa59f3b6baff02a75d27f78b4687ac74ea2408fe17ccf0e3304aa8918a",
+      "resolved_semantic_hash": "0f6b58aa59f3b6baff02a75d27f78b4687ac74ea2408fe17ccf0e3304aa8918a",
       "category": "security",
       "supported_languages": [
         "python"

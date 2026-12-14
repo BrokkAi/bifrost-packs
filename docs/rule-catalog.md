@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 322 unique rule IDs from 14 manifest packs.
+This catalog lists 323 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -300,6 +300,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Python hard-coded standard-library credentials](../rules/bifrost.security/policies/python/hardcoded-credentials.rqlp) | `bifrost.security.python.hardcoded-credentials` | python | security | error |
 | [httpx call or client with TLS certificate verification disabled](../rules/bifrost.security/policies/python/httpx-tls-verification-disabled.rqlp) | `bifrost.security.python.httpx-tls-verification-disabled` | python | security | warning |
 | [Python incomplete hostname regular expression](../rules/bifrost.security/policies/python/incomplete-hostname-regexp.rqlp) | `bifrost.security.python.incomplete-hostname-regexp` | python | security | warning |
+| [Python incomplete URL substring sanitization through a local variable](../rules/bifrost.security/policies/python/incomplete-url-alias-sanitization.rqlp) | `bifrost.security.python.incomplete-url-alias-sanitization` | python | security | warning |
 | [Python incomplete URL substring sanitization](../rules/bifrost.security/policies/python/incomplete-url-substring-sanitization.rqlp) | `bifrost.security.python.incomplete-url-substring-sanitization` | python | security | warning |
 | [Python SSL default protocol](../rules/bifrost.security/policies/python/insecure-default-protocol.rqlp) | `bifrost.security.python.insecure-default-protocol` | python | security | warning |
 | [Python insecure SSL/TLS protocol](../rules/bifrost.security/policies/python/insecure-protocol.rqlp) | `bifrost.security.python.insecure-protocol` | python | security | warning |
