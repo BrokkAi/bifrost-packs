@@ -1,0 +1,95 @@
+# PHP single-pass traversal removal fixture
+
+Qualifies `bifrost.security.php.single-pass-traversal-removal` for
+BrokkAi/bifrost-packs#523 (CWE-22, CWE-184). The rule reports a `str_replace`,
+`str_ireplace` or `preg_replace` that removes `../` or `..\` from a text once. The
+functions don't look at their own result, so `....//` becomes `../`.
+
+Each case directory is its own workspace with the policy. There is no
+`.php-version` file and no semantic model, because the rule needs neither.
+
+## Which removals can be bypassed
+
+Checked with PHP 8.5.9 by running each removal on every short text of dots, slashes
+and the other characters in its pattern.
+
+| Can leave `../` (reported) | Can't leave `../` (near miss) |
+| --- | --- |
+| `'../'`, `'..\'`, `'/../'`, `'/..'`, `'../../'` | `'..'` |
+| `['../', '..\']`, `['../', './']` | an array with `'/'`, or with `'..'` followed only by dotted texts |
+| `/\.\.\//`, `#(\.\./)+#`, `~\.\.[/\\]~` | `/\.{2,}\//`, `/\.\.+/`, `/\.\.\/?/` |
+
+The issue text expects a `+` in the pattern to help. It doesn't: `(\.\./)+` also
+turns `....//` into `../`. An array that removes `'..'` and then `'*'` can build `..`
+again from `.*./`, so it is undecided.
+
+## Cases
+
+| Case | Code | Expected |
+| --- | --- | --- |
+| `positive` | the three functions with literals, literal arrays, `'..' . DIRECTORY_SEPARATOR`, named arguments and four patterns; in `foreach`, in an arrow function and in a `while` loop over rows, which don't repeat the removal; at file scope and in a `<?= ?>` template | 16 definite (`Files.php` 11, 17, 18, 23, 24, 29, 34, 39, 40, 41, 42, 48, 50, 56; `template.php` 2, 5), `complete` |
+| `near-miss` | a `do … while ($name !== $before)` loop, the safe removals above, a comparison of the result, `basename` around the call or its subject, other texts such as `'../images/'` and `'...'`, the replacement `'/assets/'`, `str_replace($root, '', $path)`, a method named `str_replace` | 0, `complete` |
+| `unknown-confinement` | the same function also calls `realpath` or `basename`, or searches for `..`; a loop on the replacement count; `while (true)` | 0, `inconclusive`: 7 gaps, on the function (`Files.php` 9, 15, 22, 28, 56) or the loop (40, 47) |
+| `unknown-pattern` | a pattern in `$search`, `$pattern` or the constant `FORBIDDEN`, or any variable on a `$_GET` value; a variable inside the array; `'*'` after `'..'`; an anchored pattern | 0, `inconclusive`: a gap on each of the 7 calls (`app.php` 7 to 12, 17) |
+| `unknown-same-name` | a function `App\Support\str_replace` that repeats until the text is stable | 1 finding that is wrong (`functions.php` 15), `inconclusive`: a gap on the declaration (5) |
+
+`notConfined` in `unknown-confinement` shows why those functions are undecided and
+not safe: its `realpath` call checks another value. `whileFound` there repeats
+correctly. It is still undecided because its loop tests search for `..`, like a check
+that rejects the name.
+
+`unknown-same-name` pins a limit, not wanted behavior. The rule can't tell the
+project's own function from the builtin, so it reports the call and says the run is
+inconclusive. The exact forms lose real findings on 0.16.0 (bifrost-dev#21606,
+bifrost-dev#21540); see `../php-unserialize-without-allowed-classes/README.md`.
+
+## Validation
+
+Released Bifrost 0.16.0 (`bifrost-v0.16.0-aarch64-apple-darwin`, archive SHA-256
+`2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`, build identity
+`e9c1103f2e2af93cd645de4d832b74bd80131016`) with `--no-builtin-policies
+--no-incremental`. Every case matches the table, with the same result on three
+setups: the native bundle of `packs/v0.23.0`, that bundle with
+`bifrost.php-builtin` 2026.12.15 from the released 0.15.5 producer (which adds the
+curl stubs), and no semantic pack at all.
+
+Real projects, compared with a list of calls from PHP's own tokenizer:
+
+| Project | Calls | Reported | Undecided |
+| --- | --- | --- | --- |
+| Dolibarr `c74827d4` | 5,187 | 1, in vendored PhpSpreadsheet, `Writer/Xls/Worksheet.php` 1127 | 8 |
+| symfony `4adfb2f4` | 1,400 | 0 | 0 |
+| WordPress `e9b95eb` | 1,165 | 0 | 3 |
+| Matomo `7469167` | 564 | 0 | 0 |
+| laravel/framework `c3c65df` | 358 | 0 | 0 |
+| OpenCart `68eab19` | 323 | 0 | 0 |
+| mantisbt `88b9731` | 86 | 0 | 0 |
+
+"Undecided" counts calls with a gap. Dolibarr was run without the font tables of
+its vendored TCPDF, because those 31 oversized files fill the report's list of gaps.
+
+The one finding is not a path guard: it removes the `..\` parts of a directory name
+after counting them. Dolibarr's own filter repeats a removal of `'../'` until the text
+stops changing (`functions.lib.php` 1533 and 1553), and is not reported. None of the
+other calls removes a literal `../` with an empty replacement. One finding in 9,083
+calls is quiet, so the rule runs by default. These projects show no vulnerable filter,
+so the positives are written from the pattern in the issue.
+
+An earlier draft also marked every computed pattern on a path-like value as undecided.
+That gave 55 gaps in WordPress, laravel/framework, mantisbt and Matomo, and nearly all
+of them only shorten a path (`str_replace(ABSPATH, '', $file)`). The rule now marks a
+computed pattern only when its name looks like a filter, or when the subject is a
+request value.
+
+## Known limits
+
+- The rule doesn't check where the text comes from or whether it becomes a path.
+- A replacement with `'/'` is silent, although `'../'` to `'/'` can also be bypassed.
+- A computed pattern with another name, such as `$prefix`, is silent. So are `strtr`,
+  `mb_ereg_replace`, `preg_replace_callback` and encoded forms such as `%2e%2e/`.
+- Other letter case in the function names, such as `Str_Replace`, is silent.
+- A check in another function or at file scope isn't seen, so the removal there is
+  still reported. So is a removal in a function that calls itself until the text is
+  stable.
+- An imported function with the same name is reported without a gap when its
+  declaration is not in the workspace. `Safe\preg_replace` behaves like the builtin.

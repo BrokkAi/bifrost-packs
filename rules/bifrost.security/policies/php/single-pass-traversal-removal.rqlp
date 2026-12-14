@@ -1,0 +1,322 @@
+; Lead: BrokkAi/bifrost-packs#523.
+; Product source contract: str_replace, str_ireplace and preg_replace go over the
+; text once per pattern and don't look at the result again. Removing '../' from
+; '....//' gives '../', so the filter puts back what it should remove
+; (CWE-22, CWE-184).
+; Reported, with an empty replacement:
+;  - a literal of only dots and slashes that holds '..' and a slash, such as
+;    '../', '..\', '/..' or '../../', also '..' . DIRECTORY_SEPARATOR;
+;  - a literal array with such an element and no element that is exactly '..' or
+;    '/'. The elements run one after the other, each once;
+;  - a preg_replace pattern that matches only '../' forms. A '+' after the group
+;    does not help: '(\.\./)+' turns '....//' into '../'.
+; Safe: removing '..' itself, every '/', or two or more dots ('\.{2,}/',
+; '\.\./?'), because no '../' can be left. An array that removes '..' and then
+; something without dots, such as '*', can build it again ('.*./'), so it is
+; undecided.
+; A removal that repeats until the text stops changing is safe: a while or
+; do-while loop whose test looks for '..' or compares two variables. A loop that
+; tests a count, or while (true), is undecided. A comparison of the result with
+; another value is a check, not a filter. basename() around the call or its
+; subject is safe.
+; A function that also calls realpath, or basename on a value, or searches a text
+; for '..', may confine the path in another way. The rule can't see which value
+; that call checks, so the removal there is undecided.
+; Path evidence: the pattern itself. In public code nearly every literal '../'
+; removal guards a path, and names such as $id or $cmd often hold one. A pattern
+; in a variable or constant is undecided when its name looks like a filter
+; ($search, $patterns, FORBIDDEN) and the subject looks like a path, or when the
+; subject is a request superglobal. Any other computed pattern is silent:
+; str_replace($basePath, '', $file) is common and only shortens a path.
+; Identity is structural, without a semantic pack, as in
+; unserialize-without-allowed-classes.rqlp: a call without a receiver or
+; qualifier is the builtin. A same-named function anywhere in the workspace
+; leaves the run inconclusive. An import alone does not, because the query has no
+; room for it (256 pattern nodes); the common one, Safe\preg_replace, behaves
+; like the builtin.
+; Undecided calls: (value/regex "^undecided$") on a name never matches, and the
+; engine records a gap at that line, so the run is inconclusive. Inside (and ...)
+; the marker comes last, after every condition that selects the call.
+; Not covered, and silent: other letter case in the function names, a
+; replacement with '/' or another text, strtr, mb_ereg_replace and
+; preg_replace_callback, a function that calls itself until the text is stable,
+; and encoded forms such as '%2e%2e/'. A confinement check in another function or
+; at file scope is not seen, so the removal there is still reported.
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.single-pass-traversal-removal"
+  :name "Single-pass removal of ../ as a path filter"
+  :message "Removing ../ once can put it back: '....//' becomes '../'; check the resolved path with realpath, or use basename"
+  :severity warning
+  :description "Reports str_replace, str_ireplace and preg_replace calls that remove '../' or '..\\' from a text in a single pass. The functions don't look at their own result, so '....//' becomes '../' and a path filter built on them can be bypassed (CWE-22, CWE-184). Array arguments and patterns such as '(\\.\\./)+' are covered. Not reported: removing '..' itself or every slash, a loop that repeats until the text stops changing, a comparison of the result, and basename around the call. A function that also calls realpath or basename, or searches for '..', and a pattern in a variable that is named like a filter, such as $search, leave the run inconclusive. Other patterns in variables are not checked, and neither is where the text comes from."
+  :help-uri "https://cwe.mitre.org/data/definitions/184.html"
+  :tags ["security" "php" "path-traversal" "cwe-22" "cwe-184"]
+  :analysis
+    (analysis :type assertion
+      (bind :name site
+        :query (rql :schema-version 1
+          (union
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (not-inside
+                    (or
+                      (while_loop
+                        :test (text/regex "[\"'][^\"']*\\.\\\\{0,2}\\.|^\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*\\)*$|^\\(*(?:\\$\\w+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*$"))
+                      (comparison
+                        (text/regex "(?s)^\\\\?(?:str_i?replace|preg_replace)\\s*\\(.*\\)\\s*(?:[!=]==?|<>)\\s*[^()]+$|^[^()]+(?:[!=]==?|<>)\\s*\\\\?(?:str_i?replace|preg_replace)\\s*\\("))
+                      (call :callee (name "basename"))
+                      (callable
+                        (has
+                          (call
+                            (text/regex "(?s)^\\\\?(?:realpath\\s*\\(|basename\\s*\\(\\s*(?:[^_\\s\\\\ps]|p[^r]|s[^t])|(?:strpos|stripos|mb_strpos|strstr|str_contains|substr_count|preg_match|in_array)\\s*\\(.*\\.\\\\{0,2}\\.)")))))
+                    (call :callee (name/regex "^str_i?replace$")
+                      (text/regex "^\\\\?str_i?replace\\s*\\(")
+                      (or
+                        (call
+                          :args [
+                            (or
+                              (text/regex "^\\(*(?:[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']|[\"']\\.\\.[\"']\\s*\\.\\s*\\\\?DIRECTORY_SEPARATOR)\\)*$")
+                              (collection_literal
+                                (not (text/regex "[\"'](?:\\.\\.|/)[\"']"))
+                                (and
+                                  (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\")(?:\\s*,\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\"))*\\s*,?\\s*[\\])]$")
+                                  (text/regex "[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']"))))
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (not (call :callee (name "basename")))])
+                        (call
+                          :kwargs [
+                            (search
+                              (text/regex "^\\(*(?:[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']|[\"']\\.\\.[\"']\\s*\\.\\s*\\\\?DIRECTORY_SEPARATOR)\\)*$"))
+                            (replace
+                              (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$"))]))
+                      (arity :max 3))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (inside
+                    (or
+                      (while_loop
+                        (and
+                          (while_loop
+                            :test (text/regex "^\\(*(?:\\$\\w+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*$"))
+                          (value/regex "^undecided$")))
+                      (callable
+                        (and
+                          (has
+                            (call
+                              (text/regex "(?s)^\\\\?(?:realpath\\s*\\(|basename\\s*\\(\\s*(?:[^_\\s\\\\ps]|p[^r]|s[^t])|(?:strpos|stripos|mb_strpos|strstr|str_contains|substr_count|preg_match|in_array)\\s*\\(.*\\.\\\\{0,2}\\.)")))
+                          (value/regex "^undecided$"))))
+                    (call :callee (name/regex "^str_i?replace$")
+                      (text/regex "^\\\\?str_i?replace\\s*\\(")
+                      (or
+                        (call
+                          :args [
+                            (or
+                              (text/regex "^\\(*(?:[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']|[\"']\\.\\.[\"']\\s*\\.\\s*\\\\?DIRECTORY_SEPARATOR)\\)*$")
+                              (collection_literal
+                                (not (text/regex "[\"'](?:\\.\\.|/)[\"']"))
+                                (and
+                                  (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\")(?:\\s*,\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\"))*\\s*,?\\s*[\\])]$")
+                                  (text/regex "[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']"))))
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (not (call :callee (name "basename")))])
+                        (call
+                          :kwargs [
+                            (search
+                              (text/regex "^\\(*(?:[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']|[\"']\\.\\.[\"']\\s*\\.\\s*\\\\?DIRECTORY_SEPARATOR)\\)*$"))
+                            (replace
+                              (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$"))]))
+                      (arity :max 3))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name/regex "^str_i?replace$")
+                    (text/regex "^\\\\?str_i?replace\\s*\\(")
+                    (and
+                      (call :callee (name/regex "^str_i?replace$"))
+                      (or
+                        (call
+                          :args [
+                            (collection_literal
+                              (text/regex "[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']")
+                              (not
+                                (or
+                                  (and
+                                    (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\")(?:\\s*,\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\"))*\\s*,?\\s*[\\])]$")
+                                    (text/regex "(?s)[\"']/[\"']|[\"']\\.\\.[\"']\\s*(?:,\\s*[\"'][./\\\\]*\\.[./\\\\]*[\"']\\s*)*,?\\s*[\\])]$"))
+                                  (collection_literal
+                                    (not (text/regex "[\"'](?:\\.\\.|/)[\"']"))
+                                    (and
+                                      (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\")(?:\\s*,\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\"))*\\s*,?\\s*[\\])]$")
+                                      (text/regex "[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']"))))))
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (not (call :callee (name "basename")))])
+                        (call
+                          :args [
+                            (and
+                              (or
+                                (not
+                                  (or
+                                    (string_literal)
+                                    (collection_literal)
+                                    (text/regex "^\\(*(?:[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']|[\"']\\.\\.[\"']\\s*\\.\\s*\\\\?DIRECTORY_SEPARATOR)\\)*$")))
+                                (collection_literal (text/regex "[$]")))
+                              (text/regex "(?i)search|needle|pattern|regex|remove|strip|clean|saniti|filter|bad|forbid|illegal|invalid|disallow|black|deny|danger|unsafe|travers|dots|parent|[$](?:from|chars)"))
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (and
+                              (text/regex "(?i)path|file|dir(?:ectory|s)?\\b|dir_|folder|template|tpl|image|img|upload|download|attach|theme|skin|\\$_(?:GET|POST|REQUEST|COOKIE|FILES)\\b")
+                              (not (call :callee (name "basename"))))])
+                        (call
+                          :args [
+                            (or
+                              (not
+                                (or
+                                  (string_literal)
+                                  (collection_literal)
+                                  (text/regex "^\\(*(?:[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']|[\"']\\.\\.[\"']\\s*\\.\\s*\\\\?DIRECTORY_SEPARATOR)\\)*$")))
+                              (collection_literal (text/regex "[$]")))
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (and
+                              (text/regex "\\$_(?:GET|POST|REQUEST|COOKIE|FILES)\\b")
+                              (not (call :callee (name "basename"))))])
+                        (call
+                          (arity :min 4)
+                          :args [
+                            (or
+                              (text/regex "^\\(*(?:[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']|[\"']\\.\\.[\"']\\s*\\.\\s*\\\\?DIRECTORY_SEPARATOR)\\)*$")
+                              (collection_literal
+                                (not (text/regex "[\"'](?:\\.\\.|/)[\"']"))
+                                (and
+                                  (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\")(?:\\s*,\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\"))*\\s*,?\\s*[\\])]$")
+                                  (text/regex "[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']"))))
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (not (call :callee (name "basename")))]))
+                      (call :callee (value/regex "^undecided$")))))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (function (name "str_replace") (and (name "str_replace") (value/regex "^undecided$")))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (function (name "str_ireplace") (and (name "str_ireplace") (value/regex "^undecided$")))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (not-inside
+                    (or
+                      (while_loop
+                        :test (text/regex "[\"'][^\"']*\\.\\\\{0,2}\\.|^\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*\\)*$|^\\(*(?:\\$\\w+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*$"))
+                      (comparison
+                        (text/regex "(?s)^\\\\?(?:str_i?replace|preg_replace)\\s*\\(.*\\)\\s*(?:[!=]==?|<>)\\s*[^()]+$|^[^()]+(?:[!=]==?|<>)\\s*\\\\?(?:str_i?replace|preg_replace)\\s*\\("))
+                      (call :callee (name "basename"))
+                      (callable
+                        (has
+                          (call
+                            (text/regex "(?s)^\\\\?(?:realpath\\s*\\(|basename\\s*\\(\\s*(?:[^_\\s\\\\ps]|p[^r]|s[^t])|(?:strpos|stripos|mb_strpos|strstr|str_contains|substr_count|preg_match|in_array)\\s*\\(.*\\.\\\\{0,2}\\.)")))))
+                    (call :callee (name "preg_replace")
+                      (text/regex "^\\\\?preg_replace\\s*\\(")
+                      (or
+                        (call
+                          :args [
+                            (text/regex "^[\"']\\s*[^\\w\\s\\\\](?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?)(?:\\|(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?))*[^\\w\\s\\\\][a-zA-Z]*[\"']$")
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (not (call :callee (name "basename")))])
+                        (call
+                          :kwargs [
+                            (pattern
+                              (text/regex "^[\"']\\s*[^\\w\\s\\\\](?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?)(?:\\|(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?))*[^\\w\\s\\\\][a-zA-Z]*[\"']$"))
+                            (replacement
+                              (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$"))]))
+                      (arity :max 4))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (inside
+                    (or
+                      (while_loop
+                        (and
+                          (while_loop
+                            :test (text/regex "^\\(*(?:\\$\\w+(?:\\s*(?:>|!==?|<>)\\s*0)?|(?i:true)|1)\\)*$"))
+                          (value/regex "^undecided$")))
+                      (callable
+                        (and
+                          (has
+                            (call
+                              (text/regex "(?s)^\\\\?(?:realpath\\s*\\(|basename\\s*\\(\\s*(?:[^_\\s\\\\ps]|p[^r]|s[^t])|(?:strpos|stripos|mb_strpos|strstr|str_contains|substr_count|preg_match|in_array)\\s*\\(.*\\.\\\\{0,2}\\.)")))
+                          (value/regex "^undecided$"))))
+                    (call :callee (name "preg_replace")
+                      (text/regex "^\\\\?preg_replace\\s*\\(")
+                      (or
+                        (call
+                          :args [
+                            (text/regex "^[\"']\\s*[^\\w\\s\\\\](?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?)(?:\\|(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?))*[^\\w\\s\\\\][a-zA-Z]*[\"']$")
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (not (call :callee (name "basename")))])
+                        (call
+                          :kwargs [
+                            (pattern
+                              (text/regex "^[\"']\\s*[^\\w\\s\\\\](?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?)(?:\\|(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?))*[^\\w\\s\\\\][a-zA-Z]*[\"']$"))
+                            (replacement
+                              (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$"))]))
+                      (arity :max 4))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "preg_replace")
+                    (text/regex "^\\\\?preg_replace\\s*\\(")
+                    (and
+                      (call :callee (name "preg_replace"))
+                      (or
+                        (call
+                          :args [
+                            (and
+                              (text/regex "^[\"\\'][^a-zA-Z0-9]*(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|[+{])[^a-zA-Z]*[a-zA-Z]*[\"\\']$")
+                              (not
+                                (or
+                                  (text/regex "^[\"']\\s*[^\\w\\s\\\\](?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?)(?:\\|(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?))*[^\\w\\s\\\\][a-zA-Z]*[\"']$")
+                                  (text/regex "^[\"']\\s*[^\\w\\s\\\\]\\(?(?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:\\+?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])?\\+|(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2,?\\}|\\+)\\)?(?:(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))[?*])?\\)?[+*]?[^\\w\\s\\\\][a-zA-Z]*[\"']$|^[\"']\\s*[^\\w\\s\\\\]\\(?(?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])?\\+(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])?|\\{2,\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))?[+*?]?\\)?[+*]?[^\\w\\s\\\\][a-zA-Z]*[\"']$"))))
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (not (call :callee (name "basename")))])
+                        (call
+                          :args [
+                            (and
+                              (or
+                                (not
+                                  (or
+                                    (string_literal)
+                                    (collection_literal)
+                                    (text/regex "^\\(*(?:[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']|[\"']\\.\\.[\"']\\s*\\.\\s*\\\\?DIRECTORY_SEPARATOR)\\)*$")))
+                                (collection_literal (text/regex "[$]")))
+                              (text/regex "(?i)search|needle|pattern|regex|remove|strip|clean|saniti|filter|bad|forbid|illegal|invalid|disallow|black|deny|danger|unsafe|travers|dots|parent|[$](?:from|chars)"))
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (and
+                              (text/regex "(?i)path|file|dir(?:ectory|s)?\\b|dir_|folder|template|tpl|image|img|upload|download|attach|theme|skin|\\$_(?:GET|POST|REQUEST|COOKIE|FILES)\\b")
+                              (not (call :callee (name "basename"))))])
+                        (call
+                          :args [
+                            (or
+                              (not
+                                (or
+                                  (string_literal)
+                                  (collection_literal)
+                                  (text/regex "^\\(*(?:[\"'](?:[./\\\\]*\\.\\.[./\\\\]*[/\\\\][./\\\\]*|[./\\\\]*[/\\\\][./\\\\]*\\.\\.[./\\\\]*)[\"']|[\"']\\.\\.[\"']\\s*\\.\\s*\\\\?DIRECTORY_SEPARATOR)\\)*$")))
+                              (collection_literal (text/regex "[$]")))
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (and
+                              (text/regex "\\$_(?:GET|POST|REQUEST|COOKIE|FILES)\\b")
+                              (not (call :callee (name "basename"))))])
+                        (call
+                          (arity :min 5)
+                          :args [
+                            (text/regex "^[\"']\\s*[^\\w\\s\\\\](?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?)(?:\\|(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?|\\((?:\\?:)?(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])(?:(?:\\\\{1,2}\\.|\\[\\\\{0,2}\\.\\])|\\{2\\})(?:(?:\\\\{0,2}/|\\\\{2,4})|\\[(?:\\\\{0,2}/|\\\\{2,4})+\\]|\\((?:\\?:)?(?:\\\\{0,2}/|\\\\{2,4})\\|(?:\\\\{0,2}/|\\\\{2,4})\\))(?:\\+|\\{1,\\})?\\)[+*]?))*[^\\w\\s\\\\][a-zA-Z]*[\"']$")
+                            (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*,\\s*)*(?:''|\"\")\\s*,?\\s*[\\])])$")
+                            (not (call :callee (name "basename")))]))
+                      (call :callee (value/regex "^undecided$")))))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (function (name "preg_replace") (and (name "preg_replace") (value/regex "^undecided$"))))))))
+      (group :name by-site :by (site.ast_id) (aggregate :name calls :op count))
+      (assert :group by-site :value calls :cardinality (exactly 0)))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "22")))

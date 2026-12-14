@@ -20,8 +20,8 @@ no target. With it active, they resolve to a published declaration.
 ## The pinned slice
 
 `phpstorm-stubs-2026.8.29.json` pins `phpstorm-stubs` revision
-`748ab87d16253a5b5d648b5fe4dae1ff4152bb03` and lists 72 stub files, about 2.3
-MB of PHP source, from seventeen extension directories:
+`748ab87d16253a5b5d648b5fe4dae1ff4152bb03` and lists 75 stub files, about 2.6
+MB of PHP source, from eighteen extension directories:
 
 | Extension | Pinned stub files |
 | --- | --- |
@@ -29,6 +29,7 @@ MB of PHP source, from seventeen extension directories:
 | `standard` | `standard/_standard_manual.php`, `standard/basic.php`, `standard/password.php`, `standard/standard_0.php` through `standard/standard_10.php`, `standard/standard_defines.php`, `standard/streams.php` |
 | `SPL` | `SPL/SPL.php`, `SPL/SPL_c1.php`, `SPL/SPL_f.php` |
 | `PDO` | `PDO/PDO.php` |
+| `curl` | `curl/curl.php`, `curl/curl_d.php`, `curl/CURLStringFile.php` |
 | `date` | `date/date.php`, `date/date_c.php`, `date/date_d.php` |
 | `json` | `json/json.php` |
 | `mbstring` | `mbstring/mbstring.php` |
@@ -57,7 +58,14 @@ The four XML extensions were added in pack version 2026.12.13 for the XML parser
 sinks of BrokkAi/bifrost-packs#310 and #316. That version only adds records: all
 4,992 records of 2026.9.4 keep their IDs and content. Pack version 2026.12.14
 adds `filter` and its seven functions for BrokkAi/bifrost-packs#309, again with
-no other change. `openssl` and `sockets` are still not pinned
+no other change. Pack version 2026.12.15 adds `curl` for BrokkAi/bifrost-packs#512
+and #515 (part of #501): the `curl_*` functions and the cURL classes, 59 new
+records. The `CURLOPT_*` constants are not published. The stubs write them as
+`define('CURLOPT_URL', …)`, and the producer publishes no record for `define()`,
+so a rule must match an option name in the source text. These are declarations
+only: the pack says nothing about what a curl function does, and a no-network rule
+that reaches `curl_exec` without the model in `semantic-packs/web-network/php/`
+stays inconclusive. `openssl` and `sockets` are still not pinned
 (BrokkAi/bifrost-packs#318).
 
 `redis` is a PECL extension rather than a bundled one; it is pinned because the
@@ -93,13 +101,13 @@ The stub dialect states things a plain PHP declaration walk cannot express.
 Each one is recorded as an individually named reject in the bundle's
 `rejects.json` rather than silently dropped, and the pack's manifest therefore
 records `completeness: partial`. At the pinned revision the released 0.15.5
-producer records 1,113 rejects, all warnings:
+producer records 1,149 rejects, all warnings:
 
 | Reject code | Count | Meaning |
 | --- | --- | --- |
-| `php.stub.language_level_type` | 796 | The declaration's type is written with `#[LanguageLevelTypeAware([...], default: ...)]`, so it depends on the runtime version. The pack publishes the natively written type and reports the declaration as read incompletely. |
-| `php.stub.element_availability` | 226 | The declaration or one of its parameters carries `#[PhpStormStubsElementAvailable(...)]`, a version window this producer does not evaluate. The declaration is published unguarded. |
-| `php.stub.version_variant_parameter` | 83 | The callable spells one parameter name twice, once per version window. PHP itself rejects a repeated parameter name, so the pack keeps the first spelling and reports the rest. |
+| `php.stub.language_level_type` | 829 | The declaration's type is written with `#[LanguageLevelTypeAware([...], default: ...)]`, so it depends on the runtime version. The pack publishes the natively written type and reports the declaration as read incompletely. |
+| `php.stub.element_availability` | 228 | The declaration or one of its parameters carries `#[PhpStormStubsElementAvailable(...)]`, a version window this producer does not evaluate. The declaration is published unguarded. |
+| `php.stub.version_variant_parameter` | 84 | The callable spells one parameter name twice, once per version window. PHP itself rejects a repeated parameter name, so the pack keeps the first spelling and reports the rest. |
 | `php.stub.reserved_prefix` | 2 | The stub names a PHP reserved construct through the `PS_UNRESERVE_PREFIX_` encoding. No PHP program can call that name, so the declaration is dropped rather than published. |
 | `php.stub.docblock_only_member` | 4 | The class declares `@method` or `@property` members in its docblock. Bifrost synthesizes no declaration from those tags, so the class's published surface is not all of its runtime surface. The XML extensions bring the first such classes, `XMLReader` among them. |
 | `php.source.syntax` | 2 | The producer's PHP parser reports a syntax error in the stub file. What it could read is published. |
@@ -168,6 +176,6 @@ cargo run --locked --release --features release-tooling -p brokk-bifrost-semanti
   /path/to/output
 ```
 
-At the pinned revision the 0.15.5 producer's pack holds 5,743 records in one
-shard, 523,224 stored bytes over 3,924,359 raw bytes, from a 2,328,935-byte
+At the pinned revision the 0.15.5 producer's pack holds 5,802 records in one
+shard, 529,272 stored bytes over 3,966,613 raw bytes, from a 2,581,469-byte
 pinned source set.

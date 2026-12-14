@@ -1,0 +1,257 @@
+; Lead: BrokkAi/bifrost-packs#512.
+; Product source contract (PHP curl extension, libcurl): CURLOPT_SSL_VERIFYPEER
+; converts its value to an integer, and 0 turns the certificate check off. So
+; false, null, 0, '0', '' and any string that doesn't start with a number, even
+; 'true', turn it off. CURLOPT_SSL_VERIFYHOST 0 turns the host name check off.
+; CURLOPT_SSL_VERIFYHOST 1 does not: libcurl 7.28.1 to 7.65.3 refuses the value
+; and keeps the default 2, and 7.66.0 and later treat 1 like 2. Only 7.28.0 and
+; earlier (2012) accepted any name with 1. It is therefore a safe value here.
+; CURLOPT_PINNEDPUBLICKEY is checked even when both options are off, so an
+; option array with a literal pin is safe, and one with a computed pin undecided.
+; Identity is structural, without a semantic pack, as in
+; unserialize-without-allowed-classes.rqlp: a call without a receiver or
+; qualifier is the builtin. A same-named function or an import of one anywhere in
+; the workspace leaves the run inconclusive.
+; Undecided calls: (value/regex "^undecided$") on a name never matches, and the
+; engine records a gap at that line, so the run is inconclusive. Inside (and ...)
+; the marker comes last, after every condition that selects the call.
+; Undecided here: a value, option, options array or pin in a variable, constant
+; or call; an unpacked argument or element; curl_setopt(...) as a callable; the
+; spellings Curl_Setopt, Curl_setopt and CURL_SETOPT, and the same for the array
+; form. Other mixed-case spellings are silent.
+; Not covered, and silent: the proxy and DNS-over-HTTPS options
+; (CURLOPT_PROXY_SSL_VERIFYPEER, CURLOPT_DOH_SSL_VERIFYPEER) and wrappers such as
+; Guzzle's 'verify' => false. An options array built before the call is undecided,
+; even when it turns the checks off a few lines earlier. A pin set in a
+; separate curl_setopt call is not seen, so that call is still reported.
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.curl-tls-verification-disabled"
+  :name "curl request without TLS certificate verification"
+  :message "This curl option turns off TLS verification, so anyone on the network path can impersonate the server; remove it, or set CURLOPT_CAINFO to trust a private CA"
+  :severity warning
+  :description "Reports curl_setopt and curl_setopt_array calls that set CURLOPT_SSL_VERIFYPEER or CURLOPT_SSL_VERIFYHOST to a literal value that turns the check off: false, null, 0, '0', an empty string, or a word such as 'true', which PHP converts to 0. Without these checks an attacker on the network can read and change the traffic (CWE-295). CURLOPT_SSL_VERIFYHOST set to 1 is not reported, because libcurl has kept the full check for that value since 7.28.1. An options array that also pins the public key is accepted. A value, option or array the engine can't read, such as a variable, leaves the run inconclusive. Proxy and DNS-over-HTTPS verification options are not checked."
+  :help-uri "https://curl.se/libcurl/c/CURLOPT_SSL_VERIFYPEER.html"
+  :tags ["security" "php" "tls" "certificate-validation" "cwe-295"]
+  :analysis
+    (analysis :type assertion
+      (bind :name site
+        :query (rql :schema-version 1
+          (union
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "curl_setopt")
+                    (text/regex "^\\\\?curl_setopt\\s*\\(")
+                    (or
+                      (call
+                        :args [
+                          (capture "handle")
+                          (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")
+                          (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")])
+                      (call
+                        :kwargs [
+                          (option (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$"))
+                          (value
+                            (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$"))]))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "curl_setopt")
+                    (text/regex "^\\\\?curl_setopt\\s*\\(")
+                    (not
+                      (or
+                        (or
+                          (call
+                            :args [
+                              (capture "handle")
+                              (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")
+                              (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")])
+                          (call
+                            :kwargs [
+                              (option (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$"))
+                              (value
+                                (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$"))]))
+                        (or
+                          (or
+                            (call
+                              :args [
+                                (capture "handle")
+                                (and
+                                  (text/regex "^\\\\?CURL[A-Z0-9_]+$")
+                                  (not (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")))
+                                (capture "value")])
+                            (call
+                              :kwargs [
+                                (option
+                                  (and
+                                    (text/regex "^\\\\?CURL[A-Z0-9_]+$")
+                                    (not (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$"))))
+                                (value (capture "value"))]))
+                          (or
+                            (call
+                              :args [
+                                (capture "handle")
+                                (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")
+                                (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'[1-9]\\d*'|\"[1-9]\\d*\")\\s*\\)*$")])
+                            (call
+                              :kwargs [
+                                (option (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$"))
+                                (value
+                                  (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'[1-9]\\d*'|\"[1-9]\\d*\")\\s*\\)*$"))])))))
+                    (and (call :callee (name "curl_setopt")) (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "curl_setopt_array")
+                    (text/regex "^\\\\?curl_setopt_array\\s*\\(")
+                    (or
+                      (call
+                        :args [
+                          (capture "handle")
+                          (collection_literal
+                            (has
+                              (collection_entry
+                                :key (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")
+                                :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")))
+                            (not (has (identifier (name "CURLOPT_PINNEDPUBLICKEY")))))])
+                      (call
+                        :kwargs [
+                          (options
+                            (collection_literal
+                              (has
+                                (collection_entry
+                                  :key (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")
+                                  :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")))
+                              (not (has (identifier (name "CURLOPT_PINNEDPUBLICKEY"))))))]))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "curl_setopt_array")
+                    (text/regex "^\\\\?curl_setopt_array\\s*\\(")
+                    (not
+                      (or
+                        (or
+                          (call
+                            :args [
+                              (capture "handle")
+                              (collection_literal
+                                (has
+                                  (collection_entry
+                                    :key (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")
+                                    :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")))
+                                (not (has (identifier (name "CURLOPT_PINNEDPUBLICKEY")))))])
+                          (call
+                            :kwargs [
+                              (options
+                                (collection_literal
+                                  (has
+                                    (collection_entry
+                                      :key (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")
+                                      :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")))
+                                  (not (has (identifier (name "CURLOPT_PINNEDPUBLICKEY"))))))]))
+                        (or
+                          (call
+                            :args [
+                              (capture "handle")
+                              (collection_literal
+                                (or
+                                  (has
+                                    (collection_entry :key (name "CURLOPT_PINNEDPUBLICKEY")
+                                      :value (string_literal)))
+                                  (not
+                                    (has
+                                      (collection_entry
+                                        :key (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")
+                                        :value (not
+                                          (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'[1-9]\\d*'|\"[1-9]\\d*\")\\s*\\)*$"))))))
+                                (not
+                                  (or
+                                    (has (spread_element))
+                                    (has
+                                      (collection_entry
+                                        :key (not (or (string_literal) (text/regex "^\\\\?CURL[A-Z0-9_]+$"))))))))])
+                          (call
+                            :kwargs [
+                              (options
+                                (collection_literal
+                                  (or
+                                    (has
+                                      (collection_entry :key (name "CURLOPT_PINNEDPUBLICKEY")
+                                        :value (string_literal)))
+                                    (not
+                                      (has
+                                        (collection_entry
+                                          :key (text/regex "^\\\\?CURLOPT_SSL_VERIFY(?:PEER|HOST)$")
+                                          :value (not
+                                            (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'[1-9]\\d*'|\"[1-9]\\d*\")\\s*\\)*$"))))))
+                                  (not
+                                    (or
+                                      (has (spread_element))
+                                      (has
+                                        (collection_entry
+                                          :key (not (or (string_literal) (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))))))]))))
+                    (and (call :callee (name "curl_setopt_array")) (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "Curl_Setopt")
+                    (text/regex "^\\\\?Curl_Setopt\\s*\\(")
+                    (and (call :callee (name "Curl_Setopt")) (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "Curl_setopt")
+                    (text/regex "^\\\\?Curl_setopt\\s*\\(")
+                    (and (call :callee (name "Curl_setopt")) (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "CURL_SETOPT")
+                    (text/regex "^\\\\?CURL_SETOPT\\s*\\(")
+                    (and (call :callee (name "CURL_SETOPT")) (call :callee (value/regex "^undecided$")))))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (function (name "curl_setopt") (and (name "curl_setopt") (value/regex "^undecided$")))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (import
+                  (text/regex "(?is)\\bfunction\\b[^;]*(?:\\w\\\\curl_setopt\\b|\\{[^}]*\\bcurl_setopt\\b|\\bas\\s+curl_setopt\\b)|\\bfunction\\b[^;]*\\bcurl_setopt\\s+as\\b")
+                  (has
+                    (identifier (name "curl_setopt") (and (name "curl_setopt") (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "Curl_Setopt_Array")
+                    (text/regex "^\\\\?Curl_Setopt_Array\\s*\\(")
+                    (and (call :callee (name "Curl_Setopt_Array")) (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "Curl_setopt_array")
+                    (text/regex "^\\\\?Curl_setopt_array\\s*\\(")
+                    (and (call :callee (name "Curl_setopt_array")) (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "CURL_SETOPT_ARRAY")
+                    (text/regex "^\\\\?CURL_SETOPT_ARRAY\\s*\\(")
+                    (and (call :callee (name "CURL_SETOPT_ARRAY")) (call :callee (value/regex "^undecided$")))))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (function
+                  (name "curl_setopt_array")
+                  (and (name "curl_setopt_array") (value/regex "^undecided$")))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (import
+                  (text/regex "(?is)\\bfunction\\b[^;]*(?:\\w\\\\curl_setopt_array\\b|\\{[^}]*\\bcurl_setopt_array\\b|\\bas\\s+curl_setopt_array\\b)|\\bfunction\\b[^;]*\\bcurl_setopt_array\\s+as\\b")
+                  (has
+                    (identifier
+                      (name "curl_setopt_array")
+                      (and (name "curl_setopt_array") (value/regex "^undecided$"))))))))))
+      (group :name by-site :by (site.ast_id) (aggregate :name calls :op count))
+      (assert :group by-site :value calls :cardinality (exactly 0)))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "295")))
