@@ -98,3 +98,7 @@ def port_by_index(url):
 def lowercased_local(url):
     netloc = urlparse(url).netloc
     return netloc.lower().split(":")[0]
+
+
+def spaced_index(url):
+    return urlparse(url).netloc.split(":")[ 0 ]

@@ -33,11 +33,11 @@ Semantic models: none.
 Released Bifrost 0.16.0 (build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`), no semantic pack bundle, evaluation
 date 2026-12-14, policy hash
-`5004fa20de467b31be8438cbcd2ae6977434c0ad373523c3dab980180427596e`.
+`67be54f2045c7bcc9672b8b871a1b4ddbe848e7b255c286f2677d973896199d7`.
 
 | Case | Run | Result |
 | --- | --- | --- |
-| `positive` | complete | 16 definite findings: `hosts.py:9, 14, 20, 26, 33, 39, 44, 50, 56, 64, 69, 76, 84, 88, 93, 100`. Lines 77 and 94 take the port and are not reported |
+| `positive` | complete | 17 definite findings: `hosts.py:9, 14, 20, 26, 33, 39, 44, 50, 56, 64, 69, 76, 84, 88, 93, 100, 104`. Lines 77 and 94 take the port and are not reported |
 | `class-attribute` | inconclusive | 1 definite finding: `hosts.py:9`. The method itself doesn't call `urlparse`, so the line is also listed as undecided |
 | `near-miss` | complete | 0 findings: `hostname`, `split(".")`, port only, userinfo rejected or removed, another attribute or value, a same-named method |
 | `unknown` | inconclusive | 0 findings, undecided at `hosts.py:7` (yarl `authority`), `15` (an unrelated class with a `netloc`), `19` and `29` (a `netloc` parameter), `24` (yarl `raw_authority`) and `38` (a `urlparse` method of an unrelated class) |
