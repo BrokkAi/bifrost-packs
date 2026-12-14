@@ -38,6 +38,7 @@ final class Template
         return [
             eval('return 42;'),
             eval("return \"\$5 and $6\";"),
+            eval("return '$$ $\\x';"),
             eval('return ' /* joined */ . '42;' . PHP_EOL),
             eval(('return 1;')),
             eval(<<<'PHP'

@@ -43,6 +43,11 @@ final class Expression
         return eval('?>' . file_get_contents($path));
     }
 
+    public function variableAfterDollar(string $price): mixed
+    {
+        return eval("return '$$price';");
+    }
+
     public function conditional(bool $strict): mixed
     {
         return eval($strict ? 'return 1;' : 'return 0;');
