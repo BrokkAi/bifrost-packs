@@ -234,6 +234,16 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: faster catalog loading
+
+`bifrost.security` 3.16.1 is a patch: its findings stay the same. Every Bifrost
+start compiles every copy of every pattern in the catalog, also for opt-in rules,
+and `\w` is expensive because it covers all of Unicode (#704). Seven PHP rules and
+the two Python `incomplete-url-` rules repeated it, up to 987 times in one rule.
+They now use `[0-9A-Za-z_\x{80}-\x{10FFFF}]`, which matches the same names. It also
+accepts non-ASCII punctuation, as PHP names do. `tests/test_rule_patterns.py` keeps
+new rules from repeating `\w`.
+
 ### Not yet released: PHP request values to unserialize, shell commands and callbacks
 
 `bifrost.security` 3.16.0 adds three rules. It is a minor rules change. They need

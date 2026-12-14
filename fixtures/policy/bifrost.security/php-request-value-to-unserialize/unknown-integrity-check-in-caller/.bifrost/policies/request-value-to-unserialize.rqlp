@@ -67,7 +67,7 @@
                            (call
                              :callee
                                (name/regex
-                                 "(?i)^(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
+                                 "(?i)^(?:hash|md5|sha1|crypt|hash_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|openssl_(?:verify|decrypt|open|digest)|sodium_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
                              :args
                                [(or (identifier :text/regex "^[$]") (has (identifier :text/regex "^[$]")))])))
                        (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
@@ -95,7 +95,7 @@
                                    (call
                                      :callee
                                        (name/regex
-                                         "(?i)^(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
+                                         "(?i)^(?:hash|md5|sha1|crypt|hash_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|openssl_(?:verify|decrypt|open|digest)|sodium_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
                                      :args
                                        [(or
                                           (identifier :text/regex "^[$]")
@@ -123,7 +123,7 @@
                            (has (string_literal :text/regex "(?i)^.php://input.$"))))
                        (call
                          (text/regex
-                           "^[^()]*\\b(?i:(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|\\w*(?:hmac|signature|signed|decrypt|decipher|checksum|digest)\\w*))\\s*\\(")
+                           "^[^()]*\\b(?i:(?:hash|md5|sha1|crypt|hash_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|openssl_(?:verify|decrypt|open|digest)|sodium_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])*(?:hmac|signature|signed|decrypt|decipher|checksum|digest)(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])*))\\s*\\(")
                          :args [(or (identifier :text/regex "^[$]") (has (identifier :text/regex "^[$]")))]
                          (and (call :callee (value/regex "^undecided$")))))))
                :bind matched-value
@@ -154,7 +154,7 @@
                                      (call
                                        :callee
                                          (name/regex
-                                           "(?i)^(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
+                                           "(?i)^(?:hash|md5|sha1|crypt|hash_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|openssl_(?:verify|decrypt|open|digest)|sodium_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
                                        :args
                                          [(or
                                             (identifier :text/regex "^[$]")
@@ -176,7 +176,7 @@
                                        (call
                                          :callee
                                            (name/regex
-                                             "(?i)^(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
+                                             "(?i)^(?:hash|md5|sha1|crypt|hash_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|openssl_(?:verify|decrypt|open|digest)|sodium_(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
                                          :args
                                            [(or
                                               (identifier :text/regex "^[$]")
