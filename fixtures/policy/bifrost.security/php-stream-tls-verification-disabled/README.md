@@ -69,4 +69,6 @@ finding needs a literal that turns the check off, so it runs by default.
 - Options for `SoapClient` or a framework's HTTP client are silent unless the code
   itself calls `stream_context_create`.
 - Spellings other than `stream_context_create`, `Stream_Context_Create`,
-  `Stream_context_create` and `STREAM_CONTEXT_CREATE` are silent.
+  `Stream_context_create` and `STREAM_CONTEXT_CREATE` are silent. A
+  query for any letter case also marks every file that the PHP parser can't fully read
+  (it made laravel/framework inconclusive).

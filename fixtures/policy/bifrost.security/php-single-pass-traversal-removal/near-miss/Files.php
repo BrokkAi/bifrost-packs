@@ -13,6 +13,7 @@ final class Files
 
     public function slashes(string $name): string
     {
+        $name = str_replace(['../', '.'], '', $name);
         return str_replace(['../', '/', '\\'], '', $name);
     }
 

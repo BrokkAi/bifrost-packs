@@ -52,3 +52,8 @@ function partlyNamed(string $path): string
     $path = str_replace(['../', '..\\'], replace: '', subject: $path);
     return preg_replace('#^\.\./#', '', subject: $path);
 }
+
+function spelling(string $path): string
+{
+    return Str_Replace('../', '', $path);
+}

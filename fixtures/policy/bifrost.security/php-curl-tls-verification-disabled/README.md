@@ -85,4 +85,6 @@ The rule also reports the public pre-fix code from the issue:
 - A pin set in a separate `curl_setopt` call isn't seen, so the call that turns the
   peer check off is still reported.
 - Spellings other than `curl_setopt`, `Curl_Setopt`, `Curl_setopt` and `CURL_SETOPT`
-  (and the same for the array form) are silent.
+  (and the same for the array form) are silent. A
+  query for any letter case also marks every file that the PHP parser can't fully read
+  (it made laravel/framework inconclusive).
