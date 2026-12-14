@@ -25,25 +25,40 @@ Semantic models: none.
   split, search or substitution on a string with `@`, or an `if` on `username` or
   `password`.
 - **Runs by default.** Every finding in the projects below takes the wrong host for
-  a URL with userinfo, and the 14 projects that were not picked for this pattern
-  have none.
+  a URL with userinfo, and correct code such as `hostname` or an `@` check is not
+  reported.
 
 ## Validation
 
 Released Bifrost 0.16.0 (build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`), no semantic pack bundle, evaluation
 date 2026-12-14, policy hash
-`@@HASH@@`.
+`fd751679312f74195458d6a1e2e835b6c59249d51d379209231895821be932c5`.
 
 | Case | Run | Result |
 | --- | --- | --- |
 | `positive` | complete | 14 definite findings: `hosts.py:9, 14, 20, 26, 33, 39, 44, 50, 56, 64, 69, 76, 84, 88`. Line 77 takes the port and is not reported |
 | `class-attribute` | inconclusive | 1 definite finding: `hosts.py:9`. The method itself doesn't call `urlparse`, so the line is also listed as undecided |
 | `near-miss` | complete | 0 findings: `hostname`, `split(".")`, port only, userinfo rejected or removed, another attribute or value, a same-named method |
-| `unknown` | inconclusive | 0 findings, undecided at `hosts.py:5` (yarl `authority`), `13` (an unrelated class with a `netloc`) and `17` (a parameter) |
+| `unknown` | inconclusive | 0 findings, undecided at `hosts.py:5` (yarl `authority`), `13` (an unrelated class with a `netloc`), `17` (a parameter) and `22` (yarl `raw_authority`) |
 | `not-covered` | complete | 0 findings, see below |
 
-@@PROJECTS@@
+The five cases give the same results on Bifrost 0.17.0.
+
+The policy also ran on real projects with 0.16.0. Every finding was read, and each
+one takes the wrong host for a URL with userinfo. Twenty-one projects were
+picked by searching public code for `netloc.split(":")[0]`.
+
+| Projects | Findings |
+| --- | --- |
+| 21 picked projects, including swift, rengine-ng, CORScanner and petastorm | 44, at least one in each; one run is inconclusive at a netloc from a parameter |
+| requests 2.32.3 | 1: `src/requests/utils.py:242`, the line fixed for CVE-2024-47081 |
+| crawl4ai | 6 |
+| scrapy | 3, all in tests; also inconclusive at a netloc from a parameter in a test |
+| sqlmap | 1; its sites that remove userinfo first are not reported |
+| requests (current), flask, mail-parser, aiohttp, yarl, aiohue, urllib3, certbot, gpt-researcher, mitmproxy, pip | 0, complete |
+| aliyun-oss-python-sdk, httpx | 0, inconclusive at a netloc from a parameter |
+| celery | no result: Bifrost 0.16.0 stops on any structural Python rule (bifrost-dev#21684) |
 
 ## Known limits
 
@@ -53,8 +68,8 @@ unknown netloc in a function that also calls `urlparse` or `urlsplit`. An unknow
 netloc outside a function is silent too. For module-level code an `@` check
 anywhere in the file counts. A complete run doesn't rule these out.
 
-Other URL libraries are not modelled. yarl's `authority` is undecided; its
-`raw_authority` is silent.
+Other URL libraries are not modelled. yarl's `authority` and `raw_authority` are
+undecided in a function and silent in module-level code.
 
 Run from a case directory:
 

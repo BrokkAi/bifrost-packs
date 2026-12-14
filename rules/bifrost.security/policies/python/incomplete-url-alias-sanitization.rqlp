@@ -17,6 +17,8 @@
   :tags ["security" "python" "url"]
   :analysis (analysis
     :type assertion
+    ; Report `may` evidence as a possible finding: a value assigned on only some paths is still checked.
+    :on-unknown (on-unknown :verdict treat-may-as-finding)
     (bind :name check :query (rql :schema-version 1
       (union
         (project :columns (id (receiver_ast_id value_ast_id)) (language python

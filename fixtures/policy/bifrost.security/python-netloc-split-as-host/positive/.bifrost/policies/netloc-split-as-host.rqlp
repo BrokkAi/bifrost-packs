@@ -19,16 +19,16 @@
 ; file counts.
 ; Undecided: the same split, inside a function without a urlparse or urlsplit
 ; call, on a netloc of unknown origin, such as a parameter, or on an attribute
-; named authority or raw_authority (yarl). (value/regex "^undecided$") on a name never matches. A
-; name has no decoded string value, so the engine records a gap at that line and
-; the run is inconclusive.
+; named authority or raw_authority (yarl). (value/regex "^undecided$") on a name
+; never matches. A name has no decoded string value, so the engine records a gap at
+; that line and the run is inconclusive.
 ; Not covered, and silent: urlparse(url)[1], a walrus or conditional assignment, a
 ; netloc local that is changed by anything but lower(), and an unknown netloc
 ; outside functions or in a function that also calls urlparse or urlsplit.
 ; Cost: the exact name netloc (or authority) is a direct constraint of every
-; branch, not inside "and" or "or", where the engine can't use its name index. Without
-; it each branch reads every Python file, and swift, scrapy, sqlmap and yt-dlp ran out of
-; budget. Python has no structural subscript kind on Bifrost 0.16.0
+; branch. Inside "and" or "or" the engine can't use its name index
+; (bifrost-dev#21683), each branch reads every Python file, and swift, scrapy,
+; sqlmap and yt-dlp ran out of budget. Python has no structural subscript kind on Bifrost 0.16.0
 ; (bifrost-dev#7432), so indexes are read from source text.
 (policy
   :schema-version 1
