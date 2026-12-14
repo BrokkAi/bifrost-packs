@@ -42,5 +42,7 @@ function oneSeparator(string $path): string
 function limited(string $path): string
 {
     $path = preg_replace('#\.{2,}/#', '', $path, 1);
-    return preg_replace('#\.{2,}/#', '', $path, limit: 1);
+    $path = preg_replace('#\.{2,}/#', '', $path, limit: 1);
+    $path = preg_replace('#\.{2,}/#', '', $path, null);
+    return preg_replace(pattern: '#\.{2,}/#', replacement: '', subject: $path, limit: 1);
 }
