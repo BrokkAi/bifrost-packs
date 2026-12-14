@@ -1,7 +1,7 @@
 # PHP process summaries
 
 `bifrost.php-process-summaries` 0.2.0 holds reviewed procedure summaries for the
-PHP builtins that start a command, and for the two shell escape functions. The
+PHP builtins that start a command, and for `escapeshellcmd`. The
 declarations come from the `bifrost.php-builtin` native pack, which has no
 summaries. Two security policies read it:
 
@@ -24,7 +24,7 @@ The claims follow the PHP manual page of each function.
 | `system` | 1, 2 | command to result | possible |
 | `passthru` | 1, 2 | none | possible |
 | `popen` | 2 | command to the returned handle | possible |
-| `escapeshellarg`, `escapeshellcmd` | 1 | argument to result | none |
+| `escapeshellcmd` | 1 | argument to result | none |
 
 - **Command argument.** It escapes to the `php.proc-open.command` or
   `php.shell.command` event: the function starts that command. A string runs
@@ -39,6 +39,11 @@ The claims follow the PHP manual page of each function.
   `bifrost.performance.network-call-in-loop`, which accepts only `definite`
   effects, doesn't change. #697 holds the wider question of child processes in
   other languages.
+
+`escapeshellarg` has no summary. Quoting a whole command still lets the client
+choose the program, and a quoted element of a `proc_open` array isn't safe for a
+batch file on Windows. Without a summary, a value that goes through it leaves a
+taint run inconclusive, also behind a wrapper or an import alias.
 
 ## Arguments that PHP fills
 
