@@ -45,9 +45,35 @@ producer still refuses `bifrost.scala-library` (bifrost-dev#20684).
 - The other 93 packs keep their IDs, versions and manifests. The bundle lists
   96 packs.
 
-`rules/v0.21.0` depends exactly on `packs/v0.22.0`, so a consumer that pins both
-keeps that pair until the next rules release, which depends on `packs/v0.23.0`
-and adds the four PHP request rules.
+`rules/v0.22.0` follows `packs/v0.23.0` and depends exactly on it, so release the
+packs first. It is a minor release, because it adds five opt-in policies and
+widens two others. Like `rules/v0.21.0` it requires Bifrost **0.16.0**.
+Released 0.16.0 reproduces all 323 locked policy identities. Do not tag it yet:
+`release-config.rules.json` and the workflow default still name the previous
+release, and change to 0.22.0 with the `packs/v0.23.0` dependency only after that
+packs release is published.
+
+- Four opt-in PHP rules for request values (`bifrost.security` 3.11.0 to 3.13.0),
+  described below: `request-xml-external-entities` (#310),
+  `request-url-to-xml-loader` (#316), `request-url-to-stream-open` (#309) and
+  `request-host-to-socket` (#314). With `packs/v0.23.0` they report definite
+  findings for calls to PHP functions; `DOMDocument` and `SimpleXMLElement`
+  methods, and socket calls with error arguments, get possible findings. Code
+  outside functions is not analyzed (bifrost-dev#21540).
+- `java.objectinputstream-read-without-filter` (`bifrost.security` 3.10.0) also
+  reports `readUnshared()` (#301).
+- Opt-in `python.incomplete-url-alias-sanitization` (`bifrost.security` 3.14.0)
+  reports a host check on a local that holds a URL or host, and
+  `python.incomplete-url-substring-sanitization` now also covers named keys,
+  nested calls, `getlist(...)[0]` and `removeprefix`/`removesuffix` (#663). Both
+  run without a semantic pack.
+- `python-shared-class-attribute-mutation` (`bifrost.code-smells` 4.2.1) reports
+  findings on 0.16.0 again (#683). `print-during-import`
+  (`bifrost.python-codeql-quality` 0.1.3) and `alert-call`
+  (`bifrost.javascript-codeql-quality` 0.2.2) no longer report names in the
+  arguments.
+- All other policies, IDs and required capabilities are unchanged from
+  `rules/v0.21.0`.
 
 The `packs/v0.22.0` and `rules/v0.21.0` notes follow.
 
@@ -211,7 +237,7 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
-### Not yet released: Python URL substring checks through keys, nested calls and locals
+### Prepared for rules 0.22.0: Python URL substring checks through keys, nested calls and locals
 
 `bifrost.security` 3.14.0 widens one rule and adds one (#663). It is a minor
 rules change. Existing IDs and required capabilities are unchanged.
@@ -229,7 +255,7 @@ rules change. Existing IDs and required capabilities are unchanged.
   a finding is often inconclusive until bifrost-dev#21567 is fixed; the finding
   stays definite. #694 lists the aliases it doesn't follow.
 
-### Not yet released: rules that read a whole call or assignment
+### Prepared for rules 0.22.0: rules that read a whole call or assignment
 
 Three rules selected names with `occurrences-in` over a whole call or
 assignment, which also yields the names in its arguments or right-hand side
@@ -249,7 +275,7 @@ and required capabilities are unchanged.
   (`bifrost.javascript-codeql-quality` 0.2.2) no longer reports the names in
   the arguments, such as `x` in `alert(x)`.
 
-### Not yet released: PHP request values that choose a fetched URL or a socket host
+### Prepared for rules 0.22.0: PHP request values that choose a fetched URL or a socket host
 
 `bifrost.security` 3.13.0 adds two opt-in rules (CWE-918). It is a minor rules
 change.
@@ -279,7 +305,7 @@ What they need for definite findings:
 `packs/v0.23.0` delivers all three. With `packs/v0.22.0` the rules keep their
 findings as possible and the run is inconclusive.
 
-### Not yet released: PHP request values that choose an XML location
+### Prepared for rules 0.22.0: PHP request values that choose an XML location
 
 `bifrost.security` 3.12.0 adds the opt-in
 `bifrost.security.php.request-url-to-xml-loader` (#316, CWE-918): a `$_GET`,
@@ -291,7 +317,7 @@ configuration, leaves the run inconclusive. It is a minor rules change.
 Like the rule in the next section it needs `packs/v0.23.0`, which delivers the XML
 stubs and `bifrost.php-xml-summaries`. With `packs/v0.22.0` the rule is not run.
 
-### Not yet released: PHP request XML with external entities
+### Prepared for rules 0.22.0: PHP request XML with external entities
 
 `bifrost.security` 3.11.0 adds the opt-in
 `bifrost.security.php.request-xml-external-entities` (#310, CWE-611): a `$_GET`,
@@ -307,7 +333,7 @@ The rule needs `packs/v0.23.0`. Its `bifrost.php-builtin` adds the `SimpleXML`,
 run inconclusive. With `packs/v0.22.0`, which carries `bifrost.php-builtin`
 2026.9.4, the rule is not run.
 
-### Not yet released: unshared reads of an unfiltered ObjectInputStream
+### Prepared for rules 0.22.0: unshared reads of an unfiltered ObjectInputStream
 
 `bifrost.security.java.objectinputstream-read-without-filter`
 (`bifrost.security` 3.10.0) also reports `readUnshared()` before
