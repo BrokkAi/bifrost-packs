@@ -234,6 +234,25 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: findings that rest on `may` evidence
+
+Bifrost 0.17.0 withholds an assertion finding that rests only on `may` evidence,
+unless the policy asks for it (bifrost-dev#21111). Thirteen opt-in rules now ask
+for it with `treat-may-as-finding` (#708). This is a patch change: IDs, scope and
+required capabilities are unchanged. Use these versions before you move to 0.17.0.
+
+- `bifrost.security.python.incomplete-url-alias-sanitization`
+  (`bifrost.security` 3.17.1), when the checked local holds the URL or host on
+  only some paths.
+- The 12 `bifrost.effects.*.selected-boundary-no-network-io` rules
+  (`bifrost.effects` 2.0.1), when a pack declares the network effect as
+  `possible`.
+
+These findings are now `possible` on 0.16.0 and 0.17.0. Earlier versions of the
+rules report them as `definite` on 0.16.0, which was too strong, and miss them on
+0.17.0 with an inconclusive run. `slopcop check` lists only `definite` findings by
+default, so pass `--certainty all` to see them there.
+
 ### Not yet released: PHP TLS verification and single-pass traversal filters
 
 `bifrost.security` 3.17.0 adds three rules that **run by default**. It is a minor
