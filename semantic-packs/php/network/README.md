@@ -1,0 +1,44 @@
+# PHP URL and socket summaries
+
+`bifrost.php-network-summaries` 0.1.0 is a source-only pack with reviewed
+procedure summaries for the PHP builtin functions on the path from a request
+value to a fetched URL or a socket host. The `request-url-to-stream-open`
+(BrokkAi/bifrost-packs#309) and `request-host-to-socket`
+(BrokkAi/bifrost-packs#314) security policies use them. The declarations come
+from the `bifrost.php-builtin` native pack, which has no summaries; `filter_var`
+needs version 2026.12.14 or later.
+
+## Reviewed claims
+
+The claims follow the PHP manual page of each function. Each supported argument
+count has its own summary.
+
+| Target | Arguments | Transfer |
+| --- | --- | --- |
+| `filter_var` | 1 to 2 | value to the result |
+| `parse_url` | 1 to 2 | URL to the result |
+| `in_array` | 2 to 3 | none |
+| `fopen` | 2 to 4 | filename to the returned stream |
+| `fsockopen` | 1 to 2 | host name to the returned stream |
+| `stream_socket_client` | 1 | address to the returned stream |
+
+- `filter_var` returns its value, converted or unchanged, or `false` or `null`
+  when the filter fails. The summary is the same for every filter. A policy
+  decides which filters make a value harmless; `FILTER_VALIDATE_URL` does not.
+  The third argument can hold a default that becomes the result, or a callback
+  that computes it, so calls with one have no summary and stay incomplete.
+- The streams carry their location because whoever chooses the location chooses
+  the content. `bifrost.php-xml-summaries` models `file_get_contents` the same
+  way, so this pack does not repeat it.
+- `in_array` returns only a boolean.
+- `fsockopen` with three or more arguments and `stream_socket_client` with two
+  or more write an error message into a by-reference argument. That message can
+  hold the host name. The schema has no output for a by-reference argument, so
+  these calls have no summary and stay incomplete (BrokkAi/bifrost-dev#19233).
+
+The summaries describe value flow only. They don't record the file or network
+access.
+
+The pack carries the repository's `Apache-2.0` model license and sets
+`safety.review_required: false`. It is source-only: no native release recipe
+includes it yet.

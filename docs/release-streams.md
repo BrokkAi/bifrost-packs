@@ -186,6 +186,36 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: PHP request values that choose a fetched URL or a socket host
+
+`bifrost.security` 3.13.0 adds two opt-in rules (CWE-918). It is a minor rules
+change.
+
+- `bifrost.security.php.request-url-to-stream-open` (#309): a `$_GET`, `$_POST`,
+  `$_REQUEST` or `$_COOKIE` value that reaches the file name or URL of
+  `file_get_contents` or `fopen`, also after `filter_var` with
+  `FILTER_VALIDATE_URL`.
+- `bifrost.security.php.request-host-to-socket` (#314): such a value that reaches
+  the host of `fsockopen` or the address of `stream_socket_client`, also after a
+  comparison of its `parse_url` result.
+
+A function that checks a value against a fixed list leaves the run inconclusive
+and is not reported, because the engine can't prove PHP guards yet
+(bifrost-dev#21539). A location or host that comes from a variable, a property,
+an array or a call also leaves the run inconclusive, but request values that
+reach it are still reported.
+
+What they need for definite findings:
+
+- `bifrost.php-builtin` 2026.12.14, which adds the `filter` stub (part of #318)
+  to the XML stubs of 2026.12.13. It is a minor packs change. Only the URL rule
+  needs it; the host rule works with `packs/v0.22.0`.
+- `bifrost.php-network-summaries` 0.1.0, which is new and source-only. The URL
+  rule also uses `bifrost.php-xml-summaries` 0.2.0.
+
+Without these the rules keep their findings as possible and the run is
+inconclusive.
+
 ### Not yet released: PHP request values that choose an XML location
 
 `bifrost.security` 3.12.0 adds the opt-in
