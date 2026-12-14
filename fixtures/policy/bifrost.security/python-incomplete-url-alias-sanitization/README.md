@@ -17,7 +17,7 @@ Semantic models: none.
 Released Bifrost 0.16.0 (build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`) with the `packs/v0.22.0` bundle,
 evaluation date 2026-12-14, policy hash
-`d56e8ad10150bc0c7d398782291597333e226d86a7cf29fd89f4e92e8094d669`.
+`3d94c2b08688c5859e0ebce27954f89e91faae59b11f96e10d6b15140283c3b3`.
 
 | Case | Run | Result |
 | --- | --- | --- |
