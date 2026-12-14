@@ -25,6 +25,16 @@
 ; resolves the same receivers with occurrence-target and leaves the run
 ; incomplete instead of clean.
 ;
+; candidates-of traces every reference in the file as soon as one row reaches
+; it, about two minutes for a 3,000-line test file (#703). So only receivers
+; that can be a shared class attribute reach it: the enclosing class assigns a
+; list, dict or set to that name, or it has a base class and no self
+; assignment to that name. A class with a nested class skips that last test,
+; because the nested class could be the one that assigns. The last branch still
+; resolves every receiver, so this never turns an unresolved one into a clean
+; run. For the same reason, assignments are traced only in a class that
+; declares the attribute itself.
+;
 ; An assignment in a method with an unresolved decorator also has no candidate,
 ; so an attribute is excluded by name as well when a decorated method in its
 ; class assigns it through self; owner and members keep a nested class from
@@ -48,14 +58,37 @@
             (candidate-target
               (filter :where ((outcome eq selected))
                 (candidates-of
-                  (occurrences-in :class reference :role member_position
-                    (language python
-                      (inside
-                        (call
-                          :callee (name/regex "^(?:append|extend|insert|remove|pop|clear|add|discard|update|setdefault|popitem|sort|reverse|difference_update|intersection_update|symmetric_difference_update)$")
-                          :receiver (field_access :object (identifier (name "self")) (capture "attribute")))
-                        (field_access :object (identifier (name "self")) (capture "attribute")
-                          (not (name/regex "(?i)(?:cache|registry|registries|instances|handlers|hooks|plugins|subscribers|listeners|callbacks|observers|memo)")))))))))
+                  (intersect
+                    (occurrences-in :class reference :role member_position
+                      (language python
+                        (inside
+                          (call
+                            :callee (name/regex "^(?:append|extend|insert|remove|pop|clear|add|discard|update|setdefault|popitem|sort|reverse|difference_update|intersection_update|symmetric_difference_update)$")
+                            :receiver (field_access :object (identifier (name "self")) (capture "attribute")))
+                          (field_access :object (identifier (name "self")) (capture "attribute")
+                            (not (name/regex "(?i)(?:cache|registry|registries|instances|handlers|hooks|plugins|subscribers|listeners|callbacks|observers|memo)"))))))
+                    (union
+                      (occurrences-in :class reference :role member_position
+                        (language python
+                          (inside
+                            (class (has (assignment
+                                  (text/regex "^[A-Za-z_][A-Za-z0-9_]*\\s*=[^=]")
+                                  :left (identifier (capture "name"))
+                                  :right (or (collection_literal (not (text/regex "^\\(")))
+                                             (call :callee (name/regex "^(?:list|dict|set|defaultdict|OrderedDict|Counter|deque)$"))))))
+                            (field_access :object (identifier (name "self")) :field (capture "name")))))
+                      (except
+                        (occurrences-in :class reference :role member_position
+                          (language python
+                            (inside
+                              (class (text/regex "(?s)class\\s+[^\\s(\\[:]+\\s*(?:\\[[^(]*\\])?\\s*\\(\\s*[^)\\s]"))
+                              (field_access :object (identifier (name "self")) (not (name "__dict__"))))))
+                        (occurrences-in :class reference :role member_position
+                          (language python
+                            (inside
+                              (class (and (not (has (class)))
+                                          (has (assignment :left (field_access :object (identifier (name "self")) :field (capture "name"))))))
+                              (field_access :object (identifier (name "self")) :field (capture "name")))))))))))
             (enclosing-decl
               (language python
                 (assignment
@@ -66,11 +99,21 @@
           (candidate-target
             (filter :where ((outcome eq selected))
               (candidates-of
-                (occurrences-in :class reference :role member_position
-                  (language python
-                    (inside
-                      (assignment :left (field_access :object (identifier (name "self")) (capture "attribute")))
-                      (field_access :object (identifier (name "self")) (capture "attribute"))))))))
+                (intersect
+                  (occurrences-in :class reference :role member_position
+                    (language python
+                      (inside
+                        (assignment :left (field_access :object (identifier (name "self")) (capture "attribute")))
+                        (field_access :object (identifier (name "self")) (capture "attribute")))))
+                  (occurrences-in :class reference :role member_position
+                    (language python
+                      (inside
+                        (class (has (assignment
+                              (text/regex "^[A-Za-z_][A-Za-z0-9_]*\\s*=[^=]")
+                              :left (identifier (capture "name"))
+                              :right (or (collection_literal (not (text/regex "^\\(")))
+                                         (call :callee (name/regex "^(?:list|dict|set|defaultdict|OrderedDict|Counter|deque)$"))))))
+                        (field_access :object (identifier (name "self")) :field (capture "name")))))))))
           (intersect
             (members (owner
               (enclosing-decl

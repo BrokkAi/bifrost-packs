@@ -2,7 +2,7 @@
 
 Exercises `bifrost.correctness.python-shared-class-attribute-mutation` (BrokkAi/bifrost-packs#450).
 
-Validated with the released Bifrost 0.16.0 `aarch64-apple-darwin` binary (archive SHA-256 `2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`, build `e9c1103f2e2af93cd645de4d832b74bd80131016`) and the `packs/v0.22.0` bundle on 2026-12-14. Policy hash `6358a00986002c0b3b58886e704ede7dd4cc75b7e7c9efe6bf6bfe72f31e46a9`. No semantic models are needed.
+Validated with the released Bifrost 0.16.0 `aarch64-apple-darwin` binary (archive SHA-256 `2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`, build `e9c1103f2e2af93cd645de4d832b74bd80131016`) and the `packs/v0.23.0` bundle on 2026-12-14. Policy hash `e417821cb3f7b672849d39f9f5468b3115904cd651e1d9c2987f9b310ccc6110`. No semantic models are needed.
 
 The run is `inconclusive` (`partial_discovery`, "occurrence target resolution is incomplete") with the definite findings below. Bifrost 0.16.0 selects the declaration of a class-body attribute read through `self` but calls the resolution incomplete (BrokkAi/bifrost-dev#21554), so any workspace where a method mutates one ends this way. The previous version of the rule gave no findings at all on 0.16.0.
 
@@ -13,6 +13,8 @@ The run is `inconclusive` (`partial_discovery`, "occurrence target resolution is
   arguments, and `rows` is also read on the right-hand side of `self.last_rows = self.rows`, which is not a reassignment.
 - `positive.py:33` and `:44`: `Table.columns` and `Sheet.cells`. A nested class assigns its own `self` attribute of the
   same name, in `Sheet` from a decorated method, which doesn't shadow this one.
+- `inherited.py:2`, `:3` and `:5`: `Collector.rows`, `names` and `cells`, mutated through `self` in a subclass. In
+  `GridCollector` a nested class assigns its own `cells`, which doesn't shadow the inherited one.
 
 The near misses produce no findings:
 
@@ -21,6 +23,8 @@ The near misses produce no findings:
   class attribute (`tags: list = []`); an `_instances` registry; a class attribute that is only an argument
   (`self.values.append(self.defaults)`); an attribute created again in `__init__` of a class with an unresolved base;
   and an attribute assigned in a method with an unresolved decorator.
+- `inherited.py`: an inherited attribute that the subclass assigns in `__init__`; `self.__dict__.update(...)`; and an
+  attribute that its own class also assigns in `__init__`, mutated in a subclass.
 
 Two more workspaces pin the completion state (#683):
 
