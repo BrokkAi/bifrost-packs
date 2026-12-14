@@ -16,8 +16,9 @@
 ; undecided. So is a literal array of preg_replace patterns with a '../' pattern.
 ; A removal that repeats until the text stops changing is safe: a while or
 ; do-while loop whose test looks for '..', or compares two variables and whose
-; body saves one first ($before = $name). A loop that compares two variables
-; without that, tests a count, or while (true), is undecided. A comparison of the result with
+; body saves a variable first ($before = $name) and has no counter. The query
+; can't compare names between two places, so it can't check that the test uses the
+; cleaned text. A loop that compares two variables without that, tests a count, or while (true), is undecided. A comparison of the result with
 ; another value is a check, not a filter. basename() around the call or its
 ; subject is safe.
 ; A function that also calls realpath, or basename on a value, or searches a text
@@ -107,7 +108,9 @@
                           (while_loop
                             :test (text/regex "^\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$")
                             (not
-                              (text/regex "\\$\\w+\\s*=\\s*(?:(?:mb_)?strlen\\(\\s*)?\\$[\\w>\\-\\[\\]\\'\"$]+\\s*\\)?\\s*;")))
+                              (and
+                                (text/regex "\\$\\w+\\s*=\\s*(?:(?:mb_)?strlen\\(\\s*)?\\$[\\w>\\-\\[\\]\\'\"$]+\\s*\\)?\\s*;")
+                                (not (text/regex "\\+\\+|--|[+-]=")))))
                           (value/regex "^undecided$")))
                       (callable
                         (and
@@ -145,7 +148,7 @@
                       (call :callee (name/regex "^str_i?replace$"))
                       (or
                         (call
-                          (text/regex "\\b(?:search|pattern)\\s*:\\s*[$A-Za-z\\\\]")
+                          (text/regex "\\b(?:search|pattern)\\s*:\\s*[$A-Za-z\\\\\\[]")
                           :kwargs [
                             (replace
                               (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*(?:,\\s*|\\s*))*[\\])])$"))])
@@ -262,7 +265,9 @@
                           (while_loop
                             :test (text/regex "^\\(*\\s*(?:(?:mb_)?strlen\\()?\\$[\\w>\\-\\[\\]\\'\"$]+\\)?\\s*(?:!==?|<>)\\s*(?:(?:mb_)?strlen\\()?\\$")
                             (not
-                              (text/regex "\\$\\w+\\s*=\\s*(?:(?:mb_)?strlen\\(\\s*)?\\$[\\w>\\-\\[\\]\\'\"$]+\\s*\\)?\\s*;")))
+                              (and
+                                (text/regex "\\$\\w+\\s*=\\s*(?:(?:mb_)?strlen\\(\\s*)?\\$[\\w>\\-\\[\\]\\'\"$]+\\s*\\)?\\s*;")
+                                (not (text/regex "\\+\\+|--|[+-]=")))))
                           (value/regex "^undecided$")))
                       (callable
                         (and
@@ -294,7 +299,7 @@
                       (call :callee (name "preg_replace"))
                       (or
                         (call
-                          (text/regex "\\b(?:search|pattern)\\s*:\\s*[$A-Za-z\\\\]")
+                          (text/regex "\\b(?:search|pattern)\\s*:\\s*[$A-Za-z\\\\\\[]")
                           :kwargs [
                             (replacement
                               (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*(?:,\\s*|\\s*))*[\\])])$"))])

@@ -22,9 +22,9 @@ empty (`[]` or `''`).
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive` | `verify_peer` and `verify_peer_name` off in short and long arrays, as `false`, 0, `''` and `null`; `allow_self_signed` as `true` and `'false'`; named `options:`; next to a second argument; under `options` in the second argument; in a closure that uses `$this`; at file scope | 8 definite (`Feed.php` 11, 17, 29, 34, 39, 44, 51; `legacy.php` 2), `complete` |
+| `positive` | `verify_peer` and `verify_peer_name` off in short and long arrays, as `false`, 0, `''` and `null`; `allow_self_signed` as `true` and `'false'`; named `options:`; next to a second argument; under `options` in the second argument; in a closure that uses `$this`; after `...$defaults`; at file scope | 9 definite (`Feed.php` 11, 17, 29, 34, 39, 44, 51; `legacy.php` 2, 4), `complete` |
 | `near-miss` | secure values, `verify_peer` as `'false'`, only `http` options with computed headers, no options, `null` and `[]`, a literal `peer_fingerprint`, the option only in a comment and a string, a method named `stream_context_create` | 0, `complete` |
-| `unknown-options` | a value, the `ssl` entry, the wrapper name, all options or the second argument in a variable; `...$ssl`; `[…] + $options`; a fingerprint in a variable; `verify_peer` off next to `local_cert`, which is often a server; `stream_context_create(...)`; `STREAM_CONTEXT_CREATE` | 0, `inconclusive`: a gap on each of the 12 calls (`app.php` 6 to 13, 19, 24, 29, 34) |
+| `unknown-options` | a value, the `ssl` entry, the wrapper name, all options or the second argument in a variable; `...$ssl`; `[…] + $options`; an off value that a later `...$overrides` or the same key can set again; a fingerprint in a variable; `verify_peer` off next to `local_cert`, which is often a server; `stream_context_create(...)`; `STREAM_CONTEXT_CREATE` | 0, `inconclusive`: a gap on each of the 14 calls (`app.php` 6 to 13, 19, 24, 29, 34, 40, 41) |
 | `unknown-same-name` | a function `App\Support\stream_context_create` that removes the option | 1 finding that is wrong (`functions.php` 13), `inconclusive`: gaps on the declaration (5) and the computed call in it (8) |
 
 `unknown-same-name` pins a limit, not wanted behavior. The rule can't tell the

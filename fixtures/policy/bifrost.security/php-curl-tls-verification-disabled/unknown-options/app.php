@@ -34,3 +34,9 @@ function indirect($ch, array $arguments): void
     array_map(curl_setopt(...), [$ch], [CURLOPT_SSL_VERIFYPEER], [false]);
     Curl_Setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 }
+
+function overridden($ch, array $overrides): void
+{
+    curl_setopt_array($ch, [CURLOPT_SSL_VERIFYPEER => false, ...$overrides]);
+    curl_setopt_array($ch, [CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYPEER => true]);
+}

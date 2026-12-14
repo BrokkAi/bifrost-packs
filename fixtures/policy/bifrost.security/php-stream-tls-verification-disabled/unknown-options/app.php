@@ -33,3 +33,11 @@ function spelling(): mixed
 {
     return STREAM_CONTEXT_CREATE(['ssl' => ['verify_peer' => false]]);
 }
+
+function overridden(array $overrides): array
+{
+    return [
+        stream_context_create(['ssl' => ['verify_peer' => false, ...$overrides]]),
+        stream_context_create(['ssl' => ['verify_peer' => false, 'verify_peer' => true]]),
+    ];
+}

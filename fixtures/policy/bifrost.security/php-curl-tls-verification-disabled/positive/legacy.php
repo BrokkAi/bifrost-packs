@@ -5,3 +5,4 @@ if (getenv('APP_DEBUG')) {
 }
 curl_setopt_array($ch, array(CURLOPT_SSL_VERIFYHOST => false));
 echo curl_exec($ch);
+curl_setopt_array($ch, [...$defaults, CURLOPT_SSL_VERIFYPEER => false]);

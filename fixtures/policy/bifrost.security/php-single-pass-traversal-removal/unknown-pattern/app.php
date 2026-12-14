@@ -27,3 +27,8 @@ function named(string $path, array $search): string
 {
     return str_replace(search: $search, replace: '', subject: $path);
 }
+
+function namedArray(string $path): string
+{
+    return str_replace(search: ['../'], replace: '', subject: $path);
+}

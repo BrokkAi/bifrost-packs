@@ -30,7 +30,7 @@ again from `.*./`, so it is undecided.
 | `positive` | the three functions with literals, literal arrays, an empty replacement array, `'..' . DIRECTORY_SEPARATOR`, named arguments and four patterns; in `foreach`, in an arrow function and in a `while` loop over rows, which don't repeat the removal; at file scope and in a `<?= ?>` template | 17 definite (`Files.php` 11, 17, 18, 23, 24, 29, 34, 39, 44, 45, 46, 47, 53, 55, 61; `template.php` 2, 5), `complete` |
 | `near-miss` | loops that repeat until the text or its length stops changing, the safe removals above, a comparison of the result, `basename` around the call or its subject, other texts such as `'../images/'` and `'...'`, the replacement `'/assets/'`, `str_replace($root, '', $path)`, a method named `str_replace` | 0, `complete` |
 | `unknown-confinement` | the same function also calls `realpath` or `basename`, or searches for `..`; a loop on the replacement count; `while (true)`; a loop that compares two other variables | 0, `inconclusive`: 8 gaps, on the function (`Files.php` 9, 15, 22, 28, 56) or the loop (40, 47, 71) |
-| `unknown-pattern` | a pattern in `$search`, `$pattern` or the constant `FORBIDDEN`, or any variable on a `$_GET` value; a variable inside the array; `'*'` after `'..'`; an anchored pattern; a literal array of `preg_replace` patterns; `'..\'` removed with `'/'` but not `'\'`; a computed pattern in a named argument | 0, `inconclusive`: a gap on each of the 10 calls (`app.php` 7 to 12, 17, 22, 23, 28) |
+| `unknown-pattern` | a pattern in `$search`, `$pattern` or the constant `FORBIDDEN`, or any variable on a `$_GET` value; a variable inside the array; `'*'` after `'..'`; an anchored pattern; a literal array of `preg_replace` patterns; `'..\'` removed with `'/'` but not `'\'`; a computed pattern or an array in a named argument | 0, `inconclusive`: a gap on each of the 11 calls (`app.php` 7 to 12, 17, 22, 23, 28, 33) |
 | `unknown-same-name` | a function `App\Support\str_replace` that repeats until the text is stable | 1 finding that is wrong (`functions.php` 15), `inconclusive`: a gap on the declaration (5) |
 
 `notConfined` in `unknown-confinement` shows why those functions are undecided and
@@ -89,8 +89,10 @@ request value.
 ## Known limits
 
 - A loop counts as repeating until stable when its test compares two variables and its
-  body saves one first (`$before = $name;`). The rule doesn't check that they hold the
-  cleaned text.
+  body saves a variable first (`$before = $name;`) and counts nothing. The query language
+  can't compare names between two places, so the rule can't check that these are the
+  variables with the cleaned text. A loop that saves the text but compares something
+  else is silent.
 - The rule doesn't check where the text comes from or whether it becomes a path.
 - A replacement with `'/'` is silent, although `'../'` to `'/'` can also be bypassed.
 - A computed pattern with another name, such as `$prefix`, is silent. So are `strtr`,

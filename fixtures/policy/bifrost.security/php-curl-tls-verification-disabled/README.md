@@ -28,9 +28,9 @@ off, so an option array with a literal pin is a near miss.
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive` | off values as `false`, `FALSE`, 0, `'0'`, `null` and `'true'`; `\curl_setopt` with `\CURLOPT_…`; named arguments; short and long option arrays; in a closure that uses `$this`; at file scope | 12 definite (`Client.php` 15, 16, 22, 23, 24, 25, 30, 36, 48, 58; `legacy.php` 4, 6), `complete` |
+| `positive` | off values as `false`, `FALSE`, 0, `'0'`, `null` and `'true'`; `\curl_setopt` with `\CURLOPT_…`; named arguments; short and long option arrays; in a closure that uses `$this`; after `...$defaults`; at file scope | 13 definite (`Client.php` 15, 16, 22, 23, 24, 25, 30, 36, 48, 58; `legacy.php` 4, 6, 8), `complete` |
 | `near-miss` | on values, `CURLOPT_SSL_VERIFYHOST` 1 and `true`, other options set to `false`, an array with a computed URL, header and callback, the option only in a comment and a string, a pinned key, methods named `curl_setopt` | 0, `complete` |
-| `unknown-options` | value in a variable, a ternary or a constant; option in a variable or as the number 64; options in a variable, `$options + […]`, `...$options`; a pin in a variable; an unpacked call, `curl_setopt(...)`, `Curl_Setopt` | 0, `inconclusive`: a gap on each of the 13 calls (`app.php` 7, 8, 9, 14, 15, 20, 21, 22, 23, 28, 33, 34, 35) |
+| `unknown-options` | value in a variable, a ternary or a constant; option in a variable or as the number 64; options in a variable, `$options + […]`, `...$options`; an off value that a later `...$overrides` or the same key can set again; a pin in a variable; an unpacked call, `curl_setopt(...)`, `Curl_Setopt` | 0, `inconclusive`: a gap on each of the 15 calls (`app.php` 7, 8, 9, 14, 15, 20, 21, 22, 23, 28, 33, 34, 35, 40, 41) |
 | `unknown-same-name` | a function `App\Support\curl_setopt` that forces the check on, and an import of it | 2 findings that are wrong (`functions.php` 12, `imports.php` 9), `inconclusive`: gaps on the declaration (`functions.php` 5), the computed call in it (7) and the import (`imports.php` 5) |
 
 `unknown-same-name` pins a limit, not wanted behavior. The rule can't tell the
