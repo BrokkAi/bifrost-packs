@@ -265,7 +265,7 @@
                                                     (has
                                                       (collection_entry
                                                         :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))))))))))))
-                                (capture "params")])))))
+                                (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,]*,?\\s*)?[\\])])$")])))))
                     (and
                       (call :callee (name "stream_context_create"))
                       (call :callee (value/regex "^undecided$")))))))

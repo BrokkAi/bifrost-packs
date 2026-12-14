@@ -46,3 +46,8 @@ function limited(string $path): string
     $path = preg_replace('#\.{2,}/#', '', $path, null);
     return preg_replace(pattern: '#\.{2,}/#', replacement: '', subject: $path, limit: 1);
 }
+
+function partlyNamed(string $path): string
+{
+    return str_replace(['../', '..\\'], replace: '', subject: $path);
+}

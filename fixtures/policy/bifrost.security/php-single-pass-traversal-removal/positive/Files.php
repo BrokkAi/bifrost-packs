@@ -61,4 +61,9 @@ final class Files
             yield str_replace('../', '', $row['file']);
         }
     }
+
+    public function partlyNamed(string $name): string
+    {
+        return str_replace('../', replace: '', subject: $name);
+    }
 }
