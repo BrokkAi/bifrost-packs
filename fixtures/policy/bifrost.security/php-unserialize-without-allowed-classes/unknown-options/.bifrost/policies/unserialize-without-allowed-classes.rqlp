@@ -24,8 +24,9 @@
 ; nor safe: options in a variable, constant or call, a class list in a variable,
 ; an unpacked argument, an options array with anything but the two known keys,
 ; and unserialize(...) as a callable. PHP function names are case-insensitive, so
-; the spellings Unserialize, UnSerialize and UNSERIALIZE are undecided too. Any
-; other mixed-case spelling is not covered, and silent.
+; the spellings Unserialize, UnSerialize, unSerialize and UNSERIALIZE are marked
+; too, in calls and declarations. Any other mixed-case spelling is not covered,
+; and silent.
 ; Option arrays are read by source text: PHP array literals have no keyed
 ; elements in the engine yet (bifrost-dev#21012). The text must match completely,
 ; so an unexpected form stays undecided.
@@ -38,7 +39,7 @@
   :name "unserialize call that allows every class"
   :message "This unserialize call can create an object of any class; pass ['allowed_classes' => false] or a list of the classes you expect"
   :severity warning
-  :description "Reports a call to PHP's global unserialize that has no options argument, or a literal options array that leaves allowed_classes out or sets it to true. PHP then creates objects of any class named in the data and runs their __wakeup, __unserialize and __destruct methods, so data an attacker can change may run code (CWE-502). The rule checks the hardening only; it does not check where the data comes from. A literal false or class list is accepted. Options the engine can't read, such as a variable, leave the run inconclusive."
+  :description "Reports a call to PHP's global unserialize that has no options argument, or a literal options array that leaves allowed_classes out or sets it to true. PHP then creates objects of any class named in the data and runs their __wakeup, __unserialize and __destruct methods, so data an attacker can change may run code (CWE-502). The rule checks the hardening only; it does not check where the data comes from. A literal false or class list is accepted. Options the engine can't read, such as a variable, leave the run inconclusive. Unusual letter case in the name, such as uNserialize, is not checked."
   :help-uri "https://www.php.net/manual/en/function.unserialize.php"
   :tags ["security" "php" "deserialization" "cwe-502"]
   :analysis
@@ -53,7 +54,8 @@
                     (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
                     (or
                       (call
-                        (not (text/regex "^[^(]*\\(\\s*\\.\\.\\."))
+                        (not
+                          (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)*\\.\\.\\."))
                         (or
                           (call (arity 1) (not (call :kwargs [(options (capture "options"))])))
                           (call
@@ -93,7 +95,8 @@
                                   (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']max_depth[\"']\\s*=>\\s*\\d+\\s*,\\s*)?[\"']allowed_classes[\"']\\s*=>\\s*(?:(?i:false)|\\[[^\\[\\]]*\\]|(?i:array)\\s*\\([^()]*\\))(?:\\s*,\\s*[\"']max_depth[\"']\\s*=>\\s*\\d+)?\\s*,?\\s*[\\])]$")))]))
                         (or
                           (call
-                            (not (text/regex "^[^(]*\\(\\s*\\.\\.\\."))
+                            (not
+                              (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)*\\.\\.\\."))
                             (or
                               (call (arity 1) (not (call :kwargs [(options (capture "options"))])))
                               (call
@@ -128,11 +131,25 @@
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape
                 (language php
+                  (call :callee (name "unSerialize")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
                   (call :callee (name "UNSERIALIZE")
                     (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
                     (and (call :callee (value/regex "^undecided$")))))))
             (project :columns (ast_id (name callee))
               (language php (function (name "unserialize") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "Unserialize") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "UnSerialize") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "unSerialize") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "UNSERIALIZE") (value/regex "^undecided$"))))
             (project :columns (ast_id (name callee))
               (language php
                 (import

@@ -56,8 +56,9 @@ four projects and each one does run generated code.
 - When a file mixes undecided spellings such as `EVAL` with other undecided
   calls, the engine can also list a gap on decided calls in that file. Findings
   are not affected.
-- `Eval`, `EVAL`, `Create_Function` and `CREATE_FUNCTION` are undecided. Any
-  other mixed-case spelling is silent.
+- `Eval`, `EVAL`, `Create_Function`, `Create_function`, `create_Function` and
+  `CREATE_FUNCTION` are undecided. Any other mixed-case spelling is silent. None
+  of the 197 `eval` calls in the four projects uses one.
 - `'create_function'` as a callback string, `include` of a generated file,
   `assert` with a string and `preg_replace` with the `e` modifier are not
   covered.

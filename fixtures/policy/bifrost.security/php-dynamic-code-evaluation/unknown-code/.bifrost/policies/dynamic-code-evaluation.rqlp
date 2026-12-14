@@ -26,9 +26,9 @@
 ; or class constants, whose values the rule doesn't follow, a heredoc or nowdoc
 ; joined to other literals, unpacked arguments, and create_function(...) as a
 ; callable. A same-named function, a namespaced import and an alias are marked
-; the same way. PHP ignores case in these names, so the spellings Eval, EVAL,
-; Create_Function and CREATE_FUNCTION are undecided too. Any other mixed-case
-; spelling is not covered, and silent.
+; the same way. PHP ignores case in these names, so Eval, EVAL and four spellings
+; of create_function are marked too. Any other mixed-case spelling is not
+; covered, and silent.
 ; A local variable that only ever holds constant code is reported.
 ; Not covered, and silent: 'create_function' as a callback string, include of a
 ; generated file, assert with a string, and preg_replace with the e modifier.
@@ -38,7 +38,7 @@
   :name "PHP code evaluated from a non-constant string"
   :message "This call runs PHP code that is put together at run time; replace it with a closure, explicit dispatch or a parser for the expected format"
   :severity warning
-  :description "Reports eval and the global create_function when the code is not a constant string: a variable, a call, a concatenation with a variable, or a string or heredoc with interpolation. If an attacker can influence any part of that code, they can run PHP as the application (CWE-95). The rule does not check where the code comes from. Constant code and methods named eval or create_function are not reported. Code made of named constants leaves the run inconclusive."
+  :description "Reports eval and the global create_function when the code is not a constant string: a variable, a call, a concatenation with a variable, or a string or heredoc with interpolation. If an attacker can influence any part of that code, they can run PHP as the application (CWE-95). The rule does not check where the code comes from. Constant code and methods named eval or create_function are not reported. Code made of named constants leaves the run inconclusive. Unusual letter case in the names, such as eVaL, is not checked."
   :help-uri "https://www.php.net/manual/en/function.eval.php"
   :tags ["security" "php" "code-injection" "cwe-95"]
   :analysis
@@ -52,7 +52,9 @@
                   (call :callee (name "create_function")
                     (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
                     (and
-                      (call (not (text/regex "^[^(]*\\(\\s*\\.\\.\\.")))
+                      (call
+                        (not
+                          (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)*\\.\\.\\.")))
                       (or
                         (call
                           :args [
@@ -107,7 +109,9 @@
                                             (not (binary_expression))
                                             (text/regex "(?s)^[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+$")))))])))))
                         (and
-                          (call (not (text/regex "^[^(]*\\(\\s*\\.\\.\\.")))
+                          (call
+                            (not
+                              (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)*\\.\\.\\.")))
                           (or
                             (call
                               :args [
@@ -133,11 +137,31 @@
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape
                 (language php
+                  (call :callee (name "Create_function")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "create_Function")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
                   (call :callee (name "CREATE_FUNCTION")
                     (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
                     (and (call :callee (value/regex "^undecided$")))))))
             (project :columns (ast_id (name callee))
               (language php (function (name "create_function") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "Create_Function") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "Create_function") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "create_Function") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "CREATE_FUNCTION") (value/regex "^undecided$"))))
             (project :columns (ast_id (name callee))
               (language php
                 (import

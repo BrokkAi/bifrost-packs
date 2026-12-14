@@ -47,4 +47,9 @@ function callable_reference(array $rows): array
     return array_map(unserialize(...), $rows);
 }
 
+function unpacked_after_comment(string $raw): mixed
+{
+    return unserialize(/* options included */ ...[$raw, ['allowed_classes' => false]]);
+}
+
 $state = unserialize($_POST['state'], $options);

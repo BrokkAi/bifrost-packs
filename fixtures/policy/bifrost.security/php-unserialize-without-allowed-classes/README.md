@@ -15,7 +15,7 @@ Each case directory is its own workspace with the policy. There is no
 | --- | --- | --- |
 | `positive` | in a namespaced class: plain, `\unserialize`, named `data:`, with `@`, in an arrow function, `allowed_classes` true in short, long and named arrays, `[]`, `max_depth` only, in a closure that uses `$this`. At file scope: plain, in an `if`, in a `<?= ?>` template, and in a namespaced script with `use function unserialize` | 16 definite (`Cache.php` 13, 18, 23, 28, 33, 38, 43, 48, 53, 58, 64; `legacy.php` 3, 6, 11, 14; `namespaced-script.php` 7), `complete` |
 | `near-miss` | `allowed_classes` false or a class list, in short, long, named and multi-line arrays, at file scope too; methods and static methods named `unserialize`; a callable in `$unserialize`; the name in a string | 0, `complete` |
-| `unknown-options` | options in a variable or constant, a class list in a variable, an array with `...$extra`, a misspelled key, a comment inside the array, an unpacked argument, `UnSerialize`, `unserialize(...)` as a callable, variable options at file scope | 0, `inconclusive`: a gap on each of the 10 calls (`app.php` 7, 12, 17, 22, 27, 32, 37, 42, 47, 50) |
+| `unknown-options` | options in a variable or constant, a class list in a variable, an array with `...$extra`, a misspelled key, a comment inside the array, an unpacked argument, also after a comment, `UnSerialize`, `unserialize(...)` as a callable, variable options at file scope | 0, `inconclusive`: a gap on each of the 11 calls (`app.php` 7, 12, 17, 22, 27, 32, 37, 42, 47, 52, 55) |
 | `unknown-same-name` | a function `App\Support\unserialize`, an import of it, and an alias `native_unserialize` of the builtin | 3 findings that are wrong (`functions.php` 12, `imports.php` 10, `script.php` 7), `inconclusive`: gaps on the declaration (`functions.php` 5) and both imports (`imports.php` 5, 6) |
 
 `unknown-same-name` pins a limit, not wanted behavior. The rule can't tell the
@@ -51,8 +51,9 @@ application wrote itself, and it has no evidence about the source.
 
 ## Known limits
 
-- Spellings other than `unserialize`, `Unserialize`, `UnSerialize` and
-  `UNSERIALIZE` are silent. The engine can only use its name index for exact
+- Spellings other than `unserialize`, `Unserialize`, `UnSerialize`,
+  `unSerialize` and `UNSERIALIZE` are silent, in calls and in declarations. None
+  of the 416 calls in the four projects uses one. The engine can only use its name index for exact
   names; a case-insensitive pattern ran out of budget on laravel/framework and
   lost findings there.
 - The name as a callback string, such as `array_map('unserialize', $rows)`, is
