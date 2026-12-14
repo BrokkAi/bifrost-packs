@@ -34,6 +34,11 @@ function unpacked(array $arguments)
     return create_function(...$arguments);
 }
 
+function unpacked_body(array $body)
+{
+    return create_function('', ...$body);
+}
+
 function other_case($body)
 {
     return Create_Function('', $body);
