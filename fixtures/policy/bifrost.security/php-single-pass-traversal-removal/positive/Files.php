@@ -34,6 +34,11 @@ final class Files
         return str_replace(search: '../', replace: '', subject: $name);
     }
 
+    public function emptyReplacements(string $name): string
+    {
+        return str_replace(['../', '..\\'], [], $name);
+    }
+
     public function patterns(string $name): string
     {
         $name = preg_replace('/\.\.\//', '', $name);

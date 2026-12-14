@@ -16,7 +16,7 @@ and the other characters in its pattern.
 | Can leave `../` (reported) | Can't leave `../` (near miss) |
 | --- | --- |
 | `'../'`, `'..\'`, `'/../'`, `'/..'`, `'../../'` | `'..'` |
-| `['../', '..\']`, `['../', './']` | an array with `'/'`, or with `'..'` followed only by dotted texts |
+| `['../', '..\']`, `['../', './']` | an array with `'/'` (and `'\\'` when it has `'..\'`), or with `'..'` followed only by dotted texts |
 | `/\.\.\//`, `#(\.\./)+#`, `~\.\.[/\\]~` | `/\.{2,}\//`, `/\.\.+/`, `/\.\.\/?/` |
 
 The issue text expects a `+` in the pattern to help. It doesn't: `(\.\./)+` also
@@ -27,10 +27,10 @@ again from `.*./`, so it is undecided.
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive` | the three functions with literals, literal arrays, `'..' . DIRECTORY_SEPARATOR`, named arguments and four patterns; in `foreach`, in an arrow function and in a `while` loop over rows, which don't repeat the removal; at file scope and in a `<?= ?>` template | 16 definite (`Files.php` 11, 17, 18, 23, 24, 29, 34, 39, 40, 41, 42, 48, 50, 56; `template.php` 2, 5), `complete` |
-| `near-miss` | a `do … while ($name !== $before)` loop, the safe removals above, a comparison of the result, `basename` around the call or its subject, other texts such as `'../images/'` and `'...'`, the replacement `'/assets/'`, `str_replace($root, '', $path)`, a method named `str_replace` | 0, `complete` |
-| `unknown-confinement` | the same function also calls `realpath` or `basename`, or searches for `..`; a loop on the replacement count; `while (true)` | 0, `inconclusive`: 7 gaps, on the function (`Files.php` 9, 15, 22, 28, 56) or the loop (40, 47) |
-| `unknown-pattern` | a pattern in `$search`, `$pattern` or the constant `FORBIDDEN`, or any variable on a `$_GET` value; a variable inside the array; `'*'` after `'..'`; an anchored pattern | 0, `inconclusive`: a gap on each of the 7 calls (`app.php` 7 to 12, 17) |
+| `positive` | the three functions with literals, literal arrays, an empty replacement array, `'..' . DIRECTORY_SEPARATOR`, named arguments and four patterns; in `foreach`, in an arrow function and in a `while` loop over rows, which don't repeat the removal; at file scope and in a `<?= ?>` template | 17 definite (`Files.php` 11, 17, 18, 23, 24, 29, 34, 39, 44, 45, 46, 47, 53, 55, 61; `template.php` 2, 5), `complete` |
+| `near-miss` | loops that repeat until the text or its length stops changing, the safe removals above, a comparison of the result, `basename` around the call or its subject, other texts such as `'../images/'` and `'...'`, the replacement `'/assets/'`, `str_replace($root, '', $path)`, a method named `str_replace` | 0, `complete` |
+| `unknown-confinement` | the same function also calls `realpath` or `basename`, or searches for `..`; a loop on the replacement count; `while (true)`; a loop that compares two other variables | 0, `inconclusive`: 8 gaps, on the function (`Files.php` 9, 15, 22, 28, 56) or the loop (40, 47, 71) |
+| `unknown-pattern` | a pattern in `$search`, `$pattern` or the constant `FORBIDDEN`, or any variable on a `$_GET` value; a variable inside the array; `'*'` after `'..'`; an anchored pattern; a literal array of `preg_replace` patterns; `'..\'` removed with `'/'` but not `'\'`; a computed pattern in a named argument | 0, `inconclusive`: a gap on each of the 10 calls (`app.php` 7 to 12, 17, 22, 23, 28) |
 | `unknown-same-name` | a function `App\Support\str_replace` that repeats until the text is stable | 1 finding that is wrong (`functions.php` 15), `inconclusive`: a gap on the declaration (5) |
 
 `notConfined` in `unknown-confinement` shows why those functions are undecided and
@@ -72,8 +72,13 @@ The one finding is not a path guard: it removes the `..\` parts of a directory n
 after counting them. Dolibarr's own filter repeats a removal of `'../'` until the text
 stops changing (`functions.lib.php` 1533 and 1553), and is not reported. None of the
 other calls removes a literal `../` with an empty replacement. One finding in 9,083
-calls is quiet, so the rule runs by default. These projects show no vulnerable filter,
-so the positives are written from the pattern in the issue.
+calls is quiet, so the rule runs by default.
+
+These projects have no vulnerable filter, so the rule also ran on the first 40 files
+that a GitHub code search found for `str_replace('../', ''` in PHP on 2026-12-14. It
+reports 38 of them, most often a `$_GET['file']` or `$filename` that is cleaned
+before a file is opened. In the other two the call is undecided, because the function
+also confines the path, or commented out.
 
 An earlier draft also marked every computed pattern on a path-like value as undecided.
 That gave 55 gaps in WordPress, laravel/framework, mantisbt and Matomo, and nearly all
@@ -83,6 +88,9 @@ request value.
 
 ## Known limits
 
+- A loop counts as repeating until stable when its test compares two variables and its
+  body saves one first (`$before = $name;`). The rule doesn't check that they hold the
+  cleaned text.
 - The rule doesn't check where the text comes from or whether it becomes a path.
 - A replacement with `'/'` is silent, although `'../'` to `'/'` can also be bypassed.
 - A computed pattern with another name, such as `$prefix`, is silent. So are `strtr`,

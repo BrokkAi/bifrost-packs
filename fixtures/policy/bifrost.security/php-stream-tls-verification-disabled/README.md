@@ -15,7 +15,8 @@ the PHP manual. The options follow PHP's boolean rules: `false`, `null`, 0, `''`
 `'0'` and `[]` are false, and every other literal is true. So `'false'` keeps
 `verify_peer` on, and it turns `allow_self_signed` on. `allow_self_signed` accepts
 any self-signed certificate, also when `cafile` names another CA. `peer_fingerprint`
-is checked even with `verify_peer` off.
+is checked even with `verify_peer` off, and PHP refuses the connection when it is
+empty (`[]` or `''`).
 
 ## Cases
 

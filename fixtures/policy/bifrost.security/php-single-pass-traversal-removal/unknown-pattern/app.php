@@ -16,3 +16,14 @@ function fromRequest(string $value): string
 {
     return str_replace($value, '', $_GET['file']);
 }
+
+function arrays(string $path): string
+{
+    $path = preg_replace(['#\.\./#', '#//+#'], '', $path);
+    return str_replace(['../', '..\\', '/'], '', $path);
+}
+
+function named(string $path, array $search): string
+{
+    return str_replace(search: $search, replace: '', subject: $path);
+}

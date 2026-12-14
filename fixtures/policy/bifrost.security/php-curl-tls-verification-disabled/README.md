@@ -68,6 +68,10 @@ All four findings turn the check off. WordPress does it when its caller passes
 take the value, option or array from a variable. Four findings in seven projects is
 quiet, so the rule runs by default.
 
+The rule also reports the public pre-fix code from the issue:
+`czim/file-handling`, `src/Support/Download/UrlDownloader.php` line 74, before commit
+`c70166aa89`.
+
 ## Known limits
 
 - `CURLOPT_PROXY_SSL_VERIFYPEER`, `CURLOPT_DOH_SSL_VERIFYPEER` and their host

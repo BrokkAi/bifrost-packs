@@ -63,4 +63,15 @@ final class Files
         }
         return $name;
     }
+
+    public function otherLoop(string $name, int $limit): array
+    {
+        $found = [];
+        $try = 0;
+        while ($try !== $limit) {
+            $found[] = file_get_contents(self::ROOT . $try . str_replace('../', '', $name));
+            $try++;
+        }
+        return $found;
+    }
 }
