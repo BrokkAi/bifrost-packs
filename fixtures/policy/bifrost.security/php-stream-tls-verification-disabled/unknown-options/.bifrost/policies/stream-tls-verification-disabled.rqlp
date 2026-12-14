@@ -18,7 +18,8 @@
 ; the marker comes last, after every condition that selects the call.
 ; Undecided here: options, an ssl entry or a value in a variable, constant or
 ; call; a key that is not a literal; an unpacked element, except before an off value;
-; the same key twice; the second argument in a
+; a computed or duplicate key after an off value, or a second argument that can set
+; it again; the second argument in a
 ; variable; stream_context_create(...) as a callable; and the spellings
 ; Stream_Context_Create, Stream_context_create and STREAM_CONTEXT_CREATE.
 ; Not covered, and silent: stream_context_set_option, stream_context_set_options,
@@ -45,10 +46,12 @@
                     (text/regex "^\\\\?stream_context_create\\s*\\(")
                     (or
                       (call
+                        (not
+                          (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']options[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*(?:params\\s*:\\s*)?(?:\\$|\\w+::|\\w+\\()[\\w>\\-:()]*\\s*\\)$"))
                         :args [
                           (collection_literal
                             (not
-                              (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
+                              (text/regex "(?s)ssl.*[,(\\[]\\s*(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
                             (has
                               (collection_entry :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
                                 :value (collection_literal
@@ -63,16 +66,18 @@
                                         :value (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
                                   (not
                                     (or
-                                      (text/regex "(?s)(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[$\\w\\\\]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>")
+                                      (text/regex "(?s)(?:verify_peer|allow_self_signed).*[,(\\[]\\s*(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*\\s*=>|(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[$\\w\\\\]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>")
                                       (has
                                         (collection_entry
                                           :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))))])
                       (call
+                        (not
+                          (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']options[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*(?:params\\s*:\\s*)?(?:\\$|\\w+::|\\w+\\()[\\w>\\-:()]*\\s*\\)$"))
                         :kwargs [
                           (options
                             (collection_literal
                               (not
-                                (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
+                                (text/regex "(?s)ssl.*[,(\\[]\\s*(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
                               (has
                                 (collection_entry :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
                                   :value (collection_literal
@@ -87,7 +92,7 @@
                                           :value (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
                                     (not
                                       (or
-                                        (text/regex "(?s)(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[$\\w\\\\]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>")
+                                        (text/regex "(?s)(?:verify_peer|allow_self_signed).*[,(\\[]\\s*(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*\\s*=>|(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[$\\w\\\\]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>")
                                         (has
                                           (collection_entry
                                             :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$"))))))))))]))))))
@@ -100,10 +105,12 @@
                       (or
                         (or
                           (call
+                            (not
+                              (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']options[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*(?:params\\s*:\\s*)?(?:\\$|\\w+::|\\w+\\()[\\w>\\-:()]*\\s*\\)$"))
                             :args [
                               (collection_literal
                                 (not
-                                  (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
+                                  (text/regex "(?s)ssl.*[,(\\[]\\s*(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
                                 (has
                                   (collection_entry :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
                                     :value (collection_literal
@@ -118,16 +125,18 @@
                                             :value (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
                                       (not
                                         (or
-                                          (text/regex "(?s)(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[$\\w\\\\]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>")
+                                          (text/regex "(?s)(?:verify_peer|allow_self_signed).*[,(\\[]\\s*(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*\\s*=>|(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[$\\w\\\\]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>")
                                           (has
                                             (collection_entry
                                               :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))))])
                           (call
+                            (not
+                              (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']options[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*(?:params\\s*:\\s*)?(?:\\$|\\w+::|\\w+\\()[\\w>\\-:()]*\\s*\\)$"))
                             :kwargs [
                               (options
                                 (collection_literal
                                   (not
-                                    (text/regex "(?s)[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
+                                    (text/regex "(?s)ssl.*[,(\\[]\\s*(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>|[\\])]\\s*,\\s*\\.\\.\\.\\s*[$\\w\\\\]"))
                                   (has
                                     (collection_entry
                                       :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
@@ -143,7 +152,7 @@
                                               :value (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
                                         (not
                                           (or
-                                            (text/regex "(?s)(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[$\\w\\\\]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>")
+                                            (text/regex "(?s)(?:verify_peer|allow_self_signed).*[,(\\[]\\s*(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*\\s*=>|(?:verify_peer|allow_self_signed).*\\.\\.\\.\\s*[$\\w\\\\]|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>")
                                             (has
                                               (collection_entry
                                                 :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$"))))))))))]))

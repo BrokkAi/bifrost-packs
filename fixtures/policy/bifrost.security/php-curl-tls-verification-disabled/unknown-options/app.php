@@ -39,4 +39,5 @@ function overridden($ch, array $overrides): void
 {
     curl_setopt_array($ch, [CURLOPT_SSL_VERIFYPEER => false, ...$overrides]);
     curl_setopt_array($ch, [CURLOPT_SSL_VERIFYPEER => false, CURLOPT_SSL_VERIFYPEER => true]);
+    curl_setopt_array($ch, [CURLOPT_SSL_VERIFYPEER => false, $overrides[0] => true]);
 }
