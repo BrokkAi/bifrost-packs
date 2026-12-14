@@ -79,4 +79,6 @@ Every case matches the table.
   #22.
 - `gzuncompress`, `gzinflate` and `gzdecode` have no declaration in
   `bifrost.php-builtin`, so such a path stays inconclusive.
-- What the magic methods of created objects do is not followed.
+- What the magic methods of created objects do is not followed. `unserialize` has no
+  shared summary for that reason, so other taint rules stay inconclusive where
+  request data reaches it. This policy models the call for itself.

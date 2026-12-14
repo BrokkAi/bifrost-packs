@@ -24,21 +24,19 @@ NETWORK_FROM_ARITY = {
     "DOMDocument.loadXML": 1,
     "XMLReader.open": 1,
     "XMLReader.XML": 3,
-    # A child process can use the network, and unserialize can run a class's own code.
+    # A child process can use the network.
     "_php_global_.proc_open": 3,
     "_php_global_.exec": 1,
     "_php_global_.shell_exec": 1,
     "_php_global_.system": 1,
     "_php_global_.passthru": 1,
     "_php_global_.popen": 2,
-    "_php_global_.unserialize": 1,
 }
 NO_NETWORK = {
     "_php_global_.filter_var",
     "_php_global_.parse_url",
     "_php_global_.in_array",
     "DOMDocument.__construct",
-    "_php_global_.escapeshellarg",
     "_php_global_.escapeshellcmd",
     "_php_global_.base64_decode",
     "_php_global_.urldecode",
@@ -78,6 +76,25 @@ class PhpSummaryNativeJobTests(unittest.TestCase):
                     opens = summary["target"]["parameter_count"] >= NETWORK_FROM_ARITY.get(name, 99)
                     self.assertEqual(summary["declared_effects"], NETWORK_IO if opens else [])
         self.assertEqual(seen, NO_NETWORK | set(NETWORK_FROM_ARITY))
+
+    def test_calls_with_hidden_flows_have_no_summary(self):
+        """A complete summary of these would let a taint run end clean too early."""
+        hidden = {
+            "_php_global_.unserialize",  # magic methods receive the data
+            "_php_global_.escapeshellarg",  # quoting alone doesn't prove safety
+            "_php_global_.call_user_func",
+            "_php_global_.usort",
+        }
+        for kind in KINDS:
+            model = _load(f"semantic-packs/php/{kind}/bifrost.php-{kind}-summaries.json")
+            for summary in model["shards"][0]["payload"]["summaries"]:
+                target = summary["target"]
+                name = target["symbol"].split("(")[0]
+                with self.subTest(summary=summary["id"]):
+                    self.assertNotIn(name, hidden)
+                    # exec writes the output to its second argument.
+                    if name == "_php_global_.exec":
+                        self.assertEqual(target["parameter_count"], 1)
 
 
 if __name__ == "__main__":

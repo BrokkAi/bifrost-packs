@@ -39,3 +39,8 @@ function run(string $command): ?string
 {
     return shell_exec($command);
 }
+
+function castAndUncast(): mixed
+{
+    return exec('head -n ' . (int) $_GET['lines'] . ' ' . $_GET['file']);
+}

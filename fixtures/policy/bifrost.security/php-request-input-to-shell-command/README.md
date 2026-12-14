@@ -15,11 +15,11 @@ from the native bundle.
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive-command` | a value joined to the command, interpolated after `trim`, a request header, a whole command in `popen`, a call behind a dispatch on `$_POST['action']`, and a helper that runs its argument | 6 definite (lines 4, 11, 16, 21, 27, 40), `inconclusive`: a command in a variable is also undecided |
+| `positive-command` | a value joined to the command, interpolated after `trim`, a request header, a whole command in `popen`, a call behind a dispatch on `$_POST['action']`, a helper that runs its argument, and an uncast value next to a cast one | 7 definite (lines 4, 11, 16, 21, 27, 40, 45), `inconclusive`: a command in a variable is also undecided |
 | `positive-escapeshellcmd` | `escapeshellcmd` around a `find` command | 1 definite (line 5), `inconclusive`: a command made by a call is also undecided |
 | `near-miss` | constant commands, and a request value that only picks one of two | 0, `proven_by_summary` |
 | `unknown-escapeshellarg` | a quoted value joined to the command, the same through a variable, and a quoted value as the whole command | 0, `inconclusive`: each of the 3 calls is undecided |
-| `unknown-allowlist` | `in_array`, `match`, a fixed map and a comparison with a constant | 0, `inconclusive`: each of the 4 calls is undecided |
+| `unknown-allowlist` | `in_array`, `match`, a fixed map and comparisons with a constant | 0, `inconclusive`: each of the 5 calls is undecided |
 | `unknown-number` | an `(int)` cast in the call and before it, `FILTER_VALIDATE_IP` | 0, `inconclusive`: each of the 3 calls is undecided |
 | `possible-output-argument` | `exec` with an `$output` argument: a constant command, and a request value in the command whose output is run as a second command | 1 possible (line 12), `inconclusive`: both `exec` calls have no summary, and the second command is undecided |
 | `unknown-backtick` | a request value in a backtick command | 0, `inconclusive`: backticks can't be a sink yet (bifrost-dev#21619) |
@@ -27,9 +27,10 @@ from the native bundle.
 
 The `unknown-` cases mix safe code and real vulnerabilities, such as
 `unknown-backtick` and `anyProgram`. They pin that the engine says it can't decide
-them. `unknown-escapeshellarg` has the recommended fix. It can't be `complete`
-yet, because the engine doesn't follow a call result joined to a string
-(bifrost-dev#12563).
+them. `unknown-escapeshellarg` has the recommended fix. It can't be
+`complete`: `escapeshellarg` has no summary, because quoting a whole command still
+lets the client choose the program, and the engine doesn't follow a call result
+joined to a string (bifrost-dev#12563).
 
 `escapeshellcmd` escapes shell operators but not spaces, so a client can still add
 options to the program. That is why it is reported.

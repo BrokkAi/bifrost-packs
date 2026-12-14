@@ -1,8 +1,6 @@
 <?php
-// A child process can use the network, and unserialize can run a method of the
-// project's own classes. bifrost.php-process-summaries and
-// bifrost.php-data-summaries declare a possible network effect, so each selected
-// function is a finding.
+// A child process can use the network. bifrost.php-process-summaries declares a
+// possible network effect, so each selected function is a finding.
 namespace App;
 
 function download(): string|false|null
@@ -23,9 +21,4 @@ function sync(): void
 function mailer(): mixed
 {
     return \popen('sendmail -t', 'w');
-}
-
-function restore(string $state): mixed
-{
-    return \unserialize($state);
 }

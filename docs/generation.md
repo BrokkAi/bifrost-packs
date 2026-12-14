@@ -481,25 +481,26 @@ pins this. The value transfers are unchanged.
 ## PHP process and data summary jobs
 
 Two more authored jobs, `php-process-summaries` (0.2.0) and `php-data-summaries`
-(0.1.0), deliver the summaries of the PHP `proc_open`, shell command and
+(0.1.0), deliver summaries for the PHP `proc_open`, shell command and
 `unserialize` rules (#311, #502, #513). They come after `packs/v0.23.0`. The
 released 0.15.5 producer generates both with no rejects.
 
 - 0.1.0 of the process pack had `proc_open` only and was never native, so the
   released `request-input-to-proc-open-command` rule reported possible findings
   and ended inconclusive. 0.2.0 adds `exec`, `shell_exec`, `system`, `passthru`,
-  `popen`, `escapeshellarg` and `escapeshellcmd`.
-- The data pack models the decoding functions on the way to `unserialize`, and
-  `unserialize` itself.
-- Every function that starts a command, and `unserialize`, declares a `possible`
-  `bifrost.network_io` effect. Without it the PHP no-network boundary turns from
+  `popen` and `escapeshellcmd`.
+- The data pack models the decoding functions on the way to `unserialize`.
+- Every function that starts a command declares a `possible` `bifrost.network_io`
+  effect. Without it the PHP no-network boundary turns from
   inconclusive to complete with no finding on `shell_exec('curl ...')`.
   `finding-child-process` in
   `fixtures/policy/bifrost.effects/php-network-effect-boundary` pins this.
 - `exec` with an `$output` argument has no summary, because a summary can't
   describe a value written to an argument (bifrost-dev#19233).
-- Functions that take a callback, such as `call_user_func` and `usort`, have no
-  summary on purpose. A complete summary would hide a flow through the callback.
+- Functions that take a callback, such as `call_user_func` and `usort`, and
+  `unserialize`, which can call magic methods, have no summary on purpose. A
+  complete summary would hide a flow through the called code. `escapeshellarg` has
+  none either, because quoting alone doesn't prove a command safe.
 
 ## Network effects on native summaries
 

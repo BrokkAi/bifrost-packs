@@ -19,10 +19,9 @@
 ; resolves to that declaration, not a callee name, so a call through
 ; `use function proc_open as alias` is covered. String concatenation and array
 ; literal elements are built-in value flow. Every helper on the value must be
-; modeled. An escapeshellarg result is not reported, but quoting is no proof of
-; safety for the array form on Windows. So a proc_open call in a function that
-; also calls escapeshellarg is undecided as well, and the run is inconclusive
-; instead of clean: site.value "undecided" never matches. escapeshellcmd is
+; modeled. escapeshellarg has no summary on purpose: quoting is no proof of safety
+; for the array form on Windows, so a quoted argument leaves the run inconclusive
+; instead of clean. escapeshellcmd has one, and a value that went through it is
 ; reported, because the client can still add options to the program.
 ; exec, system, shell_exec, passthru and popen have their own rule,
 ; bifrost.security.php.request-input-to-shell-command (BrokkAi/bifrost-packs#513).
@@ -66,47 +65,15 @@
                 (rql
                   :schema-version 1
                   (language php
-                    (union
-                      (call-argument :formal-index 0
-                        (resolved-call
-                          :resolves-to "_php_global_.proc_open"
-                          :proof declared
-                          (call-bindings
-                            (call-shape
-                              (call)))))
-                      (sibling-argument
-                        :formal-name command
-                        :where ((site.value eq "undecided"))
-                        (call-argument :formal-index 0
-                          (resolved-call
-                            :resolves-to "_php_global_.proc_open"
-                            :proof declared
-                            (call-bindings
-                              (call-shape
-                                (inside
-                                  (callable (has (call :callee (name/regex "(?i)^escapeshellarg$"))))
-                                  (call))))))))))
-              :dangerous-operand (argument :index 0)
-              :accepts [attacker-controlled])])
-      :sanitizers
-        (endpoint-set
-          :entries [
-            (sanitizer
-              :id escapeshellarg
-              :selector
-                (rql
-                  :schema-version 1
-                  (language php
                     (call-argument :formal-index 0
                       (resolved-call
-                        :resolves-to "_php_global_.escapeshellarg"
+                        :resolves-to "_php_global_.proc_open"
                         :proof declared
                         (call-bindings
                           (call-shape
                             (call)))))))
-              :input (argument :index 0)
-              :output return-value
-              :removes [attacker-controlled])]))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
   :classification
     (classification
       :fallback (classification-id :taxonomy "CWE" :id "78")))

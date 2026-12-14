@@ -35,3 +35,13 @@ function constant(): mixed
 
     return exec($command);
 }
+
+function mixedCaseConstant(): mixed
+{
+    $command = $_GET['command'];
+    if ($command !== Allowed) {
+        return null;
+    }
+
+    return exec($command);
+}

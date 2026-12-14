@@ -18,8 +18,12 @@
 ; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads
 ; and file_get_contents('php://input'). The sink is formal 0 of the
 ; bifrost.php-builtin declaration. Calls on the path need the reviewed
-; bifrost.php-data-summaries (decoding functions, unserialize) and
-; bifrost.php-xml-summaries (file_get_contents).
+; bifrost.php-data-summaries (decoding functions) and bifrost.php-xml-summaries
+; (file_get_contents).
+; unserialize is modeled in this policy only. It can pass the data to __wakeup,
+; __unserialize and __destruct methods, so a shared summary would let another rule
+; end clean when such a method runs a command. Here that can't hide anything,
+; because the call itself is already reported.
 ; Integrity checks: the engine can't prove yet that a check guards a PHP value
 ; (BrokkAi/bifrost-dev#21539). So a function that also hashes, signs, verifies or
 ; decrypts a value is never reported; its request reads and calls are undecided
@@ -193,6 +197,28 @@
                                                 (or (identifier) (call) (field_access))
                                                 (has (or (identifier) (call) (field_access)))))]))))))))))))
                :dangerous-operand (argument :index 0)
-               :accepts [attacker-controlled])]))
+               :accepts [attacker-controlled])])
+      :external-models
+        (endpoint-set
+          :entries
+            [(external-model
+               :id unserialize-call
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (call-argument
+                       :formal-index 0
+                       (resolved-call
+                         :resolves-to "_php_global_.unserialize"
+                         :proof declared
+                         (call-bindings (call-shape (call)))))))
+               :transfers
+                 [(transfer
+                    :from (argument :index 0)
+                    :to return-value
+                    :labels [attacker-controlled]
+                    :effect propagate)])]))
   :classification
     (classification :fallback (classification-id :taxonomy "CWE" :id "502")))

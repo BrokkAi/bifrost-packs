@@ -1,6 +1,7 @@
 <?php
-// Quoting makes a string command safe. It is not proof of safety for the array
-// form on Windows, so a proc_open call next to escapeshellarg is undecided.
+// Quoting makes one argument of a string command safe. It is not proof of safety
+// for the array form on Windows, or when it quotes the whole command. So no
+// spelling of it gives a clean run.
 function convertImage(): mixed
 {
     $pipes = [];

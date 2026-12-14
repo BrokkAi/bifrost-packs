@@ -242,16 +242,16 @@ a packs release after `packs/v0.23.0`, so that packs release comes first.
 Packs (minor, two new native packs):
 
 - `bifrost.php-process-summaries` 0.2.0 is delivered natively for the first time.
-  It covers `proc_open`, `exec`, `shell_exec`, `system`, `passthru`, `popen`,
-  `escapeshellarg` and `escapeshellcmd`. The released opt-in
+  It covers `proc_open`, `exec`, `shell_exec`, `system`, `passthru`, `popen`
+  and `escapeshellcmd`. The released opt-in
   `request-input-to-proc-open-command` rule now reports definite findings and can
   complete. With `packs/v0.23.0` its findings are possible and every run that
   meets a `proc_open` call is inconclusive.
 - `bifrost.php-data-summaries` 0.1.0 is new: `base64_decode`, `urldecode`,
-  `rawurldecode`, `stripslashes`, `hex2bin`, `json_decode` and `unserialize`.
-- The functions that start a command, and `unserialize`, declare a `possible`
-  network effect. The opt-in `bifrost.effects.php.selected-boundary-no-network-io`
-  now reports a selected function that calls one, where it was inconclusive.
+  `rawurldecode`, `stripslashes`, `hex2bin` and `json_decode`.
+- The functions that start a command declare a `possible` network effect. The opt-in
+  `bifrost.effects.php.selected-boundary-no-network-io` now reports a selected
+  function that calls one, where it was inconclusive.
 
 Rules:
 
@@ -264,12 +264,8 @@ Rules:
 - `bifrost.security.php.request-input-to-shell-command` (#513, CWE-78) is opt-in. It
   reports a request value in the command of `exec`, `system`, `shell_exec`,
   `passthru` or `popen`, also after `escapeshellcmd`. A command built with
-  `escapeshellarg` is not reported, but leaves the run inconclusive
-  (bifrost-dev#12563), as does a backtick command with a variable
-  (bifrost-dev#21619).
-- `request-input-to-proc-open-command` treats `escapeshellarg` as a sanitizer and
-  leaves a call next to it undecided. `rules/v0.22.0` with the new process
-  summaries would report correctly quoted string commands, so don't combine them.
+  `escapeshellarg` is not reported, but leaves the run inconclusive, as does a
+  backtick command with a variable (bifrost-dev#21619).
 - `bifrost.security.php.request-value-chooses-callback` (#522, CWE-470) is opt-in.
   Findings are always possible, because the engine doesn't know what the callback
   does. `array_map`, `array_walk` (bifrost-dev#21618) and `$f()` leave the run
