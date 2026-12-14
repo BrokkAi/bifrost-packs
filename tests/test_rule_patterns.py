@@ -1,8 +1,9 @@
 """Keep rule patterns cheap to load.
 
-Every Bifrost start compiles every copy of every pattern in the catalog, also
-for opt-in rules that don't run. Two classes are expensive per copy: Unicode
-``\\w`` (about 0.15 ms) and a wide code point range under ``(?i)`` (about 6 ms).
+Every Bifrost start compiles every copy of every pattern in the catalog about 20
+times, also for opt-in rules that don't run (BrokkAi/bifrost-dev#21659). Two
+classes are expensive per compile: Unicode ``\\w`` (about 0.15 ms) and a wide code
+point range under ``(?i)`` (about 6 ms).
 """
 import json
 from pathlib import Path
