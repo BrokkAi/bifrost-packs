@@ -185,3 +185,8 @@ semantic model. See its `README.md`.
 `python-flask-request-in-assert` qualifies BrokkAi/bifrost-packs#433 (aiohttp
 CVE-2025-69227): a Flask request value that reaches an `assert` statement (opt-in).
 It needs only the Flask and Werkzeug request packs. See its `README.md`.
+
+`python-netloc-split-as-host` qualifies BrokkAi/bifrost-packs#425 (requests
+CVE-2024-47081) on Bifrost 0.16.0: a host taken from the `netloc` of a parsed URL
+by splitting at a colon (default). It needs no semantic pack and has an `unknown`
+workspace. See its `README.md`.

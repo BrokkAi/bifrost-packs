@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 331 unique rule IDs from 14 manifest packs.
+This catalog lists 332 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -313,6 +313,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Python SSL default protocol](../rules/bifrost.security/policies/python/insecure-default-protocol.rqlp) | `bifrost.security.python.insecure-default-protocol` | python | security | warning |
 | [Python insecure SSL/TLS protocol](../rules/bifrost.security/policies/python/insecure-protocol.rqlp) | `bifrost.security.python.insecure-protocol` | python | security | warning |
 | [Python insecure temporary filename](../rules/bifrost.security/policies/python/insecure-temporary-file.rqlp) | `bifrost.security.python.insecure-temporary-file` | python | security | error |
+| [Python host taken from netloc by splitting at a colon](../rules/bifrost.security/policies/python/netloc-split-as-host.rqlp) | `bifrost.security.python.netloc-split-as-host` | python | security | warning |
 | [Python overly permissive file mode](../rules/bifrost.security/policies/python/overly-permissive-file.rqlp) | `bifrost.security.python.overly-permissive-file` | python | security | warning |
 | [Python polynomial regular expression backtracking](../rules/bifrost.security/policies/python/polynomial-redos.rqlp) | `bifrost.security.python.polynomial-redos` | python | security | warning |
 | [Python predictable path in the shared temporary directory](../rules/bifrost.security/policies/python/predictable-temporary-path.rqlp) | `bifrost.security.python.predictable-temporary-path` | python | security | warning |
