@@ -186,6 +186,26 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: rules that read a whole call or assignment
+
+Three rules selected names with `occurrences-in` over a whole call or
+assignment, which also yields the names in its arguments or right-hand side
+(#683). All three changes are patches: they restore declared behavior, and IDs
+and required capabilities are unchanged.
+
+- `bifrost.correctness.python-shared-class-attribute-mutation`
+  (`bifrost.code-smells` 4.2.1) resolves only the mutated or assigned
+  `self.<name>`. On 0.16.0, unresolved members left 29 of 50 measured hosted
+  Python checks without a verdict (bifrost-dev#21117). The rule also reports
+  its findings on 0.16.0 again, where it had none. A run stays inconclusive when a mutated attribute is unresolved,
+  and, until bifrost-dev#21554 is fixed, when it is a class-body attribute.
+- `bifrost.python-codeql-quality.print-during-import`
+  (`bifrost.python-codeql-quality` 0.1.3) no longer reports other builtins
+  called in the arguments, such as `len` in `print(len(x))`.
+- `bifrost.javascript-codeql-quality.alert-call`
+  (`bifrost.javascript-codeql-quality` 0.2.2) no longer reports the names in
+  the arguments, such as `x` in `alert(x)`.
+
 ### Not yet released: PHP request values that choose a fetched URL or a socket host
 
 `bifrost.security` 3.13.0 adds two opt-in rules (CWE-918). It is a minor rules

@@ -1,3 +1,6 @@
+from vendor import Base
+
+
 class Copied:
     excludes = ["return"]
 
@@ -42,3 +45,28 @@ class Plugin:
 
     def __init__(self):
         self._instances.append(self)
+
+
+class Copy:
+    defaults = []
+
+    def __init__(self, message, result):
+        self.values = []
+        self.raw = message.raw_items()
+        self.timezone = result.timezone
+        self.names = {name.lower(): value.strip() for name, value in self.raw}
+
+    def fill(self, part):
+        self.values.append(self.defaults)
+        self.values.append(part.get_content_type().encode())
+        self.names.pop(part.name.lower())
+
+
+class VendorChild(Base):
+    entries = []
+
+    def __init__(self):
+        self.entries = []
+
+    def add(self, entry):
+        self.entries.append(entry)
