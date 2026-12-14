@@ -38,3 +38,9 @@ function oneSeparator(string $path): string
     $path = str_replace(['../', '..', '/'], '', $path);
     return str_replace(['\\..', '/'], '', $path);
 }
+
+function limited(string $path): string
+{
+    $path = preg_replace('#\.{2,}/#', '', $path, 1);
+    return preg_replace('#\.{2,}/#', '', $path, limit: 1);
+}
