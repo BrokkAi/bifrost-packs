@@ -19,8 +19,9 @@ and the other characters in its pattern.
 | `['../', '..\']`, `['../', './']` | an array with `'.'`, with both `'/'` and `'\\'`, or with `'..'` followed only by texts that start or end with a dot |
 | `/\.\.\//`, `#(\.\./)+#`, `~\.\.[/\\]~` | `/\.{2,}\//`, `/\.\.+/`, `/\.\.\/?/` |
 
-`basename` around the call is safe too, as #523 asks. It can return `..`, but
-`basename('..')` does that without the filter as well.
+`basename` around the call is safe too, as #523 asks. It leaves no slash.
+It can return `..`, but the plain input `..` does that too, and so would a filter
+that repeats until stable. The single pass gives an attacker nothing more there.
 
 The issue text expects a `+` in the pattern to help. It doesn't: `(\.\./)+` also
 turns `....//` into `../`. An array that removes `'..'` and then `'*'` can build `..`

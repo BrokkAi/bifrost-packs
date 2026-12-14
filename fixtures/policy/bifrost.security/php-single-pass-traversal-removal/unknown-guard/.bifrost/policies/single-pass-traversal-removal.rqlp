@@ -20,8 +20,9 @@
 ; '..', tests a count or is always true. The query can't compare names between two
 ; places, so it can't prove that the test uses the cleaned text. A comparison of the result with
 ; another value is a check, not a filter. basename() around the call or its
-; subject is safe: no slash is left. It can still return '..', but basename('..')
-; does that without the filter too, so the single pass is not the cause.
+; subject is safe: no slash is left. It can still return '..', but the
+; input '..' alone does that, and a filter that repeats until stable would not stop
+; it either. So the single pass gives an attacker nothing more here.
 ; A function that also calls realpath, or basename on a value, or searches a text
 ; for '..', may confine the path in another way. The rule can't see which value
 ; that call checks, so the removal there is undecided.
