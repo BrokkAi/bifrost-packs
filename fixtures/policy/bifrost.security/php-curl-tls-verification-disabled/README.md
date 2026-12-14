@@ -74,6 +74,8 @@ The rule also reports the public pre-fix code from the issue:
 
 ## Known limits
 
+- A call with a comment between the name and the parenthesis, such as
+  `curl_setopt /* … */ (…)`, is silent.
 - `CURLOPT_PROXY_SSL_VERIFYPEER`, `CURLOPT_DOH_SSL_VERIFYPEER` and their host
   options are silent. So are wrappers such as Guzzle's `'verify' => false`.
 - A project's own constant named `CURLOPT_…`, such as `const CURLOPT_CHECK =

@@ -63,6 +63,8 @@ finding needs a literal that turns the check off, so it runs by default.
 
 ## Known limits
 
+- A call with a comment between the name and the parenthesis, such as
+  `stream_context_create /* … */ (…)`, is silent.
 - `stream_context_set_option`, `stream_context_set_options`,
   `stream_context_set_default` and `stream_context_set_params` are silent.
 - An off value under `options` in the second argument is undecided, not reported.
