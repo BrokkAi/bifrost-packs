@@ -17,17 +17,17 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-14, the latest published streams are `packs/v0.22.0` and
-`rules/v0.21.0`. `packs/v0.22.0` requires Bifrost 0.15.5 or later;
-`rules/v0.21.0` depends exactly on it and requires Bifrost **0.16.0**.
-Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`, and consumers
-on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+As of 2026-12-14, the latest published streams are `packs/v0.23.0` and
+`rules/v0.21.0`. `packs/v0.23.0` requires Bifrost 0.15.5 or later;
+`rules/v0.21.0` depends exactly on `packs/v0.22.0` and requires Bifrost
+**0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`, and
+consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
 
-`packs/v0.23.0` is prepared next. It is a minor release, because it delivers two
-new native packs and adds declarations to a third. It is built by the same
-checksum-pinned 0.15.5 producer (index schema 5) and requires Bifrost 0.15.5 or
-later; 0.16.0 also loads it. The producer stays on 0.15.5 because the 0.16.0
-producer still refuses `bifrost.scala-library` (bifrost-dev#20684).
+`packs/v0.23.0` is a minor release, because it delivers two new native packs and
+adds declarations to a third. It is built by the same checksum-pinned 0.15.5
+producer (index schema 5) and requires Bifrost 0.15.5 or later; 0.16.0 also
+loads it. The producer stays on 0.15.5 because the 0.16.0 producer still refuses
+`bifrost.scala-library` (bifrost-dev#20684).
 
 - `bifrost.php-builtin` 2026.12.14 adds the `SimpleXML`, `dom`, `libxml`,
   `xmlreader` and `filter` stubs (part of #318): 751 new records. All 4,992
@@ -45,13 +45,10 @@ producer still refuses `bifrost.scala-library` (bifrost-dev#20684).
 - The other 93 packs keep their IDs, versions and manifests. The bundle lists
   96 packs.
 
-`rules/v0.22.0` follows `packs/v0.23.0` and depends exactly on it, so release the
-packs first. It is a minor release, because it adds five opt-in policies and
-widens two others. Like `rules/v0.21.0` it requires Bifrost **0.16.0**.
-Released 0.16.0 reproduces all 323 locked policy identities. Do not tag it yet:
-`release-config.rules.json` and the workflow default still name the previous
-release, and change to 0.22.0 with the `packs/v0.23.0` dependency only after that
-packs release is published.
+`rules/v0.22.0` is prepared next and depends exactly on `packs/v0.23.0`. It is a
+minor release, because it adds five opt-in policies and widens two others. Like
+`rules/v0.21.0` it requires Bifrost **0.16.0**. Released 0.16.0 reproduces all
+323 locked policy identities.
 
 - Four opt-in PHP rules for request values (`bifrost.security` 3.11.0 to 3.13.0),
   described below: `request-xml-external-entities` (#310),
