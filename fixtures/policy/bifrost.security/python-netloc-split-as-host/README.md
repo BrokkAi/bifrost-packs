@@ -33,15 +33,15 @@ Semantic models: none.
 Released Bifrost 0.16.0 (build identity
 `e9c1103f2e2af93cd645de4d832b74bd80131016`), no semantic pack bundle, evaluation
 date 2026-12-14, policy hash
-`d9fa42ce0a80b0a5d08c090458f433a7b39a83f564a3e8cdde559e45993b5fab`.
+`5004fa20de467b31be8438cbcd2ae6977434c0ad373523c3dab980180427596e`.
 
 | Case | Run | Result |
 | --- | --- | --- |
-| `positive` | complete | 15 definite findings: `hosts.py:9, 14, 20, 26, 33, 39, 44, 50, 56, 64, 69, 76, 84, 88, 93`. Lines 77 and 94 take the port and are not reported |
+| `positive` | complete | 16 definite findings: `hosts.py:9, 14, 20, 26, 33, 39, 44, 50, 56, 64, 69, 76, 84, 88, 93, 100`. Lines 77 and 94 take the port and are not reported |
 | `class-attribute` | inconclusive | 1 definite finding: `hosts.py:9`. The method itself doesn't call `urlparse`, so the line is also listed as undecided |
 | `near-miss` | complete | 0 findings: `hostname`, `split(".")`, port only, userinfo rejected or removed, another attribute or value, a same-named method |
 | `unknown` | inconclusive | 0 findings, undecided at `hosts.py:7` (yarl `authority`), `15` (an unrelated class with a `netloc`), `19` and `29` (a `netloc` parameter), `24` (yarl `raw_authority`) and `38` (a `urlparse` method of an unrelated class) |
-| `not-covered` | complete | 0 findings, see below |
+| `not-covered` | complete | 1 wrong finding: `hosts.py:30`. The other shapes are silent, see below |
 
 The five cases give the same results on Bifrost 0.17.0.
 
@@ -68,6 +68,10 @@ unknown netloc in a function that also calls `urlparse` or `urlsplit`, unless it
 is a parameter named `netloc`. An unknown
 netloc outside a function is silent too. For module-level code an `@` check
 anywhere in the file counts. A complete run doesn't rule these out.
+
+It also holds one wrong finding: only the port is used, but the function reads
+`[0]` of another value. BrokkAi/bifrost-packs#712 tracks that, the unrelated `@`
+check and the unknown netloc.
 
 Other URL libraries are not modelled. yarl's `authority` and `raw_authority` are
 undecided in a function and silent in module-level code.

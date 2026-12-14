@@ -24,3 +24,8 @@ def unrelated_check(url, email):
 def unknown_next_to_urlparse(url, endpoint):
     parsed = urlparse(url)
     return parsed.path, endpoint.netloc.split(":")[0]
+
+
+def port_next_to_another_index(url, items):
+    parts = urlparse(url).netloc.split(":")
+    return parts[1], items[0]

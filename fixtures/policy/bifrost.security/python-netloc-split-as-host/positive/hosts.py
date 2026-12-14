@@ -93,3 +93,8 @@ def port_by_index(url):
     parts = parsed.netloc.split(":")
     port = int(parsed.netloc.split(":")[1])
     return parts[0], port
+
+
+def lowercased_local(url):
+    netloc = urlparse(url).netloc
+    return netloc.lower().split(":")[0]
