@@ -1,10 +1,10 @@
 {
   "schema_version": 8,
   "pack_id": "bifrost.php-process-summaries",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "producer": {
     "name": "bifrost-reviewed-php-models",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "language": "php",
   "ecosystem": "php",
@@ -12,7 +12,7 @@
     "toolchains": []
   },
   "provenance": {
-    "source": "PHP manual proc_open (https://www.php.net/manual/en/function.proc-open.php) and the phpstorm-stubs standard/standard_2.php declaration pinned by semantic-packs/php/phpstorm-stubs-2026.8.29.json",
+    "source": "PHP manual pages for proc_open, exec, shell_exec, system, passthru, popen, escapeshellarg and escapeshellcmd (https://www.php.net/manual/en/) and the phpstorm-stubs declarations pinned by semantic-packs/php/phpstorm-stubs-2026.8.29.json",
     "revision": "php-8.3"
   },
   "license": "Apache-2.0",
@@ -53,6 +53,13 @@
                   "ordinal": 0
                 }
               }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
             ]
           },
           {
@@ -74,6 +81,13 @@
                   "kind": "parameter",
                   "ordinal": 0
                 }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
               }
             ]
           },
@@ -97,6 +111,13 @@
                   "ordinal": 0
                 }
               }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
             ]
           },
           {
@@ -119,7 +140,402 @@
                   "ordinal": 0
                 }
               }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
             ]
+          },
+          {
+            "id": "php.process.shell-exec-1",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.shell_exec(string)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "php.shell.command",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.process.exec-1",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.exec(string)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "php.shell.command",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.process.exec-2",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.exec(string, mixed)",
+              "has_receiver": false,
+              "parameter_count": 2
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "php.shell.command",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.process.exec-3",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.exec(string, mixed, mixed)",
+              "has_receiver": false,
+              "parameter_count": 3
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "php.shell.command",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.process.system-1",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.system(string)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "php.shell.command",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.process.system-2",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.system(string, mixed)",
+              "has_receiver": false,
+              "parameter_count": 2
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "php.shell.command",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.process.passthru-1",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.passthru(string)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "php.shell.command",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.process.passthru-2",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.passthru(string, mixed)",
+              "has_receiver": false,
+              "parameter_count": 2
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "php.shell.command",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.process.popen-2",
+            "target": {
+              "path": "standard/standard_5.php",
+              "symbol": "_php_global_.popen(string, string)",
+              "has_receiver": false,
+              "parameter_count": 2
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "php.shell.command",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.process.escapeshellarg-1",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.escapeshellarg(string)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [],
+            "declared_effects": []
+          },
+          {
+            "id": "php.process.escapeshellcmd-1",
+            "target": {
+              "path": "standard/standard_2.php",
+              "symbol": "_php_global_.escapeshellcmd(string)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [],
+            "declared_effects": []
           }
         ]
       }
