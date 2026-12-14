@@ -31,7 +31,7 @@ off, so an option array with a literal pin is a near miss.
 | `positive` | off values as `false`, `FALSE`, 0, `'0'`, `null` and `'true'`; `\curl_setopt` with `\CURLOPT_…`; named arguments; short and long option arrays; in a closure that uses `$this`; after another option; at file scope | 13 definite (`Client.php` 15, 16, 22, 23, 24, 25, 30, 36, 48, 58; `legacy.php` 4, 6, 8), `complete` |
 | `near-miss` | on values, `CURLOPT_SSL_VERIFYHOST` 1 and `true`, other options set to `false`, an array with a computed URL, header and callback, the option only in a comment and a string, a pinned key, methods named `curl_setopt` | 0, `complete` |
 | `unknown-options` | value in a variable, a ternary or a constant; option in a variable, in a project constant or as the number 64; options in a variable, `$options + […]`, `...$options`; an off value that `...$overrides`, a computed key or a later duplicate key can set again; `...$overrides` before an off value, which can add a pin; a pin in a variable; an unpacked call, `curl_setopt(...)`, `Curl_Setopt` | 0, `inconclusive`: a gap on each of the 18 calls (`app.php` 7, 8, 9, 14, 15, 20, 21, 22, 23, 28, 33, 34, 35, 40, 41, 42, 43, 44) |
-| `unknown-same-name` | a function `App\Support\curl_setopt` that forces the check on, and an import of it; a project's own `CURLOPT_…` constants | 2 findings that are wrong (`functions.php` 12, `imports.php` 9), `inconclusive`: gaps on the declaration (`functions.php` 5), the computed call in it (7), the import (`imports.php` 5) and the two constants (`constants.php` 5, 6) |
+| `unknown-same-name` | a function `App\Support\curl_setopt` that forces the check on, and an import of it | 2 findings that are wrong (`functions.php` 12, `imports.php` 9), `inconclusive`: gaps on the declaration (`functions.php` 5), the computed call in it (7) and the import (`imports.php` 5) |
 
 `unknown-same-name` pins a limit, not wanted behavior. The rule can't tell the
 project's own function from the builtin, so it reports the call and says the run is
@@ -76,6 +76,10 @@ The rule also reports the public pre-fix code from the issue:
 
 - `CURLOPT_PROXY_SSL_VERIFYPEER`, `CURLOPT_DOH_SSL_VERIFYPEER` and their host
   options are silent. So are wrappers such as Guzzle's `'verify' => false`.
+- A project's own constant named `CURLOPT_…`, such as `const CURLOPT_CHECK =
+  CURLOPT_SSL_VERIFYPEER`, is taken for PHP's option, so the call is silent. A query
+  for such declarations also marks every file that the PHP parser can't fully read:
+  it made laravel/framework inconclusive, and no project here declares one.
 - An options array built before the call is undecided, even when it turns the checks
   off a few lines earlier.
 - A pin set in a separate `curl_setopt` call isn't seen, so the call that turns the
