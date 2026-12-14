@@ -1,7 +1,8 @@
 ; CodeQL query: javascript/ql/src/DOM/Alert.ql
 ; CodeQL commit: ae741615f3e178ce61289a651790dc67fcc18e19
 ; Engine contract: select a global function call, excluding member and
-; constructor calls and local shadows.
+; constructor calls and local shadows. occurrences-in also yields the names in
+; the call's arguments, so it is intersected with identifiers named alert (#683).
 (policy
   :schema-version 1
   :id "bifrost.javascript-codeql-quality.alert-call"
@@ -14,11 +15,14 @@
     :type match
     :selector (rql :schema-version 1
       (except
-        (occurrences-in :class reference :role value_reference
-          (language javascript
-            (filter :where ((call_kind ne constructor))
-              (call-shape
-                (call :callee (identifier :name "alert"))))))
+        (intersect
+          (occurrences-in :class reference :role value_reference
+            (language javascript
+              (filter :where ((call_kind ne constructor))
+                (call-shape
+                  (call :callee (identifier :name "alert"))))))
+          (occurrences-in :class reference :role value_reference
+            (language javascript (identifier :name "alert"))))
         (binding-occurrence
           (binding-of
             (occurrences-in :class reference :role value_reference
