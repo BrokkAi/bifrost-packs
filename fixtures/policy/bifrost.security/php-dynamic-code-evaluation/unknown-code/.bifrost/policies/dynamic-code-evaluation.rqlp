@@ -1,0 +1,189 @@
+; Lead: BrokkAi/bifrost-packs#506.
+; Product source contract: eval runs its argument as PHP code. create_function
+; (removed in PHP 8.0) evaluates both its parameter list and its body. Code that
+; is put together at run time can carry attacker input (CWE-95). The rule does
+; not check where the code comes from.
+; A separate PHP rule, not an arm of bifrost.correctness.dynamic-evaluation: that
+; rule also reports constant code, and an undecided PHP call here would make its
+; JavaScript and Python results inconclusive.
+; Identity is structural, without a semantic pack. eval is a reserved word, so a
+; call without a receiver or qualifier is always the language construct. Methods
+; may be named eval and are excluded. A create_function call without a receiver or
+; qualifier is taken as the builtin. A workspace that declares or imports a
+; function with that name, such as a PHP 8 polyfill, leaves the run inconclusive.
+; dispatch-targets would be exact, but on Bifrost 0.16.0 it returns no row in a
+; file with a closure that uses $this (bifrost-dev#21606), and none at file scope
+; (bifrost-dev#21540).
+; Names are exact because the engine can only use its name index for those. A
+; name regex reads every PHP file and ran out of budget on laravel/framework.
+; Constant code is read by source text: single- and double-quoted strings without
+; interpolation, numbers, PHP_EOL and the magic constants, joined with dots, and
+; one nowdoc or one heredoc without interpolation. Everything else is reported,
+; except the undecided forms below.
+; Undecided calls: (value/regex "^undecided$") on a name never matches. A name has
+; no decoded string value, so the engine records a gap at that line and the run
+; is inconclusive. The arms with it select code made only of literals and named
+; or class constants, whose values the rule doesn't follow, a heredoc or nowdoc
+; joined to other literals, unpacked arguments, and create_function(...) as a
+; callable. A same-named function, a namespaced import and an alias are marked
+; the same way. PHP ignores case in these names, so the spellings Eval, EVAL,
+; Create_Function and CREATE_FUNCTION are undecided too. Any other mixed-case
+; spelling is not covered, and silent.
+; A local variable that only ever holds constant code is reported.
+; Not covered, and silent: 'create_function' as a callback string, include of a
+; generated file, assert with a string, and preg_replace with the e modifier.
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.dynamic-code-evaluation"
+  :name "PHP code evaluated from a non-constant string"
+  :message "This call runs PHP code that is put together at run time; replace it with a closure, explicit dispatch or a parser for the expected format"
+  :severity warning
+  :description "Reports eval and the global create_function when the code is not a constant string: a variable, a call, a concatenation with a variable, or a string or heredoc with interpolation. If an attacker can influence any part of that code, they can run PHP as the application (CWE-95). The rule does not check where the code comes from. Constant code and methods named eval or create_function are not reported. Code made of named constants leaves the run inconclusive."
+  :help-uri "https://www.php.net/manual/en/function.eval.php"
+  :tags ["security" "php" "code-injection" "cwe-95"]
+  :analysis
+    (analysis :type assertion
+      (bind :name site
+        :query (rql :schema-version 1
+          (union
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "create_function")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and
+                      (call (not (text/regex "^[^(]*\\(\\s*\\.\\.\\.")))
+                      (or
+                        (call
+                          :args [
+                            (not
+                              (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$"))])
+                        (call
+                          :kwargs [
+                            (args
+                              (not
+                                (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$")))])
+                        (call
+                          :kwargs [
+                            (code
+                              (not
+                                (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$")))])))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "create_function")
+                    (not
+                      (or
+                        (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)"))
+                        (and
+                          (or (call (arity 2)) (call :kwargs [(code (capture "code"))]))
+                          (call
+                            (not
+                              (or
+                                (call
+                                  :args [
+                                    (not
+                                      (or
+                                        (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$")
+                                        (and
+                                          (not (binary_expression))
+                                          (text/regex "(?s)^[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+$"))))])
+                                (call
+                                  :kwargs [
+                                    (args
+                                      (not
+                                        (or
+                                          (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$")
+                                          (and
+                                            (not (binary_expression))
+                                            (text/regex "(?s)^[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+$")))))])
+                                (call
+                                  :kwargs [
+                                    (code
+                                      (not
+                                        (or
+                                          (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$")
+                                          (and
+                                            (not (binary_expression))
+                                            (text/regex "(?s)^[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+$")))))])))))
+                        (and
+                          (call (not (text/regex "^[^(]*\\(\\s*\\.\\.\\.")))
+                          (or
+                            (call
+                              :args [
+                                (not
+                                  (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$"))])
+                            (call
+                              :kwargs [
+                                (args
+                                  (not
+                                    (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$")))])
+                            (call
+                              :kwargs [
+                                (code
+                                  (not
+                                    (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$")))])))))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "Create_Function")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "CREATE_FUNCTION")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns (ast_id (name callee))
+              (language php (function (name "create_function") (value/regex "^undecided$"))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (import
+                  (text/regex "(?is)\\bfunction\\b[^;]*(?:\\w\\\\create_function\\b|\\{[^}]*\\bcreate_function\\b|\\bas\\s+create_function\\b)|\\bfunction\\b[^;]*\\bcreate_function\\s+as\\b")
+                  (has (identifier (name "create_function") (value/regex "^undecided$"))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "eval")
+                    :args [
+                      (not
+                        (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$"))]
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "eval")
+                    (not
+                      (or
+                        (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)"))
+                        (call
+                          :args [
+                            (not
+                              (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)|[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+|\\\\?[A-Za-z_]\\w*(?:\\\\\\w+)*(?:::[A-Za-z_]\\w*)?)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$"))])
+                        (call
+                          :args [
+                            (or
+                              (text/regex "(?s)^(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*(?:\\.(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\()*(?:[bB]?'(?:[^'\\\\]|\\\\.)*'|[bB]?\"(?:[^\"\\\\$]|\\\\.|\\$[^A-Za-z_{\"\\\\$\\x{80}-\\x{10FFFF}])*\\$?\"|\\d[\\w.]*|\\\\?PHP_EOL|__(?:LINE|FILE|DIR|CLASS|FUNCTION|METHOD|NAMESPACE|TRAIT)__)(?:(?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)|\\))*)*$")
+                              (and
+                                (not (binary_expression))
+                                (text/regex "(?s)^[bB]?<<<[ \\t]*(?:'\\w+'\\r?\\n(?:.*?\\n)??|\"?\\w+\"?\\r?\\n(?:(?:[^\\\\$]|\\\\.|\\$[^A-Za-z_{\\\\$\\x{80}-\\x{10FFFF}])*\\n)?)[ \\t]*\\w+$")))])))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "Eval")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "EVAL")
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (and (call :callee (value/regex "^undecided$"))))))))))
+      (group :name by-site :by (site.ast_id) (aggregate :name calls :op count))
+      (assert :group by-site :value calls :cardinality (exactly 0)))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "95")))

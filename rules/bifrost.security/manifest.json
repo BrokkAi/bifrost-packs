@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.14.0",
+  "version": "3.15.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1772,6 +1772,39 @@
       "severity_rationale": "A client that chooses the host of a socket can make the server connect to internal services that trust it, and a check on the parse_url result can pass for a host that is not the one connected to.",
       "remediation": "Choose the host from a fixed list on the server, or compare the exact string that is passed to the socket function with a fixed list. Do not check the result of parse_url instead.",
       "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/unserialize-without-allowed-classes.rqlp",
+      "id": "bifrost.security.php.unserialize-without-allowed-classes",
+      "authored_hash": "586a7f2de5ca813fb2d8363db5fec8642a8d25cada1b9d9bae4a4c3185a63cd1",
+      "resolved_semantic_hash": "586a7f2de5ca813fb2d8363db5fec8642a8d25cada1b9d9bae4a4c3185a63cd1",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "unserialize without a class allowlist creates objects of any class named in the data and runs their __wakeup, __unserialize and __destruct methods, so data an attacker can change may lead to code execution. The rule doesn't prove that an attacker controls the data.",
+      "remediation": "Use json_decode for plain data, or pass ['allowed_classes' => false] or a list of the expected classes. If every class must stay possible, check a signature on the data first.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/dynamic-code-evaluation.rqlp",
+      "id": "bifrost.security.php.dynamic-code-evaluation",
+      "authored_hash": "e1f9585c9f3c2f22321649c46f84f54cdb87b638614e9785d02c2f93b845a52d",
+      "resolved_semantic_hash": "e1f9585c9f3c2f22321649c46f84f54cdb87b638614e9785d02c2f93b845a52d",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "eval and create_function run their text as PHP, so an attacker who can influence any part of that text can run code as the application. The rule doesn't prove that an attacker controls the text.",
+      "remediation": "Replace evaluated code with a closure, an explicit dispatch table, or a parser for the expected format. Replace create_function with an anonymous function."
     }
   ]
 }
