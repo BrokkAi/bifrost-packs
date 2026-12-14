@@ -52,6 +52,8 @@ backtesting.py, networkx and bifrost-service.
   `self.<name>` member. A mutated member it cannot resolve leaves the run inconclusive.
 - An unresolved assignment target does not make the run inconclusive, because an assignment can only remove a finding. In
   a method with an unresolved decorator the resolver gives no candidate for it, so the attribute is then excluded by name.
+- That exclusion also drops an outer class's attribute when the outer class has a decorated method that assigns any `self`
+  attribute and a nested class has one that assigns an attribute of the same name (#690).
 - Any assignment through `self` to the attribute, anywhere in the class, removes it, including `self.x += [...]`,
   which also mutates the shared list.
 - Subscript stores (`self.x[k] = v`) and aliases (`d = self.x; d.add(...)`) are not selected.
