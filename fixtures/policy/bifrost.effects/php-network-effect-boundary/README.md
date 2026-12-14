@@ -41,6 +41,20 @@ bifrost --root fixtures/policy/bifrost.effects/php-network-effect-boundary/<case
 | `near-miss-uncalled-helper` | 0 | complete | 0 | `deliver` reaches the builtin, but nothing selected calls it |
 | `unresolved` | 2 | inconclusive (`capability_incomplete`) | 0 | `\Vendor\Billing\dispatch` has no definition and no model |
 
+`finding-stream-write` and `near-miss-string-builtins` (#692) run the released
+policy file byte for byte with a `.bifrost/effect-boundaries/php-network-io.rqlp`
+selection, and carry no workspace model:
+
+| Case | Completion | Findings with `bifrost.php.result-use-obligations` 1.0.1 | Findings with 1.1.0 |
+| --- | --- | --- | --- |
+| `finding-stream-write` | complete | 0 | 6, one for each selected function |
+| `near-miss-string-builtins` | complete | 0 | 0 |
+
+1.1.0 declares a `possible` effect on `file_put_contents`, `fwrite`, `fclose`,
+`unlink`, `rename` and `mkdir`: the ftp:// wrapper accepts the path builtins, and
+a stream can be a socket. The effect doesn't depend on the argument here either,
+so a boundary that only writes a local file is reported too.
+
 `finding-stream-url` was added on released Bifrost 0.16.0 with the native
 `bifrost.php-xml-summaries` 0.3.0 from `packs/v0.23.0`. That pack and
 `bifrost.php-network-summaries` 0.2.0 declare a `possible` `bifrost.network_io`
