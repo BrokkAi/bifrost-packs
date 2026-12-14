@@ -17,7 +17,8 @@
 ; the marker comes last, after every condition that selects the call.
 ; Undecided here: a value, option, options array or pin in a variable, constant
 ; or call; an unpacked argument or element; an off value that a
-; computed key or a later duplicate key can set again; curl_setopt(...) as a callable; the
+; computed key or a later duplicate key can set again; a project's own constant named
+; CURLOPT_..., on its declaration; curl_setopt(...) as a callable; the
 ; spellings Curl_Setopt, Curl_setopt and CURL_SETOPT, and the same for the array
 ; form. Other mixed-case spellings are silent.
 ; Not covered, and silent: the proxy and DNS-over-HTTPS options
@@ -39,6 +40,15 @@
       (bind :name site
         :query (rql :schema-version 1
           (union
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "define")
+                    (and
+                      (text/regex "^\\\\?define\\s*\\(")
+                      (text/regex "^[^(]*\\(\\s*[\"']\\\\?(?:[0-9A-Za-z_]+\\\\{1,2})*CURL(?:OPT_|INFO_HEADER_OUT[\"'])")
+                      (call :callee (name "define"))
+                      (call :callee (value/regex "^undecided$")))))))
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape
                 (language php
@@ -249,6 +259,11 @@
                                               (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
                                               (text/regex "^\\\\?CURL(?:OPT_[A-Z0-9_]+|INFO_HEADER_OUT)$")))))))))]))))
                     (and (call :callee (name "curl_setopt_array")) (call :callee (value/regex "^undecided$")))))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (declaration
+                  (name/regex "^CURL(?:OPT_|INFO_HEADER_OUT$)")
+                  (and (name/regex "^CURL(?:OPT_|INFO_HEADER_OUT$)") (value/regex "^undecided$")))))
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape
                 (language php
