@@ -14,9 +14,10 @@
 ; A request value that is only part of the location is reported too: in a local
 ; path it can climb out of the folder, and in a URL it can change the path even
 ; when the host is fixed.
-; Stored locations: the engine does not follow a value into a property, an
-; array, a file or a later request, so a request value saved earlier would read
-; as clean. sibling-argument therefore keeps every location that uses a
+; Stored locations: a location can come from configuration, a file, a database
+; or an earlier request, and a request value may have been saved there. The
+; engine can't see that. It follows a property only between calls it sees in
+; order. sibling-argument therefore keeps every location that uses a
 ; variable, a constant, a property, an array element or a call undecided, and
 ; the run inconclusive. Literals, __DIR__, __FILE__, a direct superglobal read
 ; and trim, which has a summary, are decided. A request value in a local

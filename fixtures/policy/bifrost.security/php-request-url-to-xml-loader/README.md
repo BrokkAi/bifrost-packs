@@ -55,8 +55,8 @@ Comparison runs on the same engine:
 - A request value inside a URL with a fixed host is reported, although the client
   can then change only the path or query on that host.
 - A location in a variable, constant, property, array element or call result
-  always leaves the run inconclusive, also when it is safe, because the engine
-  does not follow stored values. Literals, `__DIR__`, direct
+  always leaves the run inconclusive, also when it is safe, because it may come
+  from storage that the engine can't see. Literals, `__DIR__`, direct
   superglobal reads and `trim` of those don't. If no file in the
   run reads a request value, the run is complete: there is nothing to follow.
 - `new SimpleXMLElement($url, 0, true)`, `DOMDocument::loadHTMLFile`, the schema
