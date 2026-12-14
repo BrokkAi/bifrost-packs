@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 325 unique rule IDs from 14 manifest packs.
+This catalog lists 328 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -288,8 +288,11 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [PHP code evaluated from a non-constant string](../rules/bifrost.security/policies/php/dynamic-code-evaluation.rqlp) | `bifrost.security.php.dynamic-code-evaluation` | php | security | warning |
 | [Request value chooses the host a PHP socket connects to](../rules/bifrost.security/policies/php/request-host-to-socket.rqlp) | `bifrost.security.php.request-host-to-socket` | php | security | warning |
 | [Request value reaches a proc_open command](../rules/bifrost.security/policies/php/request-input-to-proc-open-command.rqlp) | `bifrost.security.php.request-input-to-proc-open-command` | php | security | warning |
+| [Request value reaches a shell command](../rules/bifrost.security/policies/php/request-input-to-shell-command.rqlp) | `bifrost.security.php.request-input-to-shell-command` | php | security | error |
 | [Request value chooses the URL or file that PHP opens](../rules/bifrost.security/policies/php/request-url-to-stream-open.rqlp) | `bifrost.security.php.request-url-to-stream-open` | php | security | warning |
 | [Request value chooses the location an XML loader opens](../rules/bifrost.security/policies/php/request-url-to-xml-loader.rqlp) | `bifrost.security.php.request-url-to-xml-loader` | php | security | warning |
+| [Request value chooses the function that PHP calls](../rules/bifrost.security/policies/php/request-value-chooses-callback.rqlp) | `bifrost.security.php.request-value-chooses-callback` | php | security | warning |
+| [Request value reaches unserialize](../rules/bifrost.security/policies/php/request-value-to-unserialize.rqlp) | `bifrost.security.php.request-value-to-unserialize` | php | security | error |
 | [Request XML parsed with external entities enabled](../rules/bifrost.security/policies/php/request-xml-external-entities.rqlp) | `bifrost.security.php.request-xml-external-entities` | php | security | warning |
 | [unserialize call that allows every class](../rules/bifrost.security/policies/php/unserialize-without-allowed-classes.rqlp) | `bifrost.security.php.unserialize-without-allowed-classes` | php | security | warning |
 | [aiohttp request or connector with TLS certificate verification disabled](../rules/bifrost.security/policies/python/aiohttp-tls-verification-disabled.rqlp) | `bifrost.security.python.aiohttp-tls-verification-disabled` | python | security | warning |

@@ -55,6 +55,17 @@ selection, and carry no workspace model:
 a stream can be a socket. The effect doesn't depend on the argument here either,
 so a boundary that only writes a local file is reported too.
 
+`finding-child-process` (#513) runs the released policy the same way and
+carries no workspace model. It selects four functions that start a command:
+
+| Case | With `packs/v0.23.0` | With `bifrost.php-process-summaries` 0.2.0 added |
+| --- | --- | --- |
+| `finding-child-process` | inconclusive, 0 | complete, 4: one for each function |
+
+The pack declares a `possible` effect, because a child process can use the network.
+Without it this case would be
+complete with no finding.
+
 `finding-stream-url` was added on released Bifrost 0.16.0 with the native
 `bifrost.php-xml-summaries` 0.3.0 from `packs/v0.23.0`. That pack and
 `bifrost.php-network-summaries` 0.2.0 declare a `possible` `bifrost.network_io`

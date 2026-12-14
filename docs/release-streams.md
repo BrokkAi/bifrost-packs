@@ -234,6 +234,53 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: PHP request values to unserialize, shell commands and callbacks
+
+`bifrost.security` 3.16.0 adds three rules. It is a minor rules change. They need
+a packs release after `packs/v0.23.0`, so that packs release comes first.
+
+Packs (minor, two new native packs):
+
+- `bifrost.php-process-summaries` 0.2.0 is delivered natively for the first time.
+  It covers `proc_open`, `exec`, `shell_exec`, `system`, `passthru`, `popen`
+  and `escapeshellcmd`. The released opt-in
+  `request-input-to-proc-open-command` rule now reports definite findings and can
+  complete. With `packs/v0.23.0` its findings are possible and every run that
+  meets a `proc_open` call is inconclusive.
+- `bifrost.php-data-summaries` 0.1.0 is new: `base64_decode`, `urldecode`,
+  `rawurldecode`, `stripslashes`, `hex2bin` and `json_decode`.
+- The functions that start a command declare a `possible` network effect. The opt-in
+  `bifrost.effects.php.selected-boundary-no-network-io` now reports a selected
+  function that calls one, where it was inconclusive.
+
+Rules:
+
+- `bifrost.security.php.request-value-to-unserialize` (#502, CWE-502) is opt-in. It
+  reports a request or cookie value, or the request body, that reaches
+  `unserialize`, also with `allowed_classes => false`: the option stops objects,
+  but the client still chooses the data. The opt-in
+  `unserialize-without-allowed-classes` checks only that option and not the source,
+  so one call can get a finding from each.
+- `bifrost.security.php.request-input-to-shell-command` (#513, CWE-78) is opt-in. It
+  reports a request value in the command of `exec`, `system`, `shell_exec`,
+  `passthru` or `popen`, also after `escapeshellcmd`. A command built with
+  `escapeshellarg` is not reported, but leaves the run inconclusive, as does a
+  backtick command with a variable (bifrost-dev#21619).
+- `bifrost.security.php.request-value-chooses-callback` (#522, CWE-470) is opt-in.
+  Findings are always possible, because the engine doesn't know what the callback
+  does. `array_map`, `array_walk` (bifrost-dev#21618) and `$f()` leave the run
+  inconclusive.
+
+A function that checks a value against a fixed list is never reported and leaves
+the run inconclusive (bifrost-dev#21539). Code outside functions is not analyzed
+(bifrost-dev#21540).
+
+All three are opt-in because they rarely give a verdict on real projects yet, not
+because they are noisy: they had no finding on the projects tried. One file with a
+closure that uses `$this` can fail the run (bifrost-dev#21606), and on a project
+of 540 PHP files the released `proc_open` rule doesn't finish in 30 minutes
+(bifrost-dev#21638).
+
 ### Not yet released: PHP unserialize and dynamic code evaluation
 
 `bifrost.security` 3.15.0 adds two rules. It is a minor rules change. Both are
