@@ -49,7 +49,7 @@ function callable_reference(array $rows): array
 
 function unpacked_after_comment(string $raw): mixed
 {
-    return unserialize(/* options included */ ...[$raw, ['allowed_classes' => false]]);
+    return unserialize(/** options included **/ ...[$raw, ['allowed_classes' => false]]);
 }
 
 $state = unserialize($_POST['state'], $options);

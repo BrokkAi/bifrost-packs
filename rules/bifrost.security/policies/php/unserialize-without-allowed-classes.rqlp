@@ -55,7 +55,7 @@
                     (or
                       (call
                         (not
-                          (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)*\\.\\.\\."))
+                          (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*+[^*/])*\\*+/|(?://|#)[^\\n]*\\n)*\\.\\.\\."))
                         (or
                           (call (arity 1) (not (call :kwargs [(options (capture "options"))])))
                           (call
@@ -96,7 +96,7 @@
                         (or
                           (call
                             (not
-                              (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*[^/])*\\*/|(?://|#)[^\\n]*\\n)*\\.\\.\\."))
+                              (text/regex "^[^(]*\\((?:\\s|/\\*(?:[^*]|\\*+[^*/])*\\*+/|(?://|#)[^\\n]*\\n)*\\.\\.\\."))
                             (or
                               (call (arity 1) (not (call :kwargs [(options (capture "options"))])))
                               (call
