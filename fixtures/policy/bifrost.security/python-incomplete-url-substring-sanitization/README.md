@@ -21,7 +21,7 @@ The upstream Flask request/redirect wrappers were omitted. This public structura
 
 Semantic models: none.
 
-Validation: **Complete**, 55 definite findings at the lines above, policy hash `0f6b58aa59f3b6baff02a75d27f78b4687ac74ea2408fe17ccf0e3304aa8918a`. Validated on 2026-12-14 with released Bifrost 0.16.0 (build identity `e9c1103f2e2af93cd645de4d832b74bd80131016`) and the `packs/v0.22.0` bundle. The 37 findings of the previous version are unchanged.
+Validation: **Complete**, 55 definite findings at the lines above, policy hash `a8f2a0044ef393c84e349c77fb5fe2a81f481b60d61f12c0ce61f74e0090dd10`. Validated on 2026-12-14 with released Bifrost 0.16.0 (build identity `e9c1103f2e2af93cd645de4d832b74bd80131016`) and the `packs/v0.22.0` bundle. The 37 findings of the previous version are unchanged.
 
 Run from this fixture directory:
 

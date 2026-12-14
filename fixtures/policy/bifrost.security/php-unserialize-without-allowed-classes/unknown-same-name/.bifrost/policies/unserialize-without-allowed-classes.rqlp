@@ -51,7 +51,7 @@
               (call-shape
                 (language php
                   (call :callee (name "unserialize")
-                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*\\\\)")))
                     (or
                       (call
                         (not
@@ -80,7 +80,7 @@
                   (call :callee (name "unserialize")
                     (not
                       (or
-                        (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)"))
+                        (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*\\\\)"))
                         (or
                           (call
                             (arity 2)
@@ -120,25 +120,25 @@
               (call-shape
                 (language php
                   (call :callee (name "Unserialize")
-                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*\\\\)")))
                     (and (call :callee (value/regex "^undecided$")))))))
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape
                 (language php
                   (call :callee (name "UnSerialize")
-                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*\\\\)")))
                     (and (call :callee (value/regex "^undecided$")))))))
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape
                 (language php
                   (call :callee (name "unSerialize")
-                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*\\\\)")))
                     (and (call :callee (value/regex "^undecided$")))))))
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape
                 (language php
                   (call :callee (name "UNSERIALIZE")
-                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?\\w+\\s*\\\\)")))
+                    (not (or (call :receiver (text/regex "(?s).")) (text/regex "^(?:\\$|\\\\?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*\\\\)")))
                     (and (call :callee (value/regex "^undecided$")))))))
             (project :columns (ast_id (name callee))
               (language php (function (name "unserialize") (value/regex "^undecided$"))))
@@ -153,7 +153,7 @@
             (project :columns (ast_id (name callee))
               (language php
                 (import
-                  (text/regex "(?is)\\bfunction\\b[^;]*(?:\\w\\\\unserialize\\b|\\{[^}]*\\bunserialize\\b|\\bas\\s+unserialize\\b)|\\bfunction\\b[^;]*\\bunserialize\\s+as\\b")
+                  (text/regex "(?is)\\bfunction\\b[^;]*(?:(?-i:[0-9A-Za-z_\\x{80}-\\x{10FFFF}])\\\\unserialize\\b|\\{[^}]*\\bunserialize\\b|\\bas\\s+unserialize\\b)|\\bfunction\\b[^;]*\\bunserialize\\s+as\\b")
                   (has (identifier (name "unserialize") (value/regex "^undecided$")))))))))
       (group :name by-site :by (site.ast_id) (aggregate :name calls :op count))
       (assert :group by-site :value calls :cardinality (exactly 0)))

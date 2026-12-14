@@ -265,6 +265,22 @@ say whether they use the network, so
 `bifrost.effects.php.selected-boundary-no-network-io` stays inconclusive on
 `curl_exec`, as before.
 
+### Not yet released: faster catalog loading
+
+`bifrost.security` 3.16.1 is a patch: its findings stay the same. Every Bifrost
+start compiles each copy of each pattern in the catalog about 20 times, also for
+opt-in rules (bifrost-dev#21659). Seven PHP rules and the two Python
+`incomplete-url-` rules repeated `\w` in them, up to 987 times in one rule, and
+`\w` is expensive because it covers all of Unicode (#704).
+
+- They now use `[0-9A-Za-z_\x{80}-\x{10FFFF}]`, which matches the same names. It
+  also accepts non-ASCII punctuation, as PHP names do.
+- Four PHP rules also write "a word other than null, true or false" in a quarter
+  of the length.
+
+`tests/test_rule_patterns.py` keeps new rules from repeating `\w`. Loading still
+takes longer than with `rules/v0.21.0` until the engine shares compiled patterns.
+
 ### Not yet released: PHP request values to unserialize, shell commands and callbacks
 
 `bifrost.security` 3.16.0 adds three rules. It is a minor rules change. They need

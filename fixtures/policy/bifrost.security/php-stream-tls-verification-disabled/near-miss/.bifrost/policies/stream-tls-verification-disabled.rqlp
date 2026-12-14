@@ -60,7 +60,7 @@
                           (arity 2)
                           :args [
                             (capture "options")
-                            (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,]*,?\\s*)?[\\])])$")]))
+                            (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,+]*,?\\s*)?[\\])])$")]))
                       (or
                         (call
                           :args [
@@ -127,7 +127,7 @@
                               (arity 2)
                               :args [
                                 (capture "options")
-                                (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,]*,?\\s*)?[\\])])$")]))
+                                (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,+]*,?\\s*)?[\\])])$")]))
                           (or
                             (call
                               :args [
@@ -273,7 +273,7 @@
                                                     (has
                                                       (collection_entry
                                                         :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))))))))))))
-                                (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,]*,?\\s*)?[\\])])$")])))))
+                                (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,+]*,?\\s*)?[\\])])$")])))))
                     (and
                       (call :callee (name "stream_context_create"))
                       (call :callee (value/regex "^undecided$")))))))
