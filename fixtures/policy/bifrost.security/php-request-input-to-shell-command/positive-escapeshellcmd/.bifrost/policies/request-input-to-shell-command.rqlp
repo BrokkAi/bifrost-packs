@@ -1,0 +1,1282 @@
+; Lead: BrokkAi/bifrost-packs#513.
+; Product source contract: exec, system, shell_exec, passthru and popen run
+; their command string through the system shell, so a request value in it can
+; add commands (CWE-78). proc_open has its own rule,
+; bifrost.security.php.request-input-to-proc-open-command, so one call never
+; gets two findings.
+; escapeshellarg quotes one argument, so its result is not reported. The engine
+; can't follow a call result joined to a string (BrokkAi/bifrost-dev#12563),
+; and escapeshellarg of a whole command still lets the client choose the
+; program. So those calls are undecided and the run is inconclusive, not clean.
+; escapeshellcmd is reported: it escapes shell operators but not spaces, so the
+; client can still add options, such as -exec for find.
+; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads
+; and the $_SERVER elements that hold request text: HTTP_*, QUERY_STRING,
+; REQUEST_URI, PATH_INFO, ORIG_PATH_INFO and PHP_SELF. The sinks are formal 0 of
+; the bifrost.php-builtin declarations. Calls on the path need the reviewed
+; bifrost.php-process-summaries 0.2.0 or later. With an older or missing version
+; the findings are possible and the run is inconclusive.
+; Allowlists: the engine can't prove yet that a check guards a PHP value
+; (BrokkAi/bifrost-dev#21539). So a function that also compares a variable with a
+; string or a constant, looks one up (in_array, isset on a map, match, switch),
+; tests its form (preg_match, ctype_*), or passes one to a check whose name says
+; so (isAllowed, validateHost) is never reported. Its calls are undecided and the
+; run is inconclusive. A comparison of a request element itself, such as
+; $_POST['action'] === 'ping', usually picks an action, so it doesn't count.
+; These patterns only withhold findings. They are never evidence of a clean
+; program.
+; sibling-argument with site.value "undecided" never matches; it keeps a command
+; from a variable, a property, an array element or a call undecided. A command
+; that is one literal string is decided.
+; Integer, float and bool casts and filters and FILTER_VALIDATE_IP or MAC leave
+; no room for a command, so they are never reported; a cast keeps the request
+; value's label in the engine (BrokkAi/bifrost-dev#21541), so it is undecided.
+; Backtick commands can't be a taint sink (BrokkAi/bifrost-dev#21619). A backtick
+; command that contains a variable leaves the run inconclusive, through the
+; undecided-backtick-command sink, which never matches.
+; Not covered: pcntl_exec and mail options, text written to a popen or proc_open
+; pipe, the $output argument of exec, framework request objects, filter_input, and
+; code outside functions, which the engine doesn't analyze
+; (BrokkAi/bifrost-dev#21540).
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.request-input-to-shell-command"
+  :name "Request value reaches a shell command"
+  :message "A request value reaches the command that exec, system, shell_exec, passthru or popen runs through the shell, so the client can run its own commands; pass each value through escapeshellarg, or choose the command from a fixed list. escapeshellcmd is not enough"
+  :severity error
+  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value, or request text from $_SERVER such as a header or the query string, that reaches the command argument of exec, system, shell_exec, passthru or popen, whole or inside a longer string. The command runs through the system shell, so the client can add commands (CWE-78). A value that went through escapeshellcmd is reported too, because the client can still add options to the program. An escapeshellarg result is not reported, but a command built with it leaves the run inconclusive, as do a function that checks a value against a fixed list and a backtick command with a variable."
+  :help-uri "https://www.php.net/manual/en/function.escapeshellarg.php"
+  :tags ["security" "php" "command-injection" "cwe-78"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries
+            [(source
+               :id php-request-value
+               :display-name "$_GET, $_POST, $_REQUEST or $_COOKIE value, or request text in $_SERVER"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (not-inside
+                         (or
+                           (callable
+                             (or
+                               (text/regex
+                                 "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                               (text/regex
+                                 "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                               (text/regex
+                                 "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                               (has
+                                 (call
+                                   :callee
+                                     (name/regex
+                                       "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                   :args
+                                     [(or
+                                        (identifier :text/regex "^[$]")
+                                        (has (identifier :text/regex "^[$]")))]))
+                               (has
+                                 (call
+                                   :callee (name/regex "(?i)^filter_var$")
+                                   :args
+                                     [(identifier
+                                        :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                           (assignment
+                             :text/regex "^[$]\\w+\\s*=\\s*\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\s*(?:\\[[^\\[\\]]*\\]\\s*)+;?$"))
+                         (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))
+                       (not-inside
+                         (or
+                           (callable
+                             (or
+                               (text/regex
+                                 "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                               (text/regex
+                                 "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                               (text/regex
+                                 "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                               (has
+                                 (call
+                                   :callee
+                                     (name/regex
+                                       "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                   :args
+                                     [(or
+                                        (identifier :text/regex "^[$]")
+                                        (has (identifier :text/regex "^[$]")))]))
+                               (has
+                                 (call
+                                   :callee (name/regex "(?i)^filter_var$")
+                                   :args
+                                     [(identifier
+                                        :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                           (assignment
+                             :text/regex "^[$]\\w+\\s*=\\s*\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\s*(?:\\[[^\\[\\]]*\\]\\s*)+;?$"))
+                         (subscript
+                           :object (name "_SERVER")
+                           :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))))
+               :bind matched-value
+               :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries
+            [(sink
+               :id exec
+               :display-name "exec command"
+               :categories [command.text]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.exec"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                                   (or
+                                     (text/regex
+                                       "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                     (text/regex
+                                       "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                     (text/regex
+                                       "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                     (has
+                                       (call
+                                         :callee
+                                           (name/regex
+                                             "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                         :args
+                                           [(or
+                                              (identifier :text/regex "^[$]")
+                                              (has (identifier :text/regex "^[$]")))]))
+                                     (has
+                                       (call
+                                         :callee (name/regex "(?i)^filter_var$")
+                                         :args
+                                           [(identifier
+                                              :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                 (call
+                                   (not
+                                     (text/regex
+                                       "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.exec"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (not (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                   (or
+                                     (call
+                                       :args
+                                         [(or
+                                            (or
+                                              (field_access)
+                                              (and
+                                                (subscript
+                                                  :object
+                                                    (not
+                                                      (or
+                                                        (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                        (subscript
+                                                          :object
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                (not
+                                                  (subscript
+                                                    :object (name "_SERVER")
+                                                    :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                              (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                              (and
+                                                (identifier)
+                                                (not
+                                                  (identifier
+                                                    :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                            (has
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))))])
+                                     (call
+                                       :kwargs
+                                         [(command
+                                            (or
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                              (has
+                                                (or
+                                                  (field_access)
+                                                  (and
+                                                    (subscript
+                                                      :object
+                                                        (not
+                                                          (or
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                            (subscript
+                                                              :object
+                                                                (name/regex
+                                                                  "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                    (not
+                                                      (subscript
+                                                        :object (name "_SERVER")
+                                                        :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                  (call
+                                                    :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                  (and
+                                                    (identifier)
+                                                    (not
+                                                      (identifier
+                                                        :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$")))))))]))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.exec"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                                     (or
+                                       (text/regex
+                                         "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                       (text/regex
+                                         "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                       (text/regex
+                                         "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                       (has
+                                         (call
+                                           :callee
+                                             (name/regex
+                                               "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                           :args
+                                             [(or
+                                                (identifier :text/regex "^[$]")
+                                                (has (identifier :text/regex "^[$]")))]))
+                                       (has
+                                         (call
+                                           :callee (name/regex "(?i)^filter_var$")
+                                           :args
+                                             [(identifier
+                                                :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                   (call
+                                     (not
+                                       (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                     (or
+                                       (call
+                                         :args
+                                           [(or
+                                              (or (identifier) (call) (field_access))
+                                              (has (or (identifier) (call) (field_access))))])
+                                       (call
+                                         :kwargs
+                                           [(command
+                                              (or
+                                                (or (identifier) (call) (field_access))
+                                                (has (or (identifier) (call) (field_access)))))])))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.exec"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (text/regex
+                                     "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [attacker-controlled])
+             (sink
+               :id system
+               :display-name "system command"
+               :categories [command.text]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.system"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                                   (or
+                                     (text/regex
+                                       "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                     (text/regex
+                                       "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                     (text/regex
+                                       "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                     (has
+                                       (call
+                                         :callee
+                                           (name/regex
+                                             "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                         :args
+                                           [(or
+                                              (identifier :text/regex "^[$]")
+                                              (has (identifier :text/regex "^[$]")))]))
+                                     (has
+                                       (call
+                                         :callee (name/regex "(?i)^filter_var$")
+                                         :args
+                                           [(identifier
+                                              :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                 (call
+                                   (not
+                                     (text/regex
+                                       "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.system"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (not (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                   (or
+                                     (call
+                                       :args
+                                         [(or
+                                            (or
+                                              (field_access)
+                                              (and
+                                                (subscript
+                                                  :object
+                                                    (not
+                                                      (or
+                                                        (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                        (subscript
+                                                          :object
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                (not
+                                                  (subscript
+                                                    :object (name "_SERVER")
+                                                    :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                              (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                              (and
+                                                (identifier)
+                                                (not
+                                                  (identifier
+                                                    :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                            (has
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))))])
+                                     (call
+                                       :kwargs
+                                         [(command
+                                            (or
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                              (has
+                                                (or
+                                                  (field_access)
+                                                  (and
+                                                    (subscript
+                                                      :object
+                                                        (not
+                                                          (or
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                            (subscript
+                                                              :object
+                                                                (name/regex
+                                                                  "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                    (not
+                                                      (subscript
+                                                        :object (name "_SERVER")
+                                                        :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                  (call
+                                                    :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                  (and
+                                                    (identifier)
+                                                    (not
+                                                      (identifier
+                                                        :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$")))))))]))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.system"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                                     (or
+                                       (text/regex
+                                         "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                       (text/regex
+                                         "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                       (text/regex
+                                         "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                       (has
+                                         (call
+                                           :callee
+                                             (name/regex
+                                               "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                           :args
+                                             [(or
+                                                (identifier :text/regex "^[$]")
+                                                (has (identifier :text/regex "^[$]")))]))
+                                       (has
+                                         (call
+                                           :callee (name/regex "(?i)^filter_var$")
+                                           :args
+                                             [(identifier
+                                                :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                   (call
+                                     (not
+                                       (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                     (or
+                                       (call
+                                         :args
+                                           [(or
+                                              (or (identifier) (call) (field_access))
+                                              (has (or (identifier) (call) (field_access))))])
+                                       (call
+                                         :kwargs
+                                           [(command
+                                              (or
+                                                (or (identifier) (call) (field_access))
+                                                (has (or (identifier) (call) (field_access)))))])))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.system"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (text/regex
+                                     "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [attacker-controlled])
+             (sink
+               :id shell-exec
+               :display-name "shell_exec command"
+               :categories [command.text]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.shell_exec"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                                   (or
+                                     (text/regex
+                                       "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                     (text/regex
+                                       "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                     (text/regex
+                                       "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                     (has
+                                       (call
+                                         :callee
+                                           (name/regex
+                                             "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                         :args
+                                           [(or
+                                              (identifier :text/regex "^[$]")
+                                              (has (identifier :text/regex "^[$]")))]))
+                                     (has
+                                       (call
+                                         :callee (name/regex "(?i)^filter_var$")
+                                         :args
+                                           [(identifier
+                                              :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                 (call
+                                   (not
+                                     (text/regex
+                                       "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.shell_exec"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (not (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                   (or
+                                     (call
+                                       :args
+                                         [(or
+                                            (or
+                                              (field_access)
+                                              (and
+                                                (subscript
+                                                  :object
+                                                    (not
+                                                      (or
+                                                        (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                        (subscript
+                                                          :object
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                (not
+                                                  (subscript
+                                                    :object (name "_SERVER")
+                                                    :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                              (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                              (and
+                                                (identifier)
+                                                (not
+                                                  (identifier
+                                                    :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                            (has
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))))])
+                                     (call
+                                       :kwargs
+                                         [(command
+                                            (or
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                              (has
+                                                (or
+                                                  (field_access)
+                                                  (and
+                                                    (subscript
+                                                      :object
+                                                        (not
+                                                          (or
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                            (subscript
+                                                              :object
+                                                                (name/regex
+                                                                  "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                    (not
+                                                      (subscript
+                                                        :object (name "_SERVER")
+                                                        :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                  (call
+                                                    :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                  (and
+                                                    (identifier)
+                                                    (not
+                                                      (identifier
+                                                        :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$")))))))]))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.shell_exec"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                                     (or
+                                       (text/regex
+                                         "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                       (text/regex
+                                         "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                       (text/regex
+                                         "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                       (has
+                                         (call
+                                           :callee
+                                             (name/regex
+                                               "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                           :args
+                                             [(or
+                                                (identifier :text/regex "^[$]")
+                                                (has (identifier :text/regex "^[$]")))]))
+                                       (has
+                                         (call
+                                           :callee (name/regex "(?i)^filter_var$")
+                                           :args
+                                             [(identifier
+                                                :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                   (call
+                                     (not
+                                       (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                     (or
+                                       (call
+                                         :args
+                                           [(or
+                                              (or (identifier) (call) (field_access))
+                                              (has (or (identifier) (call) (field_access))))])
+                                       (call
+                                         :kwargs
+                                           [(command
+                                              (or
+                                                (or (identifier) (call) (field_access))
+                                                (has (or (identifier) (call) (field_access)))))])))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.shell_exec"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (text/regex
+                                     "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [attacker-controlled])
+             (sink
+               :id passthru
+               :display-name "passthru command"
+               :categories [command.text]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.passthru"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                                   (or
+                                     (text/regex
+                                       "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                     (text/regex
+                                       "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                     (text/regex
+                                       "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                     (has
+                                       (call
+                                         :callee
+                                           (name/regex
+                                             "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                         :args
+                                           [(or
+                                              (identifier :text/regex "^[$]")
+                                              (has (identifier :text/regex "^[$]")))]))
+                                     (has
+                                       (call
+                                         :callee (name/regex "(?i)^filter_var$")
+                                         :args
+                                           [(identifier
+                                              :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                 (call
+                                   (not
+                                     (text/regex
+                                       "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.passthru"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (not (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                   (or
+                                     (call
+                                       :args
+                                         [(or
+                                            (or
+                                              (field_access)
+                                              (and
+                                                (subscript
+                                                  :object
+                                                    (not
+                                                      (or
+                                                        (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                        (subscript
+                                                          :object
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                (not
+                                                  (subscript
+                                                    :object (name "_SERVER")
+                                                    :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                              (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                              (and
+                                                (identifier)
+                                                (not
+                                                  (identifier
+                                                    :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                            (has
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))))])
+                                     (call
+                                       :kwargs
+                                         [(command
+                                            (or
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                              (has
+                                                (or
+                                                  (field_access)
+                                                  (and
+                                                    (subscript
+                                                      :object
+                                                        (not
+                                                          (or
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                            (subscript
+                                                              :object
+                                                                (name/regex
+                                                                  "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                    (not
+                                                      (subscript
+                                                        :object (name "_SERVER")
+                                                        :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                  (call
+                                                    :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                  (and
+                                                    (identifier)
+                                                    (not
+                                                      (identifier
+                                                        :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$")))))))]))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.passthru"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                                     (or
+                                       (text/regex
+                                         "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                       (text/regex
+                                         "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                       (text/regex
+                                         "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                       (has
+                                         (call
+                                           :callee
+                                             (name/regex
+                                               "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                           :args
+                                             [(or
+                                                (identifier :text/regex "^[$]")
+                                                (has (identifier :text/regex "^[$]")))]))
+                                       (has
+                                         (call
+                                           :callee (name/regex "(?i)^filter_var$")
+                                           :args
+                                             [(identifier
+                                                :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                   (call
+                                     (not
+                                       (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                     (or
+                                       (call
+                                         :args
+                                           [(or
+                                              (or (identifier) (call) (field_access))
+                                              (has (or (identifier) (call) (field_access))))])
+                                       (call
+                                         :kwargs
+                                           [(command
+                                              (or
+                                                (or (identifier) (call) (field_access))
+                                                (has (or (identifier) (call) (field_access)))))])))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.passthru"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (text/regex
+                                     "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [attacker-controlled])
+             (sink
+               :id popen
+               :display-name "popen command"
+               :categories [command.text]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.popen"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                                   (or
+                                     (text/regex
+                                       "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                     (text/regex
+                                       "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                     (text/regex
+                                       "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                     (has
+                                       (call
+                                         :callee
+                                           (name/regex
+                                             "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                         :args
+                                           [(or
+                                              (identifier :text/regex "^[$]")
+                                              (has (identifier :text/regex "^[$]")))]))
+                                     (has
+                                       (call
+                                         :callee (name/regex "(?i)^filter_var$")
+                                         :args
+                                           [(identifier
+                                              :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                 (call
+                                   (not
+                                     (text/regex
+                                       "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.popen"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (not (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                   (or
+                                     (call
+                                       :args
+                                         [(or
+                                            (or
+                                              (field_access)
+                                              (and
+                                                (subscript
+                                                  :object
+                                                    (not
+                                                      (or
+                                                        (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                        (subscript
+                                                          :object
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                (not
+                                                  (subscript
+                                                    :object (name "_SERVER")
+                                                    :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                              (call :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                              (and
+                                                (identifier)
+                                                (not
+                                                  (identifier
+                                                    :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                            (has
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))))])
+                                     (call
+                                       :kwargs
+                                         [(command
+                                            (or
+                                              (or
+                                                (field_access)
+                                                (and
+                                                  (subscript
+                                                    :object
+                                                      (not
+                                                        (or
+                                                          (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                          (subscript
+                                                            :object
+                                                              (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                  (not
+                                                    (subscript
+                                                      :object (name "_SERVER")
+                                                      :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                (call
+                                                  :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                (and
+                                                  (identifier)
+                                                  (not
+                                                    (identifier
+                                                      :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$"))))
+                                              (has
+                                                (or
+                                                  (field_access)
+                                                  (and
+                                                    (subscript
+                                                      :object
+                                                        (not
+                                                          (or
+                                                            (name/regex "^_(?:GET|POST|REQUEST|COOKIE)$")
+                                                            (subscript
+                                                              :object
+                                                                (name/regex
+                                                                  "^_(?:GET|POST|REQUEST|COOKIE)$")))))
+                                                    (not
+                                                      (subscript
+                                                        :object (name "_SERVER")
+                                                        :text/regex "^[$]_SERVER\\s*\\[\\s*['\"](?:HTTP_\\w+|QUERY_STRING|REQUEST_URI|PATH_INFO|ORIG_PATH_INFO|PHP_SELF)['\"]\\s*\\]$")))
+                                                  (call
+                                                    :callee (not (text/regex "(?i)^[^$A-Za-z0-9_]?trim$")))
+                                                  (and
+                                                    (identifier)
+                                                    (not
+                                                      (identifier
+                                                        :text/regex "^(?:[$]?_(?:GET|POST|REQUEST|COOKIE)|_SERVER|[$]_SERVER|__DIR__|__FILE__|[^$A-Za-z0-9_]?(?i:null|true|false|trim))$")))))))]))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.popen"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                                     (or
+                                       (text/regex
+                                         "(?:[$][A-Za-z]\\w*(?:\\s*\\[[^\\]]*\\]|(?:->|::)\\w+)?|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim|idn_to_ascii)\\s*\\([^()]*\\)(?:\\s*\\))*|(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|\\))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:['\"][^'\"]|[$][A-Za-z]|(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))")
+                                       (text/regex
+                                         "(?:(?:[^\\w\\s]|\\breturn)\\s*\\([^()]*\\)(?:\\s*\\))*|[^'\"(,\\s]['\"]|\\b(?:(?:[A-Z]{1,3}|[A-Z]{6,}|[A-Z]+[_0-9]\\w*|\\w+::\\w+)\\b))\\s*[!=]==?\\s*(?:\\(\\s*)*(?:[$][A-Za-z]|(?i:(?:mb_)?strto(?:lower|upper)|[lr]?trim)\\s*\\()")
+                                       (text/regex
+                                         "(?i:isset)\\s*\\(\\s*(?:[$][A-Za-z]|\\w+::|[A-Z])[^)]*\\[\\s*[$]|(?i:\\b(?:match|switch))\\s*\\(\\s*(?:[$][A-Za-z]|(?i:true)|\\w+\\s*\\()")
+                                       (has
+                                         (call
+                                           :callee
+                                             (name/regex
+                                               "(?i)^(?:in_array|array_search|array_key_exists|key_exists|array_intersect(?:_key)?|preg_match|fnmatch|ctype_\\w+|is_numeric|is_int|str(?:n|case|ncase)?cmp|substr_compare|hash_equals|str_(?:starts_with|ends_with|contains)|str(?:r|i|ri)?pos|stri?str|.*(?:allow|whitelist|safe|valid|trust|permit|check|verify|assert|ensure|guard|deny|denied|block|forbid|restrict).*)$")
+                                           :args
+                                             [(or
+                                                (identifier :text/regex "^[$]")
+                                                (has (identifier :text/regex "^[$]")))]))
+                                       (has
+                                         (call
+                                           :callee (name/regex "(?i)^filter_var$")
+                                           :args
+                                             [(identifier
+                                                :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC|DOMAIN)$")]))))
+                                   (call
+                                     (not
+                                       (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                     (or
+                                       (call
+                                         :args
+                                           [(or
+                                              (or (identifier) (call) (field_access))
+                                              (has (or (identifier) (call) (field_access))))])
+                                       (call
+                                         :kwargs
+                                           [(command
+                                              (or
+                                                (or (identifier) (call) (field_access))
+                                                (has (or (identifier) (call) (field_access)))))])))))))))
+                       (sibling-argument
+                         :formal-name command
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.popen"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (call
+                                   (text/regex
+                                     "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)"))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [attacker-controlled])
+             (sink
+               :id undecided-backtick-command
+               :display-name "backtick command"
+               :categories [command.text]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (shell_command
+                       (text/regex "[$]")
+                       (and (shell_command :parts [(value/regex "^undecided$")])))))
+               :dangerous-operand matched-value
+               :accepts [attacker-controlled])])
+      :sanitizers
+        (endpoint-set
+          :entries
+            [(sanitizer
+               :id escapeshellarg
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (call-argument
+                       :formal-index 0
+                       (resolved-call
+                         :resolves-to "_php_global_.escapeshellarg"
+                         :proof declared
+                         (call-bindings (call-shape (call)))))))
+               :input (argument :index 0)
+               :output return-value
+               :removes [attacker-controlled])
+             (sanitizer
+               :id filter-var-fixed-shape
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (call-argument
+                       :formal-index 0
+                       (resolved-call
+                         :resolves-to "_php_global_.filter_var"
+                         :proof declared
+                         (call-bindings
+                           (call-shape
+                             (call
+                               :arity 2
+                               :args
+                                 [(identifier
+                                    :name/regex "^FILTER_VALIDATE_(?:INT|FLOAT|BOOL|BOOLEAN|IP|MAC)$")])))))))
+               :input (argument :index 0)
+               :output return-value
+               :removes [attacker-controlled])]))
+  :classification
+    (classification :fallback (classification-id :taxonomy "CWE" :id "78")))

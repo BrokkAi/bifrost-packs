@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.15.0",
+  "version": "3.16.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1805,6 +1805,66 @@
       ],
       "severity_rationale": "eval and create_function run their text as PHP, so an attacker who can influence any part of that text can run code as the application. The rule doesn't prove that an attacker controls the text.",
       "remediation": "Replace evaluated code with a closure, an explicit dispatch table, or a parser for the expected format. Replace create_function with an anonymous function."
+    },
+    {
+      "path": "policies/php/request-value-to-unserialize.rqlp",
+      "id": "bifrost.security.php.request-value-to-unserialize",
+      "authored_hash": "dd61c8659676a5b21f42e76b4dcbbd0b033a7adb2e057c19b4e3418c468ecdb7",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "unserialize builds whatever the client sends. Without a class list it also creates objects of any loaded class and runs their magic methods, which can lead to code execution. With allowed_classes set to false the client still controls every value and the data structure.",
+      "remediation": "Send plain data as JSON and read it with json_decode. If the format must stay, sign the data on the server and check the signature with hash_equals before unserialize. Setting allowed_classes helps but is not enough for data from a client.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-input-to-shell-command.rqlp",
+      "id": "bifrost.security.php.request-input-to-shell-command",
+      "authored_hash": "a200da942d7bfb2485547c51d610a898ff5ccb546a367a8111ccf1e617e09a75",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "exec, system, shell_exec, passthru and popen run their command through the system shell, so a request value in it lets the client run commands as the PHP process.",
+      "remediation": "Choose the program on the server and pass each request value through escapeshellarg, or use proc_open with an array command. Reject values that start with a dash, because the program can read them as options. Do not rely on escapeshellcmd.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-value-chooses-callback.rqlp",
+      "id": "bifrost.security.php.request-value-chooses-callback",
+      "authored_hash": "19d368e36a7f1621819847061a41a8f957ee97f02d06fa0eba8eb326f4197045",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A client that chooses the function or method PHP calls can run any accessible code, such as system or a method that skips the permission check. The finding is a warning because the engine does not know which functions the callback can reach.",
+      "remediation": "Look the request value up in a fixed map of callbacks and reject unknown keys. Do not rely on method_exists, function_exists or is_callable, because they accept every existing function.",
+      "activation": "opt-in"
     }
   ]
 }

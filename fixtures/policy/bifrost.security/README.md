@@ -134,6 +134,13 @@ Bifrost 0.16.0: a call to the global `unserialize` that allows objects of every
 class. It needs no semantic pack and has `unknown-` workspaces. See its
 `README.md`.
 
+`php-request-value-to-unserialize` qualifies BrokkAi/bifrost-packs#502,
+`php-request-input-to-shell-command` #513 and
+`php-request-value-chooses-callback` #522, on Bifrost 0.16.0: request values that
+reach `unserialize`, a shell command, or the callback of functions such as
+`call_user_func`. They need the native packs after `packs/v0.23.0` and have
+`unknown-` workspaces. See the `README.md` of each.
+
 `php-dynamic-code-evaluation` qualifies BrokkAi/bifrost-packs#506 on Bifrost
 0.16.0: `eval` and the global `create_function` with code that is not constant.
 It needs no semantic pack and has `unknown-` workspaces. See its `README.md`.

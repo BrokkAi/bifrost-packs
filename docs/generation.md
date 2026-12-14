@@ -476,7 +476,28 @@ open a URL or a socket, and the policy reports those calls.
 `finding-stream-url` in `fixtures/policy/bifrost.effects/php-network-effect-boundary`
 pins this. The value transfers are unchanged.
 
-`bifrost.php-process-summaries` 0.1.0 stays source-only.
+`bifrost.php-process-summaries` 0.1.0 stayed source-only in `packs/v0.23.0`.
+
+## PHP process and data summary jobs
+
+Two more authored jobs, `php-process-summaries` (0.2.0) and `php-data-summaries`
+(0.1.0), deliver the summaries of the PHP `proc_open`, shell command and
+`unserialize` rules (#311, #502, #513). They come after `packs/v0.23.0`. The
+released 0.15.5 producer generates both with no rejects.
+
+- 0.1.0 of the process pack had `proc_open` only and was never native, so the
+  released `request-input-to-proc-open-command` rule reported possible findings
+  and ended inconclusive. 0.2.0 adds `exec`, `shell_exec`, `system`, `passthru`,
+  `popen`, `escapeshellarg` and `escapeshellcmd`.
+- The data pack models the decoding functions on the way to `unserialize`, and
+  `unserialize` itself.
+- Every function that starts a command, and `unserialize`, declares a `possible`
+  `bifrost.network_io` effect. Without it the PHP no-network boundary turns from
+  inconclusive to complete with no finding on `shell_exec('curl ...')`.
+  `finding-child-process` in
+  `fixtures/policy/bifrost.effects/php-network-effect-boundary` pins this.
+- Functions that take a callback, such as `call_user_func` and `usort`, have no
+  summary on purpose. A complete summary would hide a flow through the callback.
 
 ## Network effects on native summaries
 
@@ -507,7 +528,9 @@ it ended complete with no finding.
 `tests/test_network_effect_summaries.py` pins which operations declare the effect.
 The runtime cases are in `fixtures/policy/bifrost.effects`. Starting a child
 process is not a network effect; #697 holds that question and the summaries whose
-calls 0.16.0 does not resolve.
+calls 0.16.0 does not resolve. The PHP summaries of functions that run a shell command
+are the exception: they declare a `possible` effect, because they are new and an
+undeclared one would turn an inconclusive boundary run into a clean one.
 
 ## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
 

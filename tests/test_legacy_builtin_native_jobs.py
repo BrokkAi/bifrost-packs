@@ -66,6 +66,8 @@ AUTHORED_AFTER_LEGACY = {
     "rust-std-fs",
     "php-xml-summaries",
     "php-network-summaries",
+    "php-process-summaries",
+    "php-data-summaries",
 }
 
 # Embedded pack IDs delivered by these jobs; Go os and the JDK and Python str

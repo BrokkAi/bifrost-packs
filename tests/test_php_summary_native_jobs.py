@@ -11,7 +11,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 NETWORK_IO = [{"id": "bifrost.network_io", "timing": "immediate", "certainty": "possible"}]
-# Smallest argument count at which the builtin can open a URL or a socket.
+# Smallest argument count at which the call can reach the network.
 NETWORK_FROM_ARITY = {
     "_php_global_.file_get_contents": 1,
     "_php_global_.fopen": 2,
@@ -24,13 +24,30 @@ NETWORK_FROM_ARITY = {
     "DOMDocument.loadXML": 1,
     "XMLReader.open": 1,
     "XMLReader.XML": 3,
+    # A child process can use the network, and unserialize can run a class's own code.
+    "_php_global_.proc_open": 3,
+    "_php_global_.exec": 1,
+    "_php_global_.shell_exec": 1,
+    "_php_global_.system": 1,
+    "_php_global_.passthru": 1,
+    "_php_global_.popen": 2,
+    "_php_global_.unserialize": 1,
 }
 NO_NETWORK = {
     "_php_global_.filter_var",
     "_php_global_.parse_url",
     "_php_global_.in_array",
     "DOMDocument.__construct",
+    "_php_global_.escapeshellarg",
+    "_php_global_.escapeshellcmd",
+    "_php_global_.base64_decode",
+    "_php_global_.urldecode",
+    "_php_global_.rawurldecode",
+    "_php_global_.stripslashes",
+    "_php_global_.hex2bin",
+    "_php_global_.json_decode",
 }
+KINDS = ("xml", "network", "process", "data")
 
 
 def _load(relative):
@@ -40,9 +57,9 @@ def _load(relative):
 class PhpSummaryNativeJobTests(unittest.TestCase):
     """Verify the delivered PHP summary packs."""
 
-    def test_both_packs_are_native_jobs(self):
+    def test_every_pack_is_a_native_job(self):
         jobs = {job["name"]: job for job in _load("native-generation.json")["jobs"]}
-        for kind in ("xml", "network"):
+        for kind in KINDS:
             self.assertEqual(jobs[f"php-{kind}-summaries"], {
                 "name": f"php-{kind}-summaries",
                 "spec": f"semantic-packs/php/php-{kind}-summaries.spec.json",
@@ -51,7 +68,7 @@ class PhpSummaryNativeJobTests(unittest.TestCase):
 
     def test_network_capable_builtins_declare_the_effect(self):
         seen = set()
-        for kind in ("xml", "network"):
+        for kind in KINDS:
             model = _load(f"semantic-packs/php/{kind}/bifrost.php-{kind}-summaries.json")
             for summary in model["shards"][0]["payload"]["summaries"]:
                 name = summary["target"]["symbol"].split("(")[0]
