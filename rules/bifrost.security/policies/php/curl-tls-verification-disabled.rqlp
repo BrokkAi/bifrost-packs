@@ -117,7 +117,13 @@
                                 :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")))
                             (not
                               (or
-                                (text/regex "(?s)CURLOPT_SSL_VERIFY.*[,(\\[]\\s*(?:(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*|\\\\?(?:[a-eg-zA-Z_]|f[a-mo-z_])[\\w\\\\]*\\([^()]*\\)|\\([^()]*\\))\\s*=>|CURLOPT_SSL_VERIFY.*\\.\\.\\.\\s*[$\\w\\\\]|CURLOPT_SSL_VERIFYPEER\\s*=>.*CURLOPT_SSL_VERIFYPEER\\s*=>|CURLOPT_SSL_VERIFYHOST\\s*=>.*CURLOPT_SSL_VERIFYHOST\\s*=>")
+                                (text/regex "(?s),\\s*\\([^()]*\\)\\s*=>|CURLOPT_SSL_VERIFY.*\\.\\.\\.\\s*[$\\w\\\\]|CURLOPT_SSL_VERIFYPEER\\s*=>.*CURLOPT_SSL_VERIFYPEER\\s*=>|CURLOPT_SSL_VERIFYHOST\\s*=>.*CURLOPT_SSL_VERIFYHOST\\s*=>")
+                                (has
+                                  (collection_entry
+                                    :key (not
+                                      (or
+                                        (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
+                                        (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))
                                 (has (identifier (name "CURLOPT_PINNEDPUBLICKEY"))))))])
                       (call
                         :kwargs [
@@ -129,7 +135,13 @@
                                   :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")))
                               (not
                                 (or
-                                  (text/regex "(?s)CURLOPT_SSL_VERIFY.*[,(\\[]\\s*(?:(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*|\\\\?(?:[a-eg-zA-Z_]|f[a-mo-z_])[\\w\\\\]*\\([^()]*\\)|\\([^()]*\\))\\s*=>|CURLOPT_SSL_VERIFY.*\\.\\.\\.\\s*[$\\w\\\\]|CURLOPT_SSL_VERIFYPEER\\s*=>.*CURLOPT_SSL_VERIFYPEER\\s*=>|CURLOPT_SSL_VERIFYHOST\\s*=>.*CURLOPT_SSL_VERIFYHOST\\s*=>")
+                                  (text/regex "(?s),\\s*\\([^()]*\\)\\s*=>|CURLOPT_SSL_VERIFY.*\\.\\.\\.\\s*[$\\w\\\\]|CURLOPT_SSL_VERIFYPEER\\s*=>.*CURLOPT_SSL_VERIFYPEER\\s*=>|CURLOPT_SSL_VERIFYHOST\\s*=>.*CURLOPT_SSL_VERIFYHOST\\s*=>")
+                                  (has
+                                    (collection_entry
+                                      :key (not
+                                        (or
+                                          (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
+                                          (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))
                                   (has (identifier (name "CURLOPT_PINNEDPUBLICKEY")))))))]))))))
             (project :columns ((site_ast_id ast_id) (callee_name callee))
               (call-shape
@@ -149,7 +161,13 @@
                                     :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")))
                                 (not
                                   (or
-                                    (text/regex "(?s)CURLOPT_SSL_VERIFY.*[,(\\[]\\s*(?:(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*|\\\\?(?:[a-eg-zA-Z_]|f[a-mo-z_])[\\w\\\\]*\\([^()]*\\)|\\([^()]*\\))\\s*=>|CURLOPT_SSL_VERIFY.*\\.\\.\\.\\s*[$\\w\\\\]|CURLOPT_SSL_VERIFYPEER\\s*=>.*CURLOPT_SSL_VERIFYPEER\\s*=>|CURLOPT_SSL_VERIFYHOST\\s*=>.*CURLOPT_SSL_VERIFYHOST\\s*=>")
+                                    (text/regex "(?s),\\s*\\([^()]*\\)\\s*=>|CURLOPT_SSL_VERIFY.*\\.\\.\\.\\s*[$\\w\\\\]|CURLOPT_SSL_VERIFYPEER\\s*=>.*CURLOPT_SSL_VERIFYPEER\\s*=>|CURLOPT_SSL_VERIFYHOST\\s*=>.*CURLOPT_SSL_VERIFYHOST\\s*=>")
+                                    (has
+                                      (collection_entry
+                                        :key (not
+                                          (or
+                                            (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
+                                            (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))
                                     (has (identifier (name "CURLOPT_PINNEDPUBLICKEY"))))))])
                           (call
                             :kwargs [
@@ -161,7 +179,13 @@
                                       :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'(?:\\s*|0+|[A-Za-z]\\w*)'|\"(?:\\s*|0+|[A-Za-z]\\w*)\")\\s*\\)*$")))
                                   (not
                                     (or
-                                      (text/regex "(?s)CURLOPT_SSL_VERIFY.*[,(\\[]\\s*(?:(?:\\$|\\w+::)[\\w>\\-\\[\\]'\"]*|\\\\?(?:[a-eg-zA-Z_]|f[a-mo-z_])[\\w\\\\]*\\([^()]*\\)|\\([^()]*\\))\\s*=>|CURLOPT_SSL_VERIFY.*\\.\\.\\.\\s*[$\\w\\\\]|CURLOPT_SSL_VERIFYPEER\\s*=>.*CURLOPT_SSL_VERIFYPEER\\s*=>|CURLOPT_SSL_VERIFYHOST\\s*=>.*CURLOPT_SSL_VERIFYHOST\\s*=>")
+                                      (text/regex "(?s),\\s*\\([^()]*\\)\\s*=>|CURLOPT_SSL_VERIFY.*\\.\\.\\.\\s*[$\\w\\\\]|CURLOPT_SSL_VERIFYPEER\\s*=>.*CURLOPT_SSL_VERIFYPEER\\s*=>|CURLOPT_SSL_VERIFYHOST\\s*=>.*CURLOPT_SSL_VERIFYHOST\\s*=>")
+                                      (has
+                                        (collection_entry
+                                          :key (not
+                                            (or
+                                              (text/regex "^[\"'][^\"'$\\\\0-9]*[\"']$")
+                                              (text/regex "^\\\\?CURL[A-Z0-9_]+$")))))
                                       (has (identifier (name "CURLOPT_PINNEDPUBLICKEY")))))))]))
                         (or
                           (call
