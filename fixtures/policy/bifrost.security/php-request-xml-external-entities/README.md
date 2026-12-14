@@ -11,7 +11,7 @@ loading. The global-state part of the CVE needs runtime and loaded-extension
 evidence and is not covered.
 
 Each case directory is its own workspace with `.php-version` 8.4.0, the policy,
-and a copy of `bifrost.php-xml-summaries` 0.1.0 (`semantic-packs/php/xml/`) in
+and a copy of `bifrost.php-xml-summaries` 0.2.0 (`semantic-packs/php/xml/`) in
 `.bifrost/semantic-models`.
 
 ## Cases

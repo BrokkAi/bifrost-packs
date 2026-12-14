@@ -1,10 +1,10 @@
 {
   "schema_version": 8,
   "pack_id": "bifrost.php-xml-summaries",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "producer": {
     "name": "bifrost-reviewed-php-models",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "language": "php",
   "ecosystem": "php",
@@ -12,7 +12,7 @@
     "toolchains": []
   },
   "provenance": {
-    "source": "PHP manual pages for file_get_contents, simplexml_load_string, SimpleXMLElement::__construct, DOMDocument::__construct, DOMDocument::loadXML and XMLReader::XML (https://www.php.net/manual/en/) and the phpstorm-stubs declarations pinned by semantic-packs/php/phpstorm-stubs-2026.8.29.json",
+    "source": "PHP manual pages for file_get_contents, simplexml_load_string, simplexml_load_file, SimpleXMLElement::__construct, DOMDocument::__construct, DOMDocument::loadXML, DOMDocument::load, XMLReader::XML and XMLReader::open (https://www.php.net/manual/en/) and the phpstorm-stubs declarations pinned by semantic-packs/php/phpstorm-stubs-2026.8.29.json",
     "revision": "php-8.3"
   },
   "license": "Apache-2.0",
@@ -565,6 +565,246 @@
             "target": {
               "path": "xmlreader/xmlreader.php",
               "symbol": "XMLReader.XML(mixed, mixed, mixed)",
+              "has_receiver": false,
+              "parameter_count": 3
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.simplexml-load-file-1",
+            "target": {
+              "path": "SimpleXML/SimpleXML.php",
+              "symbol": "_php_global_.simplexml_load_file(string)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.simplexml-load-file-2",
+            "target": {
+              "path": "SimpleXML/SimpleXML.php",
+              "symbol": "_php_global_.simplexml_load_file(string, string)",
+              "has_receiver": false,
+              "parameter_count": 2
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.simplexml-load-file-3",
+            "target": {
+              "path": "SimpleXML/SimpleXML.php",
+              "symbol": "_php_global_.simplexml_load_file(string, string, int)",
+              "has_receiver": false,
+              "parameter_count": 3
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.simplexml-load-file-4",
+            "target": {
+              "path": "SimpleXML/SimpleXML.php",
+              "symbol": "_php_global_.simplexml_load_file(string, string, int, string)",
+              "has_receiver": false,
+              "parameter_count": 4
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.simplexml-load-file-5",
+            "target": {
+              "path": "SimpleXML/SimpleXML.php",
+              "symbol": "_php_global_.simplexml_load_file(string, string, int, string, bool)",
+              "has_receiver": false,
+              "parameter_count": 5
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.domdocument-load-1",
+            "target": {
+              "path": "dom/dom_c.php",
+              "symbol": "DOMDocument.load(mixed)",
+              "has_receiver": true,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "receiver"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.domdocument-load-2",
+            "target": {
+              "path": "dom/dom_c.php",
+              "symbol": "DOMDocument.load(mixed, mixed)",
+              "has_receiver": true,
+              "parameter_count": 2
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "receiver"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.xmlreader-open-static-1",
+            "target": {
+              "path": "xmlreader/xmlreader.php",
+              "symbol": "XMLReader.open(mixed)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.xmlreader-open-static-2",
+            "target": {
+              "path": "xmlreader/xmlreader.php",
+              "symbol": "XMLReader.open(mixed, mixed)",
+              "has_receiver": false,
+              "parameter_count": 2
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": []
+          },
+          {
+            "id": "php.xml.xmlreader-open-static-3",
+            "target": {
+              "path": "xmlreader/xmlreader.php",
+              "symbol": "XMLReader.open(mixed, mixed, mixed)",
               "has_receiver": false,
               "parameter_count": 3
             },
