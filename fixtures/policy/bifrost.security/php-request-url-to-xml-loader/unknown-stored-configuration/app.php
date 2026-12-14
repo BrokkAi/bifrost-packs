@@ -3,6 +3,7 @@
 use function simplexml_load_file as load_feed;
 
 const DEFAULT_FEED = '/srv/app/feeds/default.xml';
+const LIBXML_FEED_URL = 'https://feeds.example.com/default.xml';
 
 final class FeedImporter
 {
@@ -59,6 +60,11 @@ final class FeedImporter
     public function constant(): SimpleXMLElement|false
     {
         return simplexml_load_file(DEFAULT_FEED);
+    }
+
+    public function constantNamedLikeLibxml(): SimpleXMLElement|false
+    {
+        return simplexml_load_file(LIBXML_FEED_URL);
     }
 
     // The request value picks the entry; the entry itself is stored.
