@@ -18,10 +18,10 @@ rules and compatibility boundaries.
 ## Current release status
 
 As of 2026-12-14, the latest published streams are `packs/v0.23.0` and
-`rules/v0.21.0`. `packs/v0.23.0` requires Bifrost 0.15.5 or later;
-`rules/v0.21.0` depends exactly on `packs/v0.22.0` and requires Bifrost
-**0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`, and
-consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+`rules/v0.22.0`. `packs/v0.23.0` requires Bifrost 0.15.5 or later;
+`rules/v0.22.0` depends exactly on it and requires Bifrost **0.16.0**. Consumers
+on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`, and consumers on 0.15.4
+or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
 
 `packs/v0.23.0` is a minor release, because it delivers two new native packs and
 adds declarations to a third. It is built by the same checksum-pinned 0.15.5
@@ -45,8 +45,8 @@ loads it. The producer stays on 0.15.5 because the 0.16.0 producer still refuses
 - The other 93 packs keep their IDs, versions and manifests. The bundle lists
   96 packs.
 
-`rules/v0.22.0` is prepared next and depends exactly on `packs/v0.23.0`. It is a
-minor release, because it adds five opt-in policies and widens two others. Like
+`rules/v0.22.0` is a minor release that depends exactly on `packs/v0.23.0`. It
+is minor because it adds five opt-in policies and widens two others. Like
 `rules/v0.21.0` it requires Bifrost **0.16.0**. Released 0.16.0 reproduces all
 323 locked policy identities.
 
@@ -255,7 +255,7 @@ evidence that would tell them apart is missing on Bifrost 0.16.0 in files with a
 closure that uses `$this` (bifrost-dev#21606) and at file scope
 (bifrost-dev#21540).
 
-### Prepared for rules 0.22.0: Python URL substring checks through keys, nested calls and locals
+### Released in rules 0.22.0: Python URL substring checks through keys, nested calls and locals
 
 `bifrost.security` 3.14.0 widens one rule and adds one (#663). It is a minor
 rules change. Existing IDs and required capabilities are unchanged.
@@ -273,7 +273,7 @@ rules change. Existing IDs and required capabilities are unchanged.
   a finding is often inconclusive until bifrost-dev#21567 is fixed; the finding
   stays definite. #694 lists the aliases it doesn't follow.
 
-### Prepared for rules 0.22.0: rules that read a whole call or assignment
+### Released in rules 0.22.0: rules that read a whole call or assignment
 
 Three rules selected names with `occurrences-in` over a whole call or
 assignment, which also yields the names in its arguments or right-hand side
@@ -293,7 +293,7 @@ and required capabilities are unchanged.
   (`bifrost.javascript-codeql-quality` 0.2.2) no longer reports the names in
   the arguments, such as `x` in `alert(x)`.
 
-### Prepared for rules 0.22.0: PHP request values that choose a fetched URL or a socket host
+### Released in rules 0.22.0: PHP request values that choose a fetched URL or a socket host
 
 `bifrost.security` 3.13.0 adds two opt-in rules (CWE-918). It is a minor rules
 change.
@@ -323,7 +323,7 @@ What they need for definite findings:
 `packs/v0.23.0` delivers all three. With `packs/v0.22.0` the rules keep their
 findings as possible and the run is inconclusive.
 
-### Prepared for rules 0.22.0: PHP request values that choose an XML location
+### Released in rules 0.22.0: PHP request values that choose an XML location
 
 `bifrost.security` 3.12.0 adds the opt-in
 `bifrost.security.php.request-url-to-xml-loader` (#316, CWE-918): a `$_GET`,
@@ -335,7 +335,7 @@ configuration, leaves the run inconclusive. It is a minor rules change.
 Like the rule in the next section it needs `packs/v0.23.0`, which delivers the XML
 stubs and `bifrost.php-xml-summaries`. With `packs/v0.22.0` the rule is not run.
 
-### Prepared for rules 0.22.0: PHP request XML with external entities
+### Released in rules 0.22.0: PHP request XML with external entities
 
 `bifrost.security` 3.11.0 adds the opt-in
 `bifrost.security.php.request-xml-external-entities` (#310, CWE-611): a `$_GET`,
@@ -351,7 +351,7 @@ The rule needs `packs/v0.23.0`. Its `bifrost.php-builtin` adds the `SimpleXML`,
 run inconclusive. With `packs/v0.22.0`, which carries `bifrost.php-builtin`
 2026.9.4, the rule is not run.
 
-### Prepared for rules 0.22.0: unshared reads of an unfiltered ObjectInputStream
+### Released in rules 0.22.0: unshared reads of an unfiltered ObjectInputStream
 
 `bifrost.security.java.objectinputstream-read-without-filter`
 (`bifrost.security` 3.10.0) also reports `readUnshared()` before
