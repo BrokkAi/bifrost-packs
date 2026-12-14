@@ -275,6 +275,12 @@ A function that checks a value against a fixed list is never reported and leaves
 the run inconclusive (bifrost-dev#21539). Code outside functions is not analyzed
 (bifrost-dev#21540).
 
+All three are opt-in because they rarely give a verdict on real projects yet, not
+because they are noisy: they had no finding on the projects tried. One file with a
+closure that uses `$this` can fail the run (bifrost-dev#21606), and on a project
+of 540 PHP files the released `proc_open` rule doesn't finish in 30 minutes
+(bifrost-dev#21638).
+
 ### Not yet released: PHP unserialize and dynamic code evaluation
 
 `bifrost.security` 3.15.0 adds two rules. It is a minor rules change. Both are

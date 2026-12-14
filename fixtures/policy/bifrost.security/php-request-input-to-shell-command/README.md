@@ -15,7 +15,7 @@ from the native bundle.
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive-command` | a value joined to the command, interpolated after `trim`, a request header, a whole command in `popen`, a call behind a dispatch on `$_POST['action']`, a helper that runs its argument, and an uncast value next to a cast one | 7 definite (lines 4, 11, 16, 21, 27, 40, 45), `inconclusive`: a command in a variable is also undecided |
+| `positive-command` | a value joined to the command, interpolated after `trim`, a request header, a whole command in `popen`, a call behind a dispatch on `$_POST['action']`, a helper that runs its argument, and uncast values next to a cast one | 8 definite (lines 4, 11, 16, 21, 27, 40, 45, 52), `inconclusive`: a command in a variable is also undecided |
 | `positive-escapeshellcmd` | `escapeshellcmd` around a `find` command | 1 definite (line 5), `inconclusive`: a command made by a call is also undecided |
 | `near-miss` | constant commands, and a request value that only picks one of two | 0, `proven_by_summary` |
 | `unknown-escapeshellarg` | a quoted value joined to the command, the same through a variable, and a quoted value as the whole command | 0, `inconclusive`: each of the 3 calls is undecided |

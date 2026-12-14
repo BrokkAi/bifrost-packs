@@ -178,9 +178,8 @@
                                      (and
                                        (text/regex
                                          "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                       (not
-                                         (text/regex
-                                           "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))
+                                       (text/regex
+                                         "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))
                        (sibling-argument
                          :formal-name command
                          :where ((site.value eq "undecided"))
@@ -354,8 +353,8 @@
                                    (and
                                      (text/regex
                                        "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                     (not
-                                       (text/regex "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))))
+                                     (text/regex
+                                       "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))))
                :dangerous-operand (argument :index 0)
                :accepts [attacker-controlled])
              (sink
@@ -404,9 +403,8 @@
                                      (and
                                        (text/regex
                                          "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                       (not
-                                         (text/regex
-                                           "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))
+                                       (text/regex
+                                         "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))
                        (sibling-argument
                          :formal-name command
                          :where ((site.value eq "undecided"))
@@ -580,8 +578,8 @@
                                    (and
                                      (text/regex
                                        "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                     (not
-                                       (text/regex "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))))
+                                     (text/regex
+                                       "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))))
                :dangerous-operand (argument :index 0)
                :accepts [attacker-controlled])
              (sink
@@ -630,9 +628,8 @@
                                      (and
                                        (text/regex
                                          "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                       (not
-                                         (text/regex
-                                           "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))
+                                       (text/regex
+                                         "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))
                        (sibling-argument
                          :formal-name command
                          :where ((site.value eq "undecided"))
@@ -806,8 +803,8 @@
                                    (and
                                      (text/regex
                                        "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                     (not
-                                       (text/regex "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))))
+                                     (text/regex
+                                       "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))))
                :dangerous-operand (argument :index 0)
                :accepts [attacker-controlled])
              (sink
@@ -856,9 +853,8 @@
                                      (and
                                        (text/regex
                                          "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                       (not
-                                         (text/regex
-                                           "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))
+                                       (text/regex
+                                         "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))
                        (sibling-argument
                          :formal-name command
                          :where ((site.value eq "undecided"))
@@ -1032,8 +1028,8 @@
                                    (and
                                      (text/regex
                                        "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                     (not
-                                       (text/regex "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))))
+                                     (text/regex
+                                       "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))))
                :dangerous-operand (argument :index 0)
                :accepts [attacker-controlled])
              (sink
@@ -1082,9 +1078,8 @@
                                      (and
                                        (text/regex
                                          "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                       (not
-                                         (text/regex
-                                           "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))
+                                       (text/regex
+                                         "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))
                        (sibling-argument
                          :formal-name command
                          :where ((site.value eq "undecided"))
@@ -1258,8 +1253,8 @@
                                    (and
                                      (text/regex
                                        "\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)")
-                                     (not
-                                       (text/regex "[^)(,\\s]\\s*[$]_(?:GET|POST|REQUEST|COOKIE|SERVER)\\b"))))))))))))
+                                     (text/regex
+                                       "^[^$(]*\\((?:[^$(]|[^\\w\\s$(]\\s*\\(|(?:isset|empty)\\s*\\(\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b|\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)\\s*[$]_(?:GET|POST|REQUEST|COOKIE)\\b)*(?:,\\s*[$]\\w+\\s*)?\\)$")))))))))))
                :dangerous-operand (argument :index 0)
                :accepts [attacker-controlled])
              (sink

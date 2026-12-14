@@ -44,3 +44,10 @@ function castAndUncast(): mixed
 {
     return exec('head -n ' . (int) $_GET['lines'] . ' ' . $_GET['file']);
 }
+
+function castAndVariable(): mixed
+{
+    $file = $_GET['file'];
+
+    return exec('head -n ' . (int) $_GET['lines'] . ' ' . $file);
+}

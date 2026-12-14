@@ -15,7 +15,7 @@ policy. The declarations come from `bifrost.php-builtin` in the native bundle.
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive-callback` | a method name from the request, also after `method_exists`, a function name, a `usort` comparator and a `preg_replace_callback` callback | 5 possible (lines 6, 16, 22, 27, 34), `inconclusive` |
+| `positive-callback` | a method name from the request, also after `method_exists`, a function name, a `usort` comparator a `preg_replace_callback` callback, and a name next to a number argument | 6 possible (lines 6, 16, 22, 27, 34, 39), `inconclusive` |
 | `near-miss` | constant callbacks | 0, `inconclusive`: what the callback does is unknown |
 | `unknown-allowlist` | `in_array`, a fixed map, a fixed name prefix | 0, `inconclusive`: each of the 3 calls is undecided |
 | `unknown-array-map` | a request value as the `array_map` callback | 0, `inconclusive`: the call doesn't bind (bifrost-dev#21618) |

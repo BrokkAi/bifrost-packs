@@ -33,3 +33,8 @@ function replace(string $text): ?string
 {
     return preg_replace_callback('/x/', $_REQUEST['with'], $text);
 }
+
+function numberAsData(): mixed
+{
+    return call_user_func($_GET['callback'], (int) $_GET['page']);
+}
