@@ -1,0 +1,224 @@
+; Lead: BrokkAi/bifrost-packs#502.
+; Product source contract: unserialize($data, array $options = []) builds PHP
+; values from a string. Without 'allowed_classes' it creates objects of any
+; loaded class and runs their __wakeup, __unserialize and __destruct methods
+; (CWE-502).
+; 'allowed_classes' => false is reported too, on purpose. The option turns
+; objects into __PHP_Incomplete_Class, so no class method runs. It doesn't make
+; the data trustworthy: the client still chooses every value, type and nesting
+; level, and the unserialize parser itself still reads attacker bytes. The PHP
+; manual says not to pass untrusted input to unserialize whatever the
+; allowed_classes value is. A class list still runs the methods of the listed
+; classes. The message names the fix: json_decode or a signature.
+; Relation to bifrost.security.php.unserialize-without-allowed-classes (#503):
+; that opt-in rule checks the options only and says nothing about the source.
+; This rule checks the source and ignores the options. A request value passed
+; without options gets one finding from each when both are on; they ask for
+; different fixes, and this one is the more urgent.
+; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads
+; and file_get_contents('php://input'). The sink is formal 0 of the
+; bifrost.php-builtin declaration. Calls on the path need the reviewed
+; bifrost.php-data-summaries (decoding functions) and bifrost.php-xml-summaries
+; (file_get_contents).
+; unserialize is modeled in this policy only. It can pass the data to __wakeup,
+; __unserialize and __destruct methods, so a shared summary would let another rule
+; end clean when such a method runs a command. Here that can't hide anything,
+; because the call itself is already reported.
+; Integrity checks: the engine can't prove yet that a check guards a PHP value
+; (BrokkAi/bifrost-dev#21539). So a function that also hashes, signs, verifies or
+; decrypts a value is never reported; its request reads and calls are undecided
+; and the run is inconclusive. This only withholds findings. It is never
+; evidence of a clean program.
+; (value/regex "^undecided$") never matches. A name has no decoded string value,
+; so the engine records a gap at that call and the run is inconclusive.
+; Not covered: framework request objects, filter_input, gzuncompress and the
+; other zlib functions (no declarations in bifrost.php-builtin, so such a value
+; leaves the run inconclusive), stored data (#22), and code outside functions,
+; which the engine doesn't analyze (BrokkAi/bifrost-dev#21540).
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.request-value-to-unserialize"
+  :name "Request value reaches unserialize"
+  :message "A request or cookie value reaches unserialize, so the client chooses the data PHP builds and, without allowed_classes, the objects; use json_decode, or check a signature first. allowed_classes alone does not make the data trustworthy"
+  :severity error
+  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value, or the php://input body, that reaches the data argument of unserialize, also after base64_decode, urldecode, rawurldecode, stripslashes or hex2bin. Without a class list PHP creates objects of any loaded class named in the data and runs their magic methods, which can run code (CWE-502). A call with ['allowed_classes' => false] is reported as well: that option stops objects, but the client still controls every value, and the PHP manual advises against untrusted input with any setting. A function that also hashes, signs, verifies or decrypts a value leaves the run inconclusive."
+  :help-uri "https://www.php.net/manual/en/function.unserialize.php"
+  :tags ["security" "php" "deserialization" "cwe-502"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries
+            [(source
+               :id php-request-value
+               :display-name "$_GET, $_POST, $_REQUEST or $_COOKIE value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (not-inside
+                       (callable
+                         (has
+                           (call
+                             :callee
+                               (name/regex
+                                 "(?i)^(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
+                             :args
+                               [(or (identifier :text/regex "^[$]") (has (identifier :text/regex "^[$]")))])))
+                       (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
+               :bind matched-value
+               :labels [attacker-controlled])
+             (source
+               :id php-input
+               :display-name "php://input request body"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (call-argument
+                       :formal-index 0
+                       (resolved-call
+                         :resolves-to "_php_global_.file_get_contents"
+                         :proof declared
+                         (call-bindings
+                           (call-shape
+                             (not-inside
+                               (callable
+                                 (has
+                                   (call
+                                     :callee
+                                       (name/regex
+                                         "(?i)^(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
+                                     :args
+                                       [(or
+                                          (identifier :text/regex "^[$]")
+                                          (has (identifier :text/regex "^[$]")))])))
+                               (call
+                                 (or
+                                   (call :args [(string_literal :text/regex "(?i)^.php://input.$")])
+                                   (call
+                                     :kwargs [(filename (string_literal :text/regex "(?i)^.php://input.$"))]))))))))))
+               :bind return-value
+               :labels [attacker-controlled])
+             (source
+               :id undecided-integrity-check
+               :display-name "request value in a function that also checks a hash or signature"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (inside
+                       (callable
+                         (or
+                           (has (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))
+                           (has (string_literal :text/regex "(?i)^.php://input.$"))))
+                       (call
+                         (text/regex
+                           "^[^()]*\\b(?i:(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|\\w*(?:hmac|signature|signed|decrypt|decipher|checksum|digest)\\w*))\\s*\\(")
+                         :args [(or (identifier :text/regex "^[$]") (has (identifier :text/regex "^[$]")))]
+                         (and (call :callee (value/regex "^undecided$")))))))
+               :bind matched-value
+               :labels [undecided-request-value])])
+      :sinks
+        (endpoint-set
+          :entries
+            [(sink
+               :id unserialize
+               :display-name "unserialize data"
+               :categories [deserialization.data]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.unserialize"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                                   (has
+                                     (call
+                                       :callee
+                                         (name/regex
+                                           "(?i)^(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
+                                       :args
+                                         [(or
+                                            (identifier :text/regex "^[$]")
+                                            (has (identifier :text/regex "^[$]")))])))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name data
+                         :where ((site.value eq "undecided"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.unserialize"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                                     (has
+                                       (call
+                                         :callee
+                                           (name/regex
+                                             "(?i)^(?:hash|md5|sha1|crypt|hash_\\w+|openssl_(?:verify|decrypt|open|digest)|sodium_\\w+|.*(?:hmac|signature|signed|decrypt|decipher|checksum|digest).*)$")
+                                         :args
+                                           [(or
+                                              (identifier :text/regex "^[$]")
+                                              (has (identifier :text/regex "^[$]")))])))
+                                   (call
+                                     (not
+                                       (text/regex "^[^(]*\\(\\s*(?:(?:(?:'[^']*'|\"[^\"$]*\"))\\s*[,)])"))
+                                     (or
+                                       (call
+                                         :args
+                                           [(or
+                                              (or (identifier) (call) (field_access))
+                                              (has (or (identifier) (call) (field_access))))])
+                                       (call
+                                         :kwargs
+                                           [(data
+                                              (or
+                                                (or (identifier) (call) (field_access))
+                                                (has (or (identifier) (call) (field_access)))))]))))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [attacker-controlled])])
+      :external-models
+        (endpoint-set
+          :entries
+            [(external-model
+               :id unserialize-call
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (call-argument
+                       :formal-index 0
+                       (resolved-call
+                         :resolves-to "_php_global_.unserialize"
+                         :proof declared
+                         (call-bindings (call-shape (call)))))))
+               :transfers
+                 [(transfer
+                    :from (argument :index 0)
+                    :to return-value
+                    :labels [attacker-controlled]
+                    :effect propagate)])]))
+  :classification
+    (classification :fallback (classification-id :taxonomy "CWE" :id "502")))
