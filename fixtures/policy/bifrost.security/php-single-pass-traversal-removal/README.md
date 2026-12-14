@@ -16,12 +16,13 @@ and the other characters in its pattern.
 | Can leave `../` (reported) | Can't leave `../` (near miss) |
 | --- | --- |
 | `'../'`, `'..\'`, `'/../'`, `'/..'`, `'../../'` | `'..'` |
-| `['../', '..\']`, `['../', './']` | an array with `'/'` (and `'\\'` when it has `'..\'`), or with `'..'` followed only by dotted texts |
+| `['../', '..\']`, `['../', './']` | an array with both `'/'` and `'\\'`, or with `'..'` followed only by texts that start or end with a dot |
 | `/\.\.\//`, `#(\.\./)+#`, `~\.\.[/\\]~` | `/\.{2,}\//`, `/\.\.+/`, `/\.\.\/?/` |
 
 The issue text expects a `+` in the pattern to help. It doesn't: `(\.\./)+` also
 turns `....//` into `../`. An array that removes `'..'` and then `'*'` can build `..`
-again from `.*./`, so it is undecided.
+again from `.*./`, so it is undecided. So is an array with `'/'` but not `'\\'`: on
+Windows, `['../', '..', '/']` turns `././\secret` into `..\secret`.
 
 ## Cases
 
@@ -30,7 +31,7 @@ again from `.*./`, so it is undecided.
 | `positive` | the three functions with literals, literal arrays, an empty replacement array, `'..' . DIRECTORY_SEPARATOR`, named arguments and four patterns; in `foreach`, in an arrow function and in a `while` loop over rows, which don't repeat the removal; at file scope and in a `<?= ?>` template | 17 definite (`Files.php` 11, 17, 18, 23, 24, 29, 34, 39, 44, 45, 46, 47, 53, 55, 61; `template.php` 2, 5), `complete` |
 | `near-miss` | the safe removals above, a comparison of the result, `basename` around the call or its subject, other texts such as `'../images/'` and `'...'`, the replacement `'/assets/'`, `str_replace($root, '', $path)`, a method named `str_replace` | 0, `complete` |
 | `unknown-guard` | the same function also calls `realpath` or `basename`, or searches for `..`; a loop that repeats until the text or its length stops changing, or while the text has `..`; a loop on the replacement count; `while (true)`; a loop that compares two other variables | 0, `inconclusive`: 12 gaps, on the function (`Files.php` 9, 15, 22, 28, 56) or the loop (40, 47, 58, 61, 71, 80, 89) |
-| `unknown-pattern` | a pattern in `$search`, `$pattern` or the constant `FORBIDDEN`, or any variable on a `$_GET` value; a variable inside the array; `'*'` after `'..'`; an anchored pattern; a literal array of `preg_replace` patterns; `'..\'` removed with `'/'` but not `'\'`; a computed pattern or an array in a named argument | 0, `inconclusive`: a gap on each of the 11 calls (`app.php` 7 to 12, 17, 22, 23, 28, 33) |
+| `unknown-pattern` | a pattern in `$search`, `$pattern` or the constant `FORBIDDEN`, or any variable on a `$_GET` value; a variable inside the array; `'*'` after `'..'`; an anchored pattern; a literal array of `preg_replace` patterns; `'/'` removed but not `'\'`, with `'../'`, `'..\'` or `'\..'`; a computed pattern or an array in a named argument | 0, `inconclusive`: a gap on each of the 13 calls (`app.php` 7 to 12, 17, 22, 23, 28, 33, 38, 39) |
 | `unknown-same-name` | a function `App\Support\str_replace` that repeats until the text is stable | 1 finding that is wrong (`functions.php` 15), `inconclusive`: a gap on the declaration (5) |
 
 `notConfined` and `otherLoop` in `unknown-guard` show why these are undecided and not

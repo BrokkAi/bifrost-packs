@@ -10,10 +10,10 @@
 ;    '/'. The elements run one after the other, each once;
 ;  - a preg_replace pattern that matches only '../' forms. A '+' after the group
 ;    does not help: '(\.\./)+' turns '....//' into '../'.
-; Safe: removing '..' itself, every '/' (with '\' too if '..\' is removed), or two or more dots ('\.{2,}/',
+; Safe: removing '..' itself, both '/' and '\' in one array, or two or more dots ('\.{2,}/',
 ; '\.\./?'), because no '../' can be left. An array that removes '..' and then
 ; something without dots, such as '*', can build it again ('.*./'), so it is
-; undecided. So is a literal array of preg_replace patterns with a '../' pattern.
+; undecided. An array with '/' but not '\' is too, because Windows also uses '\'. So is a literal array of preg_replace patterns with a '../' pattern.
 ; A removal in a while or do-while loop that may repeat until the text stops
 ; changing is undecided, not reported: the test compares two variables, looks for
 ; '..', tests a count or is always true. The query can't compare names between two
@@ -49,7 +49,7 @@
   :name "Single-pass removal of ../ as a path filter"
   :message "Removing ../ once can put it back: '....//' becomes '../'; check the resolved path with realpath, or use basename"
   :severity warning
-  :description "Reports str_replace, str_ireplace and preg_replace calls that remove '../' or '..\\' from a text in a single pass. The functions don't look at their own result, so '....//' becomes '../' and a path filter built on them can be bypassed (CWE-22, CWE-184). Array arguments and patterns such as '(\\.\\./)+' are covered. Not reported: removing '..' itself or every slash, a comparison of the result, and basename around the call. A loop that may repeat until the text stops changing, a function that also calls realpath or basename, or searches for '..', and a pattern in a variable that is named like a filter, such as $search, are not reported but leave the run inconclusive. Other patterns in variables are not checked, and neither is where the text comes from."
+  :description "Reports str_replace, str_ireplace and preg_replace calls that remove '../' or '..\\' from a text in a single pass. The functions don't look at their own result, so '....//' becomes '../' and a path filter built on them can be bypassed (CWE-22, CWE-184). Array arguments and patterns such as '(\\.\\./)+' are covered. Not reported: removing '..' itself or both kinds of slash, a comparison of the result, and basename around the call. A loop that may repeat until the text stops changing, a function that also calls realpath or basename, or searches for '..', and a pattern in a variable that is named like a filter, such as $search, are not reported but leave the run inconclusive. Other patterns in variables are not checked, and neither is where the text comes from."
   :help-uri "https://cwe.mitre.org/data/definitions/184.html"
   :tags ["security" "php" "path-traversal" "cwe-22" "cwe-184"]
   :analysis
@@ -157,11 +157,7 @@
                                     (text/regex "(?s)^(?:\\[|(?i:array)\\s*\\()\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\")(?:\\s*,\\s*(?:'(?:[^'\\\\]|\\\\.)*'|\"(?:[^\"$\\\\]|\\\\.)*\"))*\\s*,?\\s*[\\])]$")
                                     (or
                                       (text/regex "[\"']\\.\\.[\"']\\s*(?:,\\s*[\"'](?:\\.[./\\\\]*|[./\\\\]*\\.)[\"']\\s*)*,?\\s*[\\])]$")
-                                      (and
-                                        (text/regex "[\"']/[\"']")
-                                        (or
-                                          (text/regex "[\"']\\\\{1,2}[\"']")
-                                          (not (text/regex "\\.\\.\\\\{1,2}[./\\\\]*[\"']")))))))))
+                                      (and (text/regex "[\"']/[\"']") (text/regex "[\"']\\\\{1,2}[\"']")))))))
                             (text/regex "(?s)^(?:(?:''|\"\")|(?:\\[|(?i:array)\\s*\\()\\s*(?:(?:''|\"\")\\s*(?:,\\s*|\\s*))*[\\])])$")
                             (not (call :callee (name "basename")))])
                         (call

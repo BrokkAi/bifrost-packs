@@ -41,5 +41,8 @@ function overridden(array $overrides): array
         stream_context_create(['ssl' => ['verify_peer' => false, 'verify_peer' => true]]),
         stream_context_create(['ssl' => ['verify_peer' => false, $overrides[0] => true]]),
         stream_context_create(['ssl' => ['verify_peer' => false]], $overrides),
+        stream_context_create(['ssl' => ['verify_peer' => false, ...($overrides ?? [])]]),
+        stream_context_create(params: $overrides, options: ['ssl' => ['verify_peer' => false]]),
+        stream_context_create([], ['options' => ['ssl' => ['verify_peer' => null]]]),
     ];
 }

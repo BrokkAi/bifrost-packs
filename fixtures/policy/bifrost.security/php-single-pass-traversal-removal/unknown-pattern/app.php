@@ -32,3 +32,9 @@ function namedArray(string $path): string
 {
     return str_replace(search: ['../'], replace: '', subject: $path);
 }
+
+function oneSeparator(string $path): string
+{
+    $path = str_replace(['../', '..', '/'], '', $path);
+    return str_replace(['\\..', '/'], '', $path);
+}

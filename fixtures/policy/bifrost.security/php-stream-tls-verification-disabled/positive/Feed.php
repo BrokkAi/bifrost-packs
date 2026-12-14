@@ -39,11 +39,6 @@ final class Feed
         return stream_context_create(['ssl' => ['verify_peer' => '']], ['notification' => $notify]);
     }
 
-    public function optionsInParams(): mixed
-    {
-        return stream_context_create([], ['options' => ['ssl' => ['verify_peer' => null]]]);
-    }
-
     public function lazy(): callable
     {
         return function () {
