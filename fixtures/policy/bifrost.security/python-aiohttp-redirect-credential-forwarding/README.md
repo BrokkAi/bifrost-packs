@@ -13,7 +13,7 @@ and on a redirect to another origin some releases keep a credential:
 
 The rule reports, while redirects stay on (no `allow_redirects`, or
 `allow_redirects=True`; `head` defaults to `False`, so for `head` only
-`allow_redirects=True`):
+`allow_redirects=True`; and not `max_redirects=1`):
 
 - before 3.13.4: a `ClientSession` request method (`request`, `get`,
   `options`, `head`, `post`, `put`, `patch`, `delete`), `aiohttp.request` or
@@ -72,7 +72,8 @@ header and `cookies=` with `allow_redirects=False`; only an `Authorization`
 header, which every release drops; `Cookie` as a header value; `cookie` as a
 key inside a JSON string value; `Vary: Cookie`; `cookies=None`, `cookies={}`
 and `cookies=[]`; `head` with a `Cookie` header or `cookies=` and no
-`allow_redirects`, which `head` turns off by default; a commented-out
+`allow_redirects`, which `head` turns off by default; `max_redirects=1`,
+which raises `TooManyRedirects` before the redirected request; a commented-out
 `Cookie` entry; `allow_redirects=` from a variable; headers from a `**`
 spread; `cookies=` on the `ClientSession` constructor, which go to the
 session's cookie jar and are not the advisory's per-request cookies; and an
@@ -88,6 +89,24 @@ copy, pinned in turn to 3.12.8, 3.13.3, 3.13.5, 3.14.0 and 3.14.5 and run with
 the same bundle, is complete with its 6 findings on each: all four packs
 declare the members it binds, so it now also runs on 3.12.8 to 3.13.x.
 
+## Real projects
+
+Bifrost 0.16.0 with a bundle of the four generated packs. None of these
+projects pins aiohttp, so each copy was pinned to 3.13.3.
+
+- gpt4free (e6dca3e): inconclusive, 0 findings, about 100 s CPU for the
+  whole project; see #21777 below. `g4f/Provider` alone gives 2 definite
+  findings, both real: `BlackboxPro.py:2712` sends the browser's cookies for
+  blackbox.ai with `session.get(..., cookies=...)`, and `Gemini.py:1722`
+  sends the Google auth cookies with `client.post(..., cookies=cookies)`,
+  both with redirects on.
+- django-nextjs (b1b4cc0), zlibrary (c9acd41) and ruia (c9b610b): complete,
+  0 findings, 0.7 to 1.6 s CPU. They pass cookies only to the `ClientSession`
+  constructor (the cookie jar), or as variables on a session parameter (see
+  #21775 below), or not at all.
+- hermes-osint, NLWeb, noisy and Anubis make no aiohttp call that sends a
+  cookie or credential.
+
 ## Known limits
 
 - Headers that reach the call through a variable, a settings object or a
@@ -101,6 +120,11 @@ declare the members it binds, so it now also runs on 3.12.8 to 3.13.x.
   target exactly, and the run is inconclusive (BrokkAi/bifrost-dev#21775; the
   shipped `aiohttp-tls-verification-disabled` has the same gap). On gpt4free
   most of the `cookies=` call sites take this form.
+- A file that builds a dict from `dir(builtins)` in a comprehension hides
+  every finding in the project (BrokkAi/bifrost-dev#21777). gpt4free has one
+  in `g4f/mcp/pa_provider.py`: its whole project, pinned to aiohttp 3.13.3,
+  gives 0 findings, and `g4f/Provider` alone gives the 2 real `cookies=`
+  findings (BlackboxPro.py and Gemini.py).
 - `aiohttp.request(..., cookies=...)` is not reported: `aiohttp.request` puts
   those cookies in its session's cookie jar, not on the request, so the
   CVE-2026-47265 fix doesn't change it. `ws_connect` is not covered.

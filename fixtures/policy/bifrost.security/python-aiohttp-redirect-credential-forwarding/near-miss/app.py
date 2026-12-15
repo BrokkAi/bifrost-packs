@@ -26,6 +26,12 @@ async def head_default_no_redirects(url, sid):
     await session.head(url, cookies={"sid": sid})
 
 
+async def no_follow(url, sid):
+    session = aiohttp.ClientSession()
+    await session.get(url, headers={"Cookie": sid}, max_redirects=1)
+    await session.post(url, cookies={"sid": sid}, max_redirects=1)
+
+
 async def commented_out(url, token):
     session = aiohttp.ClientSession()
     await session.get(url, headers={
