@@ -47,7 +47,7 @@ BASE_ID = "bifrost.python-aiohttp-declarations"
 RELEASED_COMMIT = "03088bb6a8e0519b55bceab2d35be1ef0445da66"
 RELEASED_SPEC_COMMIT = "4498e78e853e2c3e7068b181417010d63f4d0cde"
 # Commit whose tree holds the generated artifacts; specs pin their URL to it.
-URL_COMMIT = None
+URL_COMMIT = "5d846c4484119e96d9568fbfda450f7594e1108a"
 
 REVIEWED_TAGS = {
     "3.12.8": "47bc2a4ba49b583b8e0ff5822d9fd0fd665c6399",

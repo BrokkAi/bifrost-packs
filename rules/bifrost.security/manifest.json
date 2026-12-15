@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.25.0",
+  "version": "3.26.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1183,6 +1183,25 @@
       ],
       "severity_rationale": "On the pinned urllib3 release, a redirect to another host receives this request's Cookie, Proxy-Authorization or Authorization header, so that host, or anyone who can make the request redirect, gets the session or proxy credential (CVE-2023-43804, CVE-2024-37891, CVE-2026-44431).",
       "remediation": "Upgrade urllib3 to 2.7.0 or later. Until then, pass redirect=False (or retries=False) and follow redirects yourself. On the PoolManager path before 2.2.2, retries=Retry(remove_headers_on_redirect=[...]) naming every credential header also works; a connection pool's urlopen with assert_same_host=False ignores that setting before 2.7.0.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/aiohttp-redirect-credential-forwarding-affected-version.rqlp",
+      "id": "bifrost.security.python.aiohttp-redirect-credential-forwarding-affected-version",
+      "authored_hash": "88f189000b4b179c43cc27f292f858bc34eca7bfb89cbbb421e306e5ac842942",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On the pinned aiohttp release, a redirect to another origin receives this request's Cookie or Proxy-Authorization header or its cookies= argument, or this DigestAuthMiddleware answers that origin's challenge, so that server, or anyone who can make the request redirect, gets the session, proxy or digest credential (CVE-2026-34518, CVE-2026-47265, CVE-2026-54276).",
+      "remediation": "Upgrade aiohttp to 3.14.1 or later. Until then, pass allow_redirects=False and follow redirects yourself, checking the new origin before you send credentials again; give DigestAuthMiddleware only to sessions that never leave the trusted origin.",
       "activation": "opt-in"
     },
     {
