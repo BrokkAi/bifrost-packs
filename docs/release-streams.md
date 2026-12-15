@@ -17,11 +17,51 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-14, the latest published streams are `packs/v0.23.0` and
-`rules/v0.22.0`. `packs/v0.23.0` requires Bifrost 0.15.5 or later;
-`rules/v0.22.0` depends exactly on it and requires Bifrost **0.16.0**. Consumers
-on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`, and consumers on 0.15.4
-or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+As of 2026-12-15, the latest published streams are `packs/v0.23.0` and
+`rules/v0.22.1`. `packs/v0.23.0` requires Bifrost 0.15.5 or later;
+`rules/v0.22.1` depends exactly on it and requires Bifrost **0.16.0**. It also
+runs on Bifrost 0.17.0. Consumers on 0.15.5 stay on `packs/v0.19.0` and
+`rules/v0.19.2`, and consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
+`rules/v0.18.1`.
+
+`rules/v0.22.1` is a patch release of `rules/v0.22.0`, cut from the
+`rules/v0.22.0` tag rather than `main`, so it carries only the four fixes below
+and none of the rules added on `main` since. On `main` the same changes carry
+later pack versions, because they landed among other changes; the sections for
+them below give both. Like 0.22.0 it depends exactly on
+`packs/v0.23.0`. Released 0.16.0 and 0.17.0 both reproduce all 323 locked
+policy identities, and both load the catalog with the same output. Policy IDs,
+scope and required capabilities are unchanged; no policy is added or removed.
+
+- Findings that rest on `may` evidence (#708). Bifrost 0.17.0 withholds such an
+  assertion finding unless the policy asks for it (bifrost-dev#21111). Thirteen
+  opt-in rules now ask with `treat-may-as-finding`: the 12
+  `bifrost.effects.*.selected-boundary-no-network-io` rules (`bifrost.effects`
+  2.0.1), when a pack declares the network effect as `possible`, and
+  `bifrost.security.python.incomplete-url-alias-sanitization`
+  (`bifrost.security` 3.14.1), when the checked local holds the URL or host on
+  only some paths. These findings are now `possible` on 0.16.0 and 0.17.0. Rules
+  0.22.0 reports them as `definite` on 0.16.0, which is too strong, and misses
+  them on 0.17.0 with an inconclusive run. Use 0.22.1 before you move to 0.17.0.
+- `bifrost.correctness.python-shared-class-attribute-mutation`
+  (`bifrost.code-smells` 4.2.2) takes about as long as in rules 0.21.0 again
+  (#703). Rules 0.22.0 made it 25 to 50 times slower on some Python changes. The
+  rule now traces only receivers that can be a shared class attribute
+  (bifrost-dev#21664). Findings are unchanged.
+- Faster catalog loading (#704). Every Bifrost start compiles each copy of each
+  pattern in the catalog about 20 times, also for opt-in rules
+  (bifrost-dev#21659). `php.request-host-to-socket`,
+  `php.request-url-to-stream-open` and the two Python `incomplete-url-` rules
+  (`bifrost.security` 3.14.1) now use `[0-9A-Za-z_\x{80}-\x{10FFFF}]` instead
+  of `\w`, which matches the same names. `bifrost --list-policies` takes about
+  1.2 s of CPU instead of 2.7 s on 0.16.0 and 0.17.0 (macOS arm64).
+- `bifrost.python-codeql-quality.implicit-string-concatenation-in-list`
+  (`bifrost.python-codeql-quality` 0.1.4) now says that on Bifrost 0.17.0 it
+  reports only strings concatenated on one line, one finding per concatenation
+  (bifrost-dev#20542, #709). The query is unchanged, and 0.16.0 still reports
+  the split-line cases.
+
+The `packs/v0.23.0` and `rules/v0.22.0` notes follow.
 
 `packs/v0.23.0` is a minor release, because it delivers two new native packs and
 adds declarations to a third. It is built by the same checksum-pinned 0.15.5
@@ -526,37 +566,6 @@ or `username`, or removes the userinfo, is left out. In a function, a netloc of
 unknown origin, and yarl's `authority` and `raw_authority`, leave the run
 inconclusive.
 
-### Not yet released: findings that rest on `may` evidence
-
-Bifrost 0.17.0 withholds an assertion finding that rests only on `may` evidence,
-unless the policy asks for it (bifrost-dev#21111). Thirteen opt-in rules now ask
-for it with `treat-may-as-finding` (#708). This is a patch change: IDs, scope and
-required capabilities are unchanged. Use these versions before you move to 0.17.0.
-
-- `bifrost.security.python.incomplete-url-alias-sanitization`
-  (`bifrost.security` 3.17.1), when the checked local holds the URL or host on
-  only some paths.
-- The 12 `bifrost.effects.*.selected-boundary-no-network-io` rules
-  (`bifrost.effects` 2.0.1), when a pack declares the network effect as
-  `possible`.
-
-These findings are now `possible` on 0.16.0 and 0.17.0. Earlier versions of the
-rules report them as `definite` on 0.16.0, which was too strong, and miss them on
-0.17.0 with an inconclusive run. `slopcop check` lists only `definite` findings by
-default, so pass `--certainty all` to see them there.
-
-### Not yet released: implicit string concatenation on Bifrost 0.17.0
-
-On Bifrost 0.17.0, `bifrost.python-codeql-quality.implicit-string-concatenation-in-list`
-reports only strings concatenated on one line, such as `["-Wall" "-Werror"]`.
-The engine no longer proves a concatenation split over lines or grouped in
-parentheses, because those are often deliberate wraps (bifrost-dev#20542). It
-also reports one finding per concatenation, not one per literal. The rule's
-text and fixture now say so (`bifrost.python-codeql-quality` 0.1.4, #709). This
-is a patch change: the query, ID and required capabilities are unchanged, and
-0.16.0 still reports the split-line cases. On `mail-parser`, the move to 0.17.0
-drops 30 findings of this rule, all deliberate wraps in test strings.
-
 ### Not yet released: PHP TLS verification and single-pass traversal filters
 
 `bifrost.security` 3.17.0 adds three rules that **run by default**. It is a minor
@@ -587,22 +596,6 @@ as its sink (#515) has no target. The pack declares the functions only. It doesn
 say whether they use the network, so
 `bifrost.effects.php.selected-boundary-no-network-io` stays inconclusive on
 `curl_exec`, as before.
-
-### Not yet released: faster catalog loading
-
-`bifrost.security` 3.16.1 is a patch: its findings stay the same. Every Bifrost
-start compiles each copy of each pattern in the catalog about 20 times, also for
-opt-in rules (bifrost-dev#21659). Seven PHP rules and the two Python
-`incomplete-url-` rules repeated `\w` in them, up to 987 times in one rule, and
-`\w` is expensive because it covers all of Unicode (#704).
-
-- They now use `[0-9A-Za-z_\x{80}-\x{10FFFF}]`, which matches the same names. It
-  also accepts non-ASCII punctuation, as PHP names do.
-- Four PHP rules also write "a word other than null, true or false" in a quarter
-  of the length.
-
-`tests/test_rule_patterns.py` keeps new rules from repeating `\w`. Loading still
-takes longer than with `rules/v0.21.0` until the engine shares compiled patterns.
 
 ### Not yet released: PHP request values to unserialize, shell commands and callbacks
 
@@ -672,7 +665,64 @@ evidence that would tell them apart is missing on Bifrost 0.16.0 in files with a
 closure that uses `$this` (bifrost-dev#21606) and at file scope
 (bifrost-dev#21540).
 
-### Not yet released: faster python-shared-class-attribute-mutation
+### Released in rules 0.22.1: findings that rest on `may` evidence
+
+Bifrost 0.17.0 withholds an assertion finding that rests only on `may` evidence,
+unless the policy asks for it (bifrost-dev#21111). Thirteen opt-in rules now ask
+for it with `treat-may-as-finding` (#708). This is a patch change: IDs, scope and
+required capabilities are unchanged. Use these versions before you move to 0.17.0.
+
+- `bifrost.security.python.incomplete-url-alias-sanitization`
+  (`bifrost.security` 3.17.1), when the checked local holds the URL or host on
+  only some paths.
+- The 12 `bifrost.effects.*.selected-boundary-no-network-io` rules
+  (`bifrost.effects` 2.0.1), when a pack declares the network effect as
+  `possible`.
+
+These findings are now `possible` on 0.16.0 and 0.17.0. Earlier versions of the
+rules report them as `definite` on 0.16.0, which was too strong, and miss them on
+0.17.0 with an inconclusive run. `slopcop check` lists only `definite` findings by
+default, so pass `--certainty all` to see them there.
+
+In `rules/v0.22.1` these are `bifrost.security` 3.14.1 and `bifrost.effects`
+2.0.1.
+
+### Released in rules 0.22.1: implicit string concatenation on Bifrost 0.17.0
+
+On Bifrost 0.17.0, `bifrost.python-codeql-quality.implicit-string-concatenation-in-list`
+reports only strings concatenated on one line, such as `["-Wall" "-Werror"]`.
+The engine no longer proves a concatenation split over lines or grouped in
+parentheses, because those are often deliberate wraps (bifrost-dev#20542). It
+also reports one finding per concatenation, not one per literal. The rule's
+text and fixture now say so (`bifrost.python-codeql-quality` 0.1.4, #709). This
+is a patch change: the query, ID and required capabilities are unchanged, and
+0.16.0 still reports the split-line cases. On `mail-parser`, the move to 0.17.0
+drops 30 findings of this rule, all deliberate wraps in test strings.
+
+`rules/v0.22.1` carries this change with the same version.
+
+### Released in rules 0.22.1: faster catalog loading
+
+`bifrost.security` 3.16.1 is a patch: its findings stay the same. Every Bifrost
+start compiles each copy of each pattern in the catalog about 20 times, also for
+opt-in rules (bifrost-dev#21659). Seven PHP rules and the two Python
+`incomplete-url-` rules repeated `\w` in them, up to 987 times in one rule, and
+`\w` is expensive because it covers all of Unicode (#704).
+
+- They now use `[0-9A-Za-z_\x{80}-\x{10FFFF}]`, which matches the same names. It
+  also accepts non-ASCII punctuation, as PHP names do.
+- Four PHP rules also write "a word other than null, true or false" in a quarter
+  of the length.
+
+`tests/test_rule_patterns.py` keeps new rules from repeating `\w`. Loading still
+takes longer than with `rules/v0.21.0` until the engine shares compiled patterns.
+
+`rules/v0.22.1` carries this change for the four of these rules that exist in
+`rules/v0.22.0`: `php.request-host-to-socket`, `php.request-url-to-stream-open`
+and the two Python `incomplete-url-` rules, in `bifrost.security` 3.14.1. With
+it `bifrost --list-policies` takes about 1.2 s of CPU instead of 2.7 s.
+
+### Released in rules 0.22.1: faster python-shared-class-attribute-mutation
 
 `bifrost.correctness.python-shared-class-attribute-mutation`
 (`bifrost.code-smells` 4.2.2) takes about as long as in rules 0.21.0 again
@@ -682,6 +732,8 @@ enough to reach a 60 s deadline on `psf/requests`. On Bifrost 0.16.0
 rule now sends it only receivers that can be a shared class attribute. A large
 file with such a receiver still pays for that trace. This is a patch change:
 findings, ID and required capabilities are unchanged.
+
+`rules/v0.22.1` carries this change with the same version.
 
 ### Released in rules 0.22.0: Python URL substring checks through keys, nested calls and locals
 
