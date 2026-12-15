@@ -58,6 +58,13 @@ class JdkCollectionSummariesTests(unittest.TestCase):
         self.assertIn((key, receiver), put)
         self.assertIn((value, receiver), put)
         self.assertEqual(flows("java.util.Map.containsKey(java.lang.Object)"), [])
+        # Key hashing and element equality run user code; the summaries must
+        # leave those callbacks open rather than certify the call as inert.
+        for symbol in ("java.util.HashMap.put(java.lang.Object,java.lang.Object)",
+                       "java.util.List.remove(java.lang.Object)"):
+            with self.subTest(symbol=symbol):
+                self.assertIn("unknown_call", [effect["kind"] for effect in summaries[symbol]["effects"]])
+        self.assertFalse(any(summary.get("covers_overrides") for summary in summaries.values()))
         for owner in ("java.util.ArrayList", "java.util.HashMap"):
             with self.subTest(owner=owner):
                 constructor = summaries[f"{owner}.<init>()"]
