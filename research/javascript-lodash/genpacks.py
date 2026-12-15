@@ -9,7 +9,15 @@ are. Record ids carry the range of the affected pack
 (`member.npm.lodash-4-6-0.javascript.set`); the fixed pack's ids carry none.
 
 - `bifrost.npm-lodash-4-6-0-<language>-declarations`: `>=4.6.0, <4.17.19`.
-- `bifrost.npm-lodash-<language>-declarations`: `>=4.17.19, <5.0.0`.
+- `bifrost.npm-lodash-4-17-19-<language>-declarations`: `>=4.17.19, <4.17.21`.
+- `bifrost.npm-lodash-<language>-declarations`: `>=4.17.21, <5.0.0`.
+
+The 4.17.21 split is for `_.template`'s `options.variable`, which lodash
+spliced into the compiled function's parameter list until 4.17.21 validated it
+(CVE-2021-23337, fix 3469357c). The unprefixed pack keeps its record ids and
+covers the newest range, so a rule written before the split still binds there;
+until such a rule also names the `-4-17-19` records, the middle range has no
+binding and its runs stay incomplete rather than clean.
 
 The advisory puts the fix at 4.17.19; the `baseSet` guard is already in the
 4.17.16 tag's source, so 4.17.16 to 4.17.18 count as affected (as the
@@ -48,8 +56,11 @@ LANGUAGES = ("javascript",)
 RANGES = (
     # (pack id infix, record id infix, activation range)
     ("4-6-0-", "-4-6-0", ">=4.6.0, <4.17.19"),
-    ("", "", ">=4.17.19, <5.0.0"),
+    ("4-17-19-", "-4-17-19", ">=4.17.19, <4.17.21"),
+    ("", "", ">=4.17.21, <5.0.0"),
 )
+# Pack version per pack id infix; the unprefixed pack narrowed its range in 0.2.0.
+VERSIONS = {"4-6-0-": "0.1.0", "4-17-19-": "0.1.0", "": "0.2.0"}
 REVIEWED_TAGS = {
     "4.6.0": "4.6.0",
     "4.17.15": "4.17.15",
@@ -104,7 +115,7 @@ def build(language, infix, rid, version_range):
     return {
         "schema_version": 16,
         "pack_id": pack_id(language, infix),
-        "version": "0.1.0",
+        "version": VERSIONS[infix],
         "producer": {"name": "bifrost-reviewed-npm-models", "version": "0.1.0"},
         "language": language,
         "ecosystem": "npm",
