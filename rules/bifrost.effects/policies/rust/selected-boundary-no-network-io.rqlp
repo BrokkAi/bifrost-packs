@@ -58,6 +58,8 @@
   :analysis
     (analysis
       :type assertion
+      ; Report `may` evidence as a possible finding: a pack can declare the effect as `possible`.
+      :on-unknown (on-unknown :verdict treat-may-as-finding)
       ; ---------------------------------------------------------------------
       ; Declaration selection: imported, never authored here. `effect` reads
       ; the procedure effects of exactly the declarations `selected` binds,
