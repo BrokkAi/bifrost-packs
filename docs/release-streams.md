@@ -244,7 +244,8 @@ needs only the JDK shard, and no new semantic pack.
   `DocumentBuilderFactory.newInstance()`, `newDefaultInstance()`,
   `newNSInstance()` or `newDefaultNSInstance()` that was not hardened first
   with `disallow-doctype-decl`, secure processing, an empty
-  `ACCESS_EXTERNAL_DTD`, or both external entity features off. This is the JDK
+  `ACCESS_EXTERNAL_DTD`, or both external entity features and external DTD
+  loading off. A later setter that turns a defense back off undoes it. This is the JDK
   part of CVE-2026-54082. Whether the XML is untrusted is not checked.
 
 It is opt-in because the parsed XML is often the application's own, and

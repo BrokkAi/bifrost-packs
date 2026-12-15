@@ -572,8 +572,8 @@
     {
       "path": "policies/jvm/document-builder-factory-xxe.rqlp",
       "id": "bifrost.security.java.document-builder-factory-xxe",
-      "authored_hash": "9e675e4c7b1d5680ccb384245a093f4878a81a9e539c7e9ad5f53fb369d63f35",
-      "resolved_semantic_hash": "9e675e4c7b1d5680ccb384245a093f4878a81a9e539c7e9ad5f53fb369d63f35",
+      "authored_hash": "9529f11a33b91c9331219760adca5b79204fd222b8420290884ed95b0a0cacfc",
+      "resolved_semantic_hash": "9529f11a33b91c9331219760adca5b79204fd222b8420290884ed95b0a0cacfc",
       "category": "security",
       "supported_languages": [
         "java"
@@ -585,7 +585,7 @@
         "semantic-model-provenance"
       ],
       "severity_rationale": "A DocumentBuilder from a default JDK factory resolves DTDs and external entities, so a document that names a file or URL in its DTD makes the parser read it (CVE-2026-54082). Whether the XML is untrusted is not checked, so this is a warning.",
-      "remediation": "Call setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true) on the factory before newDocumentBuilder(), and let the ParserConfigurationException stop the parse. If documents need a DOCTYPE, set XMLConstants.ACCESS_EXTERNAL_DTD to \"\" or turn off both external-general-entities and external-parameter-entities.",
+      "remediation": "Call setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true) on the factory before newDocumentBuilder(), and let the ParserConfigurationException stop the parse. If documents need a DOCTYPE, set XMLConstants.ACCESS_EXTERNAL_DTD to \"\" or turn off external-general-entities, external-parameter-entities and nonvalidating/load-external-dtd.",
       "activation": "opt-in"
     },
     {

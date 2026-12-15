@@ -14,8 +14,9 @@ The factory is the typestate subject, from `newInstance()`,
 - `setFeature` with `XMLConstants.FEATURE_SECURE_PROCESSING` (or its URI) and
   `true`;
 - `setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "")`;
-- `setFeature` with both `external-general-entities` and
-  `external-parameter-entities` set to `false`.
+- `setFeature` with `external-general-entities` and
+  `external-parameter-entities` set to `false`, and
+  `nonvalidating/load-external-dtd` set to `false`.
 
 Each defense is tracked on its own, so a later call that turns one back off
 (`disallow-doctype-decl` set to `false`, `ACCESS_EXTERNAL_DTD` set to another
@@ -27,13 +28,18 @@ processing counts only while that attribute has no explicit value, and
 off later.
 
 On the JDK 21.0.8 built-in parser, each of these stops a document from reading
-a local file through an external entity. Turning off only general entities
-does not (the parser still fetches a parameter-entity DTD), and neither do
-`load-external-dtd` set to `false` or `setExpandEntityReferences(false)`. A
-feature name or value, or an `ACCESS_EXTERNAL_DTD` value, that isn't a literal
-moves the factory to an undecided state that is never reported. `newInstance(String, ClassLoader)` names its
-implementation and is not a subject. A builder that only calls
-`newDocument()` in the same expression parses nothing and is not reported.
+a local file through an external entity and from fetching an external DTD.
+With only the two entity features off, the parser still fetches a DTD named in
+`<!DOCTYPE r SYSTEM "...">`, so the last form needs all three settings. Turning
+off only general entities is not enough (the parser still fetches a
+parameter-entity DTD), and neither is `load-external-dtd` alone or
+`setExpandEntityReferences(false)`.
+
+A feature name or value, or an `ACCESS_EXTERNAL_DTD` value, that isn't a
+literal moves the factory to an undecided state that is never reported.
+`newInstance(String, ClassLoader)` names its implementation and is not a
+subject. A builder that only calls `newDocument()` in the same expression
+parses nothing and is not reported.
 
 ## Cases
 
@@ -46,14 +52,14 @@ implementation and is not a subject. A builder that only calls
   - `FormReader.java:24`: `newDefaultNSInstance()`, `parse(InputStream, String)`.
   - `FormReader.java:29`: the factory stored in a local whose first call is
     `newDocumentBuilder()`.
-- **`not-tracked/`**: nine factories that are configured and still unsafe
+- **`not-tracked/`**: ten factories that are configured and still unsafe
   (`setNamespaceAware` and other setters only; general entities off but
   parameter entities on; `disallow-doctype-decl` set to `false`;
   `load-external-dtd` off; secure processing off with external DTDs allowed;
   `disallow-doctype-decl` set to `true` and then `false`; `ACCESS_EXTERNAL_DTD`
   set to `""` and then `"all"`; both entity features off and then general
   entities back on; secure processing on and then `ACCESS_EXTERNAL_DTD` set to
-  `"all"`).
+  `"all"`; both entity features off with external DTD loading still on).
   Each should be reported. Bifrost 0.16.0 and 0.17.0 lose the factory at its
   first setter call ("subject access path unavailable at observation") and
   report none of them: BrokkAi/bifrost-dev#21755.

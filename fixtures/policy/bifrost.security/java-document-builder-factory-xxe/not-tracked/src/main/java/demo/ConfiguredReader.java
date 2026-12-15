@@ -76,4 +76,11 @@ public class ConfiguredReader {
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "all");
         return factory.newDocumentBuilder().parse(in);
     }
+
+    public Document entitiesOffDtdStillLoaded(InputStream in) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        return factory.newDocumentBuilder().parse(in);
+    }
 }
