@@ -59,6 +59,11 @@ public class DirectoryLogin {
         return directory.search("ou=people", filter, new SearchControls()).hasMore();
     }
 
+    public boolean formattedTwice(HttpServletRequest request) throws NamingException {
+        String filter = String.format("(&(uid=%s)(o=%s))", "alice", request.getParameter("org"));
+        return directory.search("ou=people", filter, new SearchControls()).hasMore();
+    }
+
     public boolean anyOf(HttpServletRequest request) throws NamingException {
         String[] uids = request.getParameterValues("uid");
         String first = uids[0];

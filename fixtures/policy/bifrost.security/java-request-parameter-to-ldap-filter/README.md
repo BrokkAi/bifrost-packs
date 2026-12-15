@@ -23,7 +23,9 @@ fixture needs no workspace semantic models.
   - `DirectoryLogin.java:54`: `search(Name, String, SearchControls)` with a
     filter built by `StringBuilder.append`.
   - `DirectoryLogin.java:59`: `String.format("(sn=%s)", ..)`.
-  - `DirectoryLogin.java:65`: a `getParameterValues` element read into a local.
+  - `DirectoryLogin.java:64`: the value as the second of two `String.format`
+    values.
+  - `DirectoryLogin.java:70`: a `getParameterValues` element read into a local.
   - `DirectoryController.java:17`: a Spring `@RequestParam` parameter of a
     `@GetMapping` handler, searched on an `LdapContext`.
 - **`jakarta/`** (jakarta.servlet-api 6.1.0): `JakartaDirectory.java:11`.
@@ -61,7 +63,7 @@ repository, with `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`,
 
 | Workspace | 0.16.0 | 0.17.0 |
 | --- | --- | --- |
-| `positive/` | 8 possible | 8 possible |
+| `positive/` | 9 possible | 9 possible |
 | `jakarta/` | 1 possible | 1 definite |
 | `servlet/` | none | 1 definite |
 | `near-miss/` | none | none |
@@ -100,7 +102,7 @@ Real projects, same setup:
   only. Spring LDAP `LdapTemplate`, the UnboundID SDK and other LDAP clients
   are not covered.
 - Taint is followed through concatenation, `StringBuilder.append(String)`,
-  `StringBuilder.toString()` and `String.format` only. Any other call stops it,
+  `StringBuilder.toString()` and `String.format` with up to three values only. Any other call stops it,
   so a value is not reported after `Base64`, a collection, `String.trim` or an
   escaper the rule can't see, and the run stays inconclusive.
 - The search is reported whether or not its result decides a login. Injecting

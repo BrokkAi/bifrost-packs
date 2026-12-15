@@ -9,7 +9,8 @@
 ; Object[] filterArgs. A value passed in filterArgs is escaped by the provider
 ; and is not reported, and neither is a value in the name argument.
 ; Taint is followed through string concatenation, StringBuilder.append(String),
-; StringBuilder.toString() and String.format. Any other call it reaches, an
+; StringBuilder.toString() and String.format with up to three values. Any
+; other call it reaches, an
 ; escaping function included, is unmodeled and stops it, so the value is not
 ; reported after that call and the run stays inconclusive. The search is
 ; reported whether or not its result decides a login.
@@ -471,6 +472,57 @@
               :transfers [
                 (transfer
                   :from (argument :index 1)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-format-two-values-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.322aae5af70afb3811863c80f80ac9287af29fccabb71134d2d9e81bb9e675cb
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "format") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 2)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-format-three-values-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.322aae5af70afb3811863c80f80ac9287af29fccabb71134d2d9e81bb9e675cb
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "format") (arity 4)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 2)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 3)
                   :to return-value
                   :labels [attacker-controlled]
                   :effect propagate)])
