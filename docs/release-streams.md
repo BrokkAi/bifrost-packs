@@ -236,7 +236,7 @@ reproduces all 314 locked policy identities.
 
 ### Not yet released: Java default DocumentBuilderFactory XXE
 
-`bifrost.security` 3.22.0 adds one opt-in rule. It is a minor rules change. It
+`bifrost.security` 3.23.0 adds one opt-in rule. It is a minor rules change. It
 needs only the JDK shard, and no new semantic pack.
 
 - `bifrost.security.java.document-builder-factory-xxe` (#306, CWE-611,
@@ -254,6 +254,22 @@ factories and factories whose first call is `newDocumentBuilder()` are
 reported. On joychou/java-sec-code it reports the request-body XXE handler and
 two class-path config parsers. Every run is inconclusive and findings are
 possible.
+### Not yet released: Java request parameter to JNDI lookup
+
+`bifrost.security` 3.22.0 adds one opt-in rule. It is a minor rules change. It
+needs the servlet API and JDK shards, and no new semantic pack.
+
+- `bifrost.security.java.request-parameter-to-jndi-lookup` (#304, CWE-74,
+  error) reports the name of `Context.lookup(String)` and
+  `InitialContext.lookup(String)` when it comes from a javax or Jakarta
+  `getParameter` or `getParameterValues` value, or from a Spring MVC handler's
+  `@RequestParam` parameter. This is the JDK part of CVE-2026-50632.
+  `new InitialContext().lookup(name)`, which does not bind, is matched by name.
+
+It is opt-in for the same reason as the ObjectInputStream rule below: Bifrost
+0.16.0 gives no finding in an `HttpServlet` subclass or next to a multi-release
+dependency JAR (bifrost-dev#20964, #20965). Every run is inconclusive and every
+finding possible.
 
 ### Not yet released: Java request parameter to LDAP filter
 
