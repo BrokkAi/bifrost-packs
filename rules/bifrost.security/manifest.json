@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.19.0",
+  "version": "3.20.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -487,6 +487,26 @@
       ],
       "severity_rationale": "Deserializing bytes a request supplies creates any serializable class they name, which can run commands through gadget chains.",
       "remediation": "Do not deserialize Java objects from request input; use a data format such as JSON with a fixed schema. If it can't be avoided, call setObjectInputFilter with an allowlist before the first read.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/http-response-to-objectinputstream.rqlp",
+      "id": "bifrost.security.java.http-response-to-objectinputstream",
+      "authored_hash": "c339893efb51abcf9822791555467cc18a28f419ab157132a7f2dde3c9a9f909",
+      "resolved_semantic_hash": "c339893efb51abcf9822791555467cc18a28f419ab157132a7f2dde3c9a9f909",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Whoever controls an HTTP response, the server or anyone in the path of a plain-HTTP request, can make the client instantiate any serializable class and run gadget chains. The rule can't tell whether the application trusts that server.",
+      "remediation": "Don't deserialize Java objects from HTTP responses; use a data format such as JSON with a fixed schema. If it can't be avoided, use HTTPS to a trusted server and call setObjectInputFilter with an allowlist before the first read.",
       "activation": "opt-in"
     },
     {

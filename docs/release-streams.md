@@ -234,6 +234,21 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Java HTTP response to ObjectInputStream
+
+`bifrost.security` 3.20.0 adds one opt-in rule. It is a minor rules change. It
+needs only the JDK shard.
+
+- `bifrost.security.java.http-response-to-objectinputstream` (#302, CWE-502,
+  warning) reports `readObject()` and `readUnshared()` on an `ObjectInputStream`
+  built from `URLConnection.getInputStream()`, `HttpURLConnection.getErrorStream()`
+  or `java.net.http.HttpResponse.body()`. This is the JDK part of
+  CVE-2026-40859. A method that calls `setObjectInputFilter` is left out.
+
+It is opt-in because `URLConnection.getInputStream()` also reads `file:` and
+`jar:` URLs, and because many applications trust the server they call. Every
+run is inconclusive; the fixture's findings are definite.
+
 ### Not yet released: Java request parameter to ObjectInputStream
 
 `bifrost.security` 3.19.0 adds one opt-in rule. It is a minor rules change. It
