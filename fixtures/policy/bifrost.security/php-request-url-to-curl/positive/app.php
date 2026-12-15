@@ -40,3 +40,21 @@ final class Webhooks
         return get_headers($_POST['callback'], true);
     }
 }
+
+function checkRedirect(string $url): string
+{
+    $ch = curl_init($_GET['url']);
+    curl_exec($ch);
+    return checkCode($url);
+}
+
+function checkCode(string $url): string
+{
+    return $url;
+}
+
+function stringCast(): string|bool
+{
+    $ch = curl_init((string) $_GET['url']);
+    return curl_exec($ch);
+}

@@ -9,7 +9,9 @@
 ; unlink("{$clonesDir}{$_GET['deleteDump']}")) is the motivating case.
 ; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads and
 ; the client-chosen name and full_path of an uploaded file
-; ($_FILES[...]['name']); tmp_name is chosen by PHP and is not a source. The
+; ($_FILES[...]['name']); tmp_name is chosen by PHP and is not a source. A
+; $_FILES entry kept in a variable is a source for the move_uploaded_file
+; destination only, because the engine does not tell its keys apart. The
 ; sinks are the path arguments of the seven builtins, as declared by
 ; bifrost.php-builtin. Calls on the path need bifrost.php-file-summaries
 ; (basename, realpath, readfile, file, copy, move_uploaded_file) and the
@@ -28,7 +30,8 @@
 ; path; include and require; directory functions; framework request objects
 ; and Storage helpers; and code outside functions, which the engine does not
 ; analyze (BrokkAi/bifrost-dev#21540). A path that concatenates a call result
-; leaves the run inconclusive (BrokkAi/bifrost-dev#12563).
+; leaves the run inconclusive (BrokkAi/bifrost-dev#12563). Known limit: a
+; request value compared with one fixed string is still reported.
 (policy
   :schema-version 1
   :id "bifrost.security.php.request-value-to-file-path"
@@ -59,10 +62,10 @@
                        (or
                          (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
-                         (cast))
+                         (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)"))
                        (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
                :bind matched-value
                :labels [request-path])
@@ -78,7 +81,7 @@
                      (not-inside
                        (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                        (subscript
@@ -86,6 +89,26 @@
                          :text/regex "\\[\\s*['\"](?:name|full_path)['\"]\\s*\\]$"))))
                :bind matched-value
                :labels [request-path])
+             (source
+               :id php-uploaded-file-record
+               :display-name "$_FILES entry kept in a variable"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (not-inside
+                       (or
+                         (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                         (subscript))
+                       (subscript :object (identifier :name "_FILES")))))
+               :bind matched-value
+               :labels [uploaded-file-record])
              (source
                :id php-checked-request-value
                :display-name "request value in a function that also checks a value"
@@ -98,7 +121,7 @@
                      (inside
                        (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                        (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
@@ -116,7 +139,7 @@
                      (inside
                        (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                        (subscript
@@ -147,7 +170,7 @@
                                (not-inside
                                  (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                  (call))))))
@@ -164,7 +187,7 @@
                                  (inside
                                    (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                    (call))))))))))
@@ -190,7 +213,7 @@
                                (not-inside
                                  (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                  (call))))))
@@ -207,7 +230,7 @@
                                  (inside
                                    (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                    (call))))))))))
@@ -233,7 +256,7 @@
                                (not-inside
                                  (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                  (call))))))
@@ -250,7 +273,7 @@
                                  (inside
                                    (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                    (call))))))))))
@@ -276,7 +299,7 @@
                                (not-inside
                                  (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                  (call))))))
@@ -293,7 +316,7 @@
                                  (inside
                                    (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                    (call))))))))))
@@ -319,7 +342,7 @@
                                (not-inside
                                  (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                  (call))))))
@@ -336,7 +359,7 @@
                                  (inside
                                    (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                    (call))))))))))
@@ -362,7 +385,7 @@
                                (not-inside
                                  (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                  (call))))))
@@ -379,7 +402,7 @@
                                  (inside
                                    (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                    (call))))))))))
@@ -405,7 +428,7 @@
                                (not-inside
                                  (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                  (call))))))
@@ -422,7 +445,7 @@
                                  (inside
                                    (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                    (call))))))))))
@@ -448,7 +471,7 @@
                                (not-inside
                                  (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                  (call))))))
@@ -465,7 +488,7 @@
                                  (inside
                                    (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                    (call))))))))))
@@ -491,7 +514,7 @@
                                (not-inside
                                  (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                  (call))))))
@@ -508,12 +531,12 @@
                                  (inside
                                    (callable
                            (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
                                    (call))))))))))
                :dangerous-operand (argument :index 1)
-               :accepts [request-path])])
+               :accepts [request-path uploaded-file-record])])
       :sanitizers
         (endpoint-set
           :entries
@@ -530,4 +553,4 @@
                        (call-bindings (call-shape (call))))))
                :input (argument :index 0)
                :output return-value
-               :removes [request-path])])))
+               :removes [request-path uploaded-file-record])])))

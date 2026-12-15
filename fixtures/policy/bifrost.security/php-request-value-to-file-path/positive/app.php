@@ -50,3 +50,25 @@ final class Attachments
         unlink(__DIR__ . '/attachments/' . $_POST['id']);
     }
 }
+
+function export(): void
+{
+    readfile('/srv/exports/' . $_GET['name']);
+    checkQuota();
+}
+
+function checkQuota(): void
+{
+}
+
+function stringCast(): void
+{
+    $path = (string) $_GET['path'];
+    readfile($path);
+}
+
+function uploadRecord(): void
+{
+    $upload = $_FILES['doc'];
+    move_uploaded_file($upload['tmp_name'], '/srv/uploads/' . $upload['full_path']);
+}
