@@ -207,6 +207,12 @@ only. See its `README.md`.
 that reaches `ObjectInputStream.readObject()` (opt-in). It needs the JDK shard
 only. See its `README.md`.
 
+`java-zip-entry-path-traversal` qualifies BrokkAi/bifrost-packs#303 on Bifrost
+0.16.0 and 0.17.0: a ZIP entry name used as the path of a file write without a
+containment check (zip slip, opt-in). It needs the JDK shard only. A write
+whose constructor argument is a `new` expression or reads `File.separator` is
+not tracked yet (bifrost-dev#21767). See its `README.md`.
+
 `java-document-builder-factory-xxe` qualifies BrokkAi/bifrost-packs#306 on
 Bifrost 0.16.0 and 0.17.0: a `DocumentBuilder` from a JDK `DocumentBuilderFactory`
 that still resolves external entities (opt-in). It needs the JDK shard only.
