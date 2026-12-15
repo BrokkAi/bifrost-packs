@@ -43,4 +43,7 @@ Checked against the lodash git tags and the npm publish list on 2026-12-15:
   property or key.
 - handlebars and ejs (#470): separate npm packages with their own models, a
   follow-up.
+- A `_.zipObjectDeep` sink: its props are an array of paths, a string props
+  is split into characters, and taint isn't carried into array elements, so
+  a sink would only report strings that can't pollute.
 - Native packaging of the two packs.

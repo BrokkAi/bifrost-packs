@@ -3,12 +3,12 @@
 Qualifies `bifrost.security.javascript.process-input-to-lodash-property-path`
 (BrokkAi/bifrost-packs#466; CVE-2020-8203; CWE-1321). The source is a
 `process.argv` keyed read. The sinks are the path of `_.set`, `_.setWith`,
-`_.update` and `_.updateWith` and the property paths of `_.zipObjectDeep`.
+`_.update` and `_.updateWith`.
 They bind through the two source-only lodash packs (see
 `semantic-packs/npm/lodash/README.md`), copied into each workspace's
 `.bifrost/semantic-models`, and only when a lockfile pins lodash. On lodash
-4.6.0 to 4.17.18 the finding's sink is the `-affected` one ("prototype
-write"); on 4.17.19 or later it is the `-fixed` one ("property path"). The
+4.6.0 to 4.17.18 the finding's sink is `lodash-path-affected` ("prototype
+write"); on 4.17.19 or later it is `lodash-path-fixed` ("property path"). The
 packs have no summaries, so every finding is `possible` and every run is
 `inconclusive (partial_discovery)`. The policy is opt-in.
 
@@ -20,13 +20,15 @@ Each subdirectory is its own workspace. `package.json` declares
 `main.js` is the same in `affected-4-17-15` and `fixed-4-17-21`.
 
 - **Positives:** line 10 (`_.set` with the argument as path), 16 (`_.update`
-  with a path built from it), 22 (a destructured `setWith`), 40 (`_.setWith`
-  without a customizer) and 46 (`_.updateWith` with a template literal path).
-- **Near misses:** line 52 (untrusted value, literal path) and line 58 (the
+  with a path built from it), 22 (a destructured `setWith`), 41 (`_.setWith`
+  without a customizer) and 47 (`_.updateWith` with a template literal path).
+- **Near misses:** line 53 (untrusted value, literal path) and line 59 (the
   argument chooses one of two literal paths). Neither is reported.
 - **Not reported:** line 28 (`path.split(".")`; no model carries taint through
-  `String.prototype.split`) and line 34 (`_.zipObjectDeep([flag], ...)`; taint
-  isn't carried into an array literal's elements).
+  `String.prototype.split`) and line 35 (`_.zipObjectDeep([flag], ...)`: there
+  is no `zipObjectDeep` sink, because its props are an array of paths, a string
+  is split into characters, and taint isn't carried into an array literal's
+  elements).
 - `unlocked`: no lockfile, so nothing binds: 0 findings, inconclusive. That is
   not a clean result.
 - `per-method`: `require("lodash/set")` is its own module, which no pack
@@ -45,11 +47,9 @@ supplies the Node runtime-values and fs packs. The two lodash packs are
 source-only and come from each workspace's `.bifrost/semantic-models`. Both
 engines gave the same results.
 
-- `affected-4-17-15`: 5 possible findings, at lines 10, 16, 22, 40 and 46, with
-  sinks `lodash-set-path-affected`, `lodash-update-path-affected`,
-  `lodash-set-with-static-path-affected`, `lodash-set-with-3-path-affected` and
-  `lodash-update-with-path-affected`.
-- `fixed-4-17-21`: the same 5 lines, with the `-fixed` sinks.
+- `affected-4-17-15`: 5 possible findings, at lines 10, 16, 22, 41 and 47, all
+  with sink `lodash-path-affected`.
+- `fixed-4-17-21`: the same 5 lines, with sink `lodash-path-fixed`.
 - `unlocked` and `per-method`: 0 findings.
 
 ## Known limits

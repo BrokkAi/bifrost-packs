@@ -28,7 +28,8 @@ function setSegments(config) {
   return _.setWith(config, path.split("."), 1, Object);
 }
 
-// Not reported: the engine doesn't carry taint into an array literal's elements.
+// Not reported: no sink for zipObjectDeep, whose props are an array of paths;
+// the engine doesn't carry taint into an array literal's elements.
 function zipFlags() {
   const flag = process.argv[2];
   return _.zipObjectDeep([flag], [true]);

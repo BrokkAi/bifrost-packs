@@ -20,7 +20,9 @@ Both declare the same members of the `lodash` module, the default export of
 - `zipObjectDeep(props)` and `zipObjectDeep(props, values)`.
 
 A call binds to the member with its argument count, so each optional trailing
-parameter that callers omit has its own member.
+parameter that callers omit has its own member. No policy uses the
+`zipObjectDeep` members yet: their props are an array of paths, and the
+engine doesn't carry taint into array elements.
 
 `research/javascript-lodash/genpacks.py` generates both files; `--check`
 fails when they are stale, and `--verify-source <lodash clone>` checks each

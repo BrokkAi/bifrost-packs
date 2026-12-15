@@ -19,7 +19,8 @@
 ; Each member is declared twice, as a method of the module (`_.template(s)`)
 ; and as a static function (`const { template } = require("lodash")`, `import
 ; { template } from "lodash"`), because on 0.16.0 and 0.17.0 one member binds
-; only one of those forms (bifrost-dev#11864); each has its own sink.
+; only one of those forms (bifrost-dev#11864). One union sink names all eight
+; members of both ranges.
 ; Not covered: a template read from a file the argument names (the fs
 ; summaries carry no taint from a path to content);
 ; require("lodash/template"), lodash-es and lodash/fp, and process.argv[n]
@@ -65,139 +66,70 @@
         (endpoint-set
           :entries [
             (sink
-              :id lodash-template-1-affected
-              :display-name "_.template(string) template source (lodash 4.6.0 to 4.17.18)"
+              :id lodash-template-source
+              :display-name "_.template template text"
               :categories [code.text]
               :selector
                 (rql
                   :schema-version 1
                   (language javascript
-                    (call-argument :formal-index 0
-                      (resolved-call
-                        :resolves-to member.npm.lodash-4-6-0.javascript.template-1
-                        :proof declared
-                        (call-bindings
-                          (call-shape
-                            (call :callee (name "template"))))))))
-              :dangerous-operand (argument :index 0)
-              :accepts [attacker-controlled])
-            (sink
-              :id lodash-template-2-affected
-              :display-name "_.template(string, options) template source (lodash 4.6.0 to 4.17.18)"
-              :categories [code.text]
-              :selector
-                (rql
-                  :schema-version 1
-                  (language javascript
-                    (call-argument :formal-index 0
-                      (resolved-call
-                        :resolves-to member.npm.lodash-4-6-0.javascript.template-2
-                        :proof declared
-                        (call-bindings
-                          (call-shape
-                            (call :callee (name "template"))))))))
-              :dangerous-operand (argument :index 0)
-              :accepts [attacker-controlled])
-            (sink
-              :id lodash-template-1-static-affected
-              :display-name "_.template(string) template source (lodash 4.6.0 to 4.17.18, imported)"
-              :categories [code.text]
-              :selector
-                (rql
-                  :schema-version 1
-                  (language javascript
-                    (call-argument :formal-index 0
-                      (resolved-call
-                        :resolves-to member.npm.lodash-4-6-0.javascript.template-1-static
-                        :proof declared
-                        (call-bindings
-                          (call-shape
-                            (call :callee (name "template"))))))))
-              :dangerous-operand (argument :index 0)
-              :accepts [attacker-controlled])
-            (sink
-              :id lodash-template-2-static-affected
-              :display-name "_.template(string, options) template source (lodash 4.6.0 to 4.17.18, imported)"
-              :categories [code.text]
-              :selector
-                (rql
-                  :schema-version 1
-                  (language javascript
-                    (call-argument :formal-index 0
-                      (resolved-call
-                        :resolves-to member.npm.lodash-4-6-0.javascript.template-2-static
-                        :proof declared
-                        (call-bindings
-                          (call-shape
-                            (call :callee (name "template"))))))))
-              :dangerous-operand (argument :index 0)
-              :accepts [attacker-controlled])
-            (sink
-              :id lodash-template-1-fixed
-              :display-name "_.template(string) template source (lodash 4.17.19 or later)"
-              :categories [code.text]
-              :selector
-                (rql
-                  :schema-version 1
-                  (language javascript
-                    (call-argument :formal-index 0
-                      (resolved-call
-                        :resolves-to member.npm.lodash.javascript.template-1
-                        :proof declared
-                        (call-bindings
-                          (call-shape
-                            (call :callee (name "template"))))))))
-              :dangerous-operand (argument :index 0)
-              :accepts [attacker-controlled])
-            (sink
-              :id lodash-template-2-fixed
-              :display-name "_.template(string, options) template source (lodash 4.17.19 or later)"
-              :categories [code.text]
-              :selector
-                (rql
-                  :schema-version 1
-                  (language javascript
-                    (call-argument :formal-index 0
-                      (resolved-call
-                        :resolves-to member.npm.lodash.javascript.template-2
-                        :proof declared
-                        (call-bindings
-                          (call-shape
-                            (call :callee (name "template"))))))))
-              :dangerous-operand (argument :index 0)
-              :accepts [attacker-controlled])
-            (sink
-              :id lodash-template-1-static-fixed
-              :display-name "_.template(string) template source (lodash 4.17.19 or later, imported)"
-              :categories [code.text]
-              :selector
-                (rql
-                  :schema-version 1
-                  (language javascript
-                    (call-argument :formal-index 0
-                      (resolved-call
-                        :resolves-to member.npm.lodash.javascript.template-1-static
-                        :proof declared
-                        (call-bindings
-                          (call-shape
-                            (call :callee (name "template"))))))))
-              :dangerous-operand (argument :index 0)
-              :accepts [attacker-controlled])
-            (sink
-              :id lodash-template-2-static-fixed
-              :display-name "_.template(string, options) template source (lodash 4.17.19 or later, imported)"
-              :categories [code.text]
-              :selector
-                (rql
-                  :schema-version 1
-                  (language javascript
-                    (call-argument :formal-index 0
-                      (resolved-call
-                        :resolves-to member.npm.lodash.javascript.template-2-static
-                        :proof declared
-                        (call-bindings
-                          (call-shape
-                            (call :callee (name "template"))))))))
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.template-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "template"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.template-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "template"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.template-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "template"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.template-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "template"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.template-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "template"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.template-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "template"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.template-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "template"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.template-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "template")))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])]))
   :classification

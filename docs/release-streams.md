@@ -241,8 +241,8 @@ reproduces all 314 locked policy identities.
 CVE-2026-4800; CWE-94) reports a `process.argv` value in the template text of
 `_.template`, which is code on every lodash release, and
 `javascript.process-input-to-lodash-property-path` (#466; CVE-2020-8203;
-CWE-1321) reports one in the path of `_.set`, `_.setWith`, `_.update`,
-`_.updateWith` or the props of `_.zipObjectDeep`. Its sink names whether the
+CWE-1321) reports one in the path of `_.set`, `_.setWith`, `_.update` or
+`_.updateWith`. Its sink names whether the
 locked lodash is in the affected range (4.6.0 to 4.17.18, a prototype write)
 or later (a caller-chosen property path). It is a minor rules change.
 
