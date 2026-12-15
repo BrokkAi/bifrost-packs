@@ -532,6 +532,18 @@ rules report them as `definite` on 0.16.0, which was too strong, and miss them o
 0.17.0 with an inconclusive run. `slopcop check` lists only `definite` findings by
 default, so pass `--certainty all` to see them there.
 
+### Not yet released: implicit string concatenation on Bifrost 0.17.0
+
+On Bifrost 0.17.0, `bifrost.python-codeql-quality.implicit-string-concatenation-in-list`
+reports only strings concatenated on one line, such as `["-Wall" "-Werror"]`.
+The engine no longer proves a concatenation split over lines or grouped in
+parentheses, because those are often deliberate wraps (bifrost-dev#20542). It
+also reports one finding per concatenation, not one per literal. The rule's
+text and fixture now say so (`bifrost.python-codeql-quality` 0.1.4, #709). This
+is a patch change: the query, ID and required capabilities are unchanged, and
+0.16.0 still reports the split-line cases. On `mail-parser`, the move to 0.17.0
+drops 30 findings of this rule, all deliberate wraps in test strings.
+
 ### Not yet released: PHP TLS verification and single-pass traversal filters
 
 `bifrost.security` 3.17.0 adds three rules that **run by default**. It is a minor
