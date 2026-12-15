@@ -20,6 +20,8 @@ The fixture needs no workspace semantic models. The policy is opt-in.
     shape.
   - `QueueLocator.java:33`: a `getParameterValues` element appended to
     `java:comp/env/`.
+  - `QueueLocator.java:39`: a `StringBuilder` with the value appended.
+  - `QueueLocator.java:45`: a `String.format` result held in a local.
   - `EndpointController.java:20`: a Spring `@RequestParam` value passed to a
     helper.
 - **`near-miss/`**, no findings: constant names, also with
@@ -40,7 +42,7 @@ repository, with `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`,
 
 | Workspace | 0.16.0 | 0.17.0 |
 | --- | --- | --- |
-| `positive/` | 6 possible | 6 possible |
+| `positive/` | 8 possible | 8 possible |
 | `near-miss/` | none | none |
 
 Both runs are inconclusive (`partial_discovery`): `Context` is an interface and
@@ -57,6 +59,9 @@ Real projects, both releases:
 
 ## Known limits
 
+- `context.lookup(String.format(..))`, with the `format` call written inline as
+  the argument, loses the flow on both releases (BrokkAi/bifrost-dev#21753).
+  Through a local it is reported.
 - `lookup(Name)`, `lookupLink` and `Context.PROVIDER_URL` in the environment are
   not sinks.
 - The `new InitialContext(..).lookup(x)` shape is matched by name, so a

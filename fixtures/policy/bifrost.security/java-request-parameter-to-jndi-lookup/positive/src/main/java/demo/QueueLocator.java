@@ -32,4 +32,16 @@ public class QueueLocator {
         String name = names[0];
         return context.lookup("java:comp/env/" + name);
     }
+
+    public Object fromBuilder(HttpServletRequest request, Context context) throws Exception {
+        StringBuilder name = new StringBuilder("java:comp/env/jms/");
+        name.append(request.getParameter("queue"));
+        return context.lookup(name.toString());
+    }
+
+    public Object fromFormat(HttpServletRequest request, Context context) throws Exception {
+        String queue = request.getParameter("queue");
+        String name = String.format("java:comp/env/jms/%s", queue);
+        return context.lookup(name);
+    }
 }

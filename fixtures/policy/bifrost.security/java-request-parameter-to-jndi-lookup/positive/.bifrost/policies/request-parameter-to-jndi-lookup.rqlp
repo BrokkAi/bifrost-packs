@@ -4,11 +4,15 @@
 ; run remote code (CWE-74). Sources are ServletRequest.getParameter(String) and
 ; getParameterValues(String), javax and Jakarta, and @RequestParam parameters of
 ; Spring MVC handler methods. Sinks are the name of Context.lookup(String) and
-; InitialContext.lookup(String).
+; InitialContext.lookup(String). Taint is followed through string
+; concatenation, StringBuilder.append(String), StringBuilder.toString() and
+; String.format with up to three values; any other call stops it. A format
+; call written inline as the lookup argument loses the flow (bifrost-dev#21753).
 ; new InitialContext().lookup(name) does not bind: a method called on a
 ; constructor's result has no target (the bifrost-dev#21017 family). The
 ; new-initial-context-lookup sink matches that one shape by name: a lookup with
-; one argument whose receiver is a new InitialContext or InitialDirContext.
+; one argument whose receiver is a new InitialContext or InitialDirContext. A
+; workspace class with one of those names and a lookup method would match too.
 ; Not covered: lookup(Name), lookupLink, and Context.PROVIDER_URL in the
 ; environment. A prefix check such as startsWith("java:comp/env/") or an
 ; allow-list check on the same value is not recognized, so the value is still
@@ -319,6 +323,121 @@
               :transfers [
                 (transfer
                   :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-builder-append-string-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.eef71424cf5495696f29577238463f69e5fe6d7b730794bae37ed42c80f15dbb
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "append") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-builder-to-string-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.db025349a8f032845639532eddef84ec9657d769e7384b0652a07e84bd52e6cf
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "toString") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-format-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.322aae5af70afb3811863c80f80ac9287af29fccabb71134d2d9e81bb9e675cb
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "format") (arity 2)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-format-two-values-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.322aae5af70afb3811863c80f80ac9287af29fccabb71134d2d9e81bb9e675cb
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "format") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 2)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-format-three-values-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.322aae5af70afb3811863c80f80ac9287af29fccabb71134d2d9e81bb9e675cb
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "format") (arity 4)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 2)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 3)
                   :to return-value
                   :labels [attacker-controlled]
                   :effect propagate)])
