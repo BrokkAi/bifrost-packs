@@ -58,6 +58,11 @@ identity `ea8da845e8d702206a9acc0c6f28d8bd18fa71c0`), evaluation date
 
 ## Known limits
 
+- **False clean for a renamed binding of the global** (BrokkAi/bifrost-dev#21843):
+  `const { fetch: get } = globalThis` does not resolve to the declared member on Bifrost
+  0.16.0 and 0.17.0. The call matches no sink, and the run can be
+  `complete` with no finding. Calls through the module object are not
+  affected.
 - Only `process.argv` is a source.
 - `Request` objects, `new URL(...)`, `http.request`, `https.get`, axios and
   undici are not sinks or have no model.
