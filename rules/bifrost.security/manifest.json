@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.27.0",
+  "version": "3.28.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1666,6 +1666,48 @@
       ],
       "severity_rationale": "The vm module is not a security boundary, so a process argument evaluated as code runs with the process's privileges.",
       "remediation": "Do not evaluate caller-supplied strings as code; parse the input as data, or use a real sandbox process with no access to the host.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-lodash-template-source.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-lodash-template-source",
+      "authored_hash": "d940c4eb117979ac607c405d2015f39541b126069dab43002260d14b77e898c2",
+      "resolved_semantic_hash": "d940c4eb117979ac607c405d2015f39541b126069dab43002260d14b77e898c2",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "lodash compiles template text into a function with the Function constructor, so a process argument in the template text runs as code with the process's privileges.",
+      "remediation": "Compile templates only from fixed text; pass caller-supplied values in the data object given to the compiled template, where <%- %> escapes them.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-lodash-property-path.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-lodash-property-path",
+      "authored_hash": "6505303f63a04f97f95093bcfccf3d61ec90dbb8f68a122dac9f4af05b8ce7f3",
+      "resolved_semantic_hash": "6505303f63a04f97f95093bcfccf3d61ec90dbb8f68a122dac9f4af05b8ce7f3",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A caller-chosen deep path picks which nested property is written; on lodash before 4.17.19 a __proto__ or constructor.prototype path pollutes Object.prototype for the whole process.",
+      "remediation": "Upgrade lodash to 4.17.19 or later, and check a caller-supplied path against an allowlist of keys before passing it to _.set, _.setWith, _.update or _.updateWith.",
       "activation": "opt-in"
     },
     {
