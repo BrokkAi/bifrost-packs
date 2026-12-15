@@ -1,0 +1,363 @@
+; Lead: BrokkAi/bifrost-packs#304 (CVE-2026-50632, Apache CXF JMSConfigFactory),
+; JDK part. A JNDI name the caller chooses lets them point the lookup at an LDAP
+; or RMI server they control, whose reference can make the application load and
+; run remote code (CWE-74). Sources are ServletRequest.getParameter(String) and
+; getParameterValues(String), javax and Jakarta, and @RequestParam parameters of
+; Spring MVC handler methods. Sinks are the name of Context.lookup(String) and
+; InitialContext.lookup(String).
+; new InitialContext().lookup(name) does not bind: a method called on a
+; constructor's result has no target (the bifrost-dev#21017 family). The
+; new-initial-context-lookup sink matches that one shape by name: a lookup with
+; one argument whose receiver is a new InitialContext or InitialDirContext.
+; Not covered: lookup(Name), lookupLink, and Context.PROVIDER_URL in the
+; environment. A prefix check such as startsWith("java:comp/env/") or an
+; allow-list check on the same value is not recognized, so the value is still
+; reported; a value taken from an allow-list map is not.
+; On Bifrost 0.16.0 a class that extends a dependency-JAR type such as
+; HttpServlet (bifrost-dev#20964) and a multi-release dependency JAR
+; (bifrost-dev#20965) give no finding; 0.17.0 reports both. The policy is opt-in
+; until the pinned engine has those fixes. Every finding is possible and every
+; run inconclusive: Context is an interface and InitialContext is not final.
+(policy
+  :schema-version 1
+  :id "bifrost.security.java.request-parameter-to-jndi-lookup"
+  :name "Request parameter reaches a JNDI lookup name"
+  :message "A request parameter is used as the name of this JNDI lookup"
+  :severity error
+  :description "Reports Context.lookup(String) and InitialContext.lookup(String) calls whose name comes from a request parameter: ServletRequest.getParameter(String) values and getParameterValues(String) elements, for javax and Jakarta servlets, and org.springframework.web.bind.annotation.RequestParam parameters of Spring MVC handler methods. A caller who chooses the name can point the lookup at an LDAP or RMI server they control, which can return a reference that makes the application load and run remote code (CWE-74, CVE-2026-50632, Log4Shell-style JNDI injection)."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "java" "jndi" "injection" "cwe-74"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparameter
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter
+              :display-name "Jakarta ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparametervalues
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter-values
+              :display-name "Jakarta ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id spring-request-param
+              :display-name "Spring @RequestParam handler parameter"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (decorator-bindings
+                      :annotation-type "org.springframework.web.bind.annotation.RequestParam"
+                      (inside-decl
+                        (method
+                          :decorators [(decorator :name/regex "^(?:Request|Get|Post|Put|Delete|Patch)Mapping$")])
+                        (parameter)))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id context-lookup
+              :display-name "Context.lookup(String) name"
+              :categories [naming.lookup]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.d1dbe801f72b19e10af169e168bef08f7633ed3da54536f4fbb2a163a72c5988
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "lookup") (arity 1))))))))
+              :dangerous-operand matched-value
+              :accepts [attacker-controlled])
+            (sink
+              :id initial-context-lookup
+              :display-name "InitialContext.lookup(String) name"
+              :categories [naming.lookup]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.c24599635be8e0478aa77a4d87fb81e9613490660edabbd37036ffd2d6e25c8e
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "lookup") (arity 1))))))))
+              :dangerous-operand matched-value
+              :accepts [attacker-controlled])
+            (sink
+              :id new-initial-context-lookup
+              :display-name "new InitialContext(..).lookup(String) name"
+              :categories [naming.lookup]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call
+                      :callee (name "lookup")
+                      (arity 1)
+                      :receiver
+                        (call :callee (or (name "InitialContext") (name "InitialDirContext"))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])])
+      :external-models
+        (endpoint-set
+          :entries [
+            (external-model
+              :id servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparameter
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparametervalues
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id context-lookup-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.d1dbe801f72b19e10af169e168bef08f7633ed3da54536f4fbb2a163a72c5988
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "lookup") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id initial-context-lookup-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.c24599635be8e0478aa77a4d87fb81e9613490660edabbd37036ffd2d6e25c8e
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "lookup") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "74")))
