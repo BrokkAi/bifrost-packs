@@ -609,6 +609,26 @@
       "activation": "opt-in"
     },
     {
+      "path": "policies/jvm/zip-entry-path-traversal.rqlp",
+      "id": "bifrost.security.java.zip-entry-path-traversal",
+      "authored_hash": "78299570c787ab119db91d85da24312456539782c9faf1cc0f1e567b2603593f",
+      "resolved_semantic_hash": "78299570c787ab119db91d85da24312456539782c9faf1cc0f1e567b2603593f",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "An archive names its own entries, so an entry named with ../ or an absolute path makes the extraction write any file the process can write, which can replace code or configuration (CVE-2025-70952).",
+      "remediation": "Resolve the entry name against the destination, normalize it, and check that the result is still inside: Path target = root.resolve(name).normalize(); if (!target.startsWith(root.normalize())) throw. With File, compare getCanonicalPath() against the destination's canonical path plus File.separator.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/declared-storage/javascript-store-requires-validation.rqlp",
       "id": "bifrost.security.javascript.store-requires-validation",
       "authored_hash": "7c90fe3b5e5ac546dbd6a4f00aee5a2f03c56176869cbca95c7f3873b4445f5d",

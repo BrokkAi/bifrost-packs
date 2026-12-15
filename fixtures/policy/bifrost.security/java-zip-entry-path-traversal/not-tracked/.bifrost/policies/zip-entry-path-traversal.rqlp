@@ -1,0 +1,932 @@
+; Java ZIP entry names used as extraction paths (zip slip, CWE-22). An archive
+; names its entries, so ZipEntry.getName() (JarEntry inherits it) can hold "../"
+; or an absolute path. The rule follows the name through new File(parent, name),
+; new File(name), Path.resolve, Path.normalize, Paths.get, Path.of, File.toPath,
+; Path.toFile, the canonical and absolute forms (getCanonicalPath,
+; getCanonicalFile, getAbsolutePath, getAbsoluteFile, toAbsolutePath,
+; toRealPath), File.getPath, Path.toString and string concatenation into the
+; path of a file write: new FileOutputStream, new FileWriter (the one-argument
+; and charset-and-append forms), Files.copy(InputStream, Path),
+; Files.newOutputStream, Files.write(Path, byte[]), Files.writeString and
+; Files.newBufferedWriter (with or without a charset). On 0.16.0 and 0.17.0 some writes don't bind and are
+; not reported (bifrost-dev#21767): a constructor whose argument is a new
+; expression (new FileOutputStream(new File(dir, name))) or reads a JDK static
+; field (File.separator, StandardCharsets.UTF_8), new FileWriter(file, append),
+; and Files.write(Path, Iterable). File.getName() keeps only the last name element, so it
+; ends the flow.
+; Containment guard: writes inside a method, constructor or lambda that
+; normalizes a Path (normalize or toRealPath) and calls startsWith with an
+; argument that is not a literal are left out (startsWith("META-INF") filters
+; entries; it is not a containment check).
+; So are writes in one that takes a canonical path (getCanonicalPath or
+; getCanonicalFile), calls such a startsWith, and either appends a separator
+; (File.separator, File.separatorChar, or a "/" or "\\" literal) or compares
+; Paths from getCanonicalFile().toPath(): a canonical-path prefix check
+; without the separator lets an entry escape into a sibling directory whose name starts with the
+; destination's (CVE-2025-70952, CVE-2026-41245), and it is reported. Writes in
+; a method that calls a check whose name says so (isInside, ensureWithin,
+; checkContains, validateTraversal, zipSlip, isChild, isSubPath, or a name
+; that starts with validate, verify, check, assert, sanitize or secure and
+; names a path, destination, target or extraction, such as
+; validateExtractPath; not validateEntry, checkFileExists or ensureParentDir)
+; are left out too. Entry names read in such a method are not sources either, so a
+; guarded extraction loop that passes the File to a write helper in another
+; method is not reported, and the return value of a call whose name says it
+; checks containment (checkDestinationForTraversal(dir, file)) is clean in the
+; caller. All of these calls are matched by name, and which paths they compare
+; is not checked: a taint sanitizer can't clear the File or Path a later write
+; uses. So a method that normalizes one path and calls startsWith on another,
+; such as an entry-name prefix filter, or compares normalized paths as strings
+; (toString().startsWith) is not reported either. A write in a method that only normalizes, or only calls startsWith on a
+; path that was not normalized, is reported.
+; The JDK transfers are external models on generated JDK 21.0.8 members. Every
+; run is inconclusive, because ZipEntry is not final. Findings are possible.
+(policy
+  :schema-version 1
+  :id "bifrost.security.java.zip-entry-path-traversal"
+  :name "ZIP entry name used as a file path without a containment check"
+  :message "An archive entry name reaches the path of this file write, and the method neither normalizes the path and checks its prefix nor calls a containment check"
+  :severity error
+  :description "Reports file writes (new FileOutputStream, new FileWriter, Files.copy(InputStream, Path), Files.newOutputStream, Files.write, Files.writeString, Files.newBufferedWriter) whose path is built from ZipEntry.getName() or JarEntry.getName() through new File, Path.resolve, Path.normalize, Paths.get, Path.of or string concatenation. An entry named with ../ or an absolute path writes outside the extraction directory (zip slip). Writes in a method that normalizes a Path (normalize, toRealPath) and calls startsWith with a non-literal argument, that compares a canonical path (getCanonicalPath, getCanonicalFile) with startsWith after appending a separator or through getCanonicalFile().toPath(), or that calls a containment check such as isInside, ensureWithin or validateExtractPath, are not reported, and neither are entry names read in such a method or returned through such a check."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "java" "path-traversal" "zip-slip" "cwe-22"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id zip-entry-name
+              :display-name "ZipEntry.getName()"
+              :categories [input.untrusted file.archive]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.28a8f570ffb6b1a5f6afbb93344becc18b01b05dd245e8f21b77c604a4a6888e
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (not-inside
+                            (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                            (call :callee (name "getName") (arity 0))))))))
+              :bind return-value
+              :labels [archive-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id file-output-stream-file
+              :display-name "FileOutputStream path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.41389b1c3173a1524eb03214f71cdf515b91f227c9876552cf0d0a6881c6e1ea
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "FileOutputStream") (arity 1)))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id file-output-stream-file-append
+              :display-name "FileOutputStream path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.e4a960a3f131785f36e90057ab39b013ba812152665f5b010b0757896dc713c4
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "FileOutputStream") (arity 2)))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id file-output-stream-name
+              :display-name "FileOutputStream path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.a7d38aeffda84c21ad3fb55bba87153dfd2c007e749dec264b2ae71878aee182
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "FileOutputStream") (arity 1)))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id file-output-stream-name-append
+              :display-name "FileOutputStream path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.6f420a931020c24ce68e7da413271eea7addda7b13ac1777c3a0e02f886f2943
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "FileOutputStream") (arity 2)))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id file-writer-file
+              :display-name "FileWriter path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.2a6e60bc8a1eb09b34e796a100570fc0444b0dae443ad783ee16e943f37043ac
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "FileWriter") (arity 1)))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id file-writer-name
+              :display-name "FileWriter path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.665d6580e1ad4a88637ad2b724ecaf7e860a50c960095e92b3837e7d3f890aa0
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "FileWriter") (arity 1)))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id files-copy-stream
+              :display-name "copy path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 1
+                      (resolved-call
+                        :resolves-to member.1ede0a8993e44df2d0d3e366cbb919f39a7575991680da1710ba146a5657cc0a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "copy")))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [archive-controlled])
+            (sink
+              :id files-new-output-stream
+              :display-name "newOutputStream path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.e70f6d39f9b8178abb11841e2eb0c8c404f59d7d7ba3f2e709bd1e5a71ad8be6
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "newOutputStream")))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id files-write-bytes
+              :display-name "write path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.eca4dbeffec8182d5188a79b135fe1915ff0dfd99eb8548305d9e9cb7cb65741
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "write")))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id files-write-string
+              :display-name "writeString path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.c097164b2db9f8dc74a1092364aa19e98df5a41e9a3c24fb6b472c180f3ffb25
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "writeString")))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id files-new-buffered-writer
+              :display-name "newBufferedWriter path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.159ae01b3ed05fc0292a354084eae527308ce488b92a94a31ad396f314bc3285
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "newBufferedWriter")))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id file-writer-file-charset-append
+              :display-name "FileWriter path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.e6bf47682e001da27204ff6269344a910dc45d82c9701fc87c47e3c3add01256
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "FileWriter") (arity 3)))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id file-writer-name-charset-append
+              :display-name "FileWriter path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.68359c7a49261d6711d5d50328f4e5ee598b9aa41bf1968cc6954733d55cf04a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "FileWriter") (arity 3)))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id files-new-buffered-writer-charset
+              :display-name "newBufferedWriter path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.e0bb93b3af92b39452a1b720a18d8f13c068d81299f15aa88dd5aa396a47bfc0
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "newBufferedWriter")))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id files-write-string-charset
+              :display-name "writeString path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.5822f50e625215c25fe3e7dc98f3df97ad69311cf392878da329d8241ce0d4e4
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "writeString")))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])])
+      :external-models
+        (endpoint-set
+          :entries [
+            (external-model
+              :id file-parent-child-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.b279b2b82ec14f0576b629163455eefb5b1218af3026811d074af496961649af
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "File") (arity 2)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id file-names-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.06ba036daf38db729a6c96b82c1a717f0ea25e7668702575725001b0d16b8091
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "File") (arity 2)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id file-name-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.d0feadb3fdf3a0b85f5809ce087277f9acee7752a9893859b81e7c0f8bd5aa75
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "File") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id file-to-path-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.a9d513a7549ed70d4ff5ded1486683dafb92f04e734a1ce2935c676439ac3a07
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "toPath") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-to-file-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.6aa8772b183b304f1cfe2dbf097c4326f56fe1d9c9dc55eca2ec01ca67202d48
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "toFile") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-resolve-name-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.23e1b3f67a7724bfe6e87f38e8a8ab75ba0aa182335f80da01a74a0ae61a0c2b
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "resolve") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-resolve-path-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.6c3d8b4992c9ee2fbd859d70b86ff6d6caab9108e6fe3e1b3130978d8faf8012
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "resolve") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-normalize-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.f00a5a0824df720bad87832ed9320b7d3709097322dda5c19f370988c2b70362
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "normalize") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id file-canonical-path-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.83ce2c92b353014e7e6a70d00063f50f7c96d107f084f8d66cf02c5da39887cb
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getCanonicalPath") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id file-canonical-file-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.b2f4f5088b2e5202271871f6e476aed50c9bdeedeb2d6091793295111db5f797
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getCanonicalFile") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id file-absolute-path-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.3ddb166ad8216fccb85a4fe04fdbfb5f6040e7d5ff6ae58dd14d39ea36dfc7ab
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getAbsolutePath") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id file-absolute-file-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.5b998bd659e2fbced7af9e323449ece0b4a17951253060eabf8e500770ea09ac
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getAbsoluteFile") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id file-get-path-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.389bd235dc7e0007d95425d6e6f8c62537c3dbd0b05ee51aee76c4dca6cdacf9
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getPath") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-to-absolute-path-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.d9a759c356f80cf54557559c79804003e34c8f323d253885aa6f0eac4ffc0d10
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "toAbsolutePath") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-to-real-path-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.c960e12ccd5cff2678ff76835d9c2f10d349a37701b9d5d733aa2b6f2ba1a8e0
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "toRealPath")))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-to-string-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.0607f4e1e7c05ca19f9b8e07b7aba25b487bdfecf501154e001571a342e536f4
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "toString") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id paths-get-1-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.423302af156d85efe43299957990f334008ed4d6cfecd7c4e7194735ea55af7d
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "get") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-of-1-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.61eea13734e0c9ce59a3e902a626db587381f58d093c1b53442d095300a01c85
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "of") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id paths-get-2-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.423302af156d85efe43299957990f334008ed4d6cfecd7c4e7194735ea55af7d
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "get") (arity 2)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-of-2-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.61eea13734e0c9ce59a3e902a626db587381f58d093c1b53442d095300a01c85
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "of") (arity 2)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id paths-get-3-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.423302af156d85efe43299957990f334008ed4d6cfecd7c4e7194735ea55af7d
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "get") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 2)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-of-3-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.61eea13734e0c9ce59a3e902a626db587381f58d093c1b53442d095300a01c85
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "of") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 2)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id paths-get-4-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.423302af156d85efe43299957990f334008ed4d6cfecd7c4e7194735ea55af7d
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "get") (arity 4)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 2)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 3)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])
+            (external-model
+              :id path-of-4-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.61eea13734e0c9ce59a3e902a626db587381f58d093c1b53442d095300a01c85
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "of") (arity 4)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 2)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 3)
+                  :to return-value
+                  :labels [archive-controlled]
+                  :effect propagate)])])
+      :sanitizers
+        (endpoint-set
+          :entries [
+            (sanitizer
+              :id file-get-name
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.4d15f7c97d1ab6f4f6ff191aaac8a3d13f63aaf107cdce9eddfc9105a2371d1f
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getName") (arity 0)))))))
+              :input receiver
+              :output return-value
+              :removes [archive-controlled])
+            (sanitizer
+              :id containment-check-argument-0
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)"))))
+              :input (argument :index 0)
+              :output return-value
+              :removes [archive-controlled])
+            (sanitizer
+              :id containment-check-argument-1
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)"))))
+              :input (argument :index 1)
+              :output return-value
+              :removes [archive-controlled])
+            (sanitizer
+              :id containment-check-argument-2
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)"))))
+              :input (argument :index 2)
+              :output return-value
+              :removes [archive-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "22")))

@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 341 unique rule IDs from 14 manifest packs.
+This catalog lists 342 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -291,6 +291,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Servlet parameter reaches JDBC SQL](../rules/bifrost.security/policies/jvm/servlet-parameter-to-jdbc.rqlp) | `bifrost.security.java.servlet-parameter-to-jdbc` | java | security | error |
 | [Servlet parameter reaches Runtime.exec](../rules/bifrost.security/policies/jvm/servlet-parameter-to-runtime-exec.rqlp) | `bifrost.security.java.servlet-parameter-to-runtime-exec` | java | security | error |
 | [Environment variable reaches Runtime.exec](../rules/bifrost.security/policies/jvm/system-getenv-to-runtime-exec.rqlp) | `bifrost.security.java.system-getenv-to-runtime-exec` | java | security | error |
+| [ZIP entry name used as a file path without a containment check](../rules/bifrost.security/policies/jvm/zip-entry-path-traversal.rqlp) | `bifrost.security.java.zip-entry-path-traversal` | java | security | error |
 | [curl request without TLS certificate verification](../rules/bifrost.security/policies/php/curl-tls-verification-disabled.rqlp) | `bifrost.security.php.curl-tls-verification-disabled` | php | security | warning |
 | [PHP code evaluated from a non-constant string](../rules/bifrost.security/policies/php/dynamic-code-evaluation.rqlp) | `bifrost.security.php.dynamic-code-evaluation` | php | security | warning |
 | [Request value chooses the host a PHP socket connects to](../rules/bifrost.security/policies/php/request-host-to-socket.rqlp) | `bifrost.security.php.request-host-to-socket` | php | security | warning |
