@@ -234,6 +234,23 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Java request input to ProcessBuilder arguments
+
+`bifrost.security` 3.25.0 adds one opt-in rule. It is a minor rules change. It
+needs the servlet API and JDK shards, and no new semantic pack.
+
+- `bifrost.security.java.request-parameter-to-processbuilder` (#307, CWE-88,
+  error) reports the arguments of `new ProcessBuilder(String...)` and
+  `ProcessBuilder.command(String...)` that come from a request parameter, a
+  cookie value, or a Spring `@RequestParam` or `@CookieValue` handler
+  parameter. This is the JDK part of CVE-2026-40047.
+
+`new ProcessBuilder(List)`, `command(List)` and a single-`String`
+`new ProcessBuilder(x)` don't bind on 0.16.0 or 0.17.0 (bifrost-dev#21764), so
+they give no finding. The `List` form is the one in the advisory. The rule is
+opt-in for that gap and for the servlet gaps of the rules below. Every run is
+inconclusive and every finding possible.
+
 ### Not yet released: cookie sources for the Java request-input rules
 
 `bifrost.security` 3.24.0 adds cookie values as sources of three opt-in rules

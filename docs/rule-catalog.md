@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 337 unique rule IDs from 14 manifest packs.
+This catalog lists 338 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -287,6 +287,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Request parameter or cookie reaches a JNDI lookup name](../rules/bifrost.security/policies/jvm/request-parameter-to-jndi-lookup.rqlp) | `bifrost.security.java.request-parameter-to-jndi-lookup` | java | security | error |
 | [Request parameter or cookie reaches a JNDI LDAP search filter](../rules/bifrost.security/policies/jvm/request-parameter-to-ldap-filter.rqlp) | `bifrost.security.java.request-parameter-to-ldap-filter` | java | security | error |
 | [Request parameter or cookie reaches ObjectInputStream.readObject](../rules/bifrost.security/policies/jvm/request-parameter-to-objectinputstream.rqlp) | `bifrost.security.java.request-parameter-to-objectinputstream` | java | security | error |
+| [Request parameter or cookie reaches a ProcessBuilder argument](../rules/bifrost.security/policies/jvm/request-parameter-to-processbuilder.rqlp) | `bifrost.security.java.request-parameter-to-processbuilder` | java | security | error |
 | [Servlet parameter reaches JDBC SQL](../rules/bifrost.security/policies/jvm/servlet-parameter-to-jdbc.rqlp) | `bifrost.security.java.servlet-parameter-to-jdbc` | java | security | error |
 | [Servlet parameter reaches Runtime.exec](../rules/bifrost.security/policies/jvm/servlet-parameter-to-runtime-exec.rqlp) | `bifrost.security.java.servlet-parameter-to-runtime-exec` | java | security | error |
 | [Environment variable reaches Runtime.exec](../rules/bifrost.security/policies/jvm/system-getenv-to-runtime-exec.rqlp) | `bifrost.security.java.system-getenv-to-runtime-exec` | java | security | error |

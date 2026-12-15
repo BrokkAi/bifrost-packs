@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.24.0",
+  "version": "3.25.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -528,6 +528,26 @@
       ],
       "severity_rationale": "A JNDI name the caller chooses can point the lookup at an LDAP or RMI server they control, whose reference can make the application load and run remote code.",
       "remediation": "Do not look up JNDI names taken from a request. Map the request value to a fixed name from an allow-list, and keep JNDI lookups to the local java:comp/env namespace.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/request-parameter-to-processbuilder.rqlp",
+      "id": "bifrost.security.java.request-parameter-to-processbuilder",
+      "authored_hash": "534338142caa0e70d69e060ce029ddde2703d8984de10bc692274940cc2f40c9",
+      "resolved_semantic_hash": "534338142caa0e70d69e060ce029ddde2703d8984de10bc692274940cc2f40c9",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A request value in a ProcessBuilder argument list can add flags and paths to the command, choose the program, or, under sh -c, run shell code.",
+      "remediation": "Do not pass request values as process arguments. Map the request value to one of a fixed set of arguments, and end the options with -- before any file name a caller supplies.",
       "activation": "opt-in"
     },
     {
