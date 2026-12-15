@@ -274,6 +274,20 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Node runtime rules document the renamed-import gap
+
+`bifrost.security` 3.33.1 and `bifrost.javascript-codeql-quality` 0.2.3
+change only comments. The seven Node runtime rules in `bifrost.security`
+(child-process command, fs path, fs write path, vm code, legacy URL parse,
+fetch URL and unbounded decompression) and `file-system-race` now state a
+known false clean. A renamed Node core import (`const { execSync: run } =
+require("child_process")`, `import { readFileSync as read } from "fs"`) does
+not resolve to the declared member on Bifrost 0.16.0 and 0.17.0. Its call
+binds no sink, so the run can be `complete` with no finding. The fix needs
+the engine (bifrost-dev#21843): matching without the callee name, as the npm
+rules now do, only makes those runs inconclusive and multiplies CPU on real
+code. No rule behaviour or pack changes; it is a patch rules change.
+
 ### Not yet released: npm rules match aliased imports
 
 `bifrost.security` 3.33.0 changes how three opt-in JavaScript rules match their

@@ -53,6 +53,12 @@ The authored policy hash is
 
 ## Known limits
 
+- **False clean for a renamed Node core import** (BrokkAi/bifrost-dev#21843):
+  `const { parse: parseUrl } = require("url")` or its
+  `import { … as … }` form does not resolve to the declared member on
+  Bifrost 0.16.0 and 0.17.0. The call matches no sink, and the run can be
+  `complete` with no finding. Calls through the module object are not
+  affected.
 - Only `process.argv` is a source. `process.env` reads and HTTP request
   values have no usable reviewed source (bifrost-dev#9986).
 - `url.parse` with extra arguments and `url.format(URL, options)` are not
