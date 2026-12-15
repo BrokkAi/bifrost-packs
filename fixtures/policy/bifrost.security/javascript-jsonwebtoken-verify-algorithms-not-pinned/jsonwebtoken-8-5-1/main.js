@@ -32,6 +32,10 @@ function optionsAndCallback(token, publicKey, done) {
   });
 }
 
+function nestedAlgorithmsOnly(token, publicKey) {
+  return jwt.verify(token, publicKey, { complete: true, header: { algorithms: ["RS256"] } });
+}
+
 // Near misses: the accepted algorithms are pinned.
 function pinned(token, publicKey) {
   return jwt.verify(token, publicKey, { algorithms: ["RS256"] });
@@ -62,6 +66,6 @@ function optionsSpread(token, publicKey, base) {
 
 module.exports = {
   noOptions, optionsWithoutAlgorithms, callbackOnly, allowsNone, destructured,
-  aliasWithEmptyOptions, optionsAndCallback, pinned, pinnedWithCallback,
+  aliasWithEmptyOptions, optionsAndCallback, nestedAlgorithmsOnly, pinned, pinnedWithCallback,
   pinnedShorthand, pinnedQuotedKey, optionsVariable, optionsSpread,
 };

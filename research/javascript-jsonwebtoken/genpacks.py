@@ -154,15 +154,17 @@ RULE_HEADER = """\
 ; jws.
 """
 W = "(not-kind comment)"
-# A shorthand `{ algorithms }` is an identifier, not a keyed property.
-NO_ALGORITHMS = ('(collection_literal (not (has (or (object_property :key (name "algorithms")) '
-                 '(identifier (name "algorithms")) (spread_element)))))')
-# The value must be an array literal holding "none": a filter such as
-# `list.filter((a) => a !== "none")` names it only to drop it. A spread in the
-# object may replace the list, so such an object is not reported.
-ALLOWS_NONE = ('(collection_literal (has (object_property :key (name "algorithms") '
-               ':value (collection_literal (has (string_literal (value "none")))))) '
-               '(not (has (spread_element))))')
+# `:elements [X]` holds when a direct element of the literal matches X, so a
+# nested object's `algorithms` key, or a "none" inside an expression in the
+# array, does not count. A shorthand `{ algorithms }` is an identifier
+# element, not a keyed property. A spread may add or replace the list.
+NO_ALGORITHMS = ('(collection_literal (not (or '
+                 '(collection_literal :elements [(object_property :key (name "algorithms"))]) '
+                 '(collection_literal :elements [(identifier (name "algorithms"))]) '
+                 '(collection_literal :elements [(spread_element)]))))')
+ALLOWS_NONE = ('(collection_literal :elements [(object_property :key (name "algorithms") '
+               ':value (collection_literal :elements [(string_literal (value "none"))]))] '
+               '(not (collection_literal :elements [(spread_element)])))')
 CALLBACK = "(or (function) (lambda))"
 
 

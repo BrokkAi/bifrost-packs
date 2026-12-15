@@ -31,7 +31,11 @@ function spreadAfterNone(token, publicKey, safeOptions) {
   return jwt.verify(token, publicKey, { algorithms: ["none"], ...safeOptions });
 }
 
+function noneOnlyInCondition(token, publicKey, alg) {
+  return jwt.verify(token, publicKey, { algorithms: [alg === "none" ? "RS256" : alg] });
+}
+
 module.exports = {
   noOptions, optionsWithoutAlgorithms, pinned, allowsNone, allowsNoneWithCallback,
-  filtersNone, spreadAfterNone,
+  filtersNone, spreadAfterNone, noneOnlyInCondition,
 };
