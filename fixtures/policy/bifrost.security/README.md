@@ -38,6 +38,12 @@ version-independent part of the Python HTTP-client lead BrokkAi/bifrost-packs#42
 (CWE-295): four opt-in rules, one each for requests, httpx, aiohttp and urllib3,
 against the reviewed declarations in `semantic-packs/python/http-client/`.
 
+`python-aiohttp-redirect-credential-forwarding` qualifies BrokkAi/bifrost-packs#424
+(CVE-2026-34518, CVE-2026-47265, CVE-2026-54276) on Bifrost 0.16.0 and 0.17.0:
+an aiohttp call that sends a cookie, a proxy credential or a digest credential
+to a redirect's new origin, on a pinned aiohttp release that does so (opt-in).
+It needs the four aiohttp version-range packs. See its `README.md`.
+
 The Rust SAST fixtures cover unsafe marker impl bounds and caller-supplied calls after invalid-state APIs. Their isolated positive and near-miss crates are fresh public sources. See each `expectations.json` and `scripts/rust-sast-gate.py`. All 37 cases pass on public Bifrost 0.15.0; see `docs/qualification/rust-sast.json`.
 
 `cargo-ssh-git-host-key-unverified` qualifies the Rust CVE lead
