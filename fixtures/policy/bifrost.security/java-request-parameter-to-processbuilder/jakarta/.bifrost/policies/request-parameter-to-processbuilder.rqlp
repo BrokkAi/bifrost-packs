@@ -1,0 +1,398 @@
+; Lead: BrokkAi/bifrost-packs#307 (CVE-2026-40047, Apache Camel camel-docling),
+; JDK part. ProcessBuilder runs a program with no shell, so request input in its
+; argument list can add flags and paths to the command, or choose the program
+; when it is the first argument (CWE-88). When the command runs a shell with -c,
+; the argument is also shell code. Sources are ServletRequest.getParameter(String)
+; and getParameterValues(String) and Cookie.getValue(), javax and Jakarta, and
+; @RequestParam and @CookieValue parameters of Spring MVC handler methods. Sinks
+; are the arguments of new ProcessBuilder(String...) and
+; ProcessBuilder.command(String...): formal index 0 covers every variable-arity
+; argument, and a String[] passed whole. Taint is followed through string
+; concatenation; any other call stops it.
+; Not covered: new ProcessBuilder(List) and command(List), the form in the
+; advisory, and new ProcessBuilder(String) with one String. Those calls don't
+; bind on 0.16.0 or 0.17.0 (bifrost-dev#21764), so they give no finding and the
+; run stays inconclusive. Runtime.exec is the default-on
+; servlet-parameter-to-runtime-exec rule.
+; On Bifrost 0.16.0 a class that extends a dependency-JAR type such as
+; HttpServlet (bifrost-dev#20964) and a multi-release dependency JAR
+; (bifrost-dev#20965) give no finding; 0.17.0 reports both. Spring Boot apps get
+; the servlet API through a starter, which leaves servlet sources unresolved on
+; both (bifrost-dev#21759). The policy is opt-in until the pinned engine has
+; those fixes. Every run is inconclusive and findings are possible.
+(policy
+  :schema-version 1
+  :id "bifrost.security.java.request-parameter-to-processbuilder"
+  :name "Request parameter or cookie reaches a ProcessBuilder argument"
+  :message "A request parameter or cookie is an argument of the process this ProcessBuilder starts"
+  :severity error
+  :description "Reports new ProcessBuilder(String...) and ProcessBuilder.command(String...) arguments that come from request input: ServletRequest.getParameter(String) values, getParameterValues(String) elements and Cookie.getValue() values, for javax and Jakarta servlets, and org.springframework.web.bind.annotation.RequestParam and CookieValue parameters of Spring MVC handler methods. No shell is involved, but a caller who supplies an argument can add flags or paths to the command, or choose the program when it is the first argument (CWE-88, CVE-2026-40047)."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "java" "command-injection" "cwe-88"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparameter
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter
+              :display-name "Jakarta ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparametervalues
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter-values
+              :display-name "Jakarta ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id spring-request-param
+              :display-name "Spring @RequestParam handler parameter"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (decorator-bindings
+                      :annotation-type "org.springframework.web.bind.annotation.RequestParam"
+                      (inside-decl
+                        (method
+                          :decorators [(decorator :name/regex "^(?:Request|Get|Post|Put|Delete|Patch)Mapping$")])
+                        (parameter)))))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-cookie-value
+              :display-name "javax.servlet.http.Cookie.getValue()"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.fe37ed55cd99a2b0e7d4dd2e3faeb39a34ad3a8c734b4f9bc16db239d9f010f5
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-cookie-value
+              :display-name "jakarta.servlet.http.Cookie.getValue()"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.433d6b740afccfd78aea6d73cdda5afacf1c808d85907971dba79674fcc62f5f
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id spring-cookie-value
+              :display-name "Spring @CookieValue handler parameter"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (decorator-bindings
+                      :annotation-type "org.springframework.web.bind.annotation.CookieValue"
+                      (inside-decl
+                        (method
+                          :decorators [(decorator :name/regex "^(?:Request|Get|Post|Put|Delete|Patch)Mapping$")])
+                        (parameter)))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id process-builder-arguments
+              :display-name "new ProcessBuilder(String...) argument"
+              :categories [process.argument]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.a7705026479c33cc3948133dd289ebb733bb43c8ea357efbb13b5cbac6e210cf
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "ProcessBuilder"))))))))
+              :dangerous-operand matched-value
+              :accepts [attacker-controlled])
+            (sink
+              :id process-builder-command-arguments
+              :display-name "ProcessBuilder.command(String...) argument"
+              :categories [process.argument]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.103538397226ab3235f66c601d8cd1a74e6edb45769f250044fe30893d701b54
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "command"))))))))
+              :dangerous-operand matched-value
+              :accepts [attacker-controlled])])
+      :external-models
+        (endpoint-set
+          :entries [
+            (external-model
+              :id servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparameter
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparametervalues
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-cookie-value-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.fe37ed55cd99a2b0e7d4dd2e3faeb39a34ad3a8c734b4f9bc16db239d9f010f5
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-cookie-value-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.433d6b740afccfd78aea6d73cdda5afacf1c808d85907971dba79674fcc62f5f
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "88")))

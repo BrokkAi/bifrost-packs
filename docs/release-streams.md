@@ -236,13 +236,29 @@ reproduces all 314 locked policy identities.
 
 ### Not yet released: JDBC rule selects parameters by index
 
-`bifrost.security` 3.24.1 is a patch (#395). `servlet-parameter-to-jdbc`
+`bifrost.security` 3.25.1 is a patch (#395). `servlet-parameter-to-jdbc`
 selected the `getParameter` name and the `execute`/`executeQuery` SQL text by
 parameter name (`:formal-name`). A JAR compiled without parameter names, such
 as `javax.servlet-api` 4.0.1, left those selectors undecided on 0.15.1. They now
 select by `:formal-index 0`. All eight selectors are on one-parameter
 signatures. On the 0.16.0 pin, results don't change: the old and new selectors
 give the same findings on the Spring fixture and on the new servlet fixture.
+### Not yet released: Java request input to ProcessBuilder arguments
+
+`bifrost.security` 3.25.0 adds one opt-in rule. It is a minor rules change. It
+needs the servlet API and JDK shards, and no new semantic pack.
+
+- `bifrost.security.java.request-parameter-to-processbuilder` (#307, CWE-88,
+  error) reports the arguments of `new ProcessBuilder(String...)` and
+  `ProcessBuilder.command(String...)` that come from a request parameter, a
+  cookie value, or a Spring `@RequestParam` or `@CookieValue` handler
+  parameter. This is the JDK part of CVE-2026-40047.
+
+`new ProcessBuilder(List)`, `command(List)` and a single-`String`
+`new ProcessBuilder(x)` don't bind on 0.16.0 or 0.17.0 (bifrost-dev#21764), so
+they give no finding. The `List` form is the one in the advisory. The rule is
+opt-in for that gap and for the servlet gaps of the rules below. Every run is
+inconclusive and every finding possible.
 
 ### Not yet released: cookie sources for the Java request-input rules
 
