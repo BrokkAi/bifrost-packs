@@ -1,0 +1,119 @@
+; Lead: BrokkAi/bifrost-packs#227 (CVE-2020-10663, GHSA-jphg-qwrw-7w9g).
+; Product source contract: on json 2.x, JSON.load and its alias JSON.restore
+; parse with JSON.load_default_options, which set create_additions: true, and
+; JSON.unsafe_load (2.8 and later) always does. JSON.parse and JSON.parse!
+; create additions only when the caller passes create_additions: true. With
+; create_additions a document's "json_class" key names a class whose
+; json_create runs on the parsed value, so a hostile document can build
+; objects the application never meant to accept. Before 2.3.0 plain
+; JSON.parse could do so too (CVE-2020-10663); every released Ruby since 2.7
+; bundles a later json, so that part is not modelled. json 3.0.0 removed
+; create_additions, so none of these calls create objects there.
+; Engine contract: the source is the return value of the reviewed
+; member.web-network.ruby.net-http.get. The sinks are formal 0 of the JSON
+; module functions declared by bifrost.ruby.json. json is a default gem and
+; Bifrost has no default-gem or Ruby runtime version evidence
+; (bifrost-dev#9318), so the pack activates without a version: a project
+; that runs json 3.x gets warnings for calls that are safe there. A JSON.load,
+; JSON.restore or JSON.unsafe_load call that passes create_additions: false is
+; not reported. JSON.parse needs the literal keyword create_additions: true;
+; options in a variable, a double splat or a string key are not examined.
+; Not covered: request parameters and request bodies as sources (no reviewed
+; Rails or Rack model binds them yet), and a document stored and read back
+; later.
+(policy
+  :schema-version 1
+  :id "bifrost.security.ruby.network-input-to-json-object-creation"
+  :name "Network JSON parsed with object creation enabled"
+  :message "A network response is parsed by a json call that creates the objects a document names in its json_class key (CVE-2020-10663 class of issue); a hostile document can instantiate application classes. Use JSON.parse without create_additions, or JSON.load with create_additions: false"
+  :severity warning
+  :description "Reports a Net::HTTP.get response body that reaches JSON.load, JSON.restore or JSON.unsafe_load (unless the call passes create_additions: false), or JSON.parse or JSON.parse! with create_additions: true. On json 2.x these calls instantiate the class a document names in its json_class key. json 3.0.0 removed create_additions; Bifrost cannot tell which json a project runs, so a project on json 3.x gets warnings for calls that are safe there."
+  :help-uri "https://github.com/advisories/GHSA-jphg-qwrw-7w9g"
+  :tags ["security" "ruby" "json" "deserialization" "cve-2020-10663" "cwe-502"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id net-http-get
+              :display-name "Net::HTTP.get response body"
+              :categories [io.external network.response]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language ruby
+                    (resolved-call
+                      :resolves-to member.web-network.ruby.net-http.get
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "get")))))))
+              :bind return-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id json-load-source
+              :display-name "JSON.load, JSON.restore or JSON.unsafe_load source"
+              :categories [deserialization]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language ruby
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.ruby.json.load
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call (not (call :kwargs [(create_additions (boolean_literal (boolean-value false)))])))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.ruby.json.restore
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call (not (call :kwargs [(create_additions (boolean_literal (boolean-value false)))])))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.ruby.json.unsafe_load
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call (not (call :kwargs [(create_additions (boolean_literal (boolean-value false)))]))))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id json-parse-create-additions-source
+              :display-name "JSON.parse or JSON.parse! source with create_additions: true"
+              :categories [deserialization]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language ruby
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.ruby.json.parse
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :kwargs [(create_additions (boolean_literal (boolean-value true)))])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.ruby.json.parse-bang
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :kwargs [(create_additions (boolean_literal (boolean-value true)))]))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "502")))
