@@ -150,6 +150,11 @@ chooses the host of `fsockopen` or `stream_socket_client`, also after a
 comparison of its `parse_url` result. It needs the reviewed
 `bifrost.php-network-summaries`. See its `README.md`.
 
+`php-request-value-to-include-path` qualifies BrokkAi/bifrost-packs#505 on
+Bifrost 0.16.0 and 0.17.0: a request value that chooses the file of `include`,
+`include_once`, `require` or `require_once`. The sink is the value inside the
+include operand, because the construct is not a call. See its `README.md`.
+
 `php-request-value-to-file-path` qualifies BrokkAi/bifrost-packs#514 on Bifrost
 0.16.0 and 0.17.0: a request value or an uploaded file's `full_path` that chooses the
 path of `readfile`, `file`, `file_put_contents`, `unlink`, `copy`, `rename` or

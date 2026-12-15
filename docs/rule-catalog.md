@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 345 unique rule IDs from 14 manifest packs.
+This catalog lists 346 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -305,6 +305,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Request value chooses the location an XML loader opens](../rules/bifrost.security/policies/php/request-url-to-xml-loader.rqlp) | `bifrost.security.php.request-url-to-xml-loader` | php | security | warning |
 | [Request value chooses the function that PHP calls](../rules/bifrost.security/policies/php/request-value-chooses-callback.rqlp) | `bifrost.security.php.request-value-chooses-callback` | php | security | warning |
 | [Request value chooses a file that PHP reads, writes or deletes](../rules/bifrost.security/policies/php/request-value-to-file-path.rqlp) | `bifrost.security.php.request-value-to-file-path` | php | security | warning |
+| [Request value chooses the file that PHP includes](../rules/bifrost.security/policies/php/request-value-to-include-path.rqlp) | `bifrost.security.php.request-value-to-include-path` | php | security | warning |
 | [Request value reaches unserialize](../rules/bifrost.security/policies/php/request-value-to-unserialize.rqlp) | `bifrost.security.php.request-value-to-unserialize` | php | security | error |
 | [Request XML parsed with external entities enabled](../rules/bifrost.security/policies/php/request-xml-external-entities.rqlp) | `bifrost.security.php.request-xml-external-entities` | php | security | warning |
 | [Single-pass removal of ../ as a path filter](../rules/bifrost.security/policies/php/single-pass-traversal-removal.rqlp) | `bifrost.security.php.single-pass-traversal-removal` | php | security | warning |
