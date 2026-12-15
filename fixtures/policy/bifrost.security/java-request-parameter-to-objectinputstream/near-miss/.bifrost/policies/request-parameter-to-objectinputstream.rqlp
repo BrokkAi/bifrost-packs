@@ -16,8 +16,9 @@
 ; (bifrost-dev#21017), so string-method-on-call-result matches replace and
 ; getBytes by name on the result of a replace or getParameter call. Taint only
 ; gets into that chain through a resolved String or ServletRequest member, whose
-; result is a String, so the names can only be String methods there. The
-; replacement argument of such a replace is followed too.
+; result is a String, so the names can only be String methods there. For the
+; same reason only the receiver is followed: a request value passed as the
+; replacement of such a chained replace is not reported.
 ; On Bifrost 0.16.0 a class that extends a dependency-JAR type such as
 ; HttpServlet (bifrost-dev#20964) and a multi-release dependency JAR
 ; (bifrost-dev#20965) give no finding; 0.17.0 reports both. The policy is opt-in
@@ -347,11 +348,6 @@
               :transfers [
                 (transfer
                   :from receiver
-                  :to return-value
-                  :labels [attacker-controlled]
-                  :effect propagate)
-                (transfer
-                  :from (argument :index 1)
                   :to return-value
                   :labels [attacker-controlled]
                   :effect propagate)])
