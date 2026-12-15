@@ -216,3 +216,8 @@ See its `README.md`.
 (CVE-2026-50632, JDK part) on Bifrost 0.16.0 and 0.17.0: a request parameter
 used as a JNDI lookup name (opt-in). It needs the servlet API and JDK shards
 only. See its `README.md`.
+
+`java-request-parameter-to-processbuilder` qualifies BrokkAi/bifrost-packs#307
+(CVE-2026-40047, JDK part) on Bifrost 0.16.0 and 0.17.0: request input in the
+arguments of `ProcessBuilder(String...)` and `command(String...)` (opt-in). It
+needs the servlet API and JDK shards only. See its `README.md`.
