@@ -99,6 +99,13 @@ workspace for the unmodeled `lodash/<method>` modules. The property-path
 finding names the affected-range or fixed-range sink of the locked lodash.
 See each `README.md`.
 
+`javascript-process-input-to-axios-undici-url` qualifies the
+version-independent part of BrokkAi/bifrost-packs#478 (axios and undici request
+URLs) on Bifrost 0.16.0 and 0.17.0, with `axios-1-7-9`, `axios-0-26-1` and
+`undici-6-21-0` workspaces, a `direct-call` one for the `axios(url)` and
+`axios.create()` forms that bind to no model, and an `unlocked` one with no
+lockfile (0 findings, not clean).
+
 `javascript-process-input-to-template-engine-source` qualifies
 BrokkAi/bifrost-packs#470 (Handlebars and ejs template text) on Bifrost 0.16.0
 and 0.17.0, with `handlebars-4-7-8` (affected), `handlebars-4-7-10` (fixed,

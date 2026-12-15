@@ -120,7 +120,7 @@ identity `ea8da845e8d702206a9acc0c6f28d8bd18fa71c0`):
 | #475 | partial |
 | #476 | blocked (needs `pkg:npm/path-to-regexp` version evidence for the transitive Express dependency, plus a structural analysis of route-string literals) |
 | #477 | partial: `RegExp(x)` binds, `new RegExp(x)` does not |
-| #478 | global `fetch` part implemented on 0.15.4 in #486: `bifrost.security.javascript.process-input-to-fetch-url`; axios and undici need third-party models (placement: public, for an open benchmark) |
+| #478 | global `fetch` part implemented on 0.15.4 in #486: `bifrost.security.javascript.process-input-to-fetch-url`; the axios and undici methods implemented on 0.16.0 as `bifrost.security.javascript.process-input-to-axios-undici-url`, with axios and undici packs (placement: public, for an open benchmark); `axios(url)` and `axios.create()` blocked by bifrost-dev#14203 |
 | #479 | blocked |
 | #480 | partial |
 | #481 | blocked (options-object property constraints on a constructor call are not available: `new WebSocketServer({ maxPayload: 0 })`, an absent `maxFragments` on ws versions with no default, or a missing `maxPayload` on a client `new WebSocket(url)`) |
