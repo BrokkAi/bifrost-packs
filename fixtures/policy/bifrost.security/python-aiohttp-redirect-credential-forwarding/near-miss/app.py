@@ -16,6 +16,14 @@ async def no_forwarded_credential(url, token):
     await session.get(url, headers={"X-Data": '{"a": 1, "cookie": 2}'})
     await session.get(url, headers={"Vary": "Cookie", "Accept": "*/*"})
     await session.get(url, cookies=None)
+    await session.get(url, cookies={})
+    await session.post(url, cookies=[])
+
+
+async def head_default_no_redirects(url, sid):
+    session = aiohttp.ClientSession()
+    await session.head(url, headers={"Cookie": sid})
+    await session.head(url, cookies={"sid": sid})
 
 
 async def commented_out(url, token):

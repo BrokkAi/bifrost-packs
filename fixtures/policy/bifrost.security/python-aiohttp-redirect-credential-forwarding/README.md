@@ -12,6 +12,7 @@ and on a redirect to another origin some releases keep a credential:
 | CVE-2026-54276 (GHSA-hpj7-wq8m-9hgp) | up to 3.14.0 | `DigestAuthMiddleware` answers a challenge from any origin | 38d16060, in 3.14.1 |
 
 The rule reports, while redirects stay on (no `allow_redirects`, or
+`allow_redirects=True`; `head` defaults to `False`, so for `head` only
 `allow_redirects=True`):
 
 - before 3.13.4: a `ClientSession` request method (`request`, `get`,
@@ -20,7 +21,7 @@ The rule reports, while redirects stay on (no `allow_redirects`, or
   literal with a `Cookie` or `Proxy-Authorization` key, written as a string
   (any case) or as `hdrs.COOKIE` / `hdrs.PROXY_AUTHORIZATION`;
 - before 3.14.0: a session request method with a `cookies=` argument that is
-  not `None`;
+  not `None` and not an empty `{}`, `[]` or `()` literal;
 - up to 3.14.0: every `DigestAuthMiddleware` constructor.
 
 The version gate is the record id of the activated declaration pack. Four
@@ -58,8 +59,8 @@ bifrost --root . --policy-file .bifrost/policies/aiohttp-redirect-credential-for
 
 | Case | aiohttp evidence | Selected pack | Result |
 | --- | --- | --- | --- |
-| `affected-3-13-3` | `requirements.txt` `aiohttp==3.13.3` | `-3-12-8-` | complete; 9 definite findings: lines 7, 12, 17, 21 and 25 (headers), 30 and 35 (`cookies=`), 39 and 43 (`DigestAuthMiddleware`) |
-| `uv-lock-3-13-5` | `uv.lock` 3.13.5 (`pyproject.toml` asks `>=3.12,<4`) | `-3-13-4-` | complete; 4 definite findings: lines 30, 35, 39 and 43. The header calls are fixed in 3.13.4 |
+| `affected-3-13-3` | `requirements.txt` `aiohttp==3.13.3` | `-3-12-8-` | complete; 10 definite findings: lines 7, 12, 17, 21 and 25 (headers), 30, 35 and 49 (`cookies=`; 49 is `head` with `allow_redirects=True`), 39 and 43 (`DigestAuthMiddleware`) |
+| `uv-lock-3-13-5` | `uv.lock` 3.13.5 (`pyproject.toml` asks `>=3.12,<4`) | `-3-13-4-` | complete; 5 definite findings: lines 30, 35, 39, 43 and 49. The header calls are fixed in 3.13.4 |
 | `poetry-lock-3-14-0` | `poetry.lock` 3.14.0 (`pyproject.toml` asks `~3.14.0`) | `-3-14-0-` | complete; 2 definite findings: the `DigestAuthMiddleware` lines 39 and 43 |
 | `fixed-3-14-5` | `requirements.txt` `aiohttp==3.14.5` | `bifrost.python-aiohttp-declarations` 0.2.0 | complete; 0 findings. Every call binds to a fixed-range record |
 | `near-miss` | `requirements.txt` `aiohttp==3.13.3` | `-3-12-8-` | complete; 0 findings. See below |
@@ -69,7 +70,9 @@ bifrost --root . --policy-file .bifrost/policies/aiohttp-redirect-credential-for
 `near-miss/app.py` pins an affected release. It makes, in order: a `Cookie`
 header and `cookies=` with `allow_redirects=False`; only an `Authorization`
 header, which every release drops; `Cookie` as a header value; `cookie` as a
-key inside a JSON string value; `Vary: Cookie`; `cookies=None`; a commented-out
+key inside a JSON string value; `Vary: Cookie`; `cookies=None`, `cookies={}`
+and `cookies=[]`; `head` with a `Cookie` header or `cookies=` and no
+`allow_redirects`, which `head` turns off by default; a commented-out
 `Cookie` entry; `allow_redirects=` from a variable; headers from a `**`
 spread; `cookies=` on the `ClientSession` constructor, which go to the
 session's cookie jar and are not the advisory's per-request cookies; and an
@@ -92,7 +95,9 @@ declare the members it binds, so it now also runs on 3.12.8 to 3.13.x.
   no credential is forwarded.
 - A session passed in as an annotated parameter (`session: ClientSession`) is
   not reported: the engine finds the declared member but can't prove the call
-  target exactly, and the run is inconclusive.
+  target exactly, and the run is inconclusive (BrokkAi/bifrost-dev#21775; the
+  shipped `aiohttp-tls-verification-disabled` has the same gap). On gpt4free
+  most of the `cookies=` call sites take this form.
 - `aiohttp.request(..., cookies=...)` is not reported: `aiohttp.request` puts
   those cookies in its session's cookie jar, not on the request, so the
   CVE-2026-47265 fix doesn't change it. `ws_connect` is not covered.

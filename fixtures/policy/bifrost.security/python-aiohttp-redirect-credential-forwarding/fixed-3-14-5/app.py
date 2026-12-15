@@ -42,3 +42,8 @@ def digest(login, password):
 def digest_session(login, password):
     auth = aiohttp.DigestAuthMiddleware(login, password, preemptive=False)
     return aiohttp.ClientSession(middlewares=(auth,))
+
+
+async def head_follow(url, sid):
+    session = aiohttp.ClientSession()
+    return await session.head(url, cookies={"sid": sid}, allow_redirects=True)
