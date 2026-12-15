@@ -234,6 +234,27 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Java default DocumentBuilderFactory XXE
+
+`bifrost.security` 3.23.0 adds one opt-in rule. It is a minor rules change. It
+needs only the JDK shard, and no new semantic pack.
+
+- `bifrost.security.java.document-builder-factory-xxe` (#306, CWE-611,
+  warning) reports `newDocumentBuilder()` on a factory from
+  `DocumentBuilderFactory.newInstance()`, `newDefaultInstance()`,
+  `newNSInstance()` or `newDefaultNSInstance()` that was not hardened first
+  with `disallow-doctype-decl`, secure processing, an empty
+  `ACCESS_EXTERNAL_DTD`, or both external entity features and external DTD
+  loading off. A later setter that turns a defense back off undoes it. This is the JDK
+  part of CVE-2026-54082. Whether the XML is untrusted is not checked.
+
+It is opt-in because the parsed XML is often the application's own, and
+because a factory that is configured before `newDocumentBuilder()` is lost at
+its first setter call on 0.16.0 and 0.17.0 (bifrost-dev#21755): only chained
+factories and factories whose first call is `newDocumentBuilder()` are
+reported. On joychou/java-sec-code it reports the request-body XXE handler and
+two class-path config parsers. Every run is inconclusive and findings are
+possible.
 ### Not yet released: Java request parameter to JNDI lookup
 
 `bifrost.security` 3.22.0 adds one opt-in rule. It is a minor rules change. It

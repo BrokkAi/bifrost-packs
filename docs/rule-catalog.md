@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 336 unique rule IDs from 14 manifest packs.
+This catalog lists 337 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -281,6 +281,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Process argument reaches a Node fs write path](../rules/bifrost.security/policies/javascript/process-input-to-fs-write-path.rqlp) | `bifrost.security.javascript.process-input-to-fs-write-path` | javascript | security | warning |
 | [Process argument parsed by legacy url.parse](../rules/bifrost.security/policies/javascript/process-input-to-legacy-url-parse.rqlp) | `bifrost.security.javascript.process-input-to-legacy-url-parse` | javascript | security | warning |
 | [Process argument reaches Node vm code](../rules/bifrost.security/policies/javascript/process-input-to-vm-code.rqlp) | `bifrost.security.javascript.process-input-to-vm-code` | javascript | security | warning |
+| [DocumentBuilder from a factory that allows external entities](../rules/bifrost.security/policies/jvm/document-builder-factory-xxe.rqlp) | `bifrost.security.java.document-builder-factory-xxe` | java | security | warning |
 | [HTTP response body reaches ObjectInputStream.readObject](../rules/bifrost.security/policies/jvm/http-response-to-objectinputstream.rqlp) | `bifrost.security.java.http-response-to-objectinputstream` | java | security | warning |
 | [ObjectInputStream read before an ObjectInputFilter is set](../rules/bifrost.security/policies/jvm/objectinputstream-read-without-filter.rqlp) | `bifrost.security.java.objectinputstream-read-without-filter` | java | security | warning |
 | [Request parameter reaches a JNDI lookup name](../rules/bifrost.security/policies/jvm/request-parameter-to-jndi-lookup.rqlp) | `bifrost.security.java.request-parameter-to-jndi-lookup` | java | security | error |

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.22.0",
+  "version": "3.23.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -567,6 +567,25 @@
       ],
       "severity_rationale": "An ObjectInputStream without a filter instantiates any serializable class its input names, so a caller who controls the bytes can trigger gadget chains (CVE-2026-41586) on any JDK.",
       "remediation": "Call setObjectInputFilter with an allow-list filter before the first readObject or readUnshared, or replace Java serialization with a schema-checked format for data the application doesn't produce itself.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/document-builder-factory-xxe.rqlp",
+      "id": "bifrost.security.java.document-builder-factory-xxe",
+      "authored_hash": "9529f11a33b91c9331219760adca5b79204fd222b8420290884ed95b0a0cacfc",
+      "resolved_semantic_hash": "9529f11a33b91c9331219760adca5b79204fd222b8420290884ed95b0a0cacfc",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "typestate",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "A DocumentBuilder from a default JDK factory resolves DTDs and external entities, so a document that names a file or URL in its DTD makes the parser read it (CVE-2026-54082). Whether the XML is untrusted is not checked, so this is a warning.",
+      "remediation": "Call setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true) on the factory before newDocumentBuilder(), and let the ParserConfigurationException stop the parse. If documents need a DOCTYPE, set XMLConstants.ACCESS_EXTERNAL_DTD to \"\" or turn off external-general-entities, external-parameter-entities and nonvalidating/load-external-dtd.",
       "activation": "opt-in"
     },
     {
