@@ -236,7 +236,7 @@ reproduces all 314 locked policy identities.
 
 ### Not yet released: PHP request values to file paths and curl URLs
 
-`bifrost.security` 3.29.0 adds two opt-in rules. It is a minor rules change. It
+`bifrost.security` 3.30.0 adds two opt-in rules. It is a minor rules change. It
 needs a packs release after `packs/v0.23.0`, so that packs release comes first.
 
 Packs (minor):
@@ -272,6 +272,30 @@ and a path built by concatenating a call result leaves the run inconclusive
 (bifrost-dev#12563). With `packs/v0.23.0` alone the curl rule has no target for
 `curl_init` and the file-path rule's findings on `readfile`, `file`, `copy` and
 `move_uploaded_file` are possible.
+
+### Not yet released: Handlebars and ejs template source
+
+`bifrost.security` 3.29.0 adds the opt-in
+`javascript.process-input-to-template-engine-source` (#470; CVE-2021-23369,
+CVE-2019-20920, CVE-2026-33937, CVE-2026-106445, CVE-2026-106446; CWE-94). It
+reports a `process.argv` value in the template text of `ejs.compile` or
+`ejs.render` on any release, or of `Handlebars.compile` or
+`Handlebars.precompile` before 4.7.10. ejs runs template code by design.
+Every Handlebars release before 4.7.10 has a published escape from its
+template sandbox, and none is known in 4.7.10. It is a minor rules change.
+
+It needs the new source-only packs, all 0.1.0, which no native release recipe
+includes yet:
+
+- `bifrost.npm-handlebars-3-0-2-javascript-declarations` (handlebars
+  `>=3.0.2, <4.7.10`), whose members the rule names;
+- `bifrost.npm-handlebars-javascript-declarations` (handlebars
+  `>=4.7.10, <5.0.0`), which keeps fixed releases bound;
+- `bifrost.npm-ejs-javascript-declarations` (ejs `>=2.5.1, <8.0.0`). They activate on a version from
+`package-lock.json` or `pnpm-lock.yaml`. Without the packs or a lockfile, no
+call binds and a run that uses them is inconclusive, not clean. On released
+Bifrost 0.16.0 and 0.17.0 with the `packs/v0.23.0` bundle, the fixtures give
+their expected results.
 
 ### Not yet released: lodash template source and property paths
 
