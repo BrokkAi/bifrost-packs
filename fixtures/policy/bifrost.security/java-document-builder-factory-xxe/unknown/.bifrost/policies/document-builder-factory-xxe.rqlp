@@ -1,0 +1,466 @@
+(policy
+  :schema-version 1
+  :id "bifrost.security.java.document-builder-factory-xxe"
+  :name "DocumentBuilder from a factory that allows external entities"
+  :message "This DocumentBuilder comes from a DocumentBuilderFactory that still resolves DTDs and external entities"
+  :severity warning
+  :description "Reports DocumentBuilderFactory.newDocumentBuilder() on a factory from newInstance(), newDefaultInstance(), newNSInstance() or newDefaultNSInstance() when none of these ran on it first: setFeature with disallow-doctype-decl true, with XMLConstants.FEATURE_SECURE_PROCESSING true, or with both external-general-entities and external-parameter-entities false, or setAttribute with XMLConstants.ACCESS_EXTERNAL_DTD set to an empty string. A builder that only calls newDocument() in the same expression parses nothing and is not reported. A parser from such a factory reads any file or URL that a document's DTD names, which can disclose local files or reach internal hosts (CWE-611). Whether the parsed XML is untrusted is not checked."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "java" "xxe" "cwe-611"]
+  :analysis
+    (analysis
+      :type typestate
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :subjects
+        (subject-set
+          :entries [
+            (subject
+              :id new-instance
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (not-inside (call :callee (name "newDocument") :arity 0)
+                      (resolved-call
+                        :resolves-to member.1808fd13866afab1832f7b11dbe7f89ae53b222549f66732aee3a3f6576cfe85
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "newInstance") :arity 0)))))))
+              :subject return-value)
+            (subject
+              :id new-default-instance
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (not-inside (call :callee (name "newDocument") :arity 0)
+                      (resolved-call
+                        :resolves-to member.d6c7251aada6b19f414806773634d993e52ad6dd3e540919080f85b47abfb1db
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "newDefaultInstance") :arity 0)))))))
+              :subject return-value)
+            (subject
+              :id new-ns-instance
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (not-inside (call :callee (name "newDocument") :arity 0)
+                      (resolved-call
+                        :resolves-to member.9c664a7a0d9f8de854a5be8a75bcae98689a138450de967af5c03b0dba9cb17a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "newNSInstance") :arity 0)))))))
+              :subject return-value)
+            (subject
+              :id new-default-ns-instance
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (not-inside (call :callee (name "newDocument") :arity 0)
+                      (resolved-call
+                        :resolves-to member.869cebc2c256d6bcd3107435f8fa375aa713a171bae1311c64938aa73c3700a6
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "newDefaultNSInstance") :arity 0)))))))
+              :subject return-value)])
+      :uncertainty
+        (uncertainty
+          :escape inconclusive)
+      :automaton
+        (automaton
+          :states [open general-off parameter-off hardened undecided violated]
+          :initial open
+          :accepting-states [open general-off parameter-off hardened undecided]
+          :error-states [violated]
+          :events [
+            (event
+              :id disallow-doctype
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.2c20e53e3a6e7a3a1fb3153b32ee78c387f0efb4f4a93a123277b79b177545c3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setFeature") :arity 2 :args [(text/regex "^(?:\"http://apache\\.org/xml/features/disallow-doctype-decl\")$") (text/regex "^(?:true)$")]))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id secure-processing
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.2c20e53e3a6e7a3a1fb3153b32ee78c387f0efb4f4a93a123277b79b177545c3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setFeature") :arity 2 :args [(text/regex "^(?:(?:(?:javax\\.xml\\.)?XMLConstants\\.)?FEATURE_SECURE_PROCESSING|\"http://javax\\.xml\\.XMLConstants/feature/secure-processing\")$") (text/regex "^(?:true)$")]))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id no-general-entities
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.2c20e53e3a6e7a3a1fb3153b32ee78c387f0efb4f4a93a123277b79b177545c3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setFeature") :arity 2 :args [(text/regex "^(?:\"http://xml\\.org/sax/features/external-general-entities\")$") (text/regex "^(?:false)$")]))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id no-parameter-entities
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.2c20e53e3a6e7a3a1fb3153b32ee78c387f0efb4f4a93a123277b79b177545c3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setFeature") :arity 2 :args [(text/regex "^(?:\"http://xml\\.org/sax/features/external-parameter-entities\")$") (text/regex "^(?:false)$")]))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id other-feature
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.2c20e53e3a6e7a3a1fb3153b32ee78c387f0efb4f4a93a123277b79b177545c3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setFeature") :arity 2 :args [(text/regex "^(?:\"(?:[^\"\\\\]|\\\\.)*\"|(?:(?:javax\\.xml\\.)?XMLConstants\\.)?FEATURE_SECURE_PROCESSING|\"http://javax\\.xml\\.XMLConstants/feature/secure-processing\")$") (text/regex "^(?:true|false)$")] (not (or (call :callee (name "setFeature") :arity 2 :args [(text/regex "^(?:\"http://apache\\.org/xml/features/disallow-doctype-decl\")$") (text/regex "^(?:true)$")]) (call :callee (name "setFeature") :arity 2 :args [(text/regex "^(?:(?:(?:javax\\.xml\\.)?XMLConstants\\.)?FEATURE_SECURE_PROCESSING|\"http://javax\\.xml\\.XMLConstants/feature/secure-processing\")$") (text/regex "^(?:true)$")]) (call :callee (name "setFeature") :arity 2 :args [(text/regex "^(?:\"http://xml\\.org/sax/features/external-general-entities\")$") (text/regex "^(?:false)$")]) (call :callee (name "setFeature") :arity 2 :args [(text/regex "^(?:\"http://xml\\.org/sax/features/external-parameter-entities\")$") (text/regex "^(?:false)$")])))))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id unknown-feature
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.2c20e53e3a6e7a3a1fb3153b32ee78c387f0efb4f4a93a123277b79b177545c3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setFeature") :arity 2 (or (call :args [(not (text/regex "^(?:\"(?:[^\"\\\\]|\\\\.)*\"|(?:(?:javax\\.xml\\.)?XMLConstants\\.)?FEATURE_SECURE_PROCESSING|\"http://javax\\.xml\\.XMLConstants/feature/secure-processing\")$")) (text/regex "(?s)\\A.*\\z")]) (call :args [(text/regex "(?s)\\A.*\\z") (not (text/regex "^(?:true|false)$"))]))))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id no-external-dtd
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.12d6c6d5aad0d38456e7725173e8849cafeb19863ab20f718747f167a6931ef8
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setAttribute") :arity 2 :args [(text/regex "^(?:(?:(?:javax\\.xml\\.)?XMLConstants\\.)?ACCESS_EXTERNAL_DTD|\"http://javax\\.xml\\.XMLConstants/property/accessExternalDTD\")$") (text/regex "^(?:\"\")$")]))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id other-attribute
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.12d6c6d5aad0d38456e7725173e8849cafeb19863ab20f718747f167a6931ef8
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setAttribute") :arity 2 (not (call :callee (name "setAttribute") :arity 2 :args [(text/regex "^(?:(?:(?:javax\\.xml\\.)?XMLConstants\\.)?ACCESS_EXTERNAL_DTD|\"http://javax\\.xml\\.XMLConstants/property/accessExternalDTD\")$") (text/regex "^(?:\"\")$")])) (or (call :args [(text/regex "^(?:\"(?:[^\"\\\\]|\\\\.)*\")$") (text/regex "(?s)\\A.*\\z")]) (call :args [(text/regex "^(?:(?:(?:javax\\.xml\\.)?XMLConstants\\.)?ACCESS_EXTERNAL_(?:DTD|SCHEMA|STYLESHEET))$") (text/regex "^(?:\"(?:[^\"\\\\]|\\\\.)*\")$")]))))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id unknown-attribute
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.12d6c6d5aad0d38456e7725173e8849cafeb19863ab20f718747f167a6931ef8
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setAttribute") :arity 2 (or (call :args [(not (text/regex "^(?:\"(?:[^\"\\\\]|\\\\.)*\"|(?:(?:javax\\.xml\\.)?XMLConstants\\.)?ACCESS_EXTERNAL_(?:DTD|SCHEMA|STYLESHEET))$")) (text/regex "(?s)\\A.*\\z")]) (call :args [(text/regex "^(?:(?:(?:javax\\.xml\\.)?XMLConstants\\.)?ACCESS_EXTERNAL_(?:DTD|SCHEMA|STYLESHEET))$") (not (text/regex "^(?:\"(?:[^\"\\\\]|\\\\.)*\")$"))]))))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id set-namespace-aware
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.45b38c31a24f2f7c96957fa940cb8cb2d4f9ce1344ce0415e04f14c3b7871ba9
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setNamespaceAware") :arity 1))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id set-validating
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.5147ce7d2e27ab5a8411b369dd98ce547d319bb49c07cdd740891a70c6387839
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setValidating") :arity 1))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id set-ignoring-comments
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.0d567336effde36a30bd0a66e20e4a61cc1599bbca9f99510f9327bbf9b6722a
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setIgnoringComments") :arity 1))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id set-ignoring-whitespace
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.05cd9589b14fff062fe09be27d023905b49319b60ff370ca022772b482e0d282
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setIgnoringElementContentWhitespace") :arity 1))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id set-coalescing
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.59516def631ebd25a6e16c59ad6c799d9c3deb948a722677b0796a2620dae15a
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setCoalescing") :arity 1))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id set-expand-entity-references
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.acec3b34beed5cb7a91e1023ccdf52bcf508f8b27dc52fd0991bdd970127da52
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setExpandEntityReferences") :arity 1))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id set-xinclude-aware
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.7707d877105f3e7bf4eca1ccf71ea7aa46e5be575c39d6e3d90888f6133df06e
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setXIncludeAware") :arity 1))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id set-schema
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.1fe7cb71e6d8da793284fe791f461da177b9caa7d14f40a637c0cfb001385076
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "setSchema") :arity 1))))))
+                  :subject receiver
+                  :phase after-normal-return))
+            (event
+              :id new-document-builder
+              :calls
+                (calls
+                  :selector
+                    (rql
+                      :schema-version 1
+                      (language java
+                        (resolved-call
+                          :resolves-to member.b4f2f00e766b06a8a495d4dc9e205c9ca0f4a76527148e0a14f22a5dfa32ab53
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "newDocumentBuilder") :arity 0))))))
+                  :subject receiver
+                  :phase after-normal-return))]
+          :transitions [
+            (transition :from open :on disallow-doctype :to hardened)
+            (transition :from open :on secure-processing :to hardened)
+            (transition :from open :on no-external-dtd :to hardened)
+            (transition :from open :on no-general-entities :to general-off)
+            (transition :from open :on no-parameter-entities :to parameter-off)
+            (transition :from open :on unknown-feature :to undecided)
+            (transition :from open :on unknown-attribute :to undecided)
+            (transition :from open :on other-feature :to open)
+            (transition :from open :on other-attribute :to open)
+            (transition :from open :on set-namespace-aware :to open)
+            (transition :from open :on set-validating :to open)
+            (transition :from open :on set-ignoring-comments :to open)
+            (transition :from open :on set-ignoring-whitespace :to open)
+            (transition :from open :on set-coalescing :to open)
+            (transition :from open :on set-expand-entity-references :to open)
+            (transition :from open :on set-xinclude-aware :to open)
+            (transition :from open :on set-schema :to open)
+            (transition :from open :on new-document-builder :to violated)
+            (transition :from general-off :on disallow-doctype :to hardened)
+            (transition :from general-off :on secure-processing :to hardened)
+            (transition :from general-off :on no-external-dtd :to hardened)
+            (transition :from general-off :on no-general-entities :to general-off)
+            (transition :from general-off :on no-parameter-entities :to hardened)
+            (transition :from general-off :on unknown-feature :to undecided)
+            (transition :from general-off :on unknown-attribute :to undecided)
+            (transition :from general-off :on other-feature :to general-off)
+            (transition :from general-off :on other-attribute :to general-off)
+            (transition :from general-off :on set-namespace-aware :to general-off)
+            (transition :from general-off :on set-validating :to general-off)
+            (transition :from general-off :on set-ignoring-comments :to general-off)
+            (transition :from general-off :on set-ignoring-whitespace :to general-off)
+            (transition :from general-off :on set-coalescing :to general-off)
+            (transition :from general-off :on set-expand-entity-references :to general-off)
+            (transition :from general-off :on set-xinclude-aware :to general-off)
+            (transition :from general-off :on set-schema :to general-off)
+            (transition :from general-off :on new-document-builder :to violated)
+            (transition :from parameter-off :on disallow-doctype :to hardened)
+            (transition :from parameter-off :on secure-processing :to hardened)
+            (transition :from parameter-off :on no-external-dtd :to hardened)
+            (transition :from parameter-off :on no-general-entities :to hardened)
+            (transition :from parameter-off :on no-parameter-entities :to parameter-off)
+            (transition :from parameter-off :on unknown-feature :to undecided)
+            (transition :from parameter-off :on unknown-attribute :to undecided)
+            (transition :from parameter-off :on other-feature :to parameter-off)
+            (transition :from parameter-off :on other-attribute :to parameter-off)
+            (transition :from parameter-off :on set-namespace-aware :to parameter-off)
+            (transition :from parameter-off :on set-validating :to parameter-off)
+            (transition :from parameter-off :on set-ignoring-comments :to parameter-off)
+            (transition :from parameter-off :on set-ignoring-whitespace :to parameter-off)
+            (transition :from parameter-off :on set-coalescing :to parameter-off)
+            (transition :from parameter-off :on set-expand-entity-references :to parameter-off)
+            (transition :from parameter-off :on set-xinclude-aware :to parameter-off)
+            (transition :from parameter-off :on set-schema :to parameter-off)
+            (transition :from parameter-off :on new-document-builder :to violated)
+            (transition :from hardened :on disallow-doctype :to hardened)
+            (transition :from hardened :on secure-processing :to hardened)
+            (transition :from hardened :on no-general-entities :to hardened)
+            (transition :from hardened :on no-parameter-entities :to hardened)
+            (transition :from hardened :on other-feature :to hardened)
+            (transition :from hardened :on unknown-feature :to hardened)
+            (transition :from hardened :on no-external-dtd :to hardened)
+            (transition :from hardened :on other-attribute :to hardened)
+            (transition :from hardened :on unknown-attribute :to hardened)
+            (transition :from hardened :on set-namespace-aware :to hardened)
+            (transition :from hardened :on set-validating :to hardened)
+            (transition :from hardened :on set-ignoring-comments :to hardened)
+            (transition :from hardened :on set-ignoring-whitespace :to hardened)
+            (transition :from hardened :on set-coalescing :to hardened)
+            (transition :from hardened :on set-expand-entity-references :to hardened)
+            (transition :from hardened :on set-xinclude-aware :to hardened)
+            (transition :from hardened :on set-schema :to hardened)
+            (transition :from hardened :on new-document-builder :to hardened)
+            (transition :from undecided :on disallow-doctype :to undecided)
+            (transition :from undecided :on secure-processing :to undecided)
+            (transition :from undecided :on no-general-entities :to undecided)
+            (transition :from undecided :on no-parameter-entities :to undecided)
+            (transition :from undecided :on other-feature :to undecided)
+            (transition :from undecided :on unknown-feature :to undecided)
+            (transition :from undecided :on no-external-dtd :to undecided)
+            (transition :from undecided :on other-attribute :to undecided)
+            (transition :from undecided :on unknown-attribute :to undecided)
+            (transition :from undecided :on set-namespace-aware :to undecided)
+            (transition :from undecided :on set-validating :to undecided)
+            (transition :from undecided :on set-ignoring-comments :to undecided)
+            (transition :from undecided :on set-ignoring-whitespace :to undecided)
+            (transition :from undecided :on set-coalescing :to undecided)
+            (transition :from undecided :on set-expand-entity-references :to undecided)
+            (transition :from undecided :on set-xinclude-aware :to undecided)
+            (transition :from undecided :on set-schema :to undecided)
+            (transition :from undecided :on new-document-builder :to undecided)]
+          :terminal-expectations []))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "611")))

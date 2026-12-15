@@ -201,6 +201,12 @@ only. See its `README.md`.
 that reaches `ObjectInputStream.readObject()` (opt-in). It needs the JDK shard
 only. See its `README.md`.
 
+`java-document-builder-factory-xxe` qualifies BrokkAi/bifrost-packs#306 on
+Bifrost 0.16.0 and 0.17.0: a `DocumentBuilder` from a JDK `DocumentBuilderFactory`
+that still resolves external entities (opt-in). It needs the JDK shard only.
+Factories configured before `newDocumentBuilder()` are not tracked yet
+(bifrost-dev#21755). See its `README.md`.
+
 `java-request-parameter-to-ldap-filter` qualifies BrokkAi/bifrost-packs#27 and
 #300 on Bifrost 0.16.0 and 0.17.0: a request parameter in the filter of a JNDI
 `DirContext.search` call (opt-in). It needs the servlet API and JDK shards only.
