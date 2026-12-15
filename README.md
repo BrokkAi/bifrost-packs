@@ -100,10 +100,12 @@ Python URL substring checks (#663) and fixes
 keeps 13 opt-in rules' `may` findings on 0.17.0 (#708), speeds up catalog
 loading and `python-shared-class-attribute-mutation` (#704, #703), and documents
 a 0.17.0 change in `implicit-string-concatenation-in-list` (#709).
-`packs/v0.24.0` is prepared next: it delivers the npm, aiohttp, PHP file, data
-and process, and Java collection packs that the opt-in rules on `main` need,
-adds `curl` declarations to `bifrost.php-builtin`, and declares network effects
-in eight packs (#699). See [release streams](docs/release-streams.md).
+`packs/v0.24.0` and then `rules/v0.23.0` are prepared next: the packs deliver the
+npm, aiohttp, PHP file, data and process, and Java collection packs, add `curl`
+declarations to `bifrost.php-builtin`, and declare network effects in eight
+packs (#699); the rules add 24 policies that read them, five of them on by
+default. The rules depend exactly on `packs/v0.24.0` and still require 0.16.0.
+See [release streams](docs/release-streams.md).
 
 ## Source verification
 

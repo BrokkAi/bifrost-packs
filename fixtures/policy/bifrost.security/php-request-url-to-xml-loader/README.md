@@ -22,7 +22,7 @@ native bundle.
 | `possible-dom` | `DOMDocument::load` with a request value twice, and once with a shipped path | 2 possible (lines 6, 14), none for the shipped path, `inconclusive`: dispatch is not proven (bifrost-dev#21451) |
 | `near-miss` | a shipped path, a path from `__DIR__`, a request value that only picks from a fixed list, a project class's `load` and `open`, a namespaced `simplexml_load_file` | 0, `proven_by_summary` |
 | `unknown-stored-configuration` | a configuration array element (all three loaders), a property that another method fills from `$_POST`, directly, through a local, through a local named `$trim` and through a function alias, a configured folder, a configuration entry picked by a request key, directly and through a method, a parameter, a project constant, one named `LIBXML_FEED_URL`, `getenv` | 0, `inconclusive`: one "candidate selection is undecided" gap on each of the 14 calls |
-| `unknown-call` | `basename` on the value, an untyped receiver, the spelling `Load` (bifrost-dev#18357), `uri:` named on a method (bifrost-dev#21452) | 0, `inconclusive`: one gap on each of the 4 calls |
+| `unknown-call` | `basename` on the value, an untyped receiver, the spelling `Load` (bifrost-dev#18357), `uri:` named on a method (bifrost-dev#21452) | 1 definite (line 5: `bifrost.php-file-summaries` from `packs/v0.24.0` passes the value through `basename`), `inconclusive`: gaps remain on all 4 calls |
 
 The `unknown-` cases contain real vulnerabilities, such as `savedFeed` after
 `saveFeed`. They pin
