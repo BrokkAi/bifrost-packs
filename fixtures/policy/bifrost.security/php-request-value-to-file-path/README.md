@@ -20,15 +20,15 @@ result-use pack model the calls on the path.
 | --- | --- | --- |
 | `positive` | a request value appended to a directory for `readfile`, interpolated into `unlink` (the AVideo shape), an uploaded file's `name` as the `move_uploaded_file` destination, `trim` then `file_put_contents`, both paths of `rename`, `file`, the `copy` destination, a named `filename:` argument, a method that uses `__DIR__`, a function that also calls an unrelated `checkQuota()`, a `(string)` cast, the `full_path` of a `$_FILES` entry kept in a variable, and `(bool)` around the whole `unlink` call | 14 definite (lines 5, 11, 17, 23, 28 twice, 33, 38, 43, 50, 56, 67, 73, 78), `inconclusive`: the `__DIR__`, `trim` and `$_FILES` paths leave procedures without semantics (bifrost-dev#12563) |
 | `near-miss` | `basename` of the value, an `(int)` cast, the value only as written data, `tmp_name` as the source of `move_uploaded_file`, a fixed file, a project method named `readfile`, and a `Lib\readfile` function | 0, `proven_by_summary` |
-| `unknown-guard` | `realpath` with a `str_starts_with` prefix check, an `in_array` list, a `preg_match` name check, `realpath` without a check, and a wrong `strpos($name, '..') === 0` check | 0, `inconclusive`: each guarded call is undecided |
+| `unknown-guard` | `realpath` with a `str_starts_with` prefix check, an `in_array` list, a `preg_match` name check, `realpath` without a check, a wrong `strpos($name, '..') === 0` check, a `match` and a `switch` on the name | 0, `inconclusive`: each guarded call is undecided |
 | `unknown-inline-call` | `'/dir/' . basename($v)`, `'/dir/' . trim($v)`, a `basename` result appended to a directory, `basename` of an uploaded name kept in a variable, and a `basename` result followed by another path part (`'/srv/' . $dir . '/secret.txt'`, where `..` still climbs) | 1 definite (line 10, the `trim` form), `inconclusive`: concatenating a call result leaves each procedure without semantics (bifrost-dev#12563), so the last function is undecided, not clean |
 | `unknown-upload-record` | the `tmp_name` of a `$_FILES` entry kept in a variable, copied to a fixed path | 0, `inconclusive`: reading the superglobal into a variable is a solver boundary |
 | `unknown-file-scope` | the AVideo deletion at file scope | 0, `inconclusive`: the engine doesn't analyze PHP file-scope code (bifrost-dev#21540) |
 
 With the guards taken out of the policy (no function counts as checked), every
-call in `unknown-guard` is reported on 0.17.0 (lines 11, 20, 29, 34 and 43), so
-its zeros come from the guards and not from a lost flow. Its last two functions
-are real vulnerabilities that the rule withholds.
+call in `unknown-guard` is reported on 0.17.0 (lines 11, 20, 29, 34, 43, 53 and
+61), so its zeros come from the guards and not from a lost flow. `realpathOnly`
+and `wrongCheck` are real vulnerabilities that the rule withholds.
 
 ## Validation
 
@@ -72,6 +72,10 @@ On Bifrost 0.17.0 with the same bundle and packs:
   guard.
 - A request value compared with one fixed string (`$f !== 'report.pdf'`) is still
   reported.
+- A checked value that a guarded function passes to a helper which does the file
+  call is lost, not undecided: the helper's call has no guard, and the value
+  carries the checked label, which no sink accepts. The released
+  `request-url-to-stream-open` guard has the same limit.
 - The engine doesn't tell the keys of a `$_FILES` entry in a variable apart, so
   that entry is a source only for the `move_uploaded_file` destination: its name
   in the `copy`, `rename` or `file_put_contents` path is missed.

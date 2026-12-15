@@ -20,12 +20,12 @@ policy. The curl declarations come from `bifrost.php-builtin` 2026.12.15, and
 | `positive-curl-setopt` | the value in `curl_setopt($h, CURLOPT_URL, ...)` and in a `curl_setopt_array` `CURLOPT_URL` entry | 2 possible (lines 6, 13), `inconclusive`: `curl_setopt` changes the handle and has no summary |
 | `near-miss` | a fixed URL, an `(int)` cast in the path, a request value that doesn't reach the call, and a project method named `curl_init` | 0, `proven_by_summary` |
 | `near-miss-curl-options` | the value as `CURLOPT_USERAGENT`, and as `CURLOPT_POSTFIELDS` next to a literal `CURLOPT_URL` | 0, `inconclusive`: `curl_setopt` has no summary |
-| `unknown-guard` | a `parse_url` host checked with `in_array`, a `str_starts_with` prefix, and a `preg_match` scheme check | 0, `inconclusive`: each guarded call is undecided |
+| `unknown-guard` | a `parse_url` host checked with `in_array`, a `str_starts_with` prefix, a `preg_match` scheme check, a `match` whose default arm keeps the request value, and a `switch` on the URL | 0, `inconclusive`: each guarded call is undecided |
 | `unknown-file-scope` | a curl proxy at file scope | 0, `inconclusive`: the engine doesn't analyze PHP file-scope code (bifrost-dev#21540) |
 
-With the guards taken out of the policy, the three calls of `unknown-guard` are
-reported on 0.17.0 (lines 10, 20 and 29). The scheme check is a real
-vulnerability that the rule withholds.
+With the guards taken out of the policy, the five calls of `unknown-guard` are
+reported on 0.17.0 (lines 10, 20, 29, 39 and 48). The scheme check and the
+`match` default arm are real vulnerabilities that the rule withholds.
 
 ## Validation
 
@@ -62,6 +62,9 @@ On Bifrost 0.17.0 with the same bundle and packs:
   reported, also when the check is wrong. A call whose name has `check` counts
   only when a URL word follows (`checkUrl`, `check_host`).
 - A request value compared with one fixed string is still reported.
+- A checked value that a guarded function passes to a helper which makes the
+  curl call is lost, not undecided, as in the released
+  `request-url-to-stream-open`.
 - `curl_setopt` and `curl_setopt_array` calls with named arguments are not
   matched.
 - `file_get_contents` and `fopen` are reported by

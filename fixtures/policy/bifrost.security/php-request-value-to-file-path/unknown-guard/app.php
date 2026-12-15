@@ -42,3 +42,23 @@ function wrongCheck(): void
     }
     readfile('/var/reports/' . $name);
 }
+
+function matchedName(): void
+{
+    $file = $_GET['file'];
+    $kind = match ($file) {
+        'terms.pdf', 'privacy.pdf' => 'legal',
+        default => throw new InvalidArgumentException('unknown file'),
+    };
+    readfile('/srv/' . $kind . '/' . $file);
+}
+
+function switchedName(): void
+{
+    switch ($_GET['file']) {
+        case 'terms.pdf':
+        case 'privacy.pdf':
+            readfile('/srv/legal/' . $_GET['file']);
+            break;
+    }
+}

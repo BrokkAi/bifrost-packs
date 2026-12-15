@@ -66,7 +66,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                          (and (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)") (not (has (call)))))
                        (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
                :bind matched-value
@@ -85,7 +85,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                        (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
                :bind matched-value
                :labels [checked-request-value])])
@@ -114,7 +114,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                                  (call (or (call :args [(capture "url")]) (call :kwargs [(url (capture "url"))]))))))))
                        (sibling-argument
                          :formal-name url
@@ -131,7 +131,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                                    (call (or (call :args [(capture "url")]) (call :kwargs [(url (capture "url"))]))))))))))))
                :dangerous-operand (argument :index 0)
                :accepts [request-url])
@@ -157,7 +157,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                                  (call :args [(capture "handle") (text/regex "^\\\\?CURLOPT_URL$") (capture "value")]))))))
                        (sibling-argument
                          :formal-name value
@@ -174,7 +174,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                                    (call :args [(capture "handle") (text/regex "^\\\\?CURLOPT_URL$") (capture "value")]))))))))))
                :dangerous-operand (argument :index 2)
                :accepts [request-url])
@@ -200,7 +200,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                                  (call :args [(capture "handle") (collection_literal (has (collection_entry :key (text/regex "^\\\\?CURLOPT_URL$") :value (not (literal)))))]))))))
                        (sibling-argument
                          :formal-name options
@@ -217,7 +217,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                                    (call :args [(capture "handle") (collection_literal (has (collection_entry :key (text/regex "^\\\\?CURLOPT_URL$") :value (not (literal)))))]))))))))))
                :dangerous-operand (argument :index 1)
                :accepts [request-url])
@@ -243,7 +243,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                                  (call))))))
                        (sibling-argument
                          :formal-name url
@@ -260,7 +260,7 @@
                            (or
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
                              (has (switch))
-                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                             (has (match))))
                                    (call))))))))))
                :dangerous-operand (argument :index 0)
                :accepts [request-url])])))

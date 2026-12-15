@@ -265,8 +265,9 @@ Rules:
   changes the handle and has no summary.
 
 Both are opt-in. A function with a check that looks like a fixed list or a path
-or URL check is never reported and leaves the run inconclusive
-(bifrost-dev#21539). Code outside functions is not analyzed (bifrost-dev#21540),
+or URL check, or with a `switch` or `match`, is never reported and leaves the run
+inconclusive (bifrost-dev#21539). A checked value passed on to a helper is lost,
+as in `request-url-to-stream-open`. Code outside functions is not analyzed (bifrost-dev#21540),
 and a path built by concatenating a call result leaves the run inconclusive
 (bifrost-dev#12563). With `packs/v0.23.0` alone the curl rule has no target for
 `curl_init` and the file-path rule's findings on `readfile`, `file`, `copy` and
