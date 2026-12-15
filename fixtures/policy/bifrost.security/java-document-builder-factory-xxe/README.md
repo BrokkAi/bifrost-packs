@@ -8,7 +8,7 @@ fixture needs no dependencies and no workspace semantic models.
 
 The factory is the typestate subject, from `newInstance()`,
 `newDefaultInstance()`, `newNSInstance()` or `newDefaultNSInstance()`.
-`newDocumentBuilder()` is reported unless one of these ran on the factory first:
+`newDocumentBuilder()` is reported unless, at that point, one of these holds:
 
 - `setFeature("http://apache.org/xml/features/disallow-doctype-decl", true)`;
 - `setFeature` with `XMLConstants.FEATURE_SECURE_PROCESSING` (or its URI) and
@@ -17,12 +17,17 @@ The factory is the typestate subject, from `newInstance()`,
 - `setFeature` with both `external-general-entities` and
   `external-parameter-entities` set to `false`.
 
+Each defense is tracked on its own, so a later call that turns one back off
+(`disallow-doctype-decl` set to `false`, `ACCESS_EXTERNAL_DTD` set to another
+value, an entity feature set back to `true`) undoes it, and the factory is
+still safe if another defense holds.
+
 On the JDK 21.0.8 built-in parser, each of these stops a document from reading
 a local file through an external entity. Turning off only general entities
 does not (the parser still fetches a parameter-entity DTD), and neither do
 `load-external-dtd` set to `false` or `setExpandEntityReferences(false)`. A
-feature name or value that isn't a literal moves the factory to an undecided
-state that is never reported. `newInstance(String, ClassLoader)` names its
+feature name or value, or an `ACCESS_EXTERNAL_DTD` value, that isn't a literal
+moves the factory to an undecided state that is never reported. `newInstance(String, ClassLoader)` names its
 implementation and is not a subject. A builder that only calls
 `newDocument()` in the same expression parses nothing and is not reported.
 
@@ -37,19 +42,23 @@ implementation and is not a subject. A builder that only calls
   - `FormReader.java:24`: `newDefaultNSInstance()`, `parse(InputStream, String)`.
   - `FormReader.java:29`: the factory stored in a local whose first call is
     `newDocumentBuilder()`.
-- **`not-tracked/`**: five factories that are configured and still unsafe
+- **`not-tracked/`**: eight factories that are configured and still unsafe
   (`setNamespaceAware` and other setters only; general entities off but
   parameter entities on; `disallow-doctype-decl` set to `false`;
-  `load-external-dtd` off; secure processing off with external DTDs allowed).
+  `load-external-dtd` off; secure processing off with external DTDs allowed;
+  `disallow-doctype-decl` set to `true` and then `false`; `ACCESS_EXTERNAL_DTD`
+  set to `""` and then `"all"`; both entity features off and then general
+  entities back on).
   Each should be reported. Bifrost 0.16.0 and 0.17.0 lose the factory at its
   first setter call ("subject access path unavailable at observation") and
   report none of them: BrokkAi/bifrost-dev#21755.
-- **`near-miss/`**, no findings: each hardening form above, a hardening call
+- **`near-miss/`**, no findings: each hardening form above, secure processing
+  turned off again while `disallow-doctype-decl` still holds, a hardening call
   in a `try` that rethrows, `newInstance(String, ClassLoader)` (in a local and
   chained), a chained builder used only for `newDocument()`, and a workspace
   `XmlFactory` with the JDK's method names.
 - **`unknown/`**, no findings: a feature name in a constant, a feature value
-  from a parameter, hardening in a helper method, and a hardening call in a
+  from a parameter, an `ACCESS_EXTERNAL_DTD` value from a parameter, hardening in a helper method, and a hardening call in a
   `try` whose `catch` only logs. The last one is unsafe when `setFeature`
   throws; the rule does not report it.
 
@@ -99,9 +108,13 @@ Real projects, same setup. Each was cut down to the files that use
   `e2897ed` (`XXEVulnerability`): both factories are hardened with secure
   processing and an empty `ACCESS_EXTERNAL_DTD`; no finding. Both configure
   the factory first, so this is not evidence (bifrost-dev#21755).
-- Apache Derby `4253dcf`: no finding. In the cut-down copy, the classes whose
-  supertypes are not in it lose the binding ("supertype is unresolved and may
-  declare a member type DocumentBuilderFactory").
+- Apache Derby `4253dcf`, whole tree, 0.17.0 only: no finding, 1713 s of CPU.
+  Four of its factories, two of them chained, are in build tools that extend Ant's `Task`, which is
+  not in the tree, so Bifrost won't bind `DocumentBuilderFactory` there
+  ("supertype is unresolved and may declare a member type
+  DocumentBuilderFactory"). The chained factory in
+  `LuceneSupportTest.parseXMLDocument` (a test that parses its own output) is
+  not reported either, and the run's diagnostics don't name that file.
 - veraPDF validation-model, before and after the CVE fix (`cacd9436`): no
   finding. Its veraPDF dependencies are `1.31.0-SNAPSHOT` builds that are not
   in Maven Central, so neither the full module nor a cut-down copy binds

@@ -36,6 +36,12 @@ public class UndecidedReader {
         return factory.newDocumentBuilder().parse(in);
     }
 
+    public Document externalDtdFromConfig(InputStream in, String allowed) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalDTD", allowed);
+        return factory.newDocumentBuilder().parse(in);
+    }
+
     private static void harden(DocumentBuilderFactory factory) throws ParserConfigurationException {
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
     }

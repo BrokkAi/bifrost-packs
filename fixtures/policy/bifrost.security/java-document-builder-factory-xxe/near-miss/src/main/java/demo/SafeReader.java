@@ -51,6 +51,14 @@ public class SafeReader {
         return factory.newDocumentBuilder().parse(in);
     }
 
+    public Document secureProcessingDroppedButNoDoctype(InputStream in) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, false);
+        return factory.newDocumentBuilder().parse(in);
+    }
+
     public Document chosenImplementation(InputStream in) throws Exception {
         DocumentBuilderFactory factory =
                 DocumentBuilderFactory.newInstance("org.apache.xerces.jaxp.DocumentBuilderFactoryImpl", null);

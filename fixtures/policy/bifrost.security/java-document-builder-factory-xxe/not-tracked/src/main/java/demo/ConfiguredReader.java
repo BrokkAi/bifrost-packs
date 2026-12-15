@@ -47,4 +47,26 @@ public class ConfiguredReader {
         factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "all");
         return factory.newDocumentBuilder().parse(in);
     }
+
+    public Document doctypeReallowed(InputStream in) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false);
+        return factory.newDocumentBuilder().parse(in);
+    }
+
+    public Document externalDtdReopened(InputStream in) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setAttribute("http://javax.xml.XMLConstants/property/accessExternalDTD", "all");
+        return factory.newDocumentBuilder().parse(in);
+    }
+
+    public Document generalEntitiesBackOn(InputStream in) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+        factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+        factory.setFeature("http://xml.org/sax/features/external-general-entities", true);
+        return factory.newDocumentBuilder().parse(in);
+    }
 }
