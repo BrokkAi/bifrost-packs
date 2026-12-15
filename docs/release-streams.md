@@ -366,13 +366,19 @@ The lodash packs split at 4.17.21:
 `>=4.17.21, <5.0.0`, and the new `bifrost.npm-lodash-4-17-19-javascript-declarations`
 0.1.0 covers `>=4.17.19, <4.17.21` with `member.npm.lodash-4-17-19.*` record
 ids. Both are in `native-generation.json`, so the next packs release
-delivers them. The two existing lodash rules name the new records too, so they
-keep their findings on 4.17.19 and 4.17.20. Ship these rules only with that
-packs release: with packs 0.24.0 the rules bind on 4.17.19 and 4.17.20 only to
-the old unprefixed pack, and a workspace that also enables the new pack sees
-two packs that declare the same members, so the call is unresolved and the run
-is inconclusive, not clean. The specs' artifact URLs point at this change's
-branch commit; the packs release should re-pin them to main.
+delivers them. The two existing lodash rules name the new records too, so
+they keep their findings on 4.17.19 and 4.17.20 after the split; the
+property-path rule reports those under a new sink,
+`lodash-path-fixed-4-17-19`, because one union allows at most 16 branches.
+With packs 0.24.0 the existing rules still bind there through the 0.1.0
+unprefixed pack, and the new rule doesn't bind on 4.17.19 or 4.17.20, so
+those runs are inconclusive rather than clean. A workspace copy of the new pack
+beside packs 0.24.0 makes two active packs declare the same members, which
+leaves the call unresolved. Ship these rules with the packs release that
+carries the split. The specs' artifact URLs point at this change's branch
+commit; the packs release should re-pin them to main.
+
+`tools/rule_stats.py` now accepts policy schema 4.
 
 ### Not yet released: network JSON parsed with object creation enabled (Ruby)
 
