@@ -1,0 +1,533 @@
+; Lead: BrokkAi/bifrost-packs#514 (CWE-22, CWE-73).
+; Product source contract: readfile, file, file_put_contents, unlink, copy,
+; rename and move_uploaded_file open, write, move or delete the file their path
+; argument names. A request value in that path can hold ../ or an absolute path
+; and so reach any file the PHP process can open. readfile, file and copy also
+; accept stream wrappers such as php:// and http://. basename() keeps only the
+; last path element, so its result is not followed. The fix in
+; WWBN/AVideo@941decd6d1 (cloneServer.json.php, arbitrary file deletion through
+; unlink("{$clonesDir}{$_GET['deleteDump']}")) is the motivating case.
+; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads and
+; the client-chosen name and full_path of an uploaded file
+; ($_FILES[...]['name']); tmp_name is chosen by PHP and is not a source. The
+; sinks are the path arguments of the seven builtins, as declared by
+; bifrost.php-builtin. Calls on the path need bifrost.php-file-summaries
+; (basename, realpath, readfile, file, copy, move_uploaded_file) and the
+; result-use pack (unlink, rename, file_put_contents); without them findings are
+; only possible.
+; Guards: the engine can't prove yet that a check guards a PHP value
+; (BrokkAi/bifrost-dev#21539). So in a function that also calls realpath,
+; in_array, preg_match, a ctype_ check, a string search or comparison
+; (strpos, str_starts_with, strcmp, ...) or a function whose name says it checks
+; (isAllowed, validatePath), or that has a switch or match, request values are
+; not sources and these calls are undecided, so the run is inconclusive. This is
+; a method-level approximation: it withholds findings and is never evidence of a
+; clean program. An (int), (float) or (bool) cast is not a source.
+; Not covered: fopen and file_get_contents, which
+; bifrost.security.php.request-url-to-stream-open already reports with a local
+; path; include and require; directory functions; framework request objects
+; and Storage helpers; and code outside functions, which the engine does not
+; analyze (BrokkAi/bifrost-dev#21540). A path that concatenates a call result
+; leaves the run inconclusive (BrokkAi/bifrost-dev#12563).
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.request-value-to-file-path"
+  :name "Request value chooses a file that PHP reads, writes or deletes"
+  :message "A request value reaches the path of a file function, so the client can read, overwrite or delete files outside the intended directory with ../ or an absolute path; pass the name through basename, or resolve it with realpath and check that it stays inside the base directory"
+  :severity warning
+  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value, or the client-chosen name of an uploaded file, that reaches the path of readfile, file, file_put_contents, unlink, copy, rename or move_uploaded_file, whole or as part of it. The client can then read, overwrite or delete files outside the intended directory with ../ or an absolute path (CWE-22, CWE-73). The result of basename is not followed. A function that also checks a value (realpath, in_array, preg_match, a string comparison or a check by name) leaves the run inconclusive instead of reporting."
+  :help-uri "https://owasp.org/www-community/attacks/Path_Traversal"
+  :tags ["security" "php" "path-traversal" "cwe-22" "cwe-73"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries
+            [(source
+               :id php-request-value
+               :display-name "$_GET, $_POST, $_REQUEST or $_COOKIE value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (not-inside
+                       (or
+                         (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                         (cast))
+                       (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
+               :bind matched-value
+               :labels [request-path])
+             (source
+               :id php-uploaded-file-name
+               :display-name "$_FILES name or full_path"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (not-inside
+                       (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                       (subscript
+                         :object (subscript :object (identifier :name "_FILES"))
+                         :text/regex "\\[\\s*['\"](?:name|full_path)['\"]\\s*\\]$"))))
+               :bind matched-value
+               :labels [request-path])
+             (source
+               :id php-checked-request-value
+               :display-name "request value in a function that also checks a value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (inside
+                       (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                       (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
+               :bind matched-value
+               :labels [checked-request-value])
+             (source
+               :id php-checked-uploaded-file-name
+               :display-name "$_FILES name in a function that also checks a value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (inside
+                       (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                       (subscript
+                         :object (subscript :object (identifier :name "_FILES"))
+                         :text/regex "\\[\\s*['\"](?:name|full_path)['\"]\\s*\\]$"))))
+               :bind matched-value
+               :labels [checked-request-value])])
+      :sinks
+        (endpoint-set
+          :entries
+            [(sink
+               :id readfile
+               :display-name "readfile filename"
+               :categories [file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.readfile"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name filename
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.readfile"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [request-path])
+             (sink
+               :id file
+               :display-name "file filename"
+               :categories [file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.file"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name filename
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.file"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [request-path])
+             (sink
+               :id file-put-contents
+               :display-name "file_put_contents filename"
+               :categories [file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.file_put_contents"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name filename
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.file_put_contents"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [request-path])
+             (sink
+               :id unlink
+               :display-name "unlink filename"
+               :categories [file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.unlink"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name filename
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.unlink"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [request-path])
+             (sink
+               :id copy-from
+               :display-name "copy source"
+               :categories [file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.copy"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name from
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.copy"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [request-path])
+             (sink
+               :id copy-to
+               :display-name "copy destination"
+               :categories [file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 1
+                         (resolved-call
+                           :resolves-to "_php_global_.copy"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name to
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 1
+                           (resolved-call
+                             :resolves-to "_php_global_.copy"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 1)
+               :accepts [request-path])
+             (sink
+               :id rename-from
+               :display-name "rename source"
+               :categories [file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.rename"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name from
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.rename"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [request-path])
+             (sink
+               :id rename-to
+               :display-name "rename destination"
+               :categories [file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 1
+                         (resolved-call
+                           :resolves-to "_php_global_.rename"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name to
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 1
+                           (resolved-call
+                             :resolves-to "_php_global_.rename"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 1)
+               :accepts [request-path])
+             (sink
+               :id move-uploaded-file-to
+               :display-name "move_uploaded_file destination"
+               :categories [file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 1
+                         (resolved-call
+                           :resolves-to "_php_global_.move_uploaded_file"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name to
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 1
+                           (resolved-call
+                             :resolves-to "_php_global_.move_uploaded_file"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (text/regex "(?i:\\bmatch)\\s*\\(")))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 1)
+               :accepts [request-path])])
+      :sanitizers
+        (endpoint-set
+          :entries
+            [(sanitizer
+               :id basename
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (resolved-call
+                       :resolves-to "_php_global_.basename"
+                       :proof declared
+                       (call-bindings (call-shape (call))))))
+               :input (argument :index 0)
+               :output return-value
+               :removes [request-path])])))

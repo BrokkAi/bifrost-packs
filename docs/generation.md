@@ -540,6 +540,26 @@ released 0.15.5 producer generates both with no rejects.
   complete summary would hide a flow through the called code. `escapeshellarg` has
   none either, because quoting alone doesn't prove a command safe.
 
+## PHP file summaries and curl network summaries
+
+One new authored job, `php-file-summaries` (0.1.0), and a new version of
+`php-network-summaries` (0.3.0) deliver the summaries for the PHP file-path and
+curl rules (#514, #515). Both come after `packs/v0.23.0`. The network pack names
+the curl stubs, so it needs `bifrost.php-builtin` 2026.12.15 or later in the same
+bundle.
+
+- The file pack models `basename`, `realpath`, `readfile`, `file`, `copy` and
+  `move_uploaded_file`. `unlink`, `rename` and `file_put_contents` already have
+  summaries in the result-use pack.
+- The network pack adds `get_headers`, `curl_init` and `curl_exec`. Its 0.2.0
+  summaries are unchanged.
+- `readfile`, `file`, `copy`, `get_headers` and `curl_exec` declare a `possible`
+  `bifrost.network_io` effect. `tests/test_php_summary_native_jobs.py` pins which
+  summaries declare it.
+- `curl_setopt` and `curl_setopt_array` have no summary on purpose: they change the
+  handle they get, which a summary can't describe, and a complete summary without
+  that output would hide the URL from a later `curl_exec`.
+
 ## Network effects on native summaries
 
 A complete native summary that declares no `bifrost.network_io` effect tells

@@ -71,6 +71,7 @@ AUTHORED_AFTER_LEGACY = {
     "php-network-summaries",
     "php-process-summaries",
     "php-data-summaries",
+    "php-file-summaries",
 }
 
 # Embedded pack IDs delivered by these jobs; Go os and the JDK and Python str

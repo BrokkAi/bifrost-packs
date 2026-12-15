@@ -17,6 +17,12 @@ NETWORK_FROM_ARITY = {
     "_php_global_.fopen": 2,
     "_php_global_.fsockopen": 1,
     "_php_global_.stream_socket_client": 1,
+    "_php_global_.get_headers": 1,
+    "_php_global_.curl_exec": 1,
+    # Stream wrappers such as http:// open a URL.
+    "_php_global_.readfile": 1,
+    "_php_global_.file": 1,
+    "_php_global_.copy": 2,
     "_php_global_.simplexml_load_file": 1,
     "_php_global_.simplexml_load_string": 3,
     "SimpleXMLElement.__construct": 2,
@@ -44,8 +50,12 @@ NO_NETWORK = {
     "_php_global_.stripslashes",
     "_php_global_.hex2bin",
     "_php_global_.json_decode",
+    "_php_global_.curl_init",
+    "_php_global_.basename",
+    "_php_global_.realpath",
+    "_php_global_.move_uploaded_file",
 }
-KINDS = ("xml", "network", "process", "data")
+KINDS = ("xml", "network", "process", "data", "file")
 
 
 def _load(relative):
@@ -84,6 +94,8 @@ class PhpSummaryNativeJobTests(unittest.TestCase):
             "_php_global_.escapeshellarg",  # quoting alone doesn't prove safety
             "_php_global_.call_user_func",
             "_php_global_.usort",
+            "_php_global_.curl_setopt",  # changes the handle it gets
+            "_php_global_.curl_setopt_array",
         }
         for kind in KINDS:
             model = _load(f"semantic-packs/php/{kind}/bifrost.php-{kind}-summaries.json")
