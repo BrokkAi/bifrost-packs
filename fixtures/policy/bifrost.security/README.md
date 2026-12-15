@@ -90,6 +90,15 @@ workspace and an `incomplete/` workspace that must stay inconclusive. The
 command fixture also has an `uncovered/` workspace for `execFile` with an
 argument array, which runs no shell and is not a sink. See each `README.md`.
 
+`javascript-process-input-to-lodash-template-source` and
+`javascript-process-input-to-lodash-property-path` qualify the lodash leads
+BrokkAi/bifrost-packs#465 and #466 on Bifrost 0.16.0 and 0.17.0. Each has
+`affected-4-17-15` and `fixed-4-17-21` workspaces with a `package-lock.json`,
+an `unlocked` workspace with none (0 findings, not clean) and a `per-method`
+workspace for the unmodeled `lodash/<method>` modules. The property-path
+finding names the affected-range or fixed-range sink of the locked lodash.
+See each `README.md`.
+
 `javascript-file-content-to-unbounded-decompression` qualifies the
 version-independent part of BrokkAi/bifrost-packs#291 (CVE-2024-22025) on
 Bifrost 0.15.4: an `fs.readFileSync` buffer that reaches a `zlib`

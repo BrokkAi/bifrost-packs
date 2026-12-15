@@ -106,8 +106,8 @@ identity `ea8da845e8d702206a9acc0c6f28d8bd18fa71c0`):
 
 | Issue | Feasibility |
 | --- | --- |
-| #465 | now for the template-string sink (`_.template(string)`, argument 0); needs a third-party lodash model (placement decision pending) |
-| #466 | now; needs a third-party lodash model (placement decision pending) |
+| #465 | template-string sink implemented on 0.16.0 as `bifrost.security.javascript.process-input-to-lodash-template-source` with the public lodash packs (see below); the options variant is not expressible |
+| #466 | implemented on 0.16.0 as `bifrost.security.javascript.process-input-to-lodash-property-path`, version-gated on the locked lodash |
 | #467 | now; needs a third-party lodash model (placement decision pending) |
 | #468 | partial |
 | #469 | partial |
@@ -136,6 +136,11 @@ Whether such packs go in this public repository or in
 `bifrost-premium-packs` is an open-core placement decision for the owner.
 #393 and the Flask/Django request split, which kept framework sinks in
 premium, both point to premium.
+
+The lodash leads #465 and #466 were implemented in this repository on
+2026-12-15 (`semantic-packs/npm/lodash/`, `research/javascript-lodash/`),
+following the public Python third-party packs (requests, httpx, aiohttp,
+urllib3). Their pull request asks the owner to confirm that placement.
 
 | Issue | Candidate rule | Sinks (exact member, argument) | Source |
 | --- | --- | --- | --- |
