@@ -236,7 +236,7 @@ reproduces all 314 locked policy identities.
 
 ### Not yet released: Java ZIP entry path traversal
 
-`bifrost.security` 3.26.0 adds one opt-in rule. It is a minor rules change. It
+`bifrost.security` 3.27.0 adds one opt-in rule. It is a minor rules change. It
 needs only the JDK shard, and no new semantic pack.
 
 - `bifrost.security.java.zip-entry-path-traversal` (#303, CWE-22, error)
@@ -257,6 +257,29 @@ archetype template in the tree stops all resolution (bifrost-dev#21770). On
 pf4j it reports the CVE write before the fix and nothing after it on 0.17.0;
 0.16.0 doesn't bind that tree. Every run is inconclusive and findings are
 possible.
+
+### Not yet released: aiohttp credential forwarding on redirects
+
+`bifrost.security` 3.26.0 adds the opt-in
+`bifrost.security.python.aiohttp-redirect-credential-forwarding-affected-version`
+(#424; CVE-2026-34518, CVE-2026-47265, CVE-2026-54276; CWE-200). On a pinned
+aiohttp release that forwards it, it reports a request or session whose
+literal `headers=` dict carries a `Cookie` or `Proxy-Authorization` key (before
+3.13.4), a request's own `cookies=` argument (before 3.14.0), and every
+`DigestAuthMiddleware` (up to 3.14.0), while redirects stay on. It is a minor
+rules change.
+
+The next packs release must deliver four aiohttp packs together (see
+[generation](generation.md#aiohttp-version-range-jobs)):
+`bifrost.python-aiohttp-declarations` 0.2.0 narrows to `>=3.14.1, <3.15.0`,
+and the new `bifrost.python-aiohttp-3-12-8-declarations`, `-3-13-4-` and
+`-3-14-0-` 0.1.0 cover 3.12.8 up to 3.14.1. The rule needs that packs release:
+with `packs/v0.23.0`, whose aiohttp 0.1.0 has no `DigestAuthMiddleware` and no
+affected-range records, it is not run (not a clean result). `aiohttp-tls-verification-disabled`
+binds on every range, now from 3.12.8. On released Bifrost 0.16.0 and 0.17.0
+with a bundle of the four generated packs, the fixtures give their expected
+results, with aiohttp versions from `requirements.txt`, `uv.lock` and
+`poetry.lock`.
 
 ### Not yet released: JDBC rule selects parameters by index
 

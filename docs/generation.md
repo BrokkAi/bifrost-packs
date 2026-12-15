@@ -429,6 +429,32 @@ under Docker, checksum-pinned binary), and `merge` combines them. CI's
 native-packs `generate` job on the pull request remains the authority for the
 full plan. Each spec pins the commit that added its model.
 
+## aiohttp version-range jobs
+
+Three authored jobs follow `python-aiohttp-declarations`:
+`python-aiohttp-3-12-8-declarations`, `-3-13-4-` and `-3-14-0-` deliver
+`bifrost.python-aiohttp-3-12-8-declarations`, `-3-13-4-` and `-3-14-0-` 0.1.0
+for aiohttp `>=3.12.8, <3.13.4`, `>=3.13.4, <3.14.0` and `>=3.14.0, <3.14.1`.
+The existing job now delivers `bifrost.python-aiohttp-declarations` 0.2.0,
+which narrows its activation from `>=3.14.0, <3.15.0` to `>=3.14.1, <3.15.0`
+and adds `DigestAuthMiddleware`. Its 0.1.0 records keep their IDs. All four
+declare the same members; their record IDs carry the range, which is how
+`python.aiohttp-redirect-credential-forwarding-affected-version` (#424) tells
+an affected aiohttp release from a fixed one. Together they cover 3.12.8 up
+to 3.15.0, so `aiohttp-tls-verification-disabled` binds on every release it
+bound before and now also on 3.12.8 to 3.13.x.
+
+They are four packs for the reason the urllib3 packs are, and a packs release
+must deliver all four together: a bundle that still has aiohttp 0.1.0 beside
+the 3.14.0 pack would make 3.14.0 ambiguous for both aiohttp rules (not run,
+not a false clean). `research/python-aiohttp-redirect/genpacks.py` writes the
+models and specs from the released 0.1.0 model; `--check` reports stale
+output. The released 0.15.5 producer generates all four jobs with no rejected
+entries (Linux x86_64 under Docker, checksum-pinned binary), and `merge`
+combines them. CI's native-packs `generate` job on the pull request remains
+the authority for the full plan. Each spec pins the commit that added its
+model.
+
 ## PHP builtin XML extensions
 
 `semantic-packs/php/phpstorm-stubs-2026.8.29.json` pins six more stub files from

@@ -2,19 +2,23 @@
 
 These packs declare the request surface of requests, httpx, aiohttp and
 urllib3 that the TLS-verification rules for BrokkAi/bifrost-packs#427 and the
-urllib3 redirect rule for #423 use:
+urllib3 and aiohttp redirect rules for #423 and #424 use:
 
 - `bifrost.security.python.requests-tls-verification-disabled`
 - `bifrost.security.python.httpx-tls-verification-disabled`
 - `bifrost.security.python.aiohttp-tls-verification-disabled`
 - `bifrost.security.python.urllib3-tls-verification-disabled`
 - `bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version`
+- `bifrost.security.python.aiohttp-redirect-credential-forwarding-affected-version`
 
 | Pack | Version | Activates on | Reviewed at |
 | --- | --- | --- | --- |
 | `bifrost.python-requests-declarations` | 0.1.0 | `pkg:pypi/requests` `>=2.32.0, <2.35.0` | v2.32.0, v2.32.5, v2.33.0, v2.33.1, v2.34.0, v2.34.2 |
 | `bifrost.python-httpx-declarations` | 0.1.0 | `pkg:pypi/httpx` `>=0.28.0, <0.29.0` | 0.28.0, 0.28.1 |
-| `bifrost.python-aiohttp-declarations` | 0.1.0 | `pkg:pypi/aiohttp` `>=3.14.0, <3.15.0` | v3.14.0, v3.14.5 |
+| `bifrost.python-aiohttp-3-12-8-declarations` | 0.1.0 | `pkg:pypi/aiohttp` `>=3.12.8, <3.13.4` | v3.12.8, v3.13.3 |
+| `bifrost.python-aiohttp-3-13-4-declarations` | 0.1.0 | `pkg:pypi/aiohttp` `>=3.13.4, <3.14.0` | v3.13.4, v3.13.5 |
+| `bifrost.python-aiohttp-3-14-0-declarations` | 0.1.0 | `pkg:pypi/aiohttp` `>=3.14.0, <3.14.1` | v3.14.0 |
+| `bifrost.python-aiohttp-declarations` | 0.2.0 | `pkg:pypi/aiohttp` `>=3.14.1, <3.15.0` | v3.14.1, v3.14.5 |
 | `bifrost.python-urllib3-2-0-0-declarations` | 0.1.0 | `pkg:pypi/urllib3` `>=2.0.0, <2.0.6` | 2.0.0, 2.0.5 |
 | `bifrost.python-urllib3-2-0-6-declarations` | 0.1.0 | `pkg:pypi/urllib3` `>=2.0.6, <2.2.2` | 2.0.6, 2.2.1 |
 | `bifrost.python-urllib3-2-2-2-declarations` | 0.1.0 | `pkg:pypi/urllib3` `>=2.2.2, <2.7.0` | 2.2.2, 2.6.3 |
@@ -28,8 +32,10 @@ signature changed or where nothing later was reviewed:
 - requests 2.34.0 added an explicit `params` formal to `Session.get`. The pack
   has one shard for the shared surface (2.32.0 up to 2.35.0) and one
   `Session.get` shard for each signature.
-- aiohttp 3.13 patch releases added `max_headers` to `ClientSession` and
-  `dns_cache_max_size` to `TCPConnector`, so 3.13 is not claimed.
+- aiohttp 3.12.5 and 3.13.4 changed the `ClientSession` and `TCPConnector`
+  constructors, 3.12.8 added `preemptive` to `DigestAuthMiddleware`, and
+  3.14.0 changed the `ClientSession` constructor and `ws_connect`. Releases
+  before 3.12.8 are not claimed.
 - httpx 1.0 is still in development and changes the client API.
 
 ## urllib3 version ranges
@@ -59,6 +65,29 @@ not run. For the same reason a bundle that still carries urllib3 0.1.0
 (`>=2.0.0, <2.9.0`), such as `packs/v0.21.0` or the set compiled into Bifrost
 0.16.0, can't be combined with workspace copies of the 2.0.x to 2.6.x packs.
 
+## aiohttp version ranges
+
+The four aiohttp packs follow the urllib3 design. They declare the same
+members (0.1.0's, plus `DigestAuthMiddleware`); their record ids carry the
+range (`member.python.aiohttp-3-12-8.<...>`) and
+`bifrost.python-aiohttp-declarations` keeps its 0.1.0 record ids. 0.2.0
+narrows it to `>=3.14.1, <3.15.0`. The ranges end where aiohttp stopped
+forwarding a credential to a redirect's new origin, and each also ends where
+a declared signature changed:
+
+- 3.13.4 drops the `Cookie` and `Proxy-Authorization` headers
+  (CVE-2026-34518);
+- 3.14.0 drops the request's own `cookies=` (CVE-2026-47265);
+- 3.14.1 scopes `DigestAuthMiddleware` to the request's origin
+  (CVE-2026-54276).
+
+`research/python-aiohttp-redirect/genpacks.py` writes the four models and
+specs from the released 0.1.0 model; `--check` reports stale output, and
+`--verify-source <aiohttp clone>` compares every declared signature with the
+source at each tag of each range (20 tags, 3.12.8 to 3.14.5). As for urllib3,
+a bundle that still carries aiohttp 0.1.0 (`>=3.14.0, <3.15.0`), such as
+`packs/v0.23.0`, can't be combined with a workspace copy of the 3.14.0 pack.
+
 ## Activation
 
 The packs need `pkg:pypi/<name>` activation evidence. Bifrost 0.15.4 derives
@@ -69,13 +98,14 @@ each rule reports `not_run`, which is not a clean result.
 `native-generation.json` builds the httpx, aiohttp and urllib3 packs, and
 `packs/v0.18.0` is the first packs release that delivers them (urllib3 0.1.0).
 The three urllib3 2.0.x to 2.6.x packs and urllib3 0.2.0 are jobs from #423 on;
-no packs release delivers them yet. The requests pack
+no packs release delivers them yet. Nor does one deliver the three aiohttp
+3.12.8 to 3.14.0 packs or aiohttp 0.2.0 (#424). The requests pack
 is not a job. The pinned 0.15.3 producer requires every shard of an authored
 model to repeat the spec's activation exactly, and this pack's two `Session.get`
 shards activate on narrower ranges than its shared shard. Until the pack is
 restructured, a workspace supplies it in `.bifrost/semantic-models`, as the
 fixtures in `fixtures/policy/bifrost.security/python-http-client-tls-verification`
-do. All five rules stay opt-in.
+do. All six rules stay opt-in.
 
 ## Reviewed claims
 
@@ -92,6 +122,9 @@ do. All five rules stay opt-in.
   to `ClientSession._request`, which takes `ssl` and the deprecated
   `verify_ssl`. `ClientSession.ws_connect` and `TCPConnector.__init__` take both
   keywords directly. `ClientSession.__aenter__` returns the session.
+  `aiohttp.DigestAuthMiddleware` is
+  `aiohttp.client_middleware_digest_auth.DigestAuthMiddleware`; its
+  constructor takes `login`, `password` and, from 3.12.8, `preemptive`.
 - `urllib3.PoolManager`, `ProxyManager`, `connection_from_url` and
   `proxy_from_url` forward `**kw` to the connection pool.
   `HTTPSConnectionPool.__init__` declares `cert_reqs` and `assert_hostname`.
@@ -115,7 +148,7 @@ receiver (`Session.__enter__`, `requests.session`, `ClientSession.__aenter__`).
   auth classes and `requests.adapters.HTTPAdapter`.
 - Attribute writes such as `session.verify = False`.
 - urllib3 1.x, requests before 2.32, httpx before 0.28 and aiohttp before
-  3.14.
+  3.12.8.
 - `PoolManager.connection_from_url` and the other pool factories: their
   results have no declared type, so a pool reached through them has no exact
   receiver.

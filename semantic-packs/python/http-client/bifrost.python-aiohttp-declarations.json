@@ -1,7 +1,7 @@
 {
   "schema_version": 16,
   "pack_id": "bifrost.python-aiohttp-declarations",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "producer": {
     "name": "bifrost-reviewed-python-models",
     "version": "0.1.0"
@@ -12,8 +12,8 @@
     "toolchains": []
   },
   "provenance": {
-    "source": "aiohttp source (aiohttp/__init__.py, client.py, connector.py)",
-    "revision": "aio-libs/aiohttp v3.14.0 (edb2724f481ba05ef889accc76bbe0089068e8eb), v3.14.5 (f17c631bddcfd4ec712342db28f1d3381a3fec71)"
+    "source": "aiohttp source (aiohttp/__init__.py, client.py, connector.py, client_middleware_digest_auth.py)",
+    "revision": "aio-libs/aiohttp v3.14.1 (9c35d03aa5fecd294510196e07f176f1a2e7fa33), v3.14.5 (f17c631bddcfd4ec712342db28f1d3381a3fec71)"
   },
   "license": "Apache-2.0",
   "completeness": "partial",
@@ -28,7 +28,7 @@
         {
           "package": {
             "name": "pkg:pypi/aiohttp",
-            "version": ">=3.14.0, <3.15.0"
+            "version": ">=3.14.1, <3.15.0"
           },
           "targets": [],
           "configurations": []
@@ -77,6 +77,20 @@
             },
             "aliases": [
               "aiohttp.TCPConnector"
+            ]
+          },
+          {
+            "id": "type.python.aiohttp.digest-auth-middleware",
+            "name": "aiohttp.client_middleware_digest_auth.DigestAuthMiddleware",
+            "type_kind": "class",
+            "visibility": "public",
+            "locator": {
+              "kind": "artifact",
+              "path": "aiohttp/client_middleware_digest_auth.py",
+              "symbol": "aiohttp.client_middleware_digest_auth.DigestAuthMiddleware"
+            },
+            "aliases": [
+              "aiohttp.DigestAuthMiddleware"
             ]
           }
         ],
@@ -1284,6 +1298,50 @@
               "kind": "artifact",
               "path": "aiohttp/connector.py",
               "symbol": "aiohttp.connector.TCPConnector.__init__(*, verify_ssl=, fingerprint=, use_dns_cache=, ttl_dns_cache=, dns_cache_max_size=, family=, ssl_context=, ssl=, local_addr=, resolver=, keepalive_timeout=, force_close=, limit=, limit_per_host=, enable_cleanup_closed=, loop=, timeout_ceil_threshold=, happy_eyeballs_delay=, interleave=, socket_factory=, ssl_shutdown_timeout=)"
+            }
+          },
+          {
+            "id": "member.python.aiohttp.aiohttp-client-middleware-digest-auth-digest-auth-middleware.init",
+            "owner": "type.python.aiohttp.digest-auth-middleware",
+            "name": "__init__",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "login",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  }
+                },
+                {
+                  "name": "password",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  }
+                },
+                {
+                  "name": "preemptive",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "builtins.NoneType"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "aiohttp/client_middleware_digest_auth.py",
+              "symbol": "aiohttp.client_middleware_digest_auth.DigestAuthMiddleware.__init__(login, password, preemptive=)"
             }
           }
         ],
