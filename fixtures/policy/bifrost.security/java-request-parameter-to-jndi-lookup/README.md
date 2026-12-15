@@ -24,6 +24,8 @@ The fixture needs no workspace semantic models. The policy is opt-in.
   - `QueueLocator.java:45`: a `String.format` result held in a local.
   - `EndpointController.java:20`: a Spring `@RequestParam` value passed to a
     helper.
+  - `CookieLocator.java:19`: a cookie value as the name.
+  - `CookieLocator.java:24`: a Spring `@CookieValue` handler parameter.
 - **`near-miss/`**, no findings: constant names, also with
   `new InitialContext()`; a name taken from an allow-list map; `@RequestParam`
   on a method that is not a handler; and a workspace `Registry.lookup(String)`.
@@ -42,7 +44,7 @@ repository, with `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`,
 
 | Workspace | 0.16.0 | 0.17.0 |
 | --- | --- | --- |
-| `positive/` | 8 possible | 8 possible |
+| `positive/` | 10 possible | 10 possible |
 | `near-miss/` | none | none |
 
 Both runs are inconclusive (`partial_discovery`): `Context` is an interface and

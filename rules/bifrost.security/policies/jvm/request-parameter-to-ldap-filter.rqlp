@@ -20,13 +20,19 @@
 ; new LdapName(..) base leaves the search unbound on both (bifrost-dev#21748).
 ; The policy is opt-in until the pinned engine has those fixes. Every run is
 ; inconclusive, because the servlet interfaces and DirContext are not final.
+; Cookie.getValue() of javax and Jakarta cookies, and @CookieValue handler
+; parameters, are sources too (#715). Any Cookie.getValue() counts, not only
+; cookies read from the request: an application rarely reads back a cookie it
+; built. Spring Boot apps get the servlet API through a starter, which leaves
+; Cookie unresolved on 0.16.0 and 0.17.0 (bifrost-dev#21759), so those runs end
+; inconclusive at the getValue call.
 (policy
   :schema-version 1
   :id "bifrost.security.java.request-parameter-to-ldap-filter"
-  :name "Request parameter reaches a JNDI LDAP search filter"
-  :message "A request parameter is part of the filter text of this DirContext.search call"
+  :name "Request parameter or cookie reaches a JNDI LDAP search filter"
+  :message "A request parameter or cookie is part of the filter text of this DirContext.search call"
   :severity error
-  :description "Reports DirContext.search and InitialDirContext.search calls whose raw filter, or whose filterExpr in the filterArgs overloads, contains a request parameter: ServletRequest.getParameter(String) values and getParameterValues(String) elements, for javax and Jakarta servlets, and org.springframework.web.bind.annotation.RequestParam parameters of Spring MVC handler methods. The value is followed through string concatenation, StringBuilder.append and String.format. Values passed in filterArgs are escaped by JNDI and are not reported. A request value in the filter can add assertions or wildcards and change which directory entries the search returns (CWE-90)."
+  :description "Reports DirContext.search and InitialDirContext.search calls whose raw filter, or whose filterExpr in the filterArgs overloads, contains a request parameter: ServletRequest.getParameter(String) values, getParameterValues(String) elements and Cookie.getValue() values, for javax and Jakarta servlets, and org.springframework.web.bind.annotation.RequestParam and CookieValue parameters of Spring MVC handler methods. The value is followed through string concatenation, StringBuilder.append and String.format. Values passed in filterArgs are escaped by JNDI and are not reported. A request value in the filter can add assertions or wildcards and change which directory entries the search returns (CWE-90)."
   :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
   :tags ["security" "java" "ldap-injection" "cwe-90"]
   :analysis
@@ -149,6 +155,54 @@
                   (language java
                     (decorator-bindings
                       :annotation-type "org.springframework.web.bind.annotation.RequestParam"
+                      (inside-decl
+                        (method
+                          :decorators [(decorator :name/regex "^(?:Request|Get|Post|Put|Delete|Patch)Mapping$")])
+                        (parameter)))))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-cookie-value
+              :display-name "javax.servlet.http.Cookie.getValue()"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.fe37ed55cd99a2b0e7d4dd2e3faeb39a34ad3a8c734b4f9bc16db239d9f010f5
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-cookie-value
+              :display-name "jakarta.servlet.http.Cookie.getValue()"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.433d6b740afccfd78aea6d73cdda5afacf1c808d85907971dba79674fcc62f5f
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id spring-cookie-value
+              :display-name "Spring @CookieValue handler parameter"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (decorator-bindings
+                      :annotation-type "org.springframework.web.bind.annotation.CookieValue"
                       (inside-decl
                         (method
                           :decorators [(decorator :name/regex "^(?:Request|Get|Post|Put|Delete|Patch)Mapping$")])
@@ -668,6 +722,42 @@
                 (transfer
                   :from receiver
                   :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-cookie-value-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.fe37ed55cd99a2b0e7d4dd2e3faeb39a34ad3a8c734b4f9bc16db239d9f010f5
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-cookie-value-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.433d6b740afccfd78aea6d73cdda5afacf1c808d85907971dba79674fcc62f5f
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
                   :labels [attacker-controlled]
                   :effect propagate)])]))
   :classification

@@ -19,7 +19,14 @@ shard. The fixture needs no workspace semantic models.
   - `StateLoader.java:23`: `getParameter(..).getBytes("ISO-8859-1")`.
   - `StateLoader.java:28`, twice: `getParameter(..).replace(..)` (`load`) and a
     `getParameterValues` element (`first`), through the helper `read`.
-- **`jakarta/`** (jakarta.servlet-api 6.1.0): `JakartaStateLoader.java:12`.
+  - `RememberMe.java:19`: the java-sec-code shape. A cookie found by a loop
+    over `getCookies()`, `getValue()`, `Base64.Decoder.decode`.
+  - `RememberMe.java:27`: the verademo shape.
+    `cookie.getValue().getBytes(UTF_8)`, `ByteArrayInputStream`,
+    `Base64.Decoder.wrap`.
+  - `RememberMe.java:34`: a Spring `@CookieValue` handler parameter.
+- **`jakarta/`** (jakarta.servlet-api 6.1.0): `JakartaStateLoader.java:12`, and
+  a Jakarta cookie value at `JakartaRememberMe.java:15`.
 - **`servlet/`** (javax.servlet-api 4.0.1, gson 2.10.1): `StateServlet` extends
   `HttpServlet`, next to a multi-release JAR. Bifrost 0.17.0 reports line 16.
   Bifrost 0.16.0 binds no call there (BrokkAi/bifrost-dev#20964, #20965) and ends
@@ -27,7 +34,9 @@ shard. The fixture needs no workspace semantic models.
 - **`near-miss/`**, no findings: a filter set before the read, in a constructor
   and in a try-with-resources method; bytes from a constant and from a classpath
   resource; `@RequestParam` on a method that is not a handler; a `Map.replace`
-  result; and a workspace `StateReader.readObject()`.
+  result; and a workspace `StateReader.readObject()`. `CookieChecks.java`: a
+  cookie value only compared, a decoded cookie read after `setObjectInputFilter`,
+  and `@CookieValue` on a method that is not a handler.
 
 The four workspaces are side by side, not nested. Bifrost 0.16.0 reads a nested
 `pom.xml` even when `.bifrostignore` lists its folder, so the gson dependency of
@@ -47,8 +56,8 @@ repository, with `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`,
 
 | Workspace | 0.16.0 | 0.17.0 |
 | --- | --- | --- |
-| `positive/` | 5 possible | 5 possible |
-| `jakarta/` | 1 possible | 1 definite |
+| `positive/` | 8 possible | 8 possible |
+| `jakarta/` | 2 possible | 1 definite, 1 possible |
 | `servlet/` | none | 1 possible |
 | `near-miss/` | none | none |
 
@@ -61,14 +70,21 @@ is inconclusive at `InsecureDeserializationTask.java:40`–`43`. There the
 `ByteArrayInputStream` and `ObjectInputStream` constructors stay unresolved,
 because other multi-release JARs are not selected and the dependency manifest
 is partial. The issue accepts an inconclusive result there.
-JoyChou93/java-sec-code `4711f4e` and veracode/verademo `d2d1a34` also give no
-finding and are inconclusive. They deserialize cookie values, which are not a
-source of this rule.
+JoyChou93/java-sec-code `4711f4e` and veracode/verademo `d2d1a34` give no
+finding and are inconclusive at the cookie `getValue()` calls
+(`Deserialize.java:45`, `Shiro.java:33`, `UserFactory.java:32` and `:37`), even
+after `mvn dependency:resolve`. These are Spring Boot apps: the servlet API
+comes only through `spring-boot-starter-tomcat`, a JAR with no classes whose
+preparation fails, and its transitive `tomcat-embed-core` is not used, so
+`javax.servlet.http.Cookie` stays unresolved (BrokkAi/bifrost-dev#21759). The
+same shapes, with the servlet API declared directly, are the `RememberMe` cases
+above.
 
 ## Known limits
 
-- Sources are request parameters only. Cookies, headers and request bodies are
-  not sources.
+- Sources are request parameters and cookie values. Headers and request bodies
+  are not. Any `Cookie.getValue()` counts, not only a cookie read from the
+  request.
 - A read in a method, constructor or lambda that calls `setObjectInputFilter`
   on any stream is left out, and how strict the filter is isn't judged. The
   filter call is matched by name and arity, so an unrelated one-argument method
