@@ -28,7 +28,7 @@ runs on Bifrost 0.17.0. Consumers on 0.15.5 stay on `packs/v0.19.0` and
 new native packs and adds summaries or declarations to eleven others. It is
 built by the same checksum-pinned 0.15.5 producer (index schema 5) and requires
 Bifrost 0.15.5 or later; released 0.16.0 and 0.17.0 load it. The bundle lists
-112 packs, up from 97. The other 86 keep their IDs, versions and manifests, and
+111 packs, up from 96. The other 85 keep their IDs, versions and manifests, and
 the bundle reads the same model schemas as 0.23.0.
 
 - npm: the eight lodash, Handlebars, ejs, axios and undici declaration packs,
