@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.21.0",
+  "version": "3.22.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -508,6 +508,26 @@
       ],
       "severity_rationale": "A request value in an LDAP search filter can add assertions, wildcards or OR branches, so the search returns entries the application did not mean to select, which can bypass a directory login check or disclose directory data.",
       "remediation": "Keep request values out of the filter text. Use the DirContext.search overload that takes a fixed filterExpr such as (uid={0}) and pass the values in filterArgs, or escape each value for RFC 4515 filter syntax before building the filter.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/request-parameter-to-jndi-lookup.rqlp",
+      "id": "bifrost.security.java.request-parameter-to-jndi-lookup",
+      "authored_hash": "bbc67843c27447eadc98681f076fcee6242196b590a14ccbc96ff396abd100bf",
+      "resolved_semantic_hash": "bbc67843c27447eadc98681f076fcee6242196b590a14ccbc96ff396abd100bf",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A JNDI name the caller chooses can point the lookup at an LDAP or RMI server they control, whose reference can make the application load and run remote code.",
+      "remediation": "Do not look up JNDI names taken from a request. Map the request value to a fixed name from an allow-list, and keep JNDI lookups to the local java:comp/env namespace.",
       "activation": "opt-in"
     },
     {
