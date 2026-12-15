@@ -17,8 +17,10 @@ shard. The fixture needs no workspace semantic models.
   - `LessonController.java:27`: the same without `replace`, read with
     `readUnshared()`.
   - `StateLoader.java:23`: `getParameter(..).getBytes("ISO-8859-1")`.
-  - `StateLoader.java:28`, twice: `getParameter(..).replace(..)` (`load`) and a
-    `getParameterValues` element (`first`), through the helper `read`.
+  - `StateLoader.java:33`, three times: `getParameter(..).replace(..)` (`load`), a
+    `getParameterValues` element (`first`), and a parameter used as the
+    replacement in `constant.replace(..).replace("TOKEN", value)` (`template`),
+    each through the helper `read`.
 - **`jakarta/`** (jakarta.servlet-api 6.1.0): `JakartaStateLoader.java:12`.
 - **`servlet/`** (javax.servlet-api 4.0.1, gson 2.10.1): `StateServlet` extends
   `HttpServlet`, next to a multi-release JAR. Bifrost 0.17.0 reports line 16.
@@ -47,7 +49,7 @@ repository, with `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`,
 
 | Workspace | 0.16.0 | 0.17.0 |
 | --- | --- | --- |
-| `positive/` | 5 possible | 5 possible |
+| `positive/` | 6 possible | 6 possible |
 | `jakarta/` | 1 possible | 1 definite |
 | `servlet/` | none | 1 possible |
 | `near-miss/` | none | none |
@@ -70,7 +72,9 @@ source of this rule.
 - Sources are request parameters only. Cookies, headers and request bodies are
   not sources.
 - A read in a method, constructor or lambda that calls `setObjectInputFilter`
-  on any stream is left out, and how strict the filter is isn't judged. A
+  on any stream is left out, and how strict the filter is isn't judged. The
+  filter call is matched by name and arity, so an unrelated one-argument method
+  of that name hides the read too. A
   process-wide filter (`jdk.serialFilter`) is not visible, so those streams are
   reported.
 - `replace` and `getBytes` called directly on a `replace` or `getParameter`

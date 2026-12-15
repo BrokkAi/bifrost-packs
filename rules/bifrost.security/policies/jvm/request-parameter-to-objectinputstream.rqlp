@@ -6,7 +6,9 @@
 ; is the receiver of the read.
 ; Reads inside a method, constructor or lambda that calls setObjectInputFilter
 ; are left out, whichever stream the filter is set on: a taint sanitizer can't
-; clear the receiver it changes. How strict the filter is, is not judged. A
+; clear the receiver it changes. The filter call is matched by name and arity,
+; so an unrelated one-argument setObjectInputFilter method hides the read too.
+; How strict the filter is, is not judged. A
 ; process-wide filter (jdk.serialFilter) is not visible here, so those streams
 ; are reported.
 ; The JDK transfers are external models on generated JDK 21.0.8 members. An
@@ -14,7 +16,8 @@
 ; (bifrost-dev#21017), so string-method-on-call-result matches replace and
 ; getBytes by name on the result of a replace or getParameter call. Taint only
 ; gets into that chain through a resolved String or ServletRequest member, whose
-; result is a String, so the names can only be String methods there.
+; result is a String, so the names can only be String methods there. The
+; replacement argument of such a replace is followed too.
 ; On Bifrost 0.16.0 a class that extends a dependency-JAR type such as
 ; HttpServlet (bifrost-dev#20964) and a multi-release dependency JAR
 ; (bifrost-dev#20965) give no finding; 0.17.0 reports both. The policy is opt-in
@@ -344,6 +347,11 @@
               :transfers [
                 (transfer
                   :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
                   :to return-value
                   :labels [attacker-controlled]
                   :effect propagate)])

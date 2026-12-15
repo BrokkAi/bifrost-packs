@@ -23,6 +23,11 @@ public class StateLoader {
         return in.readObject();
     }
 
+    public Object template(HttpServletRequest request) throws Exception {
+        String state = "PREFIX:TOKEN".replace("PREFIX:", "").replace("TOKEN", request.getParameter("state"));
+        return read(Base64.getDecoder().decode(state));
+    }
+
     private static Object read(byte[] raw) throws Exception {
         ObjectInputStream in = new ObjectInputStream(new ByteArrayInputStream(raw));
         return in.readObject();
