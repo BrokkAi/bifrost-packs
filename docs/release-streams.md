@@ -234,6 +234,29 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Java ZIP entry path traversal
+
+`bifrost.security` 3.25.0 adds one opt-in rule. It is a minor rules change. It
+needs only the JDK shard, and no new semantic pack.
+
+- `bifrost.security.java.zip-entry-path-traversal` (#303, CWE-22, error)
+  reports file writes (`new FileOutputStream`, `new FileWriter`, `Files.copy`,
+  `Files.newOutputStream`, `Files.write`, `Files.writeString`,
+  `Files.newBufferedWriter`) whose path is built from `ZipEntry.getName()`
+  through `new File`, `Path.resolve`, `Paths.get`, `Path.of` or string
+  concatenation (zip slip, CVE-2025-70952). A method that normalizes the path
+  and calls `startsWith`, compares a canonical path with a trailing separator,
+  or calls a containment check (by name) is not reported. A canonical-path
+  prefix check without the separator is.
+
+It is opt-in because the guard is matched by method and call names, not by
+the paths compared, and because two engine gaps hide findings: a path built
+inline with `File.separator` doesn't bind (bifrost-dev#21767), and a Maven
+archetype template in the tree stops all resolution (bifrost-dev#21770). On
+pf4j it reports the CVE write before the fix and nothing after it on 0.17.0;
+0.16.0 doesn't bind that tree. Every run is inconclusive and findings are
+possible.
+
 ### Not yet released: cookie sources for the Java request-input rules
 
 `bifrost.security` 3.24.0 adds cookie values as sources of three opt-in rules
