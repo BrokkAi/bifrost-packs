@@ -349,6 +349,29 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: network JSON parsed with object creation enabled (Ruby)
+
+`bifrost.security` 3.35.0 adds the opt-in
+`ruby.network-input-to-json-object-creation` (#227; CVE-2020-10663; CWE-502).
+It reports a `Net::HTTP.get` response body that reaches `JSON.load`,
+`JSON.restore` or `JSON.unsafe_load` (unless the call passes
+`create_additions: false`), or `JSON.parse` or `JSON.parse!` with
+`create_additions: true`. On json 2.x those calls instantiate the class a
+document names in `json_class`; json 3.0.0 removed `create_additions`. It is a
+minor rules change.
+
+It needs the new source-only pack `bifrost.ruby.json` 0.1.0
+(`semantic-packs/ruby/bifrost.ruby.json.json`), which no native release recipe
+includes yet, so the next packs release must add it. The pack also needs the
+Ruby `bifrost.web-network-ruby` source. Its declarations activate without a
+package version, because json is a default gem and Bifrost has no default-gem
+version evidence (bifrost-dev#9318). A `Gemfile.lock` on json 3.0.0 or later
+adds a second declaration, which leaves each call unresolved (inconclusive, not
+reported). A project that runs json 3.x without locking it gets warnings. One
+string `eval` in a Ruby workspace stops every model-declared call from binding
+(bifrost-dev#21878), so such projects are inconclusive. On released Bifrost
+0.16.0 and 0.17.0 the fixtures give their expected results.
+
 ### Not yet released: jsonwebtoken verify calls that do not pin the algorithms
 
 `bifrost.security` 3.34.0 adds two opt-in rules,
