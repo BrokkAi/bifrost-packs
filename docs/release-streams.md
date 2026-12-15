@@ -98,8 +98,8 @@ packs release is published.
   clean, until bifrost-dev#21843 is fixed. The rules only document it.
 - Catalog load: the new opt-in PHP rules carry large pattern sets, which the
   engine compiles many times per start (bifrost-dev#21659), so
-  `bifrost --list-policies` takes about 2.2 s of CPU against 0.85 s for
-  `rules/v0.22.1` on the same machine.
+  `bifrost --list-policies` takes about 2.6 times the CPU of `rules/v0.22.1`
+  on 0.16.0 and 0.17.0 alike, for example 2.2 s against 0.85 s.
 
 `rules/v0.22.1` is a patch release of `rules/v0.22.0`, cut from the
 `rules/v0.22.0` tag rather than `main`, so it carries only the four fixes below
