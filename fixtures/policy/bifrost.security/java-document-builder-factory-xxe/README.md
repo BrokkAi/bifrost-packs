@@ -20,7 +20,11 @@ The factory is the typestate subject, from `newInstance()`,
 Each defense is tracked on its own, so a later call that turns one back off
 (`disallow-doctype-decl` set to `false`, `ACCESS_EXTERNAL_DTD` set to another
 value, an entity feature set back to `true`) undoes it, and the factory is
-still safe if another defense holds.
+still safe if another defense holds. An explicit `ACCESS_EXTERNAL_DTD` value
+overrides secure processing in either order on JDK 21.0.8, so secure
+processing counts only while that attribute has no explicit value, and
+`ACCESS_EXTERNAL_DTD` set to `""` stays safe when secure processing is turned
+off later.
 
 On the JDK 21.0.8 built-in parser, each of these stops a document from reading
 a local file through an external entity. Turning off only general entities
@@ -42,18 +46,20 @@ implementation and is not a subject. A builder that only calls
   - `FormReader.java:24`: `newDefaultNSInstance()`, `parse(InputStream, String)`.
   - `FormReader.java:29`: the factory stored in a local whose first call is
     `newDocumentBuilder()`.
-- **`not-tracked/`**: eight factories that are configured and still unsafe
+- **`not-tracked/`**: nine factories that are configured and still unsafe
   (`setNamespaceAware` and other setters only; general entities off but
   parameter entities on; `disallow-doctype-decl` set to `false`;
   `load-external-dtd` off; secure processing off with external DTDs allowed;
   `disallow-doctype-decl` set to `true` and then `false`; `ACCESS_EXTERNAL_DTD`
   set to `""` and then `"all"`; both entity features off and then general
-  entities back on).
+  entities back on; secure processing on and then `ACCESS_EXTERNAL_DTD` set to
+  `"all"`).
   Each should be reported. Bifrost 0.16.0 and 0.17.0 lose the factory at its
   first setter call ("subject access path unavailable at observation") and
   report none of them: BrokkAi/bifrost-dev#21755.
 - **`near-miss/`**, no findings: each hardening form above, secure processing
-  turned off again while `disallow-doctype-decl` still holds, a hardening call
+  turned off again while `disallow-doctype-decl` still holds,
+  `ACCESS_EXTERNAL_DTD` set to `""` before secure processing is turned off, a hardening call
   in a `try` that rethrows, `newInstance(String, ClassLoader)` (in a local and
   chained), a chained builder used only for `newDocument()`, and a workspace
   `XmlFactory` with the JDK's method names.

@@ -69,4 +69,11 @@ public class ConfiguredReader {
         factory.setFeature("http://xml.org/sax/features/external-general-entities", true);
         return factory.newDocumentBuilder().parse(in);
     }
+
+    public Document secureProcessingThenExternalDtd(InputStream in) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "all");
+        return factory.newDocumentBuilder().parse(in);
+    }
 }

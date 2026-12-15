@@ -59,6 +59,13 @@ public class SafeReader {
         return factory.newDocumentBuilder().parse(in);
     }
 
+    public Document noExternalDtdThenSecureProcessingOff(InputStream in) throws Exception {
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+        factory.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, false);
+        return factory.newDocumentBuilder().parse(in);
+    }
+
     public Document chosenImplementation(InputStream in) throws Exception {
         DocumentBuilderFactory factory =
                 DocumentBuilderFactory.newInstance("org.apache.xerces.jaxp.DocumentBuilderFactoryImpl", null);
