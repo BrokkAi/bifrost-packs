@@ -257,6 +257,16 @@ with a bundle of the four generated packs, the fixtures give their expected
 results, with aiohttp versions from `requirements.txt`, `uv.lock` and
 `poetry.lock`.
 
+### Not yet released: JDBC rule selects parameters by index
+
+`bifrost.security` 3.25.1 is a patch (#395). `servlet-parameter-to-jdbc`
+selected the `getParameter` name and the `execute`/`executeQuery` SQL text by
+parameter name (`:formal-name`). A JAR compiled without parameter names, such
+as `javax.servlet-api` 4.0.1, left those selectors undecided on 0.15.1. They now
+select by `:formal-index 0`. All eight selectors are on one-parameter
+signatures. On the 0.16.0 pin, results don't change: the old and new selectors
+give the same findings on the Spring fixture and on the new servlet fixture.
+
 ### Not yet released: Java request input to ProcessBuilder arguments
 
 `bifrost.security` 3.25.0 adds one opt-in rule. It is a minor rules change. It
