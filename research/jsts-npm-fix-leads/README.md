@@ -114,7 +114,7 @@ identity `ea8da845e8d702206a9acc0c6f28d8bd18fa71c0`):
 | #469 | partial |
 | #470 | implemented on 0.16.0 as `bifrost.security.javascript.process-input-to-template-engine-source`, with handlebars and ejs packs (placement: public, for an open benchmark) |
 | #471 | blocked for the realistic caller (`res.render(view, req.query)`): no express request model exists, and the sink is a property of the data object (`settings["view options"]`, `outputFunctionName`) |
-| #472 | blocked (the rule is "`jwt.verify` called without an `algorithms` option", or with `"none"` in it; options-object property constraints on a call are not available) |
+| #472 | configuration part implemented on 0.16.0 and 0.17.0 as `bifrost.security.{javascript,typescript}.jsonwebtoken-verify-algorithms-not-pinned`, with jsonwebtoken packs (placement: public, for an open benchmark): an inline options object is matched by its `algorithms` property, so options in a variable stay unexamined; the `jwt.decode` taint variant is still open |
 | #473 | partial |
 | #474 | partial |
 | #475 | partial |

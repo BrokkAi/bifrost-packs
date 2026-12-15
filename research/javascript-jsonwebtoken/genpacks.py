@@ -1,0 +1,296 @@
+"""Generate the jsonwebtoken declaration packs (BrokkAi/bifrost-packs#472).
+
+`jwt.verify(token, secretOrPublicKey[, options[, callback]])` takes the list
+of accepted algorithms from `options.algorithms`. Before 9.0.0, a call that
+leaves it out lets the token's `alg` header pick any algorithm the key can
+serve, does not check that an asymmetric key matches that algorithm's family,
+and, when the key is falsy, accepts an unsigned `none` token (CVE-2022-23540,
+CVE-2022-23541, CVE-2022-23539). From 9.0.0 the default list follows the key
+type, and `none` is accepted only when the caller lists it. So the packs split
+at 9.0.0, and the rule names only the older pack's members for a missing
+list:
+
+- `bifrost.npm-jsonwebtoken-4-0-0-<language>-declarations`: jsonwebtoken
+  `>=4.0.0, <9.0.0`; its ids carry `-4-0-0`
+  (`member.npm.jsonwebtoken-4-0-0.javascript.verify-2`).
+- `bifrost.npm-jsonwebtoken-<language>-declarations`: jsonwebtoken
+  `>=9.0.0, <10.0.0`.
+
+Each range gets a JavaScript and a TypeScript pack with the same members.
+`verify` has the same four parameters at every tag from 4.0.0 through 9.0.3
+(`index.js` before 7.4.3, then `verify.js`); `--verify-source` checks that at
+each tag through the GitHub API.
+
+Each function is declared twice, as a method of the module (`jwt.verify`) and
+with `is_static: true` (`const { verify } = require("jsonwebtoken")`): on
+Bifrost 0.16.0 and 0.17.0 one member binds only one of those forms
+(bifrost-dev#11864). A call binds to the member with its argument count, so
+each optional trailing parameter has its own member.
+
+Usage:
+  python3 research/javascript-jsonwebtoken/genpacks.py [--check]
+  python3 research/javascript-jsonwebtoken/genpacks.py --verify-source
+"""
+
+import base64
+import json
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+LANGUAGES = ("javascript", "typescript")
+VERIFY = (
+    ("verify-2", "verify", ("jwtString", "secretOrPublicKey")),
+    ("verify-3", "verify", ("jwtString", "secretOrPublicKey", "options")),
+    ("verify-4", "verify", ("jwtString", "secretOrPublicKey", "options", "callback")),
+)
+PACKAGES = {
+    "jsonwebtoken-4-0-0": {
+        "range": ">=4.0.0, <9.0.0",
+        "revision": "auth0/node-jsonwebtoken v4.0.0 to v8.5.1 (index.js, verify.js)",
+    },
+    "jsonwebtoken": {
+        "range": ">=9.0.0, <10.0.0",
+        "revision": "auth0/node-jsonwebtoken v9.0.0 to v9.0.3 (verify.js)",
+    },
+}
+PACKAGE = "jsonwebtoken"
+MODULE_PATH = "jsonwebtoken/index.js"
+
+
+def pack_id(key, language):
+    return f"bifrost.npm-{key}-{language}-declarations"
+
+
+def build(key, spec, language):
+    owner = f"type.npm.{key}.{language}"
+    members = []
+    for (slug, name, params), static in ((m, s) for m in VERIFY for s in (False, True)):
+        member = {
+            "id": f"member.npm.{key}.{language}.{slug}{'-static' if static else ''}",
+            "owner": owner,
+            "name": name,
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": True,
+            "signature": {
+                "parameters": [{"name": p, "type": {"kind": "named", "name": "any"}} for p in params],
+                "returns": {"kind": "named", "name": "any"},
+            },
+            "locator": {"kind": "artifact", "path": MODULE_PATH,
+                        "symbol": f"{PACKAGE}.{name}({', '.join(params)})"},
+        }
+        if static:
+            member["is_static"] = True
+        members.append(member)
+    return {
+        "schema_version": 16,
+        "pack_id": pack_id(key, language),
+        "version": "0.1.0",
+        "producer": {"name": "bifrost-reviewed-npm-models", "version": "0.1.0"},
+        "language": language,
+        "ecosystem": "npm",
+        "compatibility": {"toolchains": []},
+        "provenance": {"source": f"{PACKAGE} source", "revision": spec["revision"]},
+        "license": "Apache-2.0",
+        "completeness": "partial",
+        "safety": {"generated_code_only": False, "review_required": False},
+        "shards": [{
+            "id": f"declarations.{PACKAGE}",
+            "activation": [{"package": {"name": PACKAGE, "version": spec["range"]},
+                            "targets": [], "configurations": []}],
+            "payload": {
+                "kind": "declaration_facts",
+                "types": [{
+                    "id": owner, "name": PACKAGE, "type_kind": "module", "visibility": "public",
+                    "locator": {"kind": "artifact", "path": MODULE_PATH, "symbol": PACKAGE},
+                }],
+                "members": members,
+            },
+        }],
+    }
+
+
+RULE_NAME = "jsonwebtoken-verify-algorithms-not-pinned"
+
+
+def rule_path(language):
+    return f"rules/bifrost.security/policies/{language}/{RULE_NAME}.rqlp"
+
+
+RULE_HEADER = """\
+; Lead: BrokkAi/bifrost-packs#472 (CVE-2022-23540, CVE-2022-23541,
+; CVE-2022-23539; jsonwebtoken, CWE-347). Generated by
+; research/javascript-jsonwebtoken/genpacks.py; edit that file, not this one.
+; Product contract: jwt.verify(token, secretOrPublicKey[, options[, callback]])
+; accepts the algorithms in options.algorithms. Before 9.0.0 (fix e1fa9dcc), a
+; call that leaves the list out lets the token's alg header pick any algorithm
+; the key can serve, does not check that an asymmetric key matches that
+; algorithm's family, and accepts an unsigned token when the key is falsy.
+; From 9.0.0 the default list follows the key type, so a missing list is not
+; reported there. A list that names "none" accepts unsigned tokens on every
+; release.
+; Engine contract: each arm binds with :proof declared to a verify member of
+; bifrost.npm-jsonwebtoken-4-0-0-{language}-declarations (jsonwebtoken
+; >=4.0.0, <9.0.0) or, for "none" only,
+; bifrost.npm-jsonwebtoken-{language}-declarations (>=9.0.0, <10.0.0). The
+; JavaScript and TypeScript rules are the same apart from the language: one
+; query for both would pass the 256 pattern-node limit of a query.
+; The packs activate on a version locked in package-lock.json or
+; pnpm-lock.yaml; without one, no call binds and the run stays incomplete.
+; The arms name no callee, so import aliases are reported. Each member is
+; declared as a method and as a static function (bifrost-dev#11864).
+; Reported, on the selected range: verify(token, key); verify(token, key, cb)
+; with an inline function; verify(token, key, {..}) and verify(token, key,
+; {..}, cb) whose object literal has no algorithms property and no spread; and
+; on every range, an algorithms array literal that contains the string "none",
+; in an options object with no spread.
+; Not reported: options passed as a variable, a call result or a spread object
+; (the rule does not follow values, so a clean run does not prove the list is
+; pinned); an algorithms list built elsewhere; jwt.decode results used without
+; verify (the issue's taint variant needs branch sinks); express-jwt, jose and
+; jws.
+"""
+W = "(not-kind comment)"
+# `:elements [X]` holds when a direct element of the literal matches X, so a
+# nested object's `algorithms` key, or a "none" inside an expression in the
+# array, does not count. A shorthand `{ algorithms }` is an identifier
+# element, not a keyed property. A spread may add or replace the list.
+# `algorithms: null` falls back to the default list like a missing key.
+# (`algorithms: undefined` does too, but the engine gives `undefined` no
+# kind a pattern can name, so that rare spelling is not reported.)
+NO_ALGORITHMS = ('(collection_literal (not (or '
+                 '(collection_literal :elements [(object_property :key (name "algorithms") '
+                 ':value (not (null_literal)))]) '
+                 '(collection_literal :elements [(identifier (name "algorithms"))]) '
+                 '(collection_literal :elements [(spread_element)]))))')
+ALLOWS_NONE = ('(collection_literal :elements [(object_property :key (name "algorithms") '
+               ':value (collection_literal :elements [(string_literal (value "none"))]))] '
+               '(not (collection_literal :elements [(spread_element)])))')
+# With a nonempty key jsonwebtoken rejects an unsigned token whatever the
+# list says, so a "none" entry is reported only when the key is not a string
+# literal: a variable, a lookup, or a key callback may be empty at run time.
+# An empty string literal is falsy, so it is reported.
+RUNTIME_KEY = '(or (string_literal (value "")) (not (or (string_literal) (comment))))'
+CALLBACK = "(or (function) (lambda))"
+
+
+def rule_arms(language):
+    arms = []
+
+    def arm(key, slug, shape):
+        for static in ("", "-static"):
+            arms.append(f"            (resolved-call :resolves-to member.npm.{key}.{language}.{slug}{static} :proof declared\n"
+                        f"              (call-bindings (call-shape {shape})))")
+    old = "jsonwebtoken-4-0-0"
+    arm(old, "verify-2", "(call)")
+    arm(old, "verify-3", f"(call :args [{W} {W} (or {NO_ALGORITHMS} {CALLBACK})])")
+    arm(old, "verify-4", f"(call :args [{W} {W} {NO_ALGORITHMS} {W}])")
+    for key in PACKAGES:
+        arm(key, "verify-3", f"(call :args [{W} {RUNTIME_KEY} {ALLOWS_NONE}])")
+        arm(key, "verify-4", f"(call :args [{W} {RUNTIME_KEY} {ALLOWS_NONE} {W}])")
+    return "\n".join(arms)
+
+
+def rule(language):
+    arms = rule_arms(language)
+    title = {"javascript": "JavaScript", "typescript": "TypeScript"}[language]
+    return RULE_HEADER.replace("{language}", language) + f"""\
+(policy
+  :schema-version 1
+  :id "bifrost.security.{language}.{RULE_NAME}"
+  :name "jsonwebtoken verify call that lets the token choose its algorithm ({title})"
+  :message "This jwt.verify call does not pin the accepted algorithms (or allows none), so the token's own header decides how, or whether, its signature is checked"
+  :severity warning
+  :description "Reports jsonwebtoken verify calls, on a release before 9.0.0, that pass no options.algorithms list, and calls on any release whose inline algorithms list contains none. Before 9.0.0 the token's alg header then picks any algorithm the key can serve, an asymmetric key is not checked against the algorithm's family, and a falsy key accepts an unsigned token (CVE-2022-23540, CVE-2022-23541, CVE-2022-23539). Identity is the exact reviewed jsonwebtoken member; the options are the call's own object literal."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "{language}" "jsonwebtoken" "jwt" "authentication" "cwe-347"]
+  :analysis (analysis
+    :type assertion
+    (bind :name unpinned :query
+      (rql :schema-version 1
+        (language {language}
+          (union
+{arms}))))
+    (group :name by-call :by (unpinned.site_id)
+      (aggregate :name sites :op count))
+    (assert :group by-call :value sites :cardinality (exactly 0)))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "347")))
+"""
+
+
+def outputs():
+    for key, spec in PACKAGES.items():
+        for language in LANGUAGES:
+            path = ROOT / "semantic-packs/npm" / PACKAGE / language / f"{pack_id(key, language)}.json"
+            yield path, json.dumps(build(key, spec, language), indent=2) + "\n"
+    for language in LANGUAGES:
+        yield ROOT / rule_path(language), rule(language)
+
+
+def _version(tag):
+    return tuple(int(n) for n in tag.lstrip("v").split("."))
+
+
+def _tags(repo, low, high):
+    names = subprocess.run(["gh", "api", "--paginate", f"repos/{repo}/tags", "-q", ".[].name"],
+                           capture_output=True, text=True, check=True).stdout.split()
+    tags = [t for t in names if re.fullmatch(r"v\d+\.\d+\.\d+", t) and low <= _version(t) < high]
+    return sorted(tags, key=_version)
+
+
+def _show(repo, tag, path):
+    result = subprocess.run(["gh", "api", f"repos/{repo}/contents/{path}?ref={tag}", "-q", ".content"],
+                            capture_output=True, text=True)
+    return base64.b64decode(result.stdout).decode() if result.returncode == 0 else ""
+
+
+# The verify definition, in index.js (4.0.0 to 7.4.2) or verify.js (7.4.3 on),
+# and the export that index.js gives it.
+VERIFY_DEFINITION = (r"(module\.exports\.verify|JWT\.verify|module\.exports) = function ?"
+                     r"\(jwtString, secretOrPublicKey, options, callback\)")
+VERIFY_EXPORT = r"verify: require\('\./verify'\)"
+
+
+def verify_source():
+    bad = []
+    checked = 0
+    for tag in _tags("auth0/node-jsonwebtoken", (4, 0, 0), (10, 0, 0)):
+        index = _show("auth0/node-jsonwebtoken", tag, "index.js")
+        if re.search(VERIFY_DEFINITION, index):
+            pass
+        elif re.search(VERIFY_EXPORT, index) and re.search(
+                VERIFY_DEFINITION, _show("auth0/node-jsonwebtoken", tag, "verify.js")):
+            pass
+        else:
+            bad.append(f"jsonwebtoken {tag}: verify(jwtString, secretOrPublicKey, options, callback)")
+        checked += 1
+    for line in bad:
+        print("mismatch:", line)
+    print(f"checked {checked} tags; {len(bad)} mismatches")
+    return 1 if bad else 0
+
+
+def main(argv):
+    if argv[:1] == ["--verify-source"]:
+        return verify_source()
+    check = argv[:1] == ["--check"]
+    stale = []
+    for path, text in outputs():
+        if check:
+            if not path.exists() or path.read_text() != text:
+                stale.append(path.relative_to(ROOT))
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text)
+    for path in stale:
+        print("stale:", path)
+    return 1 if stale else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

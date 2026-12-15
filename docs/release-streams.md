@@ -349,6 +349,33 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: jsonwebtoken verify calls that do not pin the algorithms
+
+`bifrost.security` 3.34.0 adds two opt-in rules,
+`javascript.jsonwebtoken-verify-algorithms-not-pinned` and
+`typescript.jsonwebtoken-verify-algorithms-not-pinned` (#472; CVE-2022-23540,
+CVE-2022-23541, CVE-2022-23539; CWE-347). They are the same apart from the
+language. Each reports a `jwt.verify` call on jsonwebtoken before 9.0.0 that passes no
+`options.algorithms` (no options, a callback in their place, or an inline
+object without the property, or with `algorithms: null`), and a call on
+any release whose inline `algorithms` list contains `"none"` and whose key is
+not a nonempty string literal. It is a minor rules change.
+
+It needs four new source-only packs, all 0.1.0, which no native release recipe
+includes yet, so the next packs release must add them:
+
+- `bifrost.npm-jsonwebtoken-4-0-0-{javascript,typescript}-declarations`
+  (jsonwebtoken `>=4.0.0, <9.0.0`);
+- `bifrost.npm-jsonwebtoken-{javascript,typescript}-declarations`
+  (jsonwebtoken `>=9.0.0, <10.0.0`).
+
+They activate on a version from `package-lock.json` or `pnpm-lock.yaml`.
+Without the packs or a lockfile, no call binds and the run is inconclusive, not
+clean. Options held in a variable or spread from another object are not
+examined; nor is an `algorithms` array literal holding `"none"` in an object
+that also has a spread. On released Bifrost 0.16.0 and 0.17.0 the fixtures
+give their expected results.
+
 ### Prepared for rules 0.23.0: Node runtime rules document the renamed-import gap
 
 `bifrost.security` 3.33.1 and `bifrost.javascript-codeql-quality` 0.2.3
