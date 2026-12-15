@@ -1,6 +1,6 @@
 # handlebars packs
 
-Two source-only declaration packs for the `handlebars` npm package, for the
+Two declaration packs for the `handlebars` npm package, for the
 `process-input-to-template-engine-source` security policy
 (BrokkAi/bifrost-packs#470). They activate from `package-lock.json` or
 `pnpm-lock.yaml`, with the bare package name:
@@ -46,6 +46,6 @@ The packs and the template-source rule are public because they serve an open
 benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
 The packs carry the repository's `Apache-2.0` model license and set
-`safety.review_required: false`. They are source-only: no native release
-recipe includes them yet. Declarations restate public signatures from
+`safety.review_required: false`. They are delivered natively from
+`packs/v0.24.0`, each by its own job in `native-generation.json`. Declarations restate public signatures from
 handlebars (MIT); no handlebars source is copied.

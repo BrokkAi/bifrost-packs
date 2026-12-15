@@ -1,6 +1,6 @@
 # axios packs
 
-Two source-only declaration packs for the JavaScript `axios` npm package, for
+Two declaration packs for the JavaScript `axios` npm package, for
 the `process-input-to-axios-undici-url` security policy (BrokkAi/bifrost-packs#478):
 
 | Pack | Version | Activation | Record ids |
@@ -63,6 +63,6 @@ The packs and the axios and undici rule are public because they serve an
 open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
 The packs carry the repository's `Apache-2.0` model license and set
-`safety.review_required: false`. They are source-only: no native release
-recipe includes them yet. Declarations restate public signatures from axios
+`safety.review_required: false`. They are delivered natively from
+`packs/v0.24.0`, each by its own job in `native-generation.json`. Declarations restate public signatures from axios
 (MIT); no axios source is copied.

@@ -1,6 +1,6 @@
 # lodash packs
 
-Two source-only declaration packs for the JavaScript `lodash` npm package, for
+Two declaration packs for the JavaScript `lodash` npm package, for
 the `process-input-to-lodash-template-source` (BrokkAi/bifrost-packs#465) and
 `process-input-to-lodash-property-path` (#466) security policies:
 
@@ -68,6 +68,6 @@ incomplete, and a taint finding at one is `possible`.
 The packs and the two lodash rules are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
 The packs carry the repository's `Apache-2.0` model license and set
-`safety.review_required: false`. They are source-only: no native release
-recipe includes them yet. Declarations restate public signatures from lodash
+`safety.review_required: false`. They are delivered natively from
+`packs/v0.24.0`, each by its own job in `native-generation.json`. Declarations restate public signatures from lodash
 (MIT); no lodash source is copied.

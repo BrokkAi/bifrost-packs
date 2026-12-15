@@ -1,6 +1,6 @@
 # ejs packs
 
-`bifrost.npm-ejs-javascript-declarations` 0.1.0 is a source-only declaration
+`bifrost.npm-ejs-javascript-declarations` 0.1.0 is a declaration
 pack for the `ejs` npm package, for the
 `process-input-to-template-engine-source` security policy
 (BrokkAi/bifrost-packs#470). It activates on ejs `>=2.5.1, <8.0.0` from
@@ -32,6 +32,6 @@ The pack and the template-source rule are public because they serve an
 open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
 The pack carries the repository's `Apache-2.0` model license and sets
-`safety.review_required: false`. It is source-only: no native release recipe
-includes it yet. Declarations restate public signatures from ejs (Apache-2.0); no
+`safety.review_required: false`. It is delivered natively from
+`packs/v0.24.0` by its job in `native-generation.json`. Declarations restate public signatures from ejs (Apache-2.0); no
 ejs source is copied.
