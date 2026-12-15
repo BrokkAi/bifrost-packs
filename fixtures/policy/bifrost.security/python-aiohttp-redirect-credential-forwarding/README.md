@@ -112,6 +112,11 @@ projects pins aiohttp, so each copy was pinned to 3.13.3.
 - Headers that reach the call through a variable, a settings object or a
   `**kwargs` spread are not reported, nor are cookies from a spread, so a clean
   run is not evidence that no credential is forwarded.
+- A `ClientSession(headers={"Cookie": ...})` is reported at the constructor,
+  where the credential is set. The rule doesn't follow the session to its
+  requests, so it is reported even when every request turns redirects off
+  or is a default `head`. Requests default to following redirects; move the
+  header onto the requests that need it, or upgrade, to clear it.
 - `cookies=` given a variable or another expression is reported, even when it
   may hold `None` or an empty mapping at run time: real code passes cookies
   through variables, and only literal `None` and empty literals are left out.
