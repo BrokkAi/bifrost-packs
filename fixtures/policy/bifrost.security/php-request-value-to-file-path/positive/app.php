@@ -13,7 +13,7 @@ function deleteDump(): void
 
 function upload(): void
 {
-    $target = '/var/uploads/' . $_FILES['avatar']['name'];
+    $target = '/var/uploads/' . $_FILES['avatar']['full_path'];
     move_uploaded_file($_FILES['avatar']['tmp_name'], $target);
 }
 
@@ -65,12 +65,6 @@ function stringCast(): void
 {
     $path = (string) $_GET['path'];
     readfile($path);
-}
-
-function uploadRecord(): void
-{
-    $upload = $_FILES['doc'];
-    move_uploaded_file($upload['tmp_name'], '/srv/uploads/' . $upload['full_path']);
 }
 
 function castResult(): bool

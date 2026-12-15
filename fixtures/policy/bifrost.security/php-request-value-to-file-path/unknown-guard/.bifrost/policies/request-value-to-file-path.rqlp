@@ -8,10 +8,11 @@
 ; WWBN/AVideo@941decd6d1 (cloneServer.json.php, arbitrary file deletion through
 ; unlink("{$clonesDir}{$_GET['deleteDump']}")) is the motivating case.
 ; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads and
-; the client-chosen name and full_path of an uploaded file
-; ($_FILES[...]['name']); tmp_name is chosen by PHP and is not a source. A
-; $_FILES entry kept in a variable is a source for the move_uploaded_file
-; destination only, because the engine does not tell its keys apart. The
+; the full_path the client sent for an uploaded file ($_FILES[...]['full_path'],
+; PHP 8.1). PHP already strips the directories from ['name'], and tmp_name is
+; chosen by PHP, so neither is a source. A full_path read from a $_FILES entry
+; kept in a variable is missed, because the engine does not tell the entry's
+; keys apart and its name and tmp_name would be reported too. The
 ; sinks are the path arguments of the seven builtins, as declared by
 ; bifrost.php-builtin. Calls on the path need bifrost.php-file-summaries
 ; (basename, realpath, readfile, file, copy, move_uploaded_file) and the
@@ -38,7 +39,7 @@
   :name "Request value chooses a file that PHP reads, writes or deletes"
   :message "A request value reaches the path of a file function, so the client can read, overwrite or delete files outside the intended directory with ../ or an absolute path; pass the name through basename, or resolve it with realpath and check that it stays inside the base directory"
   :severity warning
-  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value, or the client-chosen name of an uploaded file, that reaches the path of readfile, file, file_put_contents, unlink, copy, rename or move_uploaded_file, whole or as part of it. The client can then read, overwrite or delete files outside the intended directory with ../ or an absolute path (CWE-22, CWE-73). The result of basename is not followed. A function that also checks a value (realpath, in_array, preg_match, a string comparison or a check by name) leaves the run inconclusive instead of reporting."
+  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value, or the full_path that the client sent for an uploaded file, that reaches the path of readfile, file, file_put_contents, unlink, copy, rename or move_uploaded_file, whole or as part of it. The client can then read, overwrite or delete files outside the intended directory with ../ or an absolute path (CWE-22, CWE-73). The result of basename is not followed. A function that also checks a value (realpath, in_array, preg_match, a string comparison or a check by name) leaves the run inconclusive instead of reporting."
   :help-uri "https://owasp.org/www-community/attacks/Path_Traversal"
   :tags ["security" "php" "path-traversal" "cwe-22" "cwe-73"]
   :analysis
@@ -71,7 +72,7 @@
                :labels [request-path])
              (source
                :id php-uploaded-file-name
-               :display-name "$_FILES name or full_path"
+               :display-name "$_FILES full_path"
                :categories [input.user-controlled http.request]
                :selector
                  (rql
@@ -86,29 +87,9 @@
                              (has (match))))
                        (subscript
                          :object (subscript :object (identifier :name "_FILES"))
-                         :text/regex "\\[\\s*['\"](?:name|full_path)['\"]\\s*\\]$"))))
+                         :text/regex "\\[\\s*['\"]full_path['\"]\\s*\\]$"))))
                :bind matched-value
                :labels [request-path])
-             (source
-               :id php-uploaded-file-record
-               :display-name "$_FILES entry kept in a variable"
-               :categories [input.user-controlled http.request]
-               :selector
-                 (rql
-                   :schema-version 1
-                   (language
-                     php
-                     (not-inside
-                       (or
-                         (callable
-                           (or
-                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
-                             (has (switch))
-                             (has (match))))
-                         (subscript))
-                       (subscript :object (identifier :name "_FILES")))))
-               :bind matched-value
-               :labels [uploaded-file-record])
              (source
                :id php-checked-request-value
                :display-name "request value in a function that also checks a value"
@@ -129,7 +110,7 @@
                :labels [checked-request-value])
              (source
                :id php-checked-uploaded-file-name
-               :display-name "$_FILES name in a function that also checks a value"
+               :display-name "$_FILES full_path in a function that also checks a value"
                :categories [input.user-controlled http.request]
                :selector
                  (rql
@@ -144,7 +125,7 @@
                              (has (match))))
                        (subscript
                          :object (subscript :object (identifier :name "_FILES"))
-                         :text/regex "\\[\\s*['\"](?:name|full_path)['\"]\\s*\\]$"))))
+                         :text/regex "\\[\\s*['\"]full_path['\"]\\s*\\]$"))))
                :bind matched-value
                :labels [checked-request-value])])
       :sinks
@@ -536,7 +517,7 @@
                              (has (match))))
                                    (call))))))))))
                :dangerous-operand (argument :index 1)
-               :accepts [request-path uploaded-file-record])])
+               :accepts [request-path])])
       :sanitizers
         (endpoint-set
           :entries
@@ -553,4 +534,4 @@
                        (call-bindings (call-shape (call))))))
                :input (argument :index 0)
                :output return-value
-               :removes [request-path uploaded-file-record])])))
+               :removes [request-path])])))

@@ -254,7 +254,7 @@ Packs (minor):
 Rules:
 
 - `bifrost.security.php.request-value-to-file-path` (#514, CWE-22, CWE-73)
-  reports a request value, or the client-chosen name of an uploaded file, in the
+  reports a request value, or the `full_path` the client sent for an upload, in the
   path of `readfile`, `file`, `file_put_contents`, `unlink`, `copy`, `rename` or
   `move_uploaded_file`. A `basename` result is not followed. `fopen` and
   `file_get_contents` stay with `request-url-to-stream-open`.

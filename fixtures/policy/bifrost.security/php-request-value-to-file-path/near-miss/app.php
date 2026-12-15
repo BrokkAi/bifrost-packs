@@ -38,3 +38,14 @@ final class Storage
         $this->readfile($_GET['file']);
     }
 }
+
+function uploadName(): void
+{
+    move_uploaded_file($_FILES['doc']['tmp_name'], '/srv/uploads/' . $_FILES['doc']['name']);
+}
+
+function uploadRecordName(): void
+{
+    $upload = $_FILES['doc'];
+    move_uploaded_file($upload['tmp_name'], '/srv/uploads/' . $upload['name']);
+}
