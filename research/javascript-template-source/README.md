@@ -4,6 +4,10 @@
 `semantic-packs/npm/ejs/javascript/` (see those directories' READMEs). The
 rule is `rules/bifrost.security/policies/javascript/process-input-to-template-engine-source.rqlp`.
 
+## Placement
+
+The packs and the rule are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
+
 ## Why no version split
 
 ejs runs `<% %>` blocks as JavaScript, by design. Handlebars compiles a

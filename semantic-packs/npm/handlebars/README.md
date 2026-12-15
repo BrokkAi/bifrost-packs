@@ -26,6 +26,10 @@ argument count, so each optional trailing parameter has its own member.
 `Handlebars.create()` environments, `registerPartial`, `registerHelper`, the runtime-only build (`handlebars/runtime`) and every other function, and summaries. Without summaries an analysis that passes through one
 of these calls stays incomplete, and a taint finding at one is `possible`.
 
+## Placement
+
+The pack and the template-source rule are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
+
 The pack carries the repository's `Apache-2.0` model license and sets
 `safety.review_required: false`. It is source-only: no native release recipe
 includes it yet. Declarations restate public signatures from handlebars (MIT); no
