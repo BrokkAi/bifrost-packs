@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.20.0",
+  "version": "3.21.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -487,6 +487,27 @@
       ],
       "severity_rationale": "Deserializing bytes a request supplies creates any serializable class they name, which can run commands through gadget chains.",
       "remediation": "Do not deserialize Java objects from request input; use a data format such as JSON with a fixed schema. If it can't be avoided, call setObjectInputFilter with an allowlist before the first read.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/request-parameter-to-ldap-filter.rqlp",
+      "id": "bifrost.security.java.request-parameter-to-ldap-filter",
+      "authored_hash": "87002c2a327442733cfb7387a83b7d3e7108d6fa2a67cecf89417b3f4d0f51b0",
+      "resolved_semantic_hash": "87002c2a327442733cfb7387a83b7d3e7108d6fa2a67cecf89417b3f4d0f51b0",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness",
+        "call-argument-conversion"
+      ],
+      "severity_rationale": "A request value in an LDAP search filter can add assertions, wildcards or OR branches, so the search returns entries the application did not mean to select, which can bypass a directory login check or disclose directory data.",
+      "remediation": "Keep request values out of the filter text. Use the DirContext.search overload that takes a fixed filterExpr such as (uid={0}) and pass the values in filterArgs, or escape each value for RFC 4515 filter syntax before building the filter.",
       "activation": "opt-in"
     },
     {

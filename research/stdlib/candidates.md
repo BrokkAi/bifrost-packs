@@ -13,7 +13,7 @@ Every row is research-only and unqualified. The [qualification contract](README.
 | [python-ctypes-dynamic-library-load](#python-ctypes-dynamic-library-load) | python | taint | P2 | deferred-proof-heavy |
 | [python-ssl-client-verification-typestate](#python-ssl-client-verification-typestate) | python | typestate | P1 | candidate |
 | [jvm-zip-entry-containment](#jvm-zip-entry-containment) | JVM (Java; Kotlin/Scala callers of JDK members) | taint | P1 | candidate |
-| [jvm-jndi-filter-escaping](#jvm-jndi-filter-escaping) | JVM (Java; Kotlin/Scala callers of JDK members) | taint | P1 | candidate |
+| [jvm-jndi-filter-escaping](#jvm-jndi-filter-escaping) | JVM (Java; Kotlin/Scala callers of JDK members) | taint | P1 | candidate; request-parameter slice implemented |
 | [jvm-aead-cipherinputstream-integrity](#jvm-aead-cipherinputstream-integrity) | JVM (Java; Kotlin/Scala callers of JDK members) | taint + typestate | P1 | candidate |
 | [gcm-nonce-reuse-same-key](#gcm-nonce-reuse-same-key) | JVM (Java/Kotlin/Scala) and C#/.NET | relational encryption protocol | P2 | deferred-proof-heavy |
 | [dotnet-processstartinfo-executable-and-shell-boundary](#dotnet-processstartinfo-executable-and-shell-boundary) | C#/.NET | taint | P2 | candidate |
@@ -336,6 +336,8 @@ Sources: [ZipEntry (Java SE 21)](https://docs.oracle.com/en/java/javase/21/docs/
 ## jvm-jndi-filter-escaping
 
 **Keep untrusted values out of JNDI LDAP filter syntax** (taint; candidate).
+
+The request-parameter slice is the opt-in rule `bifrost.security.java.request-parameter-to-ldap-filter` (#27), qualified in `fixtures/policy/bifrost.security/java-request-parameter-to-ldap-filter/`.
 
 APIs: `javax.naming.directory.DirContext.search(String|Name, String filter, SearchControls)`, `javax.naming.directory.DirContext.search(String|Name, String filterExpr, Object[] filterArgs, SearchControls)`, `JDK built-in LDAP provider when provider identity is proven`.
 
