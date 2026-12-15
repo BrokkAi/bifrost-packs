@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.31.0",
+  "version": "3.32.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1729,6 +1729,27 @@
       ],
       "severity_rationale": "ejs, and Handlebars before 4.7.10, compile template text into JavaScript that an attacker can make run as code, with the process's privileges.",
       "remediation": "Compile only templates from fixed text or files the application owns; pass caller-supplied values in the data object given to the compiled template.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-axios-undici-url.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-axios-undici-url",
+      "authored_hash": "2f24f22f95e1f07a429f011aaf9829c2d6595d2b09843b100076e1f90c061c0c",
+      "resolved_semantic_hash": "2f24f22f95e1f07a429f011aaf9829c2d6595d2b09843b100076e1f90c061c0c",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A URL taken from the launch arguments chooses the scheme, host and port that axios or undici contacts, so whoever controls it can make the program reach internal services or send its requests and credentials to another host.",
+      "remediation": "Send requests only to a fixed origin, or parse the value with new URL() and check its origin against an allowlist before passing the parsed URL to axios or undici; encode path segments with encodeURIComponent.",
       "activation": "opt-in"
     },
     {

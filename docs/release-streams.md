@@ -274,6 +274,32 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: axios and undici request URLs
+
+`bifrost.security` 3.32.0 adds the opt-in
+`javascript.process-input-to-axios-undici-url` (#478; CVE-2025-27152,
+CVE-2024-39338, CVE-2022-35949; CWE-918). It reports a `process.argv` value
+in the URL argument of the axios request methods (`get`, `delete`, `head`,
+`options`, `post`, `put`, `patch`, and the 1.x `postForm`, `putForm` and
+`patchForm`) or of undici `request`, `stream`, `pipeline` and `fetch`, on
+every release. It is a minor rules change.
+
+It needs the new source-only packs, all 0.1.0, which no native release recipe
+includes yet:
+
+- `bifrost.npm-axios-0-19-0-javascript-declarations` (axios
+  `>=0.19.0, <1.0.0`);
+- `bifrost.npm-axios-javascript-declarations` (axios `>=1.0.0, <2.0.0`);
+- `bifrost.npm-undici-javascript-declarations` (undici `>=5.0.0, <9.0.0`).
+
+They activate on a version from `package-lock.json` or `pnpm-lock.yaml`.
+Without the packs or a lockfile, no call binds and a run that uses them is
+inconclusive, not clean. `axios(url)` calls and `axios.create()` instances bind
+to no model (bifrost-dev#14203), so the `baseURL` bypass of CVE-2025-27152
+itself is not reported. On released Bifrost 0.16.0 and 0.17.0 with the CI
+native bundle from `main` at `9db66b39`, the fixtures give their expected
+results.
+
 ### Not yet released: PHP request values in include paths
 
 `bifrost.security` 3.31.0 adds the opt-in
