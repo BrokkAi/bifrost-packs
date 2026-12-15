@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.28.0",
+  "version": "3.29.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1708,6 +1708,27 @@
       ],
       "severity_rationale": "A caller-chosen deep path picks which nested property is written; on lodash before 4.17.19 a __proto__ or constructor.prototype path pollutes Object.prototype for the whole process.",
       "remediation": "Upgrade lodash to 4.17.19 or later, and check a caller-supplied path against an allowlist of keys before passing it to _.set, _.setWith, _.update or _.updateWith.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-template-engine-source.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-template-engine-source",
+      "authored_hash": "f4c4ea4ea3fc9b38054c6266674e7c8bc040bfa402d18ff397285dbcb8ae6f23",
+      "resolved_semantic_hash": "f4c4ea4ea3fc9b38054c6266674e7c8bc040bfa402d18ff397285dbcb8ae6f23",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "ejs, and Handlebars before 4.7.10, compile template text into JavaScript that an attacker can make run as code, with the process's privileges.",
+      "remediation": "Compile only templates from fixed text or files the application owns; pass caller-supplied values in the data object given to the compiled template.",
       "activation": "opt-in"
     },
     {
