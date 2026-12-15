@@ -90,9 +90,12 @@ declare the members it binds, so it now also runs on 3.12.8 to 3.13.x.
 
 ## Known limits
 
-- Headers or cookies that reach the call through a variable, a settings object
-  or a `**kwargs` spread are not reported, so a clean run is not evidence that
-  no credential is forwarded.
+- Headers that reach the call through a variable, a settings object or a
+  `**kwargs` spread are not reported, nor are cookies from a spread, so a clean
+  run is not evidence that no credential is forwarded.
+- `cookies=` given a variable or another expression is reported, even when it
+  may hold `None` or an empty mapping at run time: real code passes cookies
+  through variables, and only literal `None` and empty literals are left out.
 - A session passed in as an annotated parameter (`session: ClientSession`) is
   not reported: the engine finds the declared member but can't prove the call
   target exactly, and the run is inconclusive (BrokkAi/bifrost-dev#21775; the
