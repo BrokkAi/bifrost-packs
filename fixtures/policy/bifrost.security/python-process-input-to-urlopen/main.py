@@ -24,3 +24,11 @@ def fetch_constant():
 def fetch_constant_with_input():
     label = sys.argv[1]
     return urlopen("https://example.invalid/feed"), label
+
+
+def fetch_keyword_timeout():
+    return urlopen(sys.argv[1], timeout=5)
+
+
+def fetch_keyword_url():
+    return urllib.request.urlopen(url=os.environ["FEED_URL"])
