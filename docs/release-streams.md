@@ -243,6 +243,7 @@ as `javax.servlet-api` 4.0.1, left those selectors undecided on 0.15.1. They now
 select by `:formal-index 0`. All eight selectors are on one-parameter
 signatures. On the 0.16.0 pin, results don't change: the old and new selectors
 give the same findings on the Spring fixture and on the new servlet fixture.
+
 ### Not yet released: Java request input to ProcessBuilder arguments
 
 `bifrost.security` 3.25.0 adds one opt-in rule. It is a minor rules change. It
