@@ -8,7 +8,7 @@
 ; path of a file write: new FileOutputStream, new FileWriter (the one-argument
 ; and charset-and-append forms), Files.copy(InputStream, Path),
 ; Files.newOutputStream, Files.write(Path, byte[]), Files.writeString and
-; Files.newBufferedWriter. On 0.16.0 and 0.17.0 some writes don't bind and are
+; Files.newBufferedWriter (with or without a charset). On 0.16.0 and 0.17.0 some writes don't bind and are
 ; not reported (bifrost-dev#21767): a constructor whose argument is a new
 ; expression (new FileOutputStream(new File(dir, name))) or reads a JDK static
 ; field (File.separator, StandardCharsets.UTF_8), new FileWriter(file, append),
@@ -21,21 +21,23 @@
 ; So are writes in one that takes a canonical path (getCanonicalPath or
 ; getCanonicalFile), calls such a startsWith, and either appends a separator
 ; (File.separator, File.separatorChar, or a "/" or "\\" literal) or compares
-; Paths from getCanonicalFile().toPath(): a canonical-path prefix check without the separator
-; lets an entry escape into a sibling directory whose name starts with the
+; Paths from getCanonicalFile().toPath(): a canonical-path prefix check
+; without the separator lets an entry escape into a sibling directory whose name starts with the
 ; destination's (CVE-2025-70952, CVE-2026-41245), and it is reported. Writes in
 ; a method that calls a check whose name says so (isInside, ensureWithin,
 ; checkContains, validateTraversal, zipSlip, isChild, isSubPath, or a name
 ; that starts with validate, verify, check, assert, sanitize or secure and
-; names a path, entry, destination, target, extraction or zip, such as
-; validateExtractPath; not checkFileExists or ensureParentDir) are left
-; out too. Entry names read in such a method are not sources either, so a
+; names a path, destination, target or extraction, such as
+; validateExtractPath; not validateEntry, checkFileExists or ensureParentDir)
+; are left out too. Entry names read in such a method are not sources either, so a
 ; guarded extraction loop that passes the File to a write helper in another
 ; method is not reported, and the return value of a call whose name says it
 ; checks containment (checkDestinationForTraversal(dir, file)) is clean in the
 ; caller. All of these calls are matched by name, and which paths they compare
 ; is not checked: a taint sanitizer can't clear the File or Path a later write
-; uses. A write in a method that only normalizes, or only calls startsWith on a
+; uses. So a method that normalizes one path and calls startsWith on another,
+; such as an entry-name prefix filter, or compares normalized paths as strings
+; (toString().startsWith) is not reported either. A write in a method that only normalizes, or only calls startsWith on a
 ; path that was not normalized, is reported.
 ; The JDK transfers are external models on generated JDK 21.0.8 members. Every
 ; run is inconclusive, because ZipEntry is not final. Findings are possible.
@@ -70,7 +72,7 @@
                       (call-bindings
                         (call-shape
                           (not-inside
-                            (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                            (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                             (call :callee (name "getName") (arity 0))))))))
               :bind return-value
               :labels [archive-controlled])])
@@ -92,7 +94,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "FileOutputStream") (arity 1)))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -111,7 +113,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "FileOutputStream") (arity 2)))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -130,7 +132,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "FileOutputStream") (arity 1)))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -149,7 +151,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "FileOutputStream") (arity 2)))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -168,7 +170,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "FileWriter") (arity 1)))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -187,7 +189,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "FileWriter") (arity 1)))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -206,7 +208,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "copy")))))))))
               :dangerous-operand (argument :index 1)
               :accepts [archive-controlled])
@@ -225,7 +227,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "newOutputStream")))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -244,7 +246,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "write")))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -263,7 +265,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "writeString")))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -282,7 +284,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "newBufferedWriter")))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -301,7 +303,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "FileWriter") (arity 3)))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
@@ -320,8 +322,27 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "FileWriter") (arity 3)))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [archive-controlled])
+            (sink
+              :id files-new-buffered-writer-charset
+              :display-name "newBufferedWriter path"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.e0bb93b3af92b39452a1b720a18d8f13c068d81299f15aa88dd5aa396a47bfc0
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (not-inside
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
+                              (call :callee (name "newBufferedWriter")))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])
             (sink
@@ -339,7 +360,7 @@
                         (call-bindings
                           (call-shape
                             (not-inside
-                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)")))))
+                              (or (and (callable (has (call :callee (name/regex "^(?:normalize|toRealPath)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)])))))) (and (callable (has (call :callee (name/regex "^(?:getCanonicalPath|getCanonicalFile)$")))) (callable (has (and (call :callee (name "startsWith") (arity 1)) (not (call :args [(literal)]))))) (or (callable (has (identifier :name/regex "^separator(?:Char)?$"))) (callable (has (literal :text/regex "^.(?:/|\\\\\\\\).$"))) (and (callable (has (call :callee (name "getCanonicalFile") (arity 0)))) (callable (has (call :callee (name "toPath") (arity 0))))))) (callable (has (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)")))))
                               (call :callee (name "writeString")))))))))
               :dangerous-operand (argument :index 0)
               :accepts [archive-controlled])])
@@ -882,7 +903,7 @@
                 (rql
                   :schema-version 1
                   (language java
-                    (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)"))))
+                    (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)"))))
               :input (argument :index 0)
               :output return-value
               :removes [archive-controlled])
@@ -892,7 +913,7 @@
                 (rql
                   :schema-version 1
                   (language java
-                    (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)"))))
+                    (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)"))))
               :input (argument :index 1)
               :output return-value
               :removes [archive-controlled])
@@ -902,7 +923,7 @@
                 (rql
                   :schema-version 1
                   (language java
-                    (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|entry|dest|target|extract|zip)"))))
+                    (call :callee (name/regex "(?i)inside|within|contained|containment|isContain|checkContain|travers|zipslip|slip$|outside|isChild|isSub|isUnder|isDescendant|^(?:validate|verify|check|assert|sanitize|secure)[A-Za-z0-9_]*(?:path|dest|target|extract)"))))
               :input (argument :index 2)
               :output return-value
               :removes [archive-controlled])]))

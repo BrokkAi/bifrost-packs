@@ -51,5 +51,8 @@ public class FilteredUnzip {
             writer.write("x");
         }
         Files.writeString(file.toPath(), "x", charset);
+        try (var writer = Files.newBufferedWriter(file.toPath(), charset)) {
+            writer.write("x");
+        }
     }
 }

@@ -24,6 +24,21 @@ public class CopyHelper {
         }
     }
 
+    public void entryTypeChecked(ZipInputStream zip, File destination) throws IOException {
+        ZipEntry entry = zip.getNextEntry();
+        validateEntry(entry);
+        File file = new File(destination, entry.getName());
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            zip.transferTo(out);
+        }
+    }
+
+    static void validateEntry(ZipEntry entry) throws IOException {
+        if (entry.getSize() > 10_000_000L) {
+            throw new IOException("Entry too large: " + entry.getName());
+        }
+    }
+
     static void ensureParentDir(File file) throws IOException {
         File parent = file.getParentFile();
         if (!parent.isDirectory() && !parent.mkdirs()) {

@@ -15,7 +15,8 @@ canonical and absolute forms (`getCanonicalPath`, `getCanonicalFile`,
 `File.getPath`, `Path.toString` and string concatenation into the path of
 `new FileOutputStream`, `new FileWriter` (one argument, or charset and append),
 `Files.copy(InputStream, Path)`, `Files.newOutputStream`,
-`Files.write(Path, byte[])`, `Files.writeString` and `Files.newBufferedWriter`.
+`Files.write(Path, byte[])`, `Files.writeString` and `Files.newBufferedWriter`
+(with or without a charset).
 `File.getName()` keeps only the last name element, so it ends the flow.
 
 A write is left out when the method, constructor or lambda around it:
@@ -30,9 +31,9 @@ A write is left out when the method, constructor or lambda around it:
 - calls a check whose name says so: `isInside`, `ensureWithin`,
   `isContained`, `checkContainment`, `validateTraversal`, `zipSlip`,
   `isChild`, `isSubPath`, or a name that starts with validate, verify, check,
-  assert, sanitize or secure and names a path, entry, destination, target,
-  extraction or zip (`validateExtractPath`). `contains`, `checkFileExists` and
-  `ensureParentDir` don't count.
+  assert, sanitize or secure and names a path, destination, target or
+  extraction (`validateExtractPath`). `contains`, `validateEntry`,
+  `checkFileExists` and `ensureParentDir` don't count.
 
 Entry names read in such a method are not sources either, so a guarded
 extraction loop that hands the `File` to a write helper in another method is
@@ -47,7 +48,13 @@ canonical-path prefix check without the separator is reported: an entry named
 directory. That is the pf4j code before the CVE fix, and the junrar
 CVE-2026-41245 shape.
 
-Known limits, not modeled: a symbolic link inside the destination that points
+Because the guard is a method-level approximation, a method that normalizes one
+path and calls `startsWith` on another value (an entry-name prefix filter with
+a variable prefix, say) is not reported, and neither is one that compares
+normalized paths as strings (`toString().startsWith(..)`, the second `unknown/`
+case). The rule is opt-in for this reason.
+
+Other known limits, not modeled: a symbolic link inside the destination that points
 outside it passes a normalized `startsWith` check (only `toRealPath` on the
 target resolves it); and `File.getName()` of an entry named `..` is still `..`,
 which escapes if the code then uses it as a directory.
@@ -67,15 +74,18 @@ which escapes if the code then uses it as a directory.
     something else (pf4j before the fix).
   - `CopyHelper.java:22`: a write after `ensureParentDir(file)`, which only
     creates the parent directory.
-  - `CopyHelper.java:35`: an unchecked loop that passes the `File` to a copy
+  - `CopyHelper.java:31`: a write after `validateEntry(entry)`, which checks
+    the entry's size, not its path.
+  - `CopyHelper.java:50`: an unchecked loop that passes the `File` to a copy
     helper; reported in the helper.
   - `FilteredUnzip.java:22`: a normalized path after a `startsWith("META-INF")`
     filter.
   - `FilteredUnzip.java:33`: a write after a `contains(".txt")` filter.
   - `FilteredUnzip.java:42`: `getCanonicalPath()` of the entry file used as the
     write path.
-  - `FilteredUnzip.java:50` and `:53`: `new FileWriter(File, Charset, boolean)`
-    and `Files.writeString(Path, CharSequence, Charset)`.
+  - `FilteredUnzip.java:50`, `:53` and `:54`: `new FileWriter(File, Charset, boolean)`,
+    `Files.writeString(Path, CharSequence, Charset)` and
+    `Files.newBufferedWriter(Path, Charset)`.
 - **`not-tracked/`**: four writes that should be reported and aren't, because
   the constructor doesn't bind on 0.16.0 or 0.17.0 (BrokkAi/bifrost-dev#21767):
   `new FileOutputStream(dest + File.separator + name)` and
@@ -121,7 +131,7 @@ repository, with `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`,
 
 | Workspace | 0.16.0 | 0.17.0 |
 | --- | --- | --- |
-| `positive/` | 15 possible | 15 possible |
+| `positive/` | 17 possible | 17 possible |
 | `not-tracked/` | none | none |
 | `near-miss/` | none | none |
 | `unknown/` | none (complete) | none (complete) |
