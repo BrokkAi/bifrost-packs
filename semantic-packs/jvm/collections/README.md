@@ -21,9 +21,17 @@ Each summary treats the collection as one object:
 - The two constructors are `allocation` effects, so each call returns a fresh
   collection.
 
-Every member summary is `complete` and `covers_overrides`, as the generated
-CodeQL JDK summaries are. It describes the documented collection contract,
-which overrides in the JDK keep.
+- Members that run user code report it as an `unknown_call`: `Map` key
+  operations call the key's `hashCode()` and `equals()` and the stored keys'
+  `equals()`, and `List.remove(Object)` calls the argument's `equals()`. An
+  effect policy, such as a no-network-I/O boundary, then stays open there
+  instead of passing.
+
+No summary claims `covers_overrides`. The summaries describe the JDK classes
+and their documented contract, not every implementation: a custom `List`
+whose `get(int)` derives its result from the index would break them. Calls
+whose receiver is only known as `List` or `Map` therefore keep their
+dynamic-dispatch residual.
 
 ## Why
 
