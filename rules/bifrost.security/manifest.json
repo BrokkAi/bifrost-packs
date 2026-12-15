@@ -1713,8 +1713,8 @@
     {
       "path": "policies/javascript/process-input-to-template-engine-source.rqlp",
       "id": "bifrost.security.javascript.process-input-to-template-engine-source",
-      "authored_hash": "4aa99c78740500732cf7798ad356ff4943ca166926c93435d725416523c78387",
-      "resolved_semantic_hash": "4aa99c78740500732cf7798ad356ff4943ca166926c93435d725416523c78387",
+      "authored_hash": "f4c4ea4ea3fc9b38054c6266674e7c8bc040bfa402d18ff397285dbcb8ae6f23",
+      "resolved_semantic_hash": "f4c4ea4ea3fc9b38054c6266674e7c8bc040bfa402d18ff397285dbcb8ae6f23",
       "category": "security",
       "supported_languages": [
         "javascript"
@@ -1727,7 +1727,7 @@
         "semantic-model-provenance",
         "scoped-callable-completeness"
       ],
-      "severity_rationale": "Handlebars and ejs compile template text into JavaScript, so a process argument in the template text runs as code with the process's privileges.",
+      "severity_rationale": "ejs, and Handlebars before 4.7.10, compile template text into JavaScript that an attacker can make run as code, with the process's privileges.",
       "remediation": "Compile only templates from fixed text or files the application owns; pass caller-supplied values in the data object given to the compiled template.",
       "activation": "opt-in"
     },

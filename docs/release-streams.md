@@ -238,16 +238,21 @@ reproduces all 314 locked policy identities.
 
 `bifrost.security` 3.29.0 adds the opt-in
 `javascript.process-input-to-template-engine-source` (#470; CVE-2021-23369,
-CVE-2019-20920, CVE-2026-33937; CWE-94). It reports a `process.argv` value in
-the template text of `Handlebars.compile`, `Handlebars.precompile`,
-`ejs.compile` or `ejs.render`. Both engines compile template text into
-JavaScript on every release, so the rule has no version gate. It is a minor
-rules change.
+CVE-2019-20920, CVE-2026-33937, CVE-2026-106445, CVE-2026-106446; CWE-94). It
+reports a `process.argv` value in the template text of `ejs.compile` or
+`ejs.render` on any release, or of `Handlebars.compile` or
+`Handlebars.precompile` before 4.7.10. ejs runs template code by design.
+Every Handlebars release before 4.7.10 has a published escape from its
+template sandbox, and none is known in 4.7.10. It is a minor rules change.
 
-It needs the new source-only packs
-`bifrost.npm-handlebars-javascript-declarations` (handlebars `>=3.0.2, <5.0.0`)
-and `bifrost.npm-ejs-javascript-declarations` (ejs `>=2.5.1, <8.0.0`) 0.1.0,
-which no native release recipe includes yet. They activate on a version from
+It needs the new source-only packs, all 0.1.0, which no native release recipe
+includes yet:
+
+- `bifrost.npm-handlebars-3-0-2-javascript-declarations` (handlebars
+  `>=3.0.2, <4.7.10`), whose members the rule names;
+- `bifrost.npm-handlebars-javascript-declarations` (handlebars
+  `>=4.7.10, <5.0.0`), which keeps fixed releases bound;
+- `bifrost.npm-ejs-javascript-declarations` (ejs `>=2.5.1, <8.0.0`). They activate on a version from
 `package-lock.json` or `pnpm-lock.yaml`. Without the packs or a lockfile, no
 call binds and a run that uses them is inconclusive, not clean. On released
 Bifrost 0.16.0 and 0.17.0 with the `packs/v0.23.0` bundle, the fixtures give

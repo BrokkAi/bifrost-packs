@@ -1,18 +1,22 @@
 # JavaScript process argument to Handlebars or ejs template source fixture
 
 Qualifies `bifrost.security.javascript.process-input-to-template-engine-source`
-(BrokkAi/bifrost-packs#470; CVE-2021-23369, CVE-2019-20920, CVE-2026-33937;
-CWE-94). The source is a `process.argv` keyed read. The sinks are the template
-text of `Handlebars.compile`, `Handlebars.precompile`, `ejs.compile` and
-`ejs.render`, which both engines compile into JavaScript on every release.
-They bind through the source-only `bifrost.npm-handlebars-javascript-declarations`
-and `bifrost.npm-ejs-javascript-declarations` packs (see
+(BrokkAi/bifrost-packs#470; CVE-2021-23369, CVE-2019-20920, CVE-2026-33937,
+CVE-2026-106445, CVE-2026-106446; CWE-94). The source is a `process.argv`
+keyed read. The sinks are the template text of `ejs.compile` and `ejs.render`
+on any release, and of `Handlebars.compile` and `Handlebars.precompile` before
+4.7.10, the first release with no known sandbox escape. They bind through the
+source-only `bifrost.npm-handlebars-3-0-2-javascript-declarations` and
+`bifrost.npm-ejs-javascript-declarations` packs; the
+`bifrost.npm-handlebars-javascript-declarations` pack binds handlebars 4.7.10
+and later, which the rule does not report (see
 `semantic-packs/npm/handlebars/README.md`), copied into each workspace's
 `.bifrost/semantic-models`, and only when a lockfile pins the package. The
 packs have no summaries, so every finding is `possible` and every run is
 `inconclusive (partial_discovery)`. The policy is opt-in.
 
-The rule and the two packs are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
+The rule and the three packs are public because they serve an open benchmark
+(owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
 Each subdirectory is its own workspace. `package.json` declares
 `engines.node` `22.11.0`, which the Node runtime-values model needs.
@@ -28,6 +32,10 @@ Each subdirectory is its own workspace. `package.json` declares
     literal templates.
   - **Not reported:** line 51, `Handlebars.create().compile(text)`: an
     environment from `create()` is not modeled.
+- `handlebars-4-7-10` (fixed range)
+  - **Near misses:** `main.js` lines 10, 15 and 20 make the same `compile`,
+    `precompile` and destructured calls as the affected case. The fixed pack
+    binds them, and the rule does not report them.
 - `ejs-3-1-10`
   - **Positives:** `main.js` line 10 (`render(text)`), 16 (with data), 22
     (with data and options), 28 (`compile` of a built string, with options)
@@ -54,7 +62,9 @@ supplies the Node runtime-values and fs packs. Both engines gave the same
 results.
 
 - `handlebars-4-7-8`: 5 possible findings (`esm.mjs` 8; `main.js` 10, 16, 22,
-  28), sink `handlebars-template-source`.
+  28), sink `handlebars-template-source-affected`.
+- `handlebars-4-7-10`: 0 findings. The run shows the fixed pack activated
+  (`>=4.7.10, <5.0.0`) and the affected one did not.
 - `ejs-3-1-10`: 5 possible findings (`main.js` 10, 16, 22, 28, 34), sink
   `ejs-template-source`.
 - `ejs-7-0-2`: 2 possible findings (`esm.mjs` 8, 14).

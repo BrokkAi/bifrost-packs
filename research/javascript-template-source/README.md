@@ -6,16 +6,32 @@ rule is `rules/bifrost.security/policies/javascript/process-input-to-template-en
 
 ## Placement
 
-The packs and the rule are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
+The packs and the rule are public because they serve an
+open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
-## Why no version split
+## Version gates
 
-ejs runs `<% %>` blocks as JavaScript, by design. Handlebars compiles a
-template to a function inside a sandbox that keeps being escaped: CVE-2019-20920
-(`lookup` helper, d5413781), CVE-2021-23369 (strict-mode lookups, b6d3de71)
-and CVE-2026-33937. An attacker-written template is unsafe on every release of
-both, so unlike lodash's deep setters (#466) there is no fixed range to tell
-apart. Each pack covers the releases where its signatures hold.
+ejs runs `<% %>` blocks as JavaScript, by design, so an attacker-written
+template is code on every release. The ejs pack covers the releases where its
+signatures hold, and its sink has no gate.
+
+Handlebars compiles a template inside a sandbox that is meant to hold, and
+treats escapes as vulnerabilities. Every release before 4.7.10 has a
+published one that runs code from the template text, according to OSV
+(checked 2026-12-15):
+
+- CVE-2019-20920 (`lookup` helper, d5413781), fixed in 4.5.3;
+- CVE-2021-23369 (strict-mode lookups, b6d3de71), fixed in 4.7.7;
+- CVE-2026-33937, CVE-2026-33938 and CVE-2026-33940 (AST type confusion),
+  fixed in 4.7.9;
+- CVE-2026-106445 and CVE-2026-106446, fixed in 4.7.10.
+
+No escape is known in 4.7.10, the latest release. So, as with lodash's deep
+setters (#466), Handlebars gets an affected pack (`>=3.0.2, <4.7.10`, ids
+carrying `-3-0-2`) and a fixed one (`>=4.7.10, <5.0.0`). The rule names
+only the affected members. A template an attacker writes for 4.7.10 can
+still emit unescaped HTML with `{{{ }}}`, but that is an XSS concern, not
+code execution, and is out of this rule's scope.
 
 ## Version facts (checked 2026-12-15 against git tags and the npm registry)
 

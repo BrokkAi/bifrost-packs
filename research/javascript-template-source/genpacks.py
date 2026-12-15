@@ -1,18 +1,23 @@
 """Generate the handlebars and ejs declaration packs (BrokkAi/bifrost-packs#470).
 
-Compiling a template from text turns that text into JavaScript: ejs runs
-`<% %>` blocks as statements, and Handlebars compiles to a function whose
-sandbox has been escaped again and again (CVE-2019-20920, CVE-2021-23369,
-CVE-2026-33937). The template text is code on every release, so these packs
-need no version split: each declares one range in which the signatures below
-hold, as `--verify-source` checks at every tag.
+ejs runs a template's `<% %>` blocks as JavaScript by design, so its
+template text is code on every release and its pack has no version split.
+Handlebars compiles a template inside a sandbox that is meant to hold. Every
+release before 4.7.10 has a published escape that runs code from the template
+text (CVE-2021-23369 before 4.7.7, CVE-2026-33937 before 4.7.9, CVE-2026-106445
+and CVE-2026-106446 before 4.7.10), and none is known in 4.7.10. So Handlebars
+gets two packs, and the rule names only the affected one's members:
 
-- `bifrost.npm-handlebars-javascript-declarations`: handlebars `>=3.0.2, <5.0.0`
-  (`compile` and `precompile` are both on the default export from 3.0.2);
-  `compile(input[, options])` and `precompile(input[, options])`.
+- `bifrost.npm-handlebars-3-0-2-javascript-declarations`: handlebars
+  `>=3.0.2, <4.7.10` (`compile` and `precompile` are both on the default export
+  from 3.0.2). Its ids carry `-3-0-2` (`member.npm.handlebars-3-0-2.javascript.compile-1`).
+- `bifrost.npm-handlebars-javascript-declarations`: handlebars `>=4.7.10, <5.0.0`.
+  Both declare `compile(input[, options])` and `precompile(input[, options])`.
 - `bifrost.npm-ejs-javascript-declarations`: ejs `>=2.5.1, <8.0.0` (`render`
   takes `(template, d, o)` from 2.5.1); `compile(template[, opts])` and
   `render(template[, d[, o]])`.
+
+`--verify-source` checks the signatures at every tag in those ranges.
 
 Each function is declared twice, as a method of the module (`Handlebars.compile`)
 and with `is_static: true` (`const { compile } = require("handlebars")`):
@@ -33,10 +38,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGES = {
-    "handlebars": {
-        "range": ">=3.0.2, <5.0.0",
+    "handlebars-3-0-2": {
+        "package": "handlebars",
+        "range": ">=3.0.2, <4.7.10",
         "module_path": "handlebars/lib/index.js",
-        "revision": "handlebars-lang/handlebars.js v3.0.2 to v4.7.10 (lib/handlebars.js)",
+        "revision": "handlebars-lang/handlebars.js v3.0.2 to v4.7.9 (lib/handlebars.js)",
+        "members": (
+            ("compile-1", "compile", ("input",)),
+            ("compile-2", "compile", ("input", "options")),
+            ("precompile-1", "precompile", ("input",)),
+            ("precompile-2", "precompile", ("input", "options")),
+        ),
+    },
+    "handlebars": {
+        "package": "handlebars",
+        "range": ">=4.7.10, <5.0.0",
+        "module_path": "handlebars/lib/index.js",
+        "revision": "handlebars-lang/handlebars.js v4.7.10 (lib/handlebars.js)",
         # (slug, name, parameters)
         "members": (
             ("compile-1", "compile", ("input",)),
@@ -46,6 +64,7 @@ PACKAGES = {
         ),
     },
     "ejs": {
+        "package": "ejs",
         "range": ">=2.5.1, <8.0.0",
         "module_path": "ejs/lib/ejs.js",
         "revision": "mde/ejs v2.5.1 to v7.0.2 (lib/ejs.js, lib/esm/ejs.js)",
@@ -61,16 +80,17 @@ PACKAGES = {
 LANGUAGE = "javascript"
 
 
-def pack_id(package):
-    return f"bifrost.npm-{package}-{LANGUAGE}-declarations"
+def pack_id(key):
+    return f"bifrost.npm-{key}-{LANGUAGE}-declarations"
 
 
-def build(package, spec):
-    owner = f"type.npm.{package}.{LANGUAGE}"
+def build(key, spec):
+    package = spec["package"]
+    owner = f"type.npm.{key}.{LANGUAGE}"
     members = []
     for (slug, name, params), static in ((m, s) for m in spec["members"] for s in (False, True)):
         member = {
-            "id": f"member.npm.{package}.{LANGUAGE}.{slug}{'-static' if static else ''}",
+            "id": f"member.npm.{key}.{LANGUAGE}.{slug}{'-static' if static else ''}",
             "owner": owner,
             "name": name,
             "member_kind": "method",
@@ -88,7 +108,7 @@ def build(package, spec):
         members.append(member)
     return {
         "schema_version": 16,
-        "pack_id": pack_id(package),
+        "pack_id": pack_id(key),
         "version": "0.1.0",
         "producer": {"name": "bifrost-reviewed-npm-models", "version": "0.1.0"},
         "language": LANGUAGE,
@@ -115,9 +135,9 @@ def build(package, spec):
 
 
 def outputs():
-    for package, spec in PACKAGES.items():
-        path = ROOT / "semantic-packs/npm" / package / LANGUAGE / f"{pack_id(package)}.json"
-        yield path, json.dumps(build(package, spec), indent=2) + "\n"
+    for key, spec in PACKAGES.items():
+        path = ROOT / "semantic-packs/npm" / spec["package"] / LANGUAGE / f"{pack_id(key)}.json"
+        yield path, json.dumps(build(key, spec), indent=2) + "\n"
 
 
 def _tags(repo, pattern):

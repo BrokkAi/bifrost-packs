@@ -101,7 +101,8 @@ See each `README.md`.
 
 `javascript-process-input-to-template-engine-source` qualifies
 BrokkAi/bifrost-packs#470 (Handlebars and ejs template text) on Bifrost 0.16.0
-and 0.17.0, with `handlebars-4-7-8`, `ejs-3-1-10` and `ejs-7-0-2` (ESM)
+and 0.17.0, with `handlebars-4-7-8` (affected), `handlebars-4-7-10` (fixed,
+0 findings), `ejs-3-1-10` and `ejs-7-0-2` (ESM)
 workspaces and an `unlocked` one with no lockfile (0 findings, not clean).
 
 `javascript-file-content-to-unbounded-decompression` qualifies the
