@@ -236,7 +236,7 @@ reproduces all 314 locked policy identities.
 
 ### Not yet released: Java request parameter to LDAP filter
 
-`bifrost.security` 3.20.0 adds one opt-in rule. It is a minor rules change. It
+`bifrost.security` 3.21.0 adds one opt-in rule. It is a minor rules change. It
 needs the servlet API and JDK shards, and no new semantic pack.
 
 - `bifrost.security.java.request-parameter-to-ldap-filter` (#27 and #300,
@@ -251,6 +251,21 @@ It is opt-in for the same 0.16.0 reasons as the ObjectInputStream rule
 6 findings, all true, and reports none of the 32 tests expected false. Every
 run is inconclusive. Findings are possible, except that 0.17.0 reports the
 Jakarta and servlet fixtures as definite.
+
+### Not yet released: Java HTTP response to ObjectInputStream
+
+`bifrost.security` 3.20.0 adds one opt-in rule. It is a minor rules change. It
+needs only the JDK shard.
+
+- `bifrost.security.java.http-response-to-objectinputstream` (#302, CWE-502,
+  warning) reports `readObject()` and `readUnshared()` on an `ObjectInputStream`
+  built from `URLConnection.getInputStream()`, `HttpURLConnection.getErrorStream()`
+  or `java.net.http.HttpResponse.body()`. This is the JDK part of
+  CVE-2026-40859. A method that calls `setObjectInputFilter` is left out.
+
+It is opt-in because `URLConnection.getInputStream()` also reads `file:` and
+`jar:` URLs, and because many applications trust the server they call. Every
+run is inconclusive; the fixture's findings are definite.
 
 ### Not yet released: Java request parameter to ObjectInputStream
 
