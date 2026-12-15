@@ -25,13 +25,21 @@
 ; until the pinned engine has those fixes. Every run is inconclusive, because the
 ; servlet interfaces and ObjectInputStream are not final. Findings are possible,
 ; except that 0.17.0 can report a definite one (the Jakarta fixture).
+; Cookie.getValue() of javax and Jakarta cookies, and @CookieValue handler
+; parameters, are sources too (#715). Any Cookie.getValue() counts, not only
+; cookies read from the request: an application rarely reads back a cookie it
+; built. Spring Boot apps get the servlet API through a starter, which leaves
+; Cookie unresolved on 0.16.0 and 0.17.0 (bifrost-dev#21759), so those runs end
+; inconclusive at the getValue call.
+; Base64.Decoder.wrap(InputStream) passes the stream on, and getValue joins the
+; receivers of string-method-on-call-result.
 (policy
   :schema-version 1
   :id "bifrost.security.java.request-parameter-to-objectinputstream"
-  :name "Request parameter reaches ObjectInputStream.readObject"
-  :message "A request parameter supplies the bytes this ObjectInputStream deserializes, and the method sets no ObjectInputFilter"
+  :name "Request parameter or cookie reaches ObjectInputStream.readObject"
+  :message "A request parameter or cookie supplies the bytes this ObjectInputStream deserializes, and the method sets no ObjectInputFilter"
   :severity error
-  :description "Reports ObjectInputStream.readObject() and readUnshared() calls whose stream is built from a request parameter: ServletRequest.getParameter(String) values and getParameterValues(String) elements, for javax and Jakarta servlets, and org.springframework.web.bind.annotation.RequestParam parameters of Spring MVC handler methods (methods with a RequestMapping, GetMapping, PostMapping, PutMapping, DeleteMapping or PatchMapping annotation). The bytes are followed through String.replace, String.getBytes, Base64.Decoder.decode, new ByteArrayInputStream and new ObjectInputStream. Reads in a method that calls setObjectInputFilter are not reported. Deserializing caller-controlled bytes instantiates any serializable class they name, which can run gadget chains (CWE-502)."
+  :description "Reports ObjectInputStream.readObject() and readUnshared() calls whose stream is built from a request parameter: ServletRequest.getParameter(String) values, getParameterValues(String) elements and Cookie.getValue() values, for javax and Jakarta servlets, and org.springframework.web.bind.annotation.RequestParam and CookieValue parameters of Spring MVC handler methods (methods with a RequestMapping, GetMapping, PostMapping, PutMapping, DeleteMapping or PatchMapping annotation). The bytes are followed through String.replace, String.getBytes, Base64.Decoder.decode and wrap, new ByteArrayInputStream and new ObjectInputStream. Reads in a method that calls setObjectInputFilter are not reported. Deserializing caller-controlled bytes instantiates any serializable class they name, which can run gadget chains (CWE-502)."
   :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
   :tags ["security" "java" "deserialization" "cwe-502"]
   :analysis
@@ -154,6 +162,54 @@
                   (language java
                     (decorator-bindings
                       :annotation-type "org.springframework.web.bind.annotation.RequestParam"
+                      (inside-decl
+                        (method
+                          :decorators [(decorator :name/regex "^(?:Request|Get|Post|Put|Delete|Patch)Mapping$")])
+                        (parameter)))))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-cookie-value
+              :display-name "javax.servlet.http.Cookie.getValue()"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.fe37ed55cd99a2b0e7d4dd2e3faeb39a34ad3a8c734b4f9bc16db239d9f010f5
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-cookie-value
+              :display-name "jakarta.servlet.http.Cookie.getValue()"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.433d6b740afccfd78aea6d73cdda5afacf1c808d85907971dba79674fcc62f5f
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id spring-cookie-value
+              :display-name "Spring @CookieValue handler parameter"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (decorator-bindings
+                      :annotation-type "org.springframework.web.bind.annotation.CookieValue"
                       (inside-decl
                         (method
                           :decorators [(decorator :name/regex "^(?:Request|Get|Post|Put|Delete|Patch)Mapping$")])
@@ -344,7 +400,7 @@
                       :callee (or (name "replace") (name "getBytes"))
                       :receiver
                         (call
-                          :callee (or (name "replace") (name "getParameter"))))))
+                          :callee (or (name "replace") (name "getParameter") (name "getValue"))))))
               :transfers [
                 (transfer
                   :from receiver
@@ -548,6 +604,60 @@
                       (call-bindings
                         (call-shape
                           (call :callee (name "ObjectInputStream") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-cookie-value-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.fe37ed55cd99a2b0e7d4dd2e3faeb39a34ad3a8c734b4f9bc16db239d9f010f5
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-cookie-value-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.433d6b740afccfd78aea6d73cdda5afacf1c808d85907971dba79674fcc62f5f
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getValue") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id base64-wrap-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.5523a95916d10efea072352707d67205d588b17fd8f2d3e0d6503e8018ef8fdd
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "wrap") (arity 1)))))))
               :transfers [
                 (transfer
                   :from (argument :index 0)

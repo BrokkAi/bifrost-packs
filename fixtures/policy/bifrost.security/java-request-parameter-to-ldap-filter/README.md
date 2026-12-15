@@ -28,6 +28,7 @@ fixture needs no workspace semantic models.
   - `DirectoryLogin.java:70`: a `getParameterValues` element read into a local.
   - `DirectoryController.java:17`: a Spring `@RequestParam` parameter of a
     `@GetMapping` handler, searched on an `LdapContext`.
+  - `CookieLogin.java:22`: a cookie value concatenated into the filter.
 - **`jakarta/`** (jakarta.servlet-api 6.1.0): `JakartaDirectory.java:11`.
 - **`servlet/`** (javax.servlet-api 4.0.1): `LoginServlet` extends
   `HttpServlet`. Bifrost 0.17.0 reports line 18. Bifrost 0.16.0 binds no call
@@ -63,7 +64,7 @@ repository, with `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`,
 
 | Workspace | 0.16.0 | 0.17.0 |
 | --- | --- | --- |
-| `positive/` | 9 possible | 9 possible |
+| `positive/` | 10 possible | 10 possible |
 | `jakarta/` | 1 possible | 1 definite |
 | `servlet/` | none | 1 definite |
 | `near-miss/` | none | none |

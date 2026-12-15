@@ -234,6 +234,20 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: cookie sources for the Java request-input rules
+
+`bifrost.security` 3.23.0 adds cookie values as sources of three opt-in rules
+(#715). It is a minor rules change, with no new semantic pack.
+
+- `request-parameter-to-objectinputstream`, `request-parameter-to-ldap-filter`
+  and `request-parameter-to-jndi-lookup` now also take javax and Jakarta
+  `Cookie.getValue()` values and Spring `@CookieValue` handler parameters.
+- The ObjectInputStream rule also follows `Base64.Decoder.wrap(InputStream)` and
+  `cookie.getValue().getBytes(..)`.
+- Spring Boot apps get the servlet API only through a starter, so `Cookie` stays
+  unresolved and their runs end inconclusive (bifrost-dev#21759).
+  java-sec-code and verademo are such apps.
+
 ### Not yet released: Java request parameter to JNDI lookup
 
 `bifrost.security` 3.22.0 adds one opt-in rule. It is a minor rules change. It
