@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.18.0",
+  "version": "3.19.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -466,6 +466,27 @@
       ],
       "severity_rationale": "A request parameter in command text lets a remote caller run operating-system commands with the application's privileges.",
       "remediation": "Do not build Runtime.exec command strings from request input. Run a fixed executable with an argument array and check each request value against an allowlist.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/request-parameter-to-objectinputstream.rqlp",
+      "id": "bifrost.security.java.request-parameter-to-objectinputstream",
+      "authored_hash": "a23fee1ca14966908949a72d0de22f46de83f68d50e2e5cf5cbcdaa0e8d50cf2",
+      "resolved_semantic_hash": "a23fee1ca14966908949a72d0de22f46de83f68d50e2e5cf5cbcdaa0e8d50cf2",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness",
+        "call-argument-conversion"
+      ],
+      "severity_rationale": "Deserializing bytes a request supplies creates any serializable class they name, which can run commands through gadget chains.",
+      "remediation": "Do not deserialize Java objects from request input; use a data format such as JSON with a fixed schema. If it can't be avoided, call setObjectInputFilter with an allowlist before the first read.",
       "activation": "opt-in"
     },
     {

@@ -234,6 +234,23 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Java request parameter to ObjectInputStream
+
+`bifrost.security` 3.19.0 adds one opt-in rule. It is a minor rules change. It
+needs the servlet API and JDK shards, and no new semantic pack.
+
+- `bifrost.security.java.request-parameter-to-objectinputstream` (#671, CWE-502,
+  error) reports `readObject()` and `readUnshared()` on an `ObjectInputStream`
+  built from a javax or Jakarta `getParameter` or `getParameterValues` value, or
+  from a Spring MVC handler's `@RequestParam` parameter. A method that calls
+  `setObjectInputFilter` is left out.
+
+It is opt-in because Bifrost 0.16.0 gives no finding in a class that extends
+`HttpServlet`, or in a project with a multi-release dependency JAR
+(bifrost-dev#20964, #20965). Bifrost 0.17.0 reports both. Every run is
+inconclusive. Findings are possible, except that 0.17.0 reports the Jakarta
+fixture as definite.
+
 ### Not yet released: Python host taken from netloc
 
 `bifrost.security` 3.18.0 adds one rule that **runs by default**. It is a minor

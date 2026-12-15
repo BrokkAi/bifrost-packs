@@ -32,7 +32,7 @@ rule catalog is empty. Pack versions are independent of engine versions.
 ## Rule inventory
 
 <!-- rule-stats:start -->
-**332 unique rules across 14 policy packs.**
+**333 unique rules across 14 policy packs.**
 
 | Breakdown | Value | Rules |
 | --- | --- | ---: |
@@ -49,19 +49,19 @@ rule catalog is empty. Pack versions are independent of engine versions.
 | Pack | bifrost.python-codeql-quality | 82 |
 | Pack | bifrost.rust-codeql-quality | 5 |
 | Pack | bifrost.rust-generic | 4 |
-| Pack | bifrost.security | 101 |
+| Pack | bifrost.security | 102 |
 | Category | correctness | 125 |
 | Category | effects | 12 |
 | Category | maintainability | 5 |
 | Category | performance | 11 |
 | Category | quality | 74 |
-| Category | security | 105 |
-| Severity | error | 92 |
+| Category | security | 106 |
+| Severity | error | 93 |
 | Severity | note | 84 |
 | Severity | warning | 156 |
 
 Languages are explicit manifest declarations; a rule may appear in multiple rows.
-13 declared languages; 570 rule-language pairs.
+13 declared languages; 571 rule-language pairs.
 
 | Manifest supported language | Rules |
 | --- | ---: |
@@ -69,7 +69,7 @@ Languages are explicit manifest declarations; a rule may appear in multiple rows
 | cpp | 39 |
 | csharp | 60 |
 | go | 22 |
-| java | 54 |
+| java | 55 |
 | javascript | 49 |
 | kotlin | 17 |
 | php | 33 |
@@ -79,7 +79,7 @@ Languages are explicit manifest declarations; a rule may appear in multiple rows
 | scala | 17 |
 | typescript | 38 |
 
-Activation labels: opt-in 91, unspecified 241. Omitted labels remain unspecified.
+Activation labels: opt-in 92, unspecified 241. Omitted labels remain unspecified.
 Metadata is an inventory, not evidence of enablement or behavior qualification.
 [Full rule catalog](docs/rule-catalog.md).
 <!-- rule-stats:end -->
