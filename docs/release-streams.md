@@ -234,6 +234,19 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: PHP request values in include paths
+
+`bifrost.security` 3.31.0 adds the opt-in
+`bifrost.security.php.request-value-to-include-path` (#505, CWE-98, CWE-22). It
+reports a `$_GET`, `$_POST`, `$_REQUEST` or `$_COOKIE` value in the path of
+`include`, `include_once`, `require` or `require_once`. These constructs are not
+calls, so the sink is the value inside the include operand. A `basename` result
+and an `(int)`, `(float)` or `(bool)` cast are not reported. A function with a
+check that looks like a fixed list, a pattern or a path check, or with a
+`switch` or `match`, is never reported and is undecided (bifrost-dev#21539).
+Code outside functions, where most include-by-request code lives, is not
+analyzed (bifrost-dev#21540). It is a minor rules change and needs no new pack.
+
 ### Not yet released: Handlebars and ejs template source
 
 `bifrost.security` 3.29.0 adds the opt-in

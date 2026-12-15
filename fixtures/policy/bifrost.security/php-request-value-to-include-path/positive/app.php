@@ -1,0 +1,42 @@
+<?php
+
+function page(): void
+{
+    include __DIR__ . '/pages/' . $_GET['page'] . '.php';
+}
+
+function form(): void
+{
+    include_once 'includes/forms/' . $_POST['type'] . '.inc.php';
+}
+
+function view(): void
+{
+    $view = $_REQUEST['view'];
+    require "views/$view.php";
+}
+
+function theme(): void
+{
+    $theme = trim($_COOKIE['theme']);
+    require_once 'themes/' . $theme . '/header.php';
+}
+
+function whole(): mixed
+{
+    return include $_GET['file'];
+}
+
+final class Loader
+{
+    public function load(): void
+    {
+        $name = $_GET['module'];
+        include 'modules/' . $name . '.php';
+    }
+}
+
+function trimmed(): void
+{
+    include 'pages/' . trim($_GET['page']) . '.php';
+}

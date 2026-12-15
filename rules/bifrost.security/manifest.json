@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.29.0",
+  "version": "3.31.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1989,6 +1989,26 @@
       ],
       "severity_rationale": "PHP stream functions open local paths, http URLs and php:// wrappers, and FILTER_VALIDATE_URL accepts all of them as URLs, so a client that chooses the location can make the server send requests to internal hosts or read local files.",
       "remediation": "Choose the file or URL from a fixed list on the server. If clients must supply a URL, allow only https and compare the parsed host with a fixed list, then fetch it with an HTTP client that refuses redirects to other hosts.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-value-to-include-path.rqlp",
+      "id": "bifrost.security.php.request-value-to-include-path",
+      "authored_hash": "a5805fec69d74320cdc04cbb79f8f45a9abc1770840121470412253d229dbf7c",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "include and require run the chosen file as PHP code, so a client that chooses part of the path can run another PHP file of the server with ../, read files through php:// filters, or run a remote file where allow_url_include is on.",
+      "remediation": "Map the client's value to a file name from a fixed list, for example with match or an array lookup, and include only that. Never build the include path from request input, also not after basename.",
       "activation": "opt-in"
     },
     {
