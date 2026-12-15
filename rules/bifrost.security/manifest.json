@@ -1775,11 +1775,29 @@
     {
       "path": "policies/javascript/jsonwebtoken-verify-algorithms-not-pinned.rqlp",
       "id": "bifrost.security.javascript.jsonwebtoken-verify-algorithms-not-pinned",
-      "authored_hash": "eca8dd6e3989cded067d75edd02c1e347293480ce1a03af257cec8c3f0b63a9d",
-      "resolved_semantic_hash": "eca8dd6e3989cded067d75edd02c1e347293480ce1a03af257cec8c3f0b63a9d",
+      "authored_hash": "1dc090b34f7de8a88ff14c33d98bd6b2423bc2d392186ef52e9d8c78768f71aa",
+      "resolved_semantic_hash": "1dc090b34f7de8a88ff14c33d98bd6b2423bc2d392186ef52e9d8c78768f71aa",
       "category": "security",
       "supported_languages": [
-        "javascript",
+        "javascript"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "Before jsonwebtoken 9.0.0, a verify call with no algorithms list lets the token's alg header choose how its signature is checked: an attacker can sign with the HMAC algorithm using the public key as the secret, use a key of the wrong type, or send an unsigned token when the key is falsy (CVE-2022-23540, CVE-2022-23541, CVE-2022-23539). A list that names none accepts unsigned tokens on any release, so anyone can forge the claims.",
+      "remediation": "Pass options.algorithms with only the algorithms this key is meant for, for example { algorithms: [\"RS256\"] }, and never list \"none\". Upgrade jsonwebtoken to 9.0.0 or later.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/typescript/jsonwebtoken-verify-algorithms-not-pinned.rqlp",
+      "id": "bifrost.security.typescript.jsonwebtoken-verify-algorithms-not-pinned",
+      "authored_hash": "65761956c5dfb33c7084914aad5bc6451d040baecef350eb7cd2f98dd0b1f07b",
+      "resolved_semantic_hash": "65761956c5dfb33c7084914aad5bc6451d040baecef350eb7cd2f98dd0b1f07b",
+      "category": "security",
+      "supported_languages": [
         "typescript"
       ],
       "required_capabilities": [

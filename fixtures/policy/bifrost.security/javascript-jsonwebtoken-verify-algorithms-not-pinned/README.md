@@ -1,14 +1,16 @@
 # jsonwebtoken verify call that does not pin the algorithms fixture
 
 Qualifies `bifrost.security.javascript.jsonwebtoken-verify-algorithms-not-pinned`
+and its TypeScript twin `bifrost.security.typescript.jsonwebtoken-verify-algorithms-not-pinned`
 (BrokkAi/bifrost-packs#472; CVE-2022-23540, CVE-2022-23541, CVE-2022-23539;
-CWE-347). The rule reports a `jwt.verify` call that leaves out
-`options.algorithms` on jsonwebtoken before 9.0.0, and one whose inline
-`algorithms` list contains `"none"` on any release. It binds through the four
-source-only `bifrost.npm-jsonwebtoken-*-declarations` packs
+CWE-347). Each workspace carries both in `.bifrost/policies/`. The rules
+report a `jwt.verify` call that leaves out `options.algorithms` on
+jsonwebtoken before 9.0.0, and one whose inline `algorithms` array contains
+`"none"` on any release. They bind through the four source-only
+`bifrost.npm-jsonwebtoken-*-declarations` packs
 (`semantic-packs/npm/jsonwebtoken/`), which each workspace carries in
 `.bifrost/semantic-models/` until a packs release delivers them. The packs
-activate only when a lockfile pins the package. The policy is opt-in.
+activate only when a lockfile pins the package. Both policies are opt-in.
 
 Each subdirectory is its own workspace, with JavaScript (CommonJS and ESM) and
 TypeScript files.
@@ -33,11 +35,46 @@ TypeScript files.
     (`["none"]` with a callback); `auth.ts` line 8.
   - **Near misses:** `main.js` lines 5 and 9 and `auth.ts` line 4 leave out
     `algorithms`, which 9.0.0 and later default from the key type; `main.js`
-    line 13 pins it.
-- `unlocked`: the `jsonwebtoken-8-5-1` `main.js` with jsonwebtoken declared
-  but no lockfile, so no pack activates and nothing binds: 0 findings,
+    line 13 pins it; line 27 names `"none"` only to filter it out; line 31
+    spreads another object after `["none"]`, which may replace the list.
+- `unlocked`: the `jsonwebtoken-8-5-1` `main.js` and `auth.ts` with
+  jsonwebtoken declared but no lockfile, so no pack activates and nothing binds: 0 findings,
   inconclusive. That is not a clean result.
 
 ## Validation
 
-RESULTS
+Released Bifrost 0.16.0 and 0.17.0 (`aarch64-apple-darwin`, archive SHA-256
+`2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412` and
+`ff8f470554836518ba0409448d637df3d30587c5704cad30ba7ec1e99eca89b1`),
+evaluation date 2026-12-15, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
+`BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
+`--no-incremental`, a fresh `BIFROST_CACHE_ROOT` for each run, and the
+`packs/v0.24.0` native bundle as `BIFROST_OPEN_SEMANTIC_PACK_BUNDLE` (it has
+no jsonwebtoken pack; the workspace copies supply them). Both engines gave the
+same results. Every finding is `definite` (a direct structural match on the
+exact member). Every run with a JavaScript or TypeScript file is
+`inconclusive (partial_discovery)`, as with the other npm rules, so an empty
+run is not a clean one.
+
+| Workspace | JavaScript rule | TypeScript rule |
+| --- | --- | --- |
+| `jsonwebtoken-8-5-1` | 8: `main.js` 6, 10, 14, 18, 22, 26, 30; `esm.mjs` 5 | 2: `auth.ts` 5, 9 |
+| `jsonwebtoken-9-0-2` | 2: `main.js` 18, 22 | 1: `auth.ts` 8 |
+| `unlocked` | 0 | 0 |
+
+Before the fix for the shorthand property, `main.js` line 46 was reported;
+it is the shorthand near miss. The filter and spread near misses (`main.js`
+27 and 31 in `jsonwebtoken-9-0-2`) were reported by a first draft that
+searched the whole `algorithms` value for `"none"`.
+
+**Real project:** Uptime Kuma (louislam/uptime-kuma), with the rules'
+`.bifrost` directory added to each checkout:
+
+- tag `1.18.5` locks jsonwebtoken 8.5.1: 1 finding,
+  `server/server.js:264`, `jwt.verify(token, jwtSecret)`, a real instance of
+  the advisory pattern. Both runs are `inconclusive (partial_discovery,
+  capability_incomplete)`. Both rules together took about 62 s of user
+  CPU on 0.16.0 and 0.17.0; the same run with no jsonwebtoken pack took
+  63 s, so the cost is the workspace, not the rules.
+- tag `1.23.16` locks jsonwebtoken 9.0.x: 0 findings for the same call, which
+  9.0.0 and later default from the key type.

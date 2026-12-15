@@ -22,4 +22,16 @@ function allowsNoneWithCallback(token, publicKey, done) {
   jwt.verify(token, publicKey, { algorithms: ["none"] }, (err, payload) => done(err, payload));
 }
 
-module.exports = { noOptions, optionsWithoutAlgorithms, pinned, allowsNone, allowsNoneWithCallback };
+// Near misses: "none" is filtered out, or a later spread may replace the list.
+function filtersNone(token, publicKey, configured) {
+  return jwt.verify(token, publicKey, { algorithms: configured.filter((a) => a !== "none") });
+}
+
+function spreadAfterNone(token, publicKey, safeOptions) {
+  return jwt.verify(token, publicKey, { algorithms: ["none"], ...safeOptions });
+}
+
+module.exports = {
+  noOptions, optionsWithoutAlgorithms, pinned, allowsNone, allowsNoneWithCallback,
+  filtersNone, spreadAfterNone,
+};

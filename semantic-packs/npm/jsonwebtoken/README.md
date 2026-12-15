@@ -1,7 +1,7 @@
 # jsonwebtoken packs
 
-Four declaration packs for the `jsonwebtoken` npm package, all 0.1.0, for the
-`jsonwebtoken-verify-algorithms-not-pinned` security policy
+Four declaration packs for the `jsonwebtoken` npm package, all 0.1.0, for the JavaScript and TypeScript
+`jsonwebtoken-verify-algorithms-not-pinned` security policies
 (BrokkAi/bifrost-packs#472):
 
 | Pack | Activation | Language |
@@ -30,7 +30,7 @@ explicit `"none"` through both.
 
 `verify` has the same four parameters at every tag from 4.0.0 through 9.0.3.
 `research/javascript-jsonwebtoken/genpacks.py` generates the packs and the
-rule; `--check` fails when they are stale, and `--verify-source` reads
+rules; `--check` fails when they are stale, and `--verify-source` reads
 `index.js` and `verify.js` at each of those 65 tags through the GitHub API.
 
 Each function is declared twice: as a `method` of the module and with

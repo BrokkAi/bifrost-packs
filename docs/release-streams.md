@@ -353,10 +353,11 @@ reproduces all 314 locked policy identities.
 
 ### Not yet released: jsonwebtoken verify calls that do not pin the algorithms
 
-`bifrost.security` 3.34.0 adds the opt-in
-`javascript.jsonwebtoken-verify-algorithms-not-pinned` (#472; CVE-2022-23540,
-CVE-2022-23541, CVE-2022-23539; CWE-347), for JavaScript and TypeScript. It
-reports a `jwt.verify` call on jsonwebtoken before 9.0.0 that passes no
+`bifrost.security` 3.34.0 adds two opt-in rules,
+`javascript.jsonwebtoken-verify-algorithms-not-pinned` and
+`typescript.jsonwebtoken-verify-algorithms-not-pinned` (#472; CVE-2022-23540,
+CVE-2022-23541, CVE-2022-23539; CWE-347). They are the same apart from the
+language. Each reports a `jwt.verify` call on jsonwebtoken before 9.0.0 that passes no
 `options.algorithms` (no options, a callback in their place, or an inline
 object without the property), and a call on any release whose inline
 `algorithms` list contains `"none"`. It is a minor rules change.
@@ -372,8 +373,9 @@ includes yet, so the next packs release must add them:
 They activate on a version from `package-lock.json` or `pnpm-lock.yaml`.
 Without the packs or a lockfile, no call binds and the run is inconclusive, not
 clean. Options held in a variable or spread from another object are not
-examined. On released Bifrost 0.16.0 and 0.17.0 the fixtures give their
-expected results.
+examined; nor is an `algorithms` array literal holding `"none"` in an object
+that also has a spread. On released Bifrost 0.16.0 and 0.17.0 the fixtures
+give their expected results.
 
 ### Prepared for rules 0.23.0: Node runtime rules document the renamed-import gap
 
