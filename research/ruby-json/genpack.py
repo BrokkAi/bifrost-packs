@@ -63,10 +63,14 @@ API = [
 ]
 # On json 2.x these create additions by default: they run the json_create of
 # whatever class a document names, whose effects no summary can list, so
-# their summaries are partial. JSON.parse and JSON.parse! do so only with
-# create_additions: true; their summaries stay complete, which misses the
-# effects of that rare opt-in.
+# their summaries are partial. JSON.parse and JSON.parse! do so only when
+# their options pass create_additions: true, so only their option-bearing
+# summaries are partial; a one-argument parse stays complete.
 CREATES_ADDITIONS = {"load", "restore", "unsafe_load"}
+
+
+def partial(name, count):
+    return name in CREATES_ADDITIONS or count > 1
 # The parsed value comes from the source document.
 SOURCE_TO_RETURN = {"input": {"kind": "parameter", "ordinal": 0}, "exit_kind": "normal", "output": {"kind": "normal_return"}}
 
@@ -94,8 +98,8 @@ def summaries(name, params):
                     "has_receiver": True,
                     "parameter_count": count,
                 },
-                "completeness": "partial" if name in CREATES_ADDITIONS else "complete",
-                "covers_overrides": name not in CREATES_ADDITIONS,
+                "completeness": "partial" if partial(name, count) else "complete",
+                "covers_overrides": not partial(name, count),
                 "locations": [],
                 "transfers": [SOURCE_TO_RETURN],
                 "effects": [],

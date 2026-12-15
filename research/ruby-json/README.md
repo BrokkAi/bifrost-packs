@@ -47,13 +47,13 @@ v2.3.0, v2.7.2, v2.8.0, v2.9.1, v2.10.2, v2.21.2, v3.0.0 and v3.3.0:
 - Summaries transfer the source document to the return value, one per
   positional arity plus one with the keyword parameter. On json 2.x,
   `JSON.load`, `JSON.restore` and `JSON.unsafe_load` run the `json_create` of
-  whatever class a document names, so their summaries are `partial` (with
-  `covers_overrides: false`, which Bifrost requires for a partial summary), so they no
-  longer claim to list every effect of the call. The
-  `JSON.parse` and `JSON.parse!` summaries stay complete. They create objects
-  only with `create_additions: true`, and a summary cannot tell the options
-  apart, so marking them partial would leave every plain `JSON.parse`
-  unknown.
+  whatever class a document names. Their summaries are `partial` (with
+  `covers_overrides: false`, which Bifrost requires for a partial summary), so
+  they do not claim to list every effect of the call.
+  `JSON.parse` and `JSON.parse!` create objects only when their options pass
+  `create_additions: true`. A summary cannot tell the options apart, so the
+  summaries that take options are partial and the one-argument summaries stay
+  complete.
 - An options hash in braces, `JSON.load(src, nil, {create_additions: false})`,
   is still reported. Bifrost's normalized RQL has no kind for a Ruby hash
   literal, so only the keyword form `create_additions: false` is recognized.

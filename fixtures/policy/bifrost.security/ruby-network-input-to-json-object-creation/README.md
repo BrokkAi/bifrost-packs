@@ -89,9 +89,10 @@ evaluation date 2026-12-15, with these settings:
   has no Ruby json or web-network pack, so the workspace copies supply them.
 
 Both engines gave the same results. Every finding is `definite` and proven by
-a dataflow witness. The `JSON.load`, `JSON.restore` and `JSON.unsafe_load`
-summaries are `partial`, because `json_create` callbacks can do anything, so
-runs that reach them are `inconclusive` even with findings.
+a dataflow witness. The summaries of `JSON.load`, `JSON.restore`,
+`JSON.unsafe_load`, and `JSON.parse` or `JSON.parse!` with options are
+`partial`, because `json_create` callbacks can do anything. So runs that reach
+them are `inconclusive` even with findings.
 
 | Workspace | Result |
 | --- | --- |
