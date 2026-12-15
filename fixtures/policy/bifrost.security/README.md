@@ -212,6 +212,13 @@ It needs no semantic pack and has `unknown-` workspaces. See its `README.md`.
 keyword arguments to model members, and `bifrost.ruby.net-imap` 0.2.0. See its
 `README.md`.
 
+`ruby-network-input-to-json-object-creation` qualifies BrokkAi/bifrost-packs#227
+(CVE-2020-10663): a `Net::HTTP.get` body that reaches `JSON.load`,
+`JSON.restore`, `JSON.unsafe_load`, or `JSON.parse` with `create_additions: true`.
+It needs the source-only `bifrost.ruby.json` 0.1.0, which each case carries.
+A `Gemfile.lock` on json 3.x leaves the calls unresolved, not reported. See its
+`README.md`.
+
 `python-flask-request-sources` and `python-django-request-sources` are for the
 opt-in Flask and Django request-to-`urlopen` policies of bifrost-dev#14549.
 They need the source-only packs in `semantic-packs/python/web-request/`, which

@@ -72,21 +72,21 @@
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call (not (call :kwargs [(create_additions (boolean_literal (boolean-value false)))])))))))
+                              (call :callee (name "load") (not (call :kwargs [(create_additions (boolean_literal (boolean-value false)))])))))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.ruby.json.restore
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call (not (call :kwargs [(create_additions (boolean_literal (boolean-value false)))])))))))
+                              (call :callee (name "restore") (not (call :kwargs [(create_additions (boolean_literal (boolean-value false)))])))))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.ruby.json.unsafe_load
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call (not (call :kwargs [(create_additions (boolean_literal (boolean-value false)))]))))))))))
+                              (call :callee (name "unsafe_load") (not (call :kwargs [(create_additions (boolean_literal (boolean-value false)))]))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
@@ -104,14 +104,14 @@
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :kwargs [(create_additions (boolean_literal (boolean-value true)))])))))
+                              (call :callee (name "parse") :kwargs [(create_additions (boolean_literal (boolean-value true)))])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.ruby.json.parse-bang
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :kwargs [(create_additions (boolean_literal (boolean-value true)))]))))))))
+                              (call :callee (name "parse!") :kwargs [(create_additions (boolean_literal (boolean-value true)))]))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])]))
   :classification

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.34.0",
+  "version": "3.35.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1928,6 +1928,26 @@
       ],
       "severity_rationale": "Affected net-imap releases rescan the whole receive buffer for every literal, so a server chosen by untrusted input can keep the client CPU busy with responses below max_response_size.",
       "remediation": "Upgrade net-imap to 0.4.24, 0.5.14 or 0.6.4 or later, or connect only to configured IMAP servers.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/ruby/network-input-to-json-object-creation.rqlp",
+      "id": "bifrost.security.ruby.network-input-to-json-object-creation",
+      "authored_hash": "8d19aebf76410060725dabb63545a1b5b91e13d650e4a88144db673a99385c71",
+      "resolved_semantic_hash": "8d19aebf76410060725dabb63545a1b5b91e13d650e4a88144db673a99385c71",
+      "category": "security",
+      "supported_languages": [
+        "ruby"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "On json 2.x, JSON.load, JSON.restore, JSON.unsafe_load and JSON.parse with create_additions: true instantiate the class a document names in its json_class key, so a hostile network document can build application objects whose json_create runs on attacker data.",
+      "remediation": "Parse network documents with JSON.parse without create_additions, pass create_additions: false to JSON.load, or upgrade to json 3.0.0 or later, which removed create_additions.",
       "activation": "opt-in"
     },
     {
