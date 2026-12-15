@@ -88,24 +88,16 @@ Regenerate with `python3 tools/rule_stats.py --write`. The
 [inventory guide](docs/rule-stats.md) covers JSON export and the optional
 pre-commit hook; CI checks the generated tables for drift.
 
-The latest packs release is `packs/v0.23.0`, which requires Bifrost **0.15.5**
+The latest packs release is `packs/v0.24.0`, which requires Bifrost **0.15.5**
 or later. The latest rules release is `rules/v0.22.1`, which depends exactly on
-it, requires Bifrost **0.16.0** and also runs on 0.17.0. Consumers on 0.15.5
-stay on `packs/v0.19.0` and `rules/v0.19.2`; consumers on 0.15.4 or earlier stay
-on `packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.23.0` adds the XML and
-`filter` stubs to `bifrost.php-builtin` and delivers two PHP summary packs.
-`rules/v0.22.0` adds four opt-in PHP request rules that read them, extends the
-Python URL substring checks (#663) and fixes
-`python-shared-class-attribute-mutation` on 0.16.0 (#683). `rules/v0.22.1`
-keeps 13 opt-in rules' `may` findings on 0.17.0 (#708), speeds up catalog
-loading and `python-shared-class-attribute-mutation` (#704, #703), and documents
-a 0.17.0 change in `implicit-string-concatenation-in-list` (#709).
-`packs/v0.24.0` and then `rules/v0.23.0` are prepared next: the packs deliver the
-npm, aiohttp, PHP file, data and process, and Java collection packs, add `curl`
-declarations to `bifrost.php-builtin`, and declare network effects in eight
-packs (#699); the rules add 24 policies that read them, five of them on by
-default. The rules depend exactly on `packs/v0.24.0` and still require 0.16.0.
-See [release streams](docs/release-streams.md).
+`packs/v0.23.0`, requires Bifrost **0.16.0** and also runs on 0.17.0. Consumers
+on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`; consumers on 0.15.4 or
+earlier stay on `packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.24.0` delivers
+the npm, aiohttp, PHP file, data and process, and Java collection packs, adds
+`curl` declarations to `bifrost.php-builtin`, and declares network effects in
+eight packs (#699). `rules/v0.23.0` is prepared next: it adds 24 policies that
+read them, five of them on by default. It depends exactly on `packs/v0.24.0`
+and still requires 0.16.0. See [release streams](docs/release-streams.md).
 
 ## Source verification
 
