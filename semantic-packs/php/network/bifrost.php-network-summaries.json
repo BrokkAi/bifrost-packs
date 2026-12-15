@@ -1,10 +1,10 @@
 {
   "schema_version": 8,
   "pack_id": "bifrost.php-network-summaries",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "producer": {
     "name": "bifrost-reviewed-php-models",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "language": "php",
   "ecosystem": "php",
@@ -12,7 +12,7 @@
     "toolchains": []
   },
   "provenance": {
-    "source": "PHP manual pages for filter_var, parse_url, in_array, fopen, fsockopen and stream_socket_client (https://www.php.net/manual/en/) and the phpstorm-stubs declarations pinned by semantic-packs/php/phpstorm-stubs-2026.8.29.json",
+    "source": "PHP manual pages for filter_var, parse_url, in_array, fopen, fsockopen, stream_socket_client, get_headers, curl_init and curl_exec (https://www.php.net/manual/en/) and the phpstorm-stubs declarations pinned by semantic-packs/php/phpstorm-stubs-2026.8.29.json",
     "revision": "php-8.3"
   },
   "license": "Apache-2.0",
@@ -323,6 +323,169 @@
               "symbol": "_php_global_.stream_socket_client(string)",
               "has_receiver": false,
               "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.network.curl-init-0",
+            "target": {
+              "path": "curl/curl.php",
+              "symbol": "_php_global_.curl_init()",
+              "has_receiver": false,
+              "parameter_count": 0
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [],
+            "effects": [],
+            "declared_effects": []
+          },
+          {
+            "id": "php.network.curl-init-1",
+            "target": {
+              "path": "curl/curl.php",
+              "symbol": "_php_global_.curl_init(?string)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [],
+            "declared_effects": []
+          },
+          {
+            "id": "php.network.curl-exec-1",
+            "target": {
+              "path": "curl/curl.php",
+              "symbol": "_php_global_.curl_exec(mixed)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.network.get-headers-1",
+            "target": {
+              "path": "standard/standard_6.php",
+              "symbol": "_php_global_.get_headers(string)",
+              "has_receiver": false,
+              "parameter_count": 1
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.network.get-headers-2",
+            "target": {
+              "path": "standard/standard_6.php",
+              "symbol": "_php_global_.get_headers(string, mixed)",
+              "has_receiver": false,
+              "parameter_count": 2
+            },
+            "completeness": "complete",
+            "normal_result_count": 1,
+            "transfers": [
+              {
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                },
+                "exit_kind": "normal",
+                "output": {
+                  "kind": "normal_return"
+                }
+              }
+            ],
+            "effects": [],
+            "declared_effects": [
+              {
+                "id": "bifrost.network_io",
+                "timing": "immediate",
+                "certainty": "possible"
+              }
+            ]
+          },
+          {
+            "id": "php.network.get-headers-3",
+            "target": {
+              "path": "standard/standard_6.php",
+              "symbol": "_php_global_.get_headers(string, mixed, mixed)",
+              "has_receiver": false,
+              "parameter_count": 3
             },
             "completeness": "complete",
             "normal_result_count": 1,
