@@ -4,12 +4,13 @@
 ; include, include_once, require and require_once are language constructs, not
 ; calls, so the sinks are values inside the include operand (matched-value), not
 ; arguments: a variable or request read, unless it is inside a comparison, a cast
-; to int, float or bool, or a call other than a string function that keeps the
-; value (trim, strtolower, str_replace, sprintf, substr, urldecode, ...); and the
-; result of the outermost other call, such as a project helper, unless it is
-; basename, intval, a hash, count, isset or a file check. basename is a
-; sanitizer. $this is never a sink. An include whose operand has a ternary is
-; not a sink, because the condition often only picks between fixed files.
+; to int, float or bool, the index of a lookup in another array (a fixed map),
+; or a call other than a string function that keeps the value (trim,
+; strtolower, str_replace, sprintf, substr, urldecode, ...); and the result of
+; the outermost other call, such as a project helper, unless it is basename,
+; intval, a hash, count, isset or a file check. basename is a sanitizer. $this
+; is never a sink. A request value that is only the condition of a ternary
+; between fixed files is still reported.
 ; Guards: as in bifrost.security.php.request-value-to-file-path, the engine
 ; can't prove yet that a check guards a PHP value (BrokkAi/bifrost-dev#21539).
 ; In a function that also calls in_array, preg_match, a ctype_ check, a string
@@ -22,7 +23,7 @@
 ; undecided, as in bifrost.security.php.request-url-to-stream-open.
 ; Not covered: code outside functions, which the engine does not analyze
 ; (BrokkAi/bifrost-dev#21540); framework routers and view loaders; and
-; $_SERVER values. A request value in a branch of a ternary is missed. A path that concatenates a call result leaves the run
+; $_SERVER values. A path that concatenates a call result leaves the run
 ; inconclusive (BrokkAi/bifrost-dev#12563).
 (policy
   :schema-version 1
@@ -93,19 +94,22 @@
                      php
                      (union
                        (inside
-                         (and (include) (not (include :text/regex "[^?]\\?(?:[^?>:]|$)")))
+                         (include)
                          (not-inside
                            (or
                              (and (call) (not (call :callee (name/regex "^(?i:[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$"))))
                              (comparison)
-                             (and (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)") (not (has (call)))))
+                             (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)")
+                             (and (subscript) (not (subscript :text/regex "^[$]_(?:GET|POST|REQUEST|COOKIE)\\b"))))
                            (identifier :name/regex "^(?:[A-Za-su-z_\\x{80}-\\x{10FFFF}]|t(?:$|[0-9A-Za-gi-z_\\x{80}-\\x{10FFFF}]|h(?:$|[0-9A-Za-hj-z_\\x{80}-\\x{10FFFF}]|i(?:$|[0-9A-Za-rt-z_\\x{80}-\\x{10FFFF}]|s[0-9A-Za-z_\\x{80}-\\x{10FFFF}]))))")))
                        (inside
-                         (and (include) (not (include :text/regex "[^?]\\?(?:[^?>:]|$)")))
+                         (include)
                          (not-inside
                            (or
                              (and (call) (not (call :callee (name/regex "^(?i:[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$"))))
-                             (comparison))
+                             (comparison)
+                             (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)")
+                             (and (subscript) (not (subscript :text/regex "^[$]_(?:GET|POST|REQUEST|COOKIE)\\b"))))
                            (call
                              (not (call :callee (name/regex "^(?i:basename|intval|floatval|boolval|md5|sha1|crc32|hash|count|strlen|isset|empty|in_array|file_exists|is_file|[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$")))))))))
                :dangerous-operand matched-value

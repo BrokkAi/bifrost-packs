@@ -55,3 +55,13 @@ function coalesced(): void
 {
     include $_GET['page'] ?? 'pages/home.php';
 }
+
+function fallback(bool $useDefault): void
+{
+    include ($useDefault ? 'pages/home.php' : $_GET['page']);
+}
+
+function remote(): void
+{
+    include 'http://' . $_GET['host'] . '/view.php?v=1';
+}

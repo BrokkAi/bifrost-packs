@@ -33,11 +33,6 @@ final class Renderer
     }
 }
 
-function themeFlag(): void
-{
-    include ($_GET['dark'] ? 'themes/dark.php' : 'themes/light.php');
-}
-
 function isSet(): void
 {
     include isset($_GET['legacy']) ? 'v1.php' : 'v2.php';
@@ -56,4 +51,21 @@ function pageFile(string $page): string
 function fixedHelper(): void
 {
     include pageFile($_GET['page']);
+}
+
+function fixedMap(): void
+{
+    include ['home' => 'pages/home.php', 'about' => 'pages/about.php'][$_GET['page']];
+}
+
+function pageMap(): void
+{
+    $pages = ['home' => 'pages/home.php', 'about' => 'pages/about.php'];
+    $page = $_GET['page'];
+    include $pages[$page];
+}
+
+function numericTrimmed(): void
+{
+    include '/pages/' . (int) trim($_GET['id']) . '.php';
 }
