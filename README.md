@@ -99,8 +99,11 @@ Python URL substring checks (#663) and fixes
 `python-shared-class-attribute-mutation` on 0.16.0 (#683). `rules/v0.22.1`
 keeps 13 opt-in rules' `may` findings on 0.17.0 (#708), speeds up catalog
 loading and `python-shared-class-attribute-mutation` (#704, #703), and documents
-a 0.17.0 change in `implicit-string-concatenation-in-list` (#709). See [release
-streams](docs/release-streams.md).
+a 0.17.0 change in `implicit-string-concatenation-in-list` (#709).
+`packs/v0.24.0` is prepared next: it delivers the npm, aiohttp, PHP file, data
+and process, and Java collection packs that the opt-in rules on `main` need,
+adds `curl` declarations to `bifrost.php-builtin`, and declares network effects
+in eight packs (#699). See [release streams](docs/release-streams.md).
 
 ## Source verification
 
