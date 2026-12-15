@@ -234,6 +234,25 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Handlebars and ejs template source
+
+`bifrost.security` 3.29.0 adds the opt-in
+`javascript.process-input-to-template-engine-source` (#470; CVE-2021-23369,
+CVE-2019-20920, CVE-2026-33937; CWE-94). It reports a `process.argv` value in
+the template text of `Handlebars.compile`, `Handlebars.precompile`,
+`ejs.compile` or `ejs.render`. Both engines compile template text into
+JavaScript on every release, so the rule has no version gate. It is a minor
+rules change.
+
+It needs the new source-only packs
+`bifrost.npm-handlebars-javascript-declarations` (handlebars `>=3.0.2, <5.0.0`)
+and `bifrost.npm-ejs-javascript-declarations` (ejs `>=2.5.1, <8.0.0`) 0.1.0,
+which no native release recipe includes yet. They activate on a version from
+`package-lock.json` or `pnpm-lock.yaml`. Without the packs or a lockfile, no
+call binds and a run that uses them is inconclusive, not clean. On released
+Bifrost 0.16.0 and 0.17.0 with the `packs/v0.23.0` bundle, the fixtures give
+their expected results.
+
 ### Not yet released: lodash template source and property paths
 
 `bifrost.security` 3.28.0 adds two opt-in JavaScript rules:

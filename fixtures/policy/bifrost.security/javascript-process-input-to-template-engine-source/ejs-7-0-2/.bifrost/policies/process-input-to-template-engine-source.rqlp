@@ -1,0 +1,215 @@
+; Lead: BrokkAi/bifrost-packs#470 (CVE-2021-23369, CVE-2019-20920,
+; CVE-2026-33937; handlebars and ejs).
+; Product source contract: Handlebars.compile and Handlebars.precompile turn
+; template text into JavaScript, and ejs.compile and ejs.render do the same
+; with <% %> blocks run as statements. The template text is code on every
+; release: ejs runs it as written, and each Handlebars fix closed one escape
+; from its sandbox (b6d3de71, d5413781). Only the data object passed to the
+; compiled template is safe for untrusted values.
+; Engine contract: the source is a keyed read of the reviewed Node runtime
+; process.argv model; string concatenation and template literals carry it.
+; The sinks bind exactly, with declared proof, to the members of
+; bifrost.npm-handlebars-javascript-declarations (handlebars >=3.0.2, <5.0.0)
+; and bifrost.npm-ejs-javascript-declarations (ejs >=2.5.1, <8.0.0). They
+; activate on a locked version (package-lock.json or pnpm-lock.yaml); without
+; one, no call binds and the run stays incomplete. The packs have no summaries,
+; so each finding is possible.
+; Reported: argument 0 of Handlebars.compile(input[, options]),
+; Handlebars.precompile(input[, options]), ejs.compile(template[, opts]) and
+; ejs.render(template[, d[, o]]), on the module (require, default import) or
+; destructured from require.
+; Each member is declared twice, as a method of the module and as a static
+; function (bifrost-dev#11864). One union sink per library names all of them.
+; Not covered: Handlebars.create() environments and registered partials
+; (Handlebars.registerPartial), ejs.renderFile and Express view rendering
+; (the template is a file, not text), templates read from a file the argument
+; names (the fs summaries carry no taint from a path to content),
+; process.argv[n] read inline in any argument of the call, and other engines
+; (pug, nunjucks; lodash _.template has its own rule).
+(policy
+  :schema-version 1
+  :id "bifrost.security.javascript.process-input-to-template-engine-source"
+  :name "Process argument compiled as Handlebars or ejs template source"
+  :message "a process argument reached the template text that Handlebars or ejs compiles into JavaScript, so it runs as code"
+  :severity warning
+  :description "Reports process.argv values, directly or through string building, that reach the template text of Handlebars.compile, Handlebars.precompile, ejs.compile or ejs.render. Both engines compile template text into JavaScript, so the text is code on every release; only the data object passed to the compiled template is safe for untrusted values."
+  :tags ["security" "javascript" "handlebars" "ejs" "code-injection" "template-injection" "cwe-94" "node"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id process-argv-read
+              :display-name "process.argv indexed read"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (keyed-read-value
+                      :runtime node
+                      :global process
+                      :container argv
+                      :key-kind static-index
+                      :source-origin pristine_input
+                      (field_access :field (name "argv")))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id handlebars-template-source
+              :display-name "Handlebars.compile or precompile template text"
+              :categories [code.text]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars.javascript.compile-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "compile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars.javascript.compile-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "compile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars.javascript.compile-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "compile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars.javascript.compile-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "compile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars.javascript.precompile-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "precompile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars.javascript.precompile-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "precompile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars.javascript.precompile-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "precompile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars.javascript.precompile-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "precompile")))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id ejs-template-source
+              :display-name "ejs.compile or ejs.render template text"
+              :categories [code.text]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.compile-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "compile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.compile-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "compile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.compile-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "compile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.compile-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "compile"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "render"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "render"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "render"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "render"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "render"))))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "render")))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "94")))

@@ -99,6 +99,11 @@ workspace for the unmodeled `lodash/<method>` modules. The property-path
 finding names the affected-range or fixed-range sink of the locked lodash.
 See each `README.md`.
 
+`javascript-process-input-to-template-engine-source` qualifies
+BrokkAi/bifrost-packs#470 (Handlebars and ejs template text) on Bifrost 0.16.0
+and 0.17.0, with `handlebars-4-7-8`, `ejs-3-1-10` and `ejs-7-0-2` (ESM)
+workspaces and an `unlocked` one with no lockfile (0 findings, not clean).
+
 `javascript-file-content-to-unbounded-decompression` qualifies the
 version-independent part of BrokkAi/bifrost-packs#291 (CVE-2024-22025) on
 Bifrost 0.15.4: an `fs.readFileSync` buffer that reaches a `zlib`
