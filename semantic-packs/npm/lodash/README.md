@@ -63,6 +63,10 @@ a run that uses lodash stays inconclusive.
 summaries, so an analysis that passes through one of these calls stays
 incomplete, and a taint finding at one is `possible`.
 
+## Placement
+
+The packs and the two lodash rules are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
+
 The packs carry the repository's `Apache-2.0` model license and set
 `safety.review_required: false`. They are source-only: no native release
 recipe includes them yet. Declarations restate public signatures from lodash

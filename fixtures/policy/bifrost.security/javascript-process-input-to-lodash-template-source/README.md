@@ -10,6 +10,8 @@ workspace's `.bifrost/semantic-models`, and only when a lockfile pins lodash.
 The packs have no summaries, so every finding is `possible` and every run is
 `inconclusive (partial_discovery)`. The policy is opt-in.
 
+The rule and the lodash packs are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
+
 Each subdirectory is its own workspace. `package.json` declares
 `engines.node` `22.11.0`, which the Node runtime-values model needs.
 
