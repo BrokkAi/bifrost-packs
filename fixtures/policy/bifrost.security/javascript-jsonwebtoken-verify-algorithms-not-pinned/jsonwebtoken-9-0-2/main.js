@@ -35,7 +35,12 @@ function noneOnlyInCondition(token, publicKey, alg) {
   return jwt.verify(token, publicKey, { algorithms: [alg === "none" ? "RS256" : alg] });
 }
 
+function noneWithLiteralSecret(token) {
+  return jwt.verify(token, "shared-secret", { algorithms: ["HS256", "none"] });
+}
+
 module.exports = {
   noOptions, optionsWithoutAlgorithms, pinned, allowsNone, allowsNoneWithCallback,
   filtersNone, spreadAfterNone, noneOnlyInCondition,
+  noneWithLiteralSecret,
 };

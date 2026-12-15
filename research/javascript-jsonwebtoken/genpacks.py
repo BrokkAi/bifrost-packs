@@ -158,13 +158,21 @@ W = "(not-kind comment)"
 # nested object's `algorithms` key, or a "none" inside an expression in the
 # array, does not count. A shorthand `{ algorithms }` is an identifier
 # element, not a keyed property. A spread may add or replace the list.
+# `algorithms: null` falls back to the default list like a missing key.
+# (`algorithms: undefined` does too, but the engine gives `undefined` no
+# kind a pattern can name, so that rare spelling is not reported.)
 NO_ALGORITHMS = ('(collection_literal (not (or '
-                 '(collection_literal :elements [(object_property :key (name "algorithms"))]) '
+                 '(collection_literal :elements [(object_property :key (name "algorithms") '
+                 ':value (not (null_literal)))]) '
                  '(collection_literal :elements [(identifier (name "algorithms"))]) '
                  '(collection_literal :elements [(spread_element)]))))')
 ALLOWS_NONE = ('(collection_literal :elements [(object_property :key (name "algorithms") '
                ':value (collection_literal :elements [(string_literal (value "none"))]))] '
                '(not (collection_literal :elements [(spread_element)])))')
+# With a nonempty key jsonwebtoken rejects an unsigned token whatever the
+# list says, so a "none" entry is reported only when the key is not a string
+# literal: a variable, a lookup, or a key callback may be empty at run time.
+RUNTIME_KEY = "(not (or (string_literal) (comment)))"
 CALLBACK = "(or (function) (lambda))"
 
 
@@ -180,8 +188,8 @@ def rule_arms(language):
     arm(old, "verify-3", f"(call :args [{W} {W} (or {NO_ALGORITHMS} {CALLBACK})])")
     arm(old, "verify-4", f"(call :args [{W} {W} {NO_ALGORITHMS} {W}])")
     for key in PACKAGES:
-        arm(key, "verify-3", f"(call :args [{W} {W} {ALLOWS_NONE}])")
-        arm(key, "verify-4", f"(call :args [{W} {W} {ALLOWS_NONE} {W}])")
+        arm(key, "verify-3", f"(call :args [{W} {RUNTIME_KEY} {ALLOWS_NONE}])")
+        arm(key, "verify-4", f"(call :args [{W} {RUNTIME_KEY} {ALLOWS_NONE} {W}])")
     return "\n".join(arms)
 
 

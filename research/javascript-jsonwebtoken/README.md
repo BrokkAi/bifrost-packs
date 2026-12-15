@@ -19,12 +19,17 @@ The configuration part of #472, in JavaScript and TypeScript:
 
 - on jsonwebtoken `>=4.0.0, <9.0.0`, a `verify` call with no
   `options.algorithms`: no third argument, an inline callback as the third
-  argument, or an inline options object with no `algorithms` property
+  argument, or an inline options object with no `algorithms` property of
+  its own, or with `algorithms: null`
   (CVE-2022-23540, CVE-2022-23541, CVE-2022-23539);
 - on `>=4.0.0, <10.0.0`, an `algorithms` array literal that contains `"none"`,
   in an options object with no spread (a later spread may replace the list).
   The value must be the array itself: `list.filter((a) => a !== "none")`
-  names `"none"` only to drop it.
+  names `"none"` only to drop it, and `"none"` must be an element of the
+  array, not inside a conditional element. The key argument must not be a
+  string literal: with a nonempty key jsonwebtoken rejects unsigned tokens
+  whatever the list says, so `"none"` matters only when the key, a variable
+  or key callback, is empty at run time.
 
 It is an `assertion` rule, like the urllib3 TLS rule: each arm is a
 `resolved-call` on an exact pack member with a `call-shape` on the call's own

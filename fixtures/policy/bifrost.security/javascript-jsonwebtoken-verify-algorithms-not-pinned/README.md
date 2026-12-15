@@ -21,15 +21,16 @@ TypeScript files.
   - **Positives:** `main.js` line 6 (no options), 10 (options without
     `algorithms`), 14 (callback as the third argument), 18 (`algorithms`
     with `"none"`), 22 (destructured `verify`), 26 (destructured alias, empty
-    options), 30 (options and callback) and 36 (`algorithms` only inside a
-    nested `header` object, which jsonwebtoken does not read); `esm.mjs` line 5 (default import);
+    options), 30 (options and callback), 36 (`algorithms` only inside a
+    nested `header` object, which jsonwebtoken does not read) and 40
+    (`algorithms: null`, which falls back to the default list); `esm.mjs` line 5 (default import);
     `auth.ts` line 5 (`import * as jwt`) and 9 (named import, options without
     `algorithms`).
-  - **Near misses:** `main.js` line 41 (`algorithms: ["RS256"]`), 45 (pinned,
-    with a callback), 50 (shorthand `{ algorithms }`) and 54 (quoted key);
+  - **Near misses:** `main.js` line 45 (`algorithms: ["RS256"]`), 49 (pinned,
+    with a callback), 54 (shorthand `{ algorithms }`) and 58 (quoted key);
     `esm.mjs` line 9 (named alias, pinned); `auth.ts` line 13 (pinned).
-  - **Not reported (known limits):** `main.js` line 60 passes the options in a
-    variable and line 64 spreads them from another object. The rule does not
+  - **Not reported (known limits):** `main.js` line 64 passes the options in a
+    variable and line 68 spreads them from another object. The rule does not
     follow values, so neither is examined.
 - `jsonwebtoken-9-0-2` (fixed range)
   - **Positives:** `main.js` line 18 (`["RS256", "none"]`) and 22
@@ -38,7 +39,9 @@ TypeScript files.
     `algorithms`, which 9.0.0 and later default from the key type; `main.js`
     line 13 pins it; line 27 names `"none"` only to filter it out; line 31
     spreads another object after `["none"]`, which may replace the list;
-    line 35 names `"none"` only inside a conditional element.
+    line 35 names `"none"` only inside a conditional element; line 39 lists
+    `"none"` with a string-literal secret, and jsonwebtoken rejects an
+    unsigned token whenever the key is nonempty.
 - `unlocked`: the `jsonwebtoken-8-5-1` `main.js` and `auth.ts` with
   jsonwebtoken declared but no lockfile, so no pack activates and nothing binds: 0 findings,
   inconclusive. That is not a clean result.
@@ -61,18 +64,22 @@ run is not a clean one.
 
 | Workspace | JavaScript rule | TypeScript rule |
 | --- | --- | --- |
-| `jsonwebtoken-8-5-1` | 9: `main.js` 6, 10, 14, 18, 22, 26, 30, 36; `esm.mjs` 5 | 2: `auth.ts` 5, 9 |
+| `jsonwebtoken-8-5-1` | 10: `main.js` 6, 10, 14, 18, 22, 26, 30, 36, 40; `esm.mjs` 5 | 2: `auth.ts` 5, 9 |
 | `jsonwebtoken-9-0-2` | 2: `main.js` 18, 22 | 1: `auth.ts` 8 |
 | `unlocked` | 0 | 0 |
 
-Before the fix for the shorthand property, `main.js` line 50 was reported;
+Before the fix for the shorthand property, `main.js` line 54 was reported;
 it is the shorthand near miss. The filter and spread near misses (`main.js`
 27 and 31 in `jsonwebtoken-9-0-2`) were reported by a first draft that
 searched the whole `algorithms` value for `"none"`. The rules match only
 direct elements (`:elements`): an `algorithms` key must be a property of the
 options object itself, and `"none"` must be an element of the array itself,
 so the nested key (`main.js` 36) is reported and the conditional element
-(`jsonwebtoken-9-0-2` `main.js` 35) is not.
+(`jsonwebtoken-9-0-2` `main.js` 35) is not. A `"none"` entry is reported
+only when the key argument is not a string literal, since a nonempty key
+rejects unsigned tokens; a variable or key callback may be empty at run time.
+`algorithms: undefined` also falls back to the default list, but the engine
+gives `undefined` no kind a pattern can name, so it is not reported.
 
 **Real project:** Uptime Kuma (louislam/uptime-kuma), with the rules'
 `.bifrost` directory added to each checkout:
