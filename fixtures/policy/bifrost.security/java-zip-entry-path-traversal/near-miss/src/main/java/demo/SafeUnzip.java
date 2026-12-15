@@ -35,6 +35,18 @@ public class SafeUnzip {
         }
     }
 
+    public void windowsSeparator(ZipInputStream zip, File destination) throws IOException {
+        String base = destination.getCanonicalPath() + "\\";
+        ZipEntry entry = zip.getNextEntry();
+        File file = new File(destination, entry.getName());
+        if (!file.getCanonicalPath().startsWith(base)) {
+            throw new IOException("Bad zip entry: " + entry.getName());
+        }
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            zip.transferTo(out);
+        }
+    }
+
     public void canonicalPaths(ZipInputStream zip, File destination) throws IOException {
         Path base = destination.getCanonicalFile().toPath();
         ZipEntry entry = zip.getNextEntry();
@@ -57,7 +69,8 @@ public class SafeUnzip {
     public void nameOnlyLogged(ZipInputStream zip, File destination) throws IOException {
         ZipEntry entry = zip.getNextEntry();
         System.out.println("extracting " + entry.getName());
-        try (FileOutputStream out = new FileOutputStream(new File(destination, "payload.bin"))) {
+        File file = new File(destination, "payload.bin");
+        try (FileOutputStream out = new FileOutputStream(file)) {
             zip.transferTo(out);
         }
     }
@@ -65,13 +78,15 @@ public class SafeUnzip {
     public void flatName(ZipInputStream zip, File destination) throws IOException {
         ZipEntry entry = zip.getNextEntry();
         String name = new File(entry.getName()).getName();
-        try (FileOutputStream out = new FileOutputStream(new File(destination, name))) {
+        File file = new File(destination, name);
+        try (FileOutputStream out = new FileOutputStream(file)) {
             zip.transferTo(out);
         }
     }
 
     public void lookalike(Manifest manifest, File destination) throws IOException {
-        try (FileOutputStream out = new FileOutputStream(new File(destination, manifest.getName()))) {
+        File file = new File(destination, manifest.getName());
+        try (FileOutputStream out = new FileOutputStream(file)) {
             out.write(1);
         }
     }

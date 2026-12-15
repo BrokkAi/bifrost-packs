@@ -9,24 +9,30 @@ fixture needs no dependencies and no workspace semantic models.
 The source is the return value of `ZipEntry.getName()`, which `JarEntry`
 inherits. The name is followed through `new File(File, String)`,
 `new File(String, String)`, `new File(String)`, `Path.resolve`,
-`Path.normalize`, `Paths.get`, `Path.of`, `File.toPath`, `Path.toFile` and
-string concatenation into the path of `new FileOutputStream`,
-`new FileWriter`, `Files.copy(InputStream, Path)`, `Files.newOutputStream`,
-`Files.write`, `Files.writeString` and `Files.newBufferedWriter`.
+`Path.normalize`, `Paths.get`, `Path.of`, `File.toPath`, `Path.toFile`, the
+canonical and absolute forms (`getCanonicalPath`, `getCanonicalFile`,
+`getAbsolutePath`, `getAbsoluteFile`, `toAbsolutePath`, `toRealPath`),
+`File.getPath`, `Path.toString` and string concatenation into the path of
+`new FileOutputStream`, `new FileWriter` (one argument, or charset and append),
+`Files.copy(InputStream, Path)`, `Files.newOutputStream`,
+`Files.write(Path, byte[])`, `Files.writeString` and `Files.newBufferedWriter`.
 `File.getName()` keeps only the last name element, so it ends the flow.
 
 A write is left out when the method, constructor or lambda around it:
 
-- normalizes a `Path` (`normalize` or `toRealPath`) and calls `startsWith`;
+- normalizes a `Path` (`normalize` or `toRealPath`) and calls `startsWith`
+  with an argument that is not a literal (`startsWith("META-INF")` filters
+  entries and doesn't count);
 - takes a canonical path (`getCanonicalPath` or `getCanonicalFile`), calls
-  `startsWith`, and either appends a separator (`File.separator`,
+  such a `startsWith`, and either appends a separator (`File.separator`,
   `File.separatorChar`, or a `"/"` or `"\\"` literal) or compares `Path`s
   from `getCanonicalFile().toPath()`; or
 - calls a check whose name says so: `isInside`, `ensureWithin`,
-  `checkContains`, `validateTraversal`, `zipSlip`, `isChild`, `isSubPath`, or
-  a name that starts with validate, verify, check, assert, sanitize or secure
-  and names a path, entry, destination, target, extraction or zip
-  (`validateExtractPath`). `checkFileExists` and `ensureParentDir` don't count.
+  `isContained`, `checkContainment`, `validateTraversal`, `zipSlip`,
+  `isChild`, `isSubPath`, or a name that starts with validate, verify, check,
+  assert, sanitize or secure and names a path, entry, destination, target,
+  extraction or zip (`validateExtractPath`). `contains`, `checkFileExists` and
+  `ensureParentDir` don't count.
 
 Entry names read in such a method are not sources either, so a guarded
 extraction loop that hands the `File` to a write helper in another method is
@@ -41,10 +47,15 @@ canonical-path prefix check without the separator is reported: an entry named
 directory. That is the pf4j code before the CVE fix, and the junrar
 CVE-2026-41245 shape.
 
+Known limits, not modeled: a symbolic link inside the destination that points
+outside it passes a normalized `startsWith` check (only `toRealPath` on the
+target resolves it); and `File.getName()` of an entry named `..` is still `..`,
+which escapes if the code then uses it as a directory.
+
 ## Cases
 
 - **`positive/`**, each reported:
-  - `PluginUnzip.java:27`: the pf4j loop, `new FileOutputStream(new File(destination, entry.getName()))`.
+  - `PluginUnzip.java:27`: the pf4j loop, `new File(destination, entry.getName())` written with `FileOutputStream`.
   - `PluginUnzip.java:39`: `ZipFile.entries()`, `Path.resolve`, `Files.copy(InputStream, Path)`.
   - `PluginUnzip.java:46`: `resolve(..).normalize()` with no prefix check, `Files.newOutputStream`.
   - `PluginUnzip.java:54`: `destination + File.separator + entry.getName()` in a local.
@@ -56,35 +67,42 @@ CVE-2026-41245 shape.
     something else (pf4j before the fix).
   - `CopyHelper.java:22`: a write after `ensureParentDir(file)`, which only
     creates the parent directory.
-  - `CopyHelper.java:35`: an unchecked loop that passes
-    `new File(destination, entry.getName())` to a copy helper; reported in the
-    helper.
-- **`not-tracked/`**: the same write with `File.separator` inline in the
-  argument, `new FileOutputStream(dest + File.separator + name)` and
-  `new File(dest + File.separator + name)`. Both should be reported. On
-  0.16.0 and 0.17.0 an argument that reads a JDK static field leaves the
-  overloaded constructor unresolved, so neither is
-  (BrokkAi/bifrost-dev#21767). The same expression in a `String` local, or with
-  a `"/"` literal, is reported.
+  - `CopyHelper.java:35`: an unchecked loop that passes the `File` to a copy
+    helper; reported in the helper.
+  - `FilteredUnzip.java:22`: a normalized path after a `startsWith("META-INF")`
+    filter.
+  - `FilteredUnzip.java:33`: a write after a `contains(".txt")` filter.
+  - `FilteredUnzip.java:42`: `getCanonicalPath()` of the entry file used as the
+    write path.
+  - `FilteredUnzip.java:50` and `:53`: `new FileWriter(File, Charset, boolean)`
+    and `Files.writeString(Path, CharSequence, Charset)`.
+- **`not-tracked/`**: four writes that should be reported and aren't, because
+  the constructor doesn't bind on 0.16.0 or 0.17.0 (BrokkAi/bifrost-dev#21767):
+  `new FileOutputStream(dest + File.separator + name)` and
+  `new File(dest + File.separator + name)` (a JDK static field in the
+  argument), `new FileWriter(file, false)`, and
+  `new FileOutputStream(new File(destination, entry.getName()))` (a `new`
+  expression as the argument). The last is a common zip slip shape; the same
+  code with the `File` in a local is reported.
 - **`near-miss/`**, no findings: `resolve(..).normalize()` then
   `startsWith(base)`; `getCanonicalPath().startsWith(base + File.separator)`;
-  `getCanonicalFile().toPath().startsWith(..)`; a containment helper
-  (`ensureInside`); in `GuardedCopy.java`, a write after
+  the same with a `"\\"` separator; `getCanonicalFile().toPath().startsWith(..)`;
+  a containment helper (`ensureInside`); in `GuardedCopy.java`, a write after
   `validateExtractPath(destination, file)` (pf4j after the fix), a loop that
   checks the file with `checkDestinationForTraversal` and one that gets it from
-  a `makeDestinationFile` wrapper, both writing through a copy helper; an entry
-  name that is only logged; `File.getName()` of the
-  entry name; and a workspace class with a `getName()` method.
+  a `makeDestinationFile` wrapper, both writing through a copy helper; an
+  entry name that is only logged; `File.getName()` of the entry name; and a
+  workspace class with a `getName()` method.
 - **`unknown/`**, no findings: a containment check in a helper the write's
   method calls through `isInside`, and a normalized `Path` compared through
   `toString().startsWith(..)` without a separator. The second is unsafe; the
   rule counts it as a guard because the calls are matched by name.
 
 With the guards taken out of the policy (the method guard, the source guard and
-the helper sanitizer), the four guarded `SafeUnzip.java` cases (`:20`, `:32`,
-`:45`, `:52`), the three `GuardedCopy.java` flows (`:28`, and `:52` from both callers) and
-both `unknown/` cases are reported on 0.17.0, so their results come from the
-guards and not from a lost binding.
+the helper sanitizer), the five guarded `SafeUnzip.java` writes (`:20`, `:32`,
+`:45`, `:57`, `:64`) and the three `GuardedCopy.java` flows (`:28`, and `:52`
+from both callers) are reported on 0.17.0, and so are both `unknown/` cases.
+Their results come from the guards and not from a lost binding.
 
 The four workspaces are side by side, not nested.
 
@@ -103,7 +121,7 @@ repository, with `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`,
 
 | Workspace | 0.16.0 | 0.17.0 |
 | --- | --- | --- |
-| `positive/` | 10 possible | 10 possible |
+| `positive/` | 15 possible | 15 possible |
 | `not-tracked/` | none | none |
 | `near-miss/` | none | none |
 | `unknown/` | none (complete) | none (complete) |

@@ -250,8 +250,9 @@ needs only the JDK shard, and no new semantic pack.
   prefix check without the separator is.
 
 It is opt-in because the guard is matched by method and call names, not by
-the paths compared, and because two engine gaps hide findings: a path built
-inline with `File.separator` doesn't bind (bifrost-dev#21767), and a Maven
+the paths compared, and because two engine gaps hide findings: a constructor
+whose argument is a `new` expression or a JDK static field doesn't bind, as in
+`new FileOutputStream(new File(dir, name))` (bifrost-dev#21767), and a Maven
 archetype template in the tree stops all resolution (bifrost-dev#21770). On
 pf4j it reports the CVE write before the fix and nothing after it on 0.17.0;
 0.16.0 doesn't bind that tree. Every run is inconclusive and findings are
