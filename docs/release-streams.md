@@ -17,11 +17,49 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-14, the latest published streams are `packs/v0.23.0` and
-`rules/v0.21.0`. `packs/v0.23.0` requires Bifrost 0.15.5 or later;
-`rules/v0.21.0` depends exactly on `packs/v0.22.0` and requires Bifrost
-**0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`, and
-consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
+As of 2026-12-15, the latest published streams are `packs/v0.23.0` and
+`rules/v0.22.1`. `packs/v0.23.0` requires Bifrost 0.15.5 or later;
+`rules/v0.22.1` depends exactly on it and requires Bifrost **0.16.0**. It also
+runs on Bifrost 0.17.0. Consumers on 0.15.5 stay on `packs/v0.19.0` and
+`rules/v0.19.2`, and consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
+`rules/v0.18.1`.
+
+`rules/v0.22.1` is a patch release of `rules/v0.22.0`, cut from the
+`rules/v0.22.0` tag rather than `main`, so it carries only the four fixes below
+and none of the rules added on `main` since. Like 0.22.0 it depends exactly on
+`packs/v0.23.0`. Released 0.16.0 and 0.17.0 both reproduce all 323 locked
+policy identities, and both load the catalog with the same output. Policy IDs,
+scope and required capabilities are unchanged; no policy is added or removed.
+
+- Findings that rest on `may` evidence (#708). Bifrost 0.17.0 withholds such an
+  assertion finding unless the policy asks for it (bifrost-dev#21111). Thirteen
+  opt-in rules now ask with `treat-may-as-finding`: the 12
+  `bifrost.effects.*.selected-boundary-no-network-io` rules (`bifrost.effects`
+  2.0.1), when a pack declares the network effect as `possible`, and
+  `bifrost.security.python.incomplete-url-alias-sanitization`
+  (`bifrost.security` 3.14.1), when the checked local holds the URL or host on
+  only some paths. These findings are now `possible` on 0.16.0 and 0.17.0. Rules
+  0.22.0 reports them as `definite` on 0.16.0, which is too strong, and misses
+  them on 0.17.0 with an inconclusive run. Use 0.22.1 before you move to 0.17.0.
+- `bifrost.correctness.python-shared-class-attribute-mutation`
+  (`bifrost.code-smells` 4.2.2) takes about as long as in rules 0.21.0 again
+  (#703). Rules 0.22.0 made it 25 to 50 times slower on some Python changes. The
+  rule now traces only receivers that can be a shared class attribute
+  (bifrost-dev#21664). Findings are unchanged.
+- Faster catalog loading (#704). Every Bifrost start compiles each copy of each
+  pattern in the catalog about 20 times, also for opt-in rules
+  (bifrost-dev#21659). `php.request-host-to-socket`,
+  `php.request-url-to-stream-open` and the two Python `incomplete-url-` rules
+  (`bifrost.security` 3.14.1) now use `[0-9A-Za-z_\x{80}-\x{10FFFF}]` instead
+  of `\w`, which matches the same names. `bifrost --list-policies` takes about
+  1.2 s of CPU instead of 2.7 s on 0.16.0 and 0.17.0 (macOS arm64).
+- `bifrost.python-codeql-quality.implicit-string-concatenation-in-list`
+  (`bifrost.python-codeql-quality` 0.1.4) now says that on Bifrost 0.17.0 it
+  reports only strings concatenated on one line, one finding per concatenation
+  (bifrost-dev#20542, #709). The query is unchanged, and 0.16.0 still reports
+  the split-line cases.
+
+The `packs/v0.23.0` and `rules/v0.22.0` notes follow.
 
 `packs/v0.23.0` is a minor release, because it delivers two new native packs and
 adds declarations to a third. It is built by the same checksum-pinned 0.15.5
@@ -45,8 +83,8 @@ loads it. The producer stays on 0.15.5 because the 0.16.0 producer still refuses
 - The other 93 packs keep their IDs, versions and manifests. The bundle lists
   96 packs.
 
-`rules/v0.22.0` is prepared next and depends exactly on `packs/v0.23.0`. It is a
-minor release, because it adds five opt-in policies and widens two others. Like
+`rules/v0.22.0` is a minor release that depends exactly on `packs/v0.23.0`. It
+is minor because it adds five opt-in policies and widens two others. Like
 `rules/v0.21.0` it requires Bifrost **0.16.0**. Released 0.16.0 reproduces all
 323 locked policy identities.
 
