@@ -25,9 +25,11 @@ the module, which `_.name(...)` binds to, and once with `is_static: true`
 bind to (bifrost-dev#11864: on 0.16.0 and 0.17.0 one member can't serve both):
 
 - `template(string)` and `template(string, options)`;
-- `set(object, path, value)`, `setWith(object, path, value, customizer)`;
-- `update(object, path, updater)`, `updateWith(object, path, updater, customizer)`;
-- `zipObjectDeep(props, values)`.
+- `set(object, path, value)`, `setWith(object, path, value)` and
+  `setWith(object, path, value, customizer)`;
+- `update(object, path, updater)`, `updateWith(object, path, updater)` and
+  `updateWith(object, path, updater, customizer)`;
+- `zipObjectDeep(props)` and `zipObjectDeep(props, values)`.
 
 Usage:
   python3 research/javascript-lodash/genpacks.py [--check]
@@ -60,11 +62,16 @@ MEMBERS = (
     ("template-1", "template", ("string",), "function template(string, options, guard)"),
     ("template-2", "template", ("string", "options"), "function template(string, options, guard)"),
     ("set", "set", ("object", "path", "value"), "function set(object, path, value)"),
+    ("set-with-3", "setWith", ("object", "path", "value"),
+     "function setWith(object, path, value, customizer)"),
     ("set-with", "setWith", ("object", "path", "value", "customizer"),
      "function setWith(object, path, value, customizer)"),
     ("update", "update", ("object", "path", "updater"), "function update(object, path, updater)"),
+    ("update-with-3", "updateWith", ("object", "path", "updater"),
+     "function updateWith(object, path, updater, customizer)"),
     ("update-with", "updateWith", ("object", "path", "updater", "customizer"),
      "function updateWith(object, path, updater, customizer)"),
+    ("zip-object-deep-1", "zipObjectDeep", ("props",), "function zipObjectDeep(props, values)"),
     ("zip-object-deep", "zipObjectDeep", ("props", "values"), "function zipObjectDeep(props, values)"),
 )
 

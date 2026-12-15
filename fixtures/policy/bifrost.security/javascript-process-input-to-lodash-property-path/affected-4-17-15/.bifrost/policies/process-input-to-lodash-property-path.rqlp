@@ -19,9 +19,9 @@
 ; run stays incomplete. The packs have no summaries, so each finding is
 ; possible.
 ; Reported: argument 1 (path) of _.set(object, path, value), _.setWith(object,
-; path, value, customizer), _.update(object, path, updater) and
-; _.updateWith(object, path, updater, customizer), and argument 0 (props) of
-; _.zipObjectDeep(props, values), on the lodash default export.
+; path, value[, customizer]), _.update(object, path, updater) and
+; _.updateWith(object, path, updater[, customizer]), and argument 0 (props) of
+; _.zipObjectDeep(props[, values]), on the lodash default export.
 ; Each member is declared twice, as a method of the module and as a static
 ; function for destructured and named imports (bifrost-dev#11864); each has
 ; its own sink.
@@ -101,6 +101,40 @@
               :dangerous-operand (argument :index 1)
               :accepts [attacker-controlled])
             (sink
+              :id lodash-set-with-3-path-affected
+              :display-name "_.setWith path (prototype write, lodash 4.6.0 to 4.17.18)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 1
+                      (resolved-call
+                        :resolves-to member.npm.lodash-4-6-0.javascript.set-with-3
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "setWith"))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-set-with-3-static-path-affected
+              :display-name "_.setWith path (prototype write, lodash 4.6.0 to 4.17.18, imported)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 1
+                      (resolved-call
+                        :resolves-to member.npm.lodash-4-6-0.javascript.set-with-3-static
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "setWith"))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
               :id lodash-set-with-path-affected
               :display-name "_.setWith path (prototype write, lodash 4.6.0 to 4.17.18)"
               :categories [data.property-path]
@@ -169,6 +203,40 @@
               :dangerous-operand (argument :index 1)
               :accepts [attacker-controlled])
             (sink
+              :id lodash-update-with-3-path-affected
+              :display-name "_.updateWith path (prototype write, lodash 4.6.0 to 4.17.18)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 1
+                      (resolved-call
+                        :resolves-to member.npm.lodash-4-6-0.javascript.update-with-3
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "updateWith"))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-update-with-3-static-path-affected
+              :display-name "_.updateWith path (prototype write, lodash 4.6.0 to 4.17.18, imported)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 1
+                      (resolved-call
+                        :resolves-to member.npm.lodash-4-6-0.javascript.update-with-3-static
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "updateWith"))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
               :id lodash-update-with-path-affected
               :display-name "_.updateWith path (prototype write, lodash 4.6.0 to 4.17.18)"
               :categories [data.property-path]
@@ -201,6 +269,40 @@
                           (call-shape
                             (call :callee (name "updateWith"))))))))
               :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-zip-object-deep-1-props-affected
+              :display-name "_.zipObjectDeep props (prototype write, lodash 4.6.0 to 4.17.18)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.npm.lodash-4-6-0.javascript.zip-object-deep-1
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "zipObjectDeep"))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-zip-object-deep-1-static-props-affected
+              :display-name "_.zipObjectDeep props (prototype write, lodash 4.6.0 to 4.17.18, imported)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.npm.lodash-4-6-0.javascript.zip-object-deep-1-static
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "zipObjectDeep"))))))))
+              :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
               :id lodash-zip-object-deep-props-affected
@@ -268,6 +370,40 @@
                         (call-bindings
                           (call-shape
                             (call :callee (name "set"))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-set-with-3-path-fixed
+              :display-name "_.setWith path (property path, lodash 4.17.19 or later)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 1
+                      (resolved-call
+                        :resolves-to member.npm.lodash.javascript.set-with-3
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "setWith"))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-set-with-3-static-path-fixed
+              :display-name "_.setWith path (property path, lodash 4.17.19 or later, imported)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 1
+                      (resolved-call
+                        :resolves-to member.npm.lodash.javascript.set-with-3-static
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "setWith"))))))))
               :dangerous-operand (argument :index 1)
               :accepts [attacker-controlled])
             (sink
@@ -339,6 +475,40 @@
               :dangerous-operand (argument :index 1)
               :accepts [attacker-controlled])
             (sink
+              :id lodash-update-with-3-path-fixed
+              :display-name "_.updateWith path (property path, lodash 4.17.19 or later)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 1
+                      (resolved-call
+                        :resolves-to member.npm.lodash.javascript.update-with-3
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "updateWith"))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-update-with-3-static-path-fixed
+              :display-name "_.updateWith path (property path, lodash 4.17.19 or later, imported)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 1
+                      (resolved-call
+                        :resolves-to member.npm.lodash.javascript.update-with-3-static
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "updateWith"))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
               :id lodash-update-with-path-fixed
               :display-name "_.updateWith path (property path, lodash 4.17.19 or later)"
               :categories [data.property-path]
@@ -371,6 +541,40 @@
                           (call-shape
                             (call :callee (name "updateWith"))))))))
               :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-zip-object-deep-1-props-fixed
+              :display-name "_.zipObjectDeep props (property path, lodash 4.17.19 or later)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.npm.lodash.javascript.zip-object-deep-1
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "zipObjectDeep"))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-zip-object-deep-1-static-props-fixed
+              :display-name "_.zipObjectDeep props (property path, lodash 4.17.19 or later, imported)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.npm.lodash.javascript.zip-object-deep-1-static
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "zipObjectDeep"))))))))
+              :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
               :id lodash-zip-object-deep-props-fixed

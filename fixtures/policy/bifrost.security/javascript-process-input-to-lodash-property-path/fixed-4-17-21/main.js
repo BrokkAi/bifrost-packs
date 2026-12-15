@@ -34,6 +34,12 @@ function zipFlags() {
   return _.zipObjectDeep([flag], [true]);
 }
 
+// Positive: setWith without a customizer.
+function setPlain(config) {
+  const path = process.argv[2];
+  return _.setWith(config, path, true);
+}
+
 // Positive: updateWith with a template literal path.
 function updateCounter(config) {
   const name = process.argv[2];
@@ -52,4 +58,4 @@ function setMode(config) {
   return _.set(config, mode === "dev" ? "env.dev" : "env.prod", true);
 }
 
-module.exports = { setOption, setNested, setCustom, setSegments, zipFlags, updateCounter, setPort, setMode };
+module.exports = { setOption, setNested, setCustom, setSegments, zipFlags, setPlain, updateCounter, setPort, setMode };

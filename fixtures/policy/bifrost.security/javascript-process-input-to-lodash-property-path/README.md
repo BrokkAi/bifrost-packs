@@ -20,9 +20,9 @@ Each subdirectory is its own workspace. `package.json` declares
 `main.js` is the same in `affected-4-17-15` and `fixed-4-17-21`.
 
 - **Positives:** line 10 (`_.set` with the argument as path), 16 (`_.update`
-  with a path built from it), 22 (a destructured `setWith`) and 40
-  (`_.updateWith` with a template literal path).
-- **Near misses:** line 46 (untrusted value, literal path) and line 52 (the
+  with a path built from it), 22 (a destructured `setWith`), 40 (`_.setWith`
+  without a customizer) and 46 (`_.updateWith` with a template literal path).
+- **Near misses:** line 52 (untrusted value, literal path) and line 58 (the
   argument chooses one of two literal paths). Neither is reported.
 - **Not reported:** line 28 (`path.split(".")`; no model carries taint through
   `String.prototype.split`) and line 34 (`_.zipObjectDeep([flag], ...)`; taint
@@ -45,10 +45,11 @@ supplies the Node runtime-values and fs packs. The two lodash packs are
 source-only and come from each workspace's `.bifrost/semantic-models`. Both
 engines gave the same results.
 
-- `affected-4-17-15`: 4 possible findings, at lines 10, 16, 22 and 40, with
+- `affected-4-17-15`: 5 possible findings, at lines 10, 16, 22, 40 and 46, with
   sinks `lodash-set-path-affected`, `lodash-update-path-affected`,
-  `lodash-set-with-static-path-affected` and `lodash-update-with-path-affected`.
-- `fixed-4-17-21`: the same 4 lines, with the `-fixed` sinks.
+  `lodash-set-with-static-path-affected`, `lodash-set-with-3-path-affected` and
+  `lodash-update-with-path-affected`.
+- `fixed-4-17-21`: the same 5 lines, with the `-fixed` sinks.
 - `unlocked` and `per-method`: 0 findings.
 
 ## Known limits

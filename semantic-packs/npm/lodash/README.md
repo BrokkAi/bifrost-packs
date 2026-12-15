@@ -13,10 +13,14 @@ Both declare the same members of the `lodash` module, the default export of
 `require("lodash")` and `import _ from "lodash"`:
 
 - `template(string)` and `template(string, options)`;
-- `set(object, path, value)` and `setWith(object, path, value, customizer)`;
-- `update(object, path, updater)` and
-  `updateWith(object, path, updater, customizer)`;
-- `zipObjectDeep(props, values)`.
+- `set(object, path, value)`, and `setWith(object, path, value)` with and
+  without a trailing `customizer`;
+- `update(object, path, updater)`, and `updateWith(object, path, updater)` with
+  and without a trailing `customizer`;
+- `zipObjectDeep(props)` and `zipObjectDeep(props, values)`.
+
+A call binds to the member with its argument count, so each optional trailing
+parameter that callers omit has its own member.
 
 `research/javascript-lodash/genpacks.py` generates both files; `--check`
 fails when they are stale, and `--verify-source <lodash clone>` checks each
