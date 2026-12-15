@@ -4,7 +4,9 @@
 ; include, include_once, require and require_once are language constructs, not
 ; calls, so the sinks are values inside the include operand (matched-value), not
 ; arguments: a variable or request read, unless it is inside a comparison, a cast
-; to int, float or bool, the index of a lookup in another array (a fixed map),
+; to int, float or bool, inside a lookup in another array (a fixed map); a
+; lookup in an array variable, whose elements may hold request values (field-
+; insensitive), is a sink itself;
 ; or a call other than a string function that keeps the value (trim,
 ; strtolower, str_replace, sprintf, substr, urldecode, ...); and the result of
 ; the outermost other call, such as a project helper, unless it is basename,
@@ -23,7 +25,7 @@
 ; undecided, as in bifrost.security.php.request-url-to-stream-open.
 ; Not covered: code outside functions, which the engine does not analyze
 ; (BrokkAi/bifrost-dev#21540); framework routers and view loaders; and
-; $_SERVER values. A path that concatenates a call result leaves the run
+; $_SERVER values. sprintf with %d is not a cast and is still reported. A path that concatenates a call result leaves the run
 ; inconclusive (BrokkAi/bifrost-dev#12563).
 (policy
   :schema-version 1
@@ -111,7 +113,16 @@
                              (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)")
                              (and (subscript) (not (subscript :text/regex "^[$]_(?:GET|POST|REQUEST|COOKIE)\\b"))))
                            (call
-                             (not (call :callee (name/regex "^(?i:basename|intval|floatval|boolval|md5|sha1|crc32|hash|count|strlen|isset|empty|in_array|file_exists|is_file|[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$")))))))))
+                             (not (call :callee (name/regex "^(?i:basename|intval|floatval|boolval|md5|sha1|crc32|hash|count|strlen|isset|empty|in_array|file_exists|is_file|[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$"))))))
+                       (inside
+                         (include)
+                         (not-inside
+                           (or
+                             (and (call) (not (call :callee (name/regex "^(?i:[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$"))))
+                             (comparison)
+                             (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)")
+                             (and (subscript) (not (subscript :text/regex "^[$]_(?:GET|POST|REQUEST|COOKIE)\\b"))))
+                           (subscript :text/regex "^(?:[$][A-Za-z\\x{80}-\\x{10FFFF}]|[$]_[^GPRC])"))))))
                :dangerous-operand matched-value
                :accepts [request-path])])
       :sanitizers

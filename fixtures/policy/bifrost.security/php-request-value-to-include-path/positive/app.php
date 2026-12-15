@@ -65,3 +65,15 @@ function remote(): void
 {
     include 'http://' . $_GET['host'] . '/view.php?v=1';
 }
+
+function storedInList(): void
+{
+    $pages = [$_GET['page']];
+    include $pages[0];
+}
+
+function wholeQuery(): void
+{
+    $query = $_GET;
+    include 'pages/' . $query['page'] . '.php';
+}
