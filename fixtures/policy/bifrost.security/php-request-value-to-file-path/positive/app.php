@@ -72,3 +72,8 @@ function uploadRecord(): void
     $upload = $_FILES['doc'];
     move_uploaded_file($upload['tmp_name'], '/srv/uploads/' . $upload['full_path']);
 }
+
+function castResult(): bool
+{
+    return (bool) unlink('/srv/cache/' . $_POST['key']);
+}

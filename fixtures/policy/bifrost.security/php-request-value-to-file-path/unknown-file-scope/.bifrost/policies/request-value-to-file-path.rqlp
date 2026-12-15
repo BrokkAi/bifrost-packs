@@ -65,7 +65,7 @@
                              (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath)$|allow|valid|safe|check_?(?:path|file|name|dir)|sanitiz|whitelist|permit|trust")))
                              (has (switch))
                              (text/regex "(?i:\\bmatch)\\s*\\(")))
-                         (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)"))
+                         (and (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)") (not (has (call)))))
                        (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
                :bind matched-value
                :labels [request-path])

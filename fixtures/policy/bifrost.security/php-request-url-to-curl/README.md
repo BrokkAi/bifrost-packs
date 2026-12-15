@@ -16,7 +16,7 @@ policy. The curl declarations come from `bifrost.php-builtin` 2026.12.15, and
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive` | the value in `curl_init`, through `trim`, after `FILTER_VALIDATE_URL`, as a named `url:`, in `get_headers` in a function and a method, in a function that also calls an unrelated `checkCode()` (the halcyon shape below), and after a `(string)` cast | 8 definite (lines 5, 11, 17, 26, 32, 40, 46, 58), `inconclusive`: the cast inside the call at line 58 is not modeled |
+| `positive` | the value in `curl_init`, through `trim`, after `FILTER_VALIDATE_URL`, as a named `url:`, in `get_headers` in a function and a method, in a function that also calls an unrelated `checkCode()` (the halcyon shape below), after a `(string)` cast, and with `(bool)` around the whole `get_headers` call | 9 definite (lines 5, 11, 17, 26, 32, 40, 46, 58, 64), `inconclusive`: the cast inside the call at line 58 is not modeled |
 | `positive-curl-setopt` | the value in `curl_setopt($h, CURLOPT_URL, ...)` and in a `curl_setopt_array` `CURLOPT_URL` entry | 2 possible (lines 6, 13), `inconclusive`: `curl_setopt` changes the handle and has no summary |
 | `near-miss` | a fixed URL, an `(int)` cast in the path, a request value that doesn't reach the call, and a project method named `curl_init` | 0, `proven_by_summary` |
 | `near-miss-curl-options` | the value as `CURLOPT_USERAGENT`, and as `CURLOPT_POSTFIELDS` next to a literal `CURLOPT_URL` | 0, `inconclusive`: `curl_setopt` has no summary |
@@ -35,7 +35,7 @@ workspace copies of `bifrost.php-file-summaries` 0.1.0 and
 `bifrost.php-network-summaries` 0.3.0. Every case matches the table on both
 releases.
 
-Without the workspace copies (network summaries 0.2.0 from the bundle), the eight
+Without the workspace copies (network summaries 0.2.0 from the bundle), the nine
 `positive` findings are possible, `near-miss` is inconclusive with none, and the
 other cases keep their results.
 

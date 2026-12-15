@@ -18,7 +18,7 @@ result-use pack model the calls on the path.
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive` | a request value appended to a directory for `readfile`, interpolated into `unlink` (the AVideo shape), an uploaded file's `name` as the `move_uploaded_file` destination, `trim` then `file_put_contents`, both paths of `rename`, `file`, the `copy` destination, a named `filename:` argument, a method that uses `__DIR__`, a function that also calls an unrelated `checkQuota()`, a `(string)` cast, and the `full_path` of a `$_FILES` entry kept in a variable | 13 definite (lines 5, 11, 17, 23, 28 twice, 33, 38, 43, 50, 56, 67, 73), `inconclusive`: the `__DIR__`, `trim` and `$_FILES` paths leave procedures without semantics (bifrost-dev#12563) |
+| `positive` | a request value appended to a directory for `readfile`, interpolated into `unlink` (the AVideo shape), an uploaded file's `name` as the `move_uploaded_file` destination, `trim` then `file_put_contents`, both paths of `rename`, `file`, the `copy` destination, a named `filename:` argument, a method that uses `__DIR__`, a function that also calls an unrelated `checkQuota()`, a `(string)` cast, the `full_path` of a `$_FILES` entry kept in a variable, and `(bool)` around the whole `unlink` call | 14 definite (lines 5, 11, 17, 23, 28 twice, 33, 38, 43, 50, 56, 67, 73, 78), `inconclusive`: the `__DIR__`, `trim` and `$_FILES` paths leave procedures without semantics (bifrost-dev#12563) |
 | `near-miss` | `basename` of the value, an `(int)` cast, the value only as written data, `tmp_name` as the source of `move_uploaded_file`, a fixed file, a project method named `readfile`, and a `Lib\readfile` function | 0, `proven_by_summary` |
 | `unknown-guard` | `realpath` with a `str_starts_with` prefix check, an `in_array` list, a `preg_match` name check, `realpath` without a check, and a wrong `strpos($name, '..') === 0` check | 0, `inconclusive`: each guarded call is undecided |
 | `unknown-inline-call` | `'/dir/' . basename($v)`, `'/dir/' . trim($v)`, a `basename` result appended to a directory, `basename` of an uploaded name kept in a variable, and a `basename` result followed by another path part (`'/srv/' . $dir . '/secret.txt'`, where `..` still climbs) | 1 definite (line 10, the `trim` form), `inconclusive`: concatenating a call result leaves each procedure without semantics (bifrost-dev#12563), so the last function is undecided, not clean |
@@ -47,7 +47,7 @@ pack 1.1.0. `bifrost.php-file-summaries` 0.1.0 and
 models, because no native build of them exists yet. Every case matches the
 table on both releases.
 
-Without the two workspace copies, `positive` reports the same 13 lines, 7 of
+Without the two workspace copies, `positive` reports the same 14 lines, 7 of
 them possible (5, 17, 33, 38, 56, 67, 73), `near-miss` is inconclusive with none, and the
 `unknown-` cases keep their results.
 

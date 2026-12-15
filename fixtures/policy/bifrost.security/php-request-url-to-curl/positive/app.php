@@ -58,3 +58,8 @@ function stringCast(): string|bool
     $ch = curl_init((string) $_GET['url']);
     return curl_exec($ch);
 }
+
+function castResult(): bool
+{
+    return (bool) get_headers($_GET['url']);
+}
