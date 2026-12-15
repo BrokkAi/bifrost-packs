@@ -247,6 +247,45 @@ check that looks like a fixed list, a pattern or a path check, or with a
 Code outside functions, where most include-by-request code lives, is not
 analyzed (bifrost-dev#21540). It is a minor rules change and needs no new pack.
 
+### Not yet released: PHP request values to file paths and curl URLs
+
+`bifrost.security` 3.30.0 adds two opt-in rules. It is a minor rules change. It
+needs a packs release after `packs/v0.23.0`, so that packs release comes first.
+
+Packs (minor):
+
+- `bifrost.php-file-summaries` 0.1.0 is new: `basename`, `realpath`, `readfile`,
+  `file`, `copy` and `move_uploaded_file`.
+- `bifrost.php-network-summaries` 0.3.0 adds `get_headers`, `curl_init` and
+  `curl_exec`. It needs `bifrost.php-builtin` 2026.12.15 (the curl stubs, #710) in
+  the same release.
+- `readfile`, `file`, `copy`, `get_headers` and `curl_exec` declare a `possible`
+  network effect. The opt-in
+  `bifrost.effects.php.selected-boundary-no-network-io` now reports a selected
+  function that calls one, where it was inconclusive.
+
+Rules:
+
+- `bifrost.security.php.request-value-to-file-path` (#514, CWE-22, CWE-73)
+  reports a request value, or the `full_path` the client sent for an upload, in the
+  path of `readfile`, `file`, `file_put_contents`, `unlink`, `copy`, `rename` or
+  `move_uploaded_file`. A `basename` result is not followed. `fopen` and
+  `file_get_contents` stay with `request-url-to-stream-open`.
+- `bifrost.security.php.request-url-to-curl` (#515, CWE-918) reports a request
+  value in the URL of `curl_init` or `get_headers`, in `curl_setopt` with
+  `CURLOPT_URL`, or in a `curl_setopt_array` `CURLOPT_URL` entry, also after
+  `FILTER_VALIDATE_URL`. Findings through `curl_setopt` are possible, because it
+  changes the handle and has no summary.
+
+Both are opt-in. A function with a check that looks like a fixed list or a path
+or URL check, or with a `switch` or `match`, is never reported and leaves the run
+inconclusive (bifrost-dev#21539). A checked value passed on to a helper is lost,
+as in `request-url-to-stream-open`. Code outside functions is not analyzed (bifrost-dev#21540),
+and a path built by concatenating a call result leaves the run inconclusive
+(bifrost-dev#12563). With `packs/v0.23.0` alone the curl rule has no target for
+`curl_init` and the file-path rule's findings on `readfile`, `file`, `copy` and
+`move_uploaded_file` are possible.
+
 ### Not yet released: Handlebars and ejs template source
 
 `bifrost.security` 3.29.0 adds the opt-in

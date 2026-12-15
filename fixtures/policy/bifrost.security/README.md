@@ -155,6 +155,18 @@ Bifrost 0.16.0 and 0.17.0: a request value that chooses the file of `include`,
 `include_once`, `require` or `require_once`. The sink is the value inside the
 include operand, because the construct is not a call. See its `README.md`.
 
+`php-request-value-to-file-path` qualifies BrokkAi/bifrost-packs#514 on Bifrost
+0.16.0 and 0.17.0: a request value or an uploaded file's `full_path` that chooses the
+path of `readfile`, `file`, `file_put_contents`, `unlink`, `copy`, `rename` or
+`move_uploaded_file`. It needs the reviewed `bifrost.php-file-summaries` and the
+PHP result-use pack. See its `README.md`.
+
+`php-request-url-to-curl` qualifies BrokkAi/bifrost-packs#515 on Bifrost 0.16.0
+and 0.17.0: a request value that chooses the URL of `curl_init`, `curl_setopt`
+with `CURLOPT_URL`, `curl_setopt_array` or `get_headers`. It needs
+`bifrost.php-builtin` 2026.12.15 or later, for the curl stubs, and
+`bifrost.php-network-summaries` 0.3.0. See its `README.md`.
+
 `php-unserialize-without-allowed-classes` qualifies BrokkAi/bifrost-packs#503 on
 Bifrost 0.16.0: a call to the global `unserialize` that allows objects of every
 class. It needs no semantic pack and has `unknown-` workspaces. See its

@@ -2012,6 +2012,46 @@
       "activation": "opt-in"
     },
     {
+      "path": "policies/php/request-value-to-file-path.rqlp",
+      "id": "bifrost.security.php.request-value-to-file-path",
+      "authored_hash": "4e3833e55f7f5fde9366a13f7fa96fd3fdde80ea34b0fbc242d372e2a62b304a",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "PHP file functions open, write, move or delete the file their path names, so a client that chooses part of the path can use ../ or an absolute path to read configuration and credentials, overwrite scripts or delete files anywhere the PHP process can.",
+      "remediation": "Choose the file from a fixed list on the server, or pass the client's name through basename and keep it inside one directory. If subdirectories are needed, resolve the path with realpath and check that it starts with the base directory followed by a separator before opening it.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-url-to-curl.rqlp",
+      "id": "bifrost.security.php.request-url-to-curl",
+      "authored_hash": "07acc168cd34e0d846659129f0a63c229a1b6333ae47fc01df2951d4bc3feeae",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "curl and get_headers send a request to whatever URL they are given, so a client that chooses it can make the server reach internal hosts and cloud metadata endpoints that it cannot reach itself, and FILTER_VALIDATE_URL accepts those URLs.",
+      "remediation": "Choose the URL from a fixed list on the server. If clients must supply one, allow only https, compare the host from parse_url with a fixed list, restrict curl to HTTPS with CURLOPT_PROTOCOLS and turn off redirects to other hosts.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/php/request-host-to-socket.rqlp",
       "id": "bifrost.security.php.request-host-to-socket",
       "authored_hash": "e6ebd8a8b84db1b1c4a28cd4817c36f199f328c4b41be489e7e3eea642b0f212",
