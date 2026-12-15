@@ -274,6 +274,22 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: npm rules match aliased imports
+
+`bifrost.security` 3.33.0 changes how three opt-in JavaScript rules match their
+sinks: `javascript.process-input-to-lodash-template-source`,
+`javascript.process-input-to-lodash-property-path` and
+`javascript.process-input-to-template-engine-source`. Their sinks used to
+require the method name at the call site as well as the resolved lodash,
+Handlebars or ejs member, so an import alias (`const { set: assign } =
+require("lodash")`, `import { compile as c } from "handlebars"`) bound
+nothing. A file with only alias calls ran `complete` with no finding: a false
+clean. The sinks now match the resolved member alone, as the axios and undici
+rule does. Calling a member through a variable (`const f = _.set; f(x)`) still
+binds to no member on Bifrost 0.16.0 and 0.17.0; the run is then
+`capability_incomplete`, not clean. It is a patch rules change; no pack
+changes.
+
 ### Not yet released: axios and undici request URLs
 
 `bifrost.security` 3.32.0 adds the opt-in

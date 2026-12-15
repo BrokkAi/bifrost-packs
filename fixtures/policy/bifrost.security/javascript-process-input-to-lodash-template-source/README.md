@@ -8,7 +8,9 @@ into a function on every release. They bind through the two source-only
 lodash packs (see `semantic-packs/npm/lodash/README.md`), copied into each
 workspace's `.bifrost/semantic-models`, and only when a lockfile pins lodash.
 The packs have no summaries, so every finding is `possible` and every run is
-`inconclusive (partial_discovery)`. The policy is opt-in.
+`inconclusive (partial_discovery)`. The policy is opt-in. The sinks match a
+call by the lodash member it resolves to, not by the name at the call site,
+so import aliases are reported.
 
 The rule and the lodash packs are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
@@ -20,14 +22,17 @@ Each subdirectory is its own workspace. `package.json` declares
 `main.js` and `esm.mjs` are the same in `affected-4-17-15` and
 `fixed-4-17-21`: the rule reports the template text on both ranges.
 
-- **Positives:** `main.js` line 10 (the argument), 16 (a string built from it,
-  with options) and 29 (a destructured `template`, with a template literal);
-  `esm.mjs` line 9 (default import) and 15 (named import, with options).
-- **Near misses** (`main.js`): line 35 passes the argument as data to a fixed
-  template; line 40 compiles a fixed file; line 46 lets the argument choose one
+- **Positives:** `main.js` line 11 (the argument), 17 (a string built from it,
+  with options), 30 (a destructured `template`, with a template literal) and
+  53 (`const { template: compileText }`, a destructured alias); `esm.mjs`
+  line 10 (default import), 16 (named import, with options) and 22
+  (`import { template as tpl }`).
+- **Near misses** (`main.js`): line 36 passes the argument as data to a fixed
+  template; line 41 compiles a fixed file; line 47 lets the argument choose one
   of two literal templates. None is reported.
-- **Not reported:** `main.js` line 23 compiles a file the argument names; the
-  fs summaries carry no taint from a path to the file's content.
+- **Not reported:** `main.js` line 24 compiles a file the argument names; the
+  fs summaries carry no taint from a path to the file's content. Line 61
+  calls `_.template` through a variable (see "Known limits").
 - `unlocked`: `package.json` names lodash but there is no lockfile, so
   neither pack activates and nothing binds: 0 findings, inconclusive. That is
   not a clean result.
@@ -47,11 +52,22 @@ supplies the Node runtime-values and fs packs. The two lodash packs are
 source-only and come from each workspace's `.bifrost/semantic-models`. Both
 engines gave the same results.
 
-- `affected-4-17-15` and `fixed-4-17-21`: 5 possible findings each, at
-  `esm.mjs` 9 and 15 and `main.js` 10, 16 and 29.
+- `affected-4-17-15` and `fixed-4-17-21`: 7 possible findings each, at
+  `esm.mjs` 10, 16 and 22 and `main.js` 11, 17, 30 and 53. Both runs are
+  `inconclusive (partial_discovery, capability_incomplete)`; the second reason
+  comes from line 61.
+- With callee names in the sinks (before this change), the alias calls at
+  `main.js` 53 and `esm.mjs` 22 alone gave `complete` with 0 findings: a false
+  clean.
 - `unlocked` and `per-method`: 0 findings.
 
 ## Known limits
+
+- A member read into a variable (`const f = _.template; f(x)`) binds to no member
+  on 0.16.0 and 0.17.0. The call is not reported, and the engine marks every
+  call in that file `unsupported (local_flow)`, so the run is
+  `capability_incomplete` rather than clean. The other findings in the file
+  are still reported.
 
 - `process.argv[n]` read inline in any argument of the call is not resolved
   as a source; the positives assign it to a variable first.

@@ -25,6 +25,10 @@
 ; function for destructured and named imports (bifrost-dev#11864). One union
 ; sink per lodash range names all of them; separate sinks cost about 40% more
 ; analysis time on a large project.
+; The arms name no callee: a call binds by the member it resolves to, so an
+; import alias (`const { set: f } = require("lodash")`, `import { set as f }`)
+; is reported. A member read into a variable first (`const f = _.set; f(x)`)
+; binds to no member on 0.16.0 and 0.17.0, so the run stays incomplete.
 ; Not covered: _.zipObjectDeep, which the packs declare but no sink names. Its
 ; props are an array of paths: lodash splits a string props into characters,
 ; which can't reach a prototype, and the engine doesn't carry taint into array
@@ -84,84 +88,84 @@
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "set"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.set-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "set"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.set-with-3
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "setWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.set-with-3-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "setWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.set-with
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "setWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.set-with-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "setWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.update
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "update"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.update-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "update"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.update-with-3
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "updateWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.update-with-3-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "updateWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.update-with
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "updateWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.update-with-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "updateWith")))))))))
+                              (call))))))))
               :dangerous-operand (argument :index 1)
               :accepts [attacker-controlled])
             (sink
@@ -179,84 +183,84 @@
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "set"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.set-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "set"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.set-with-3
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "setWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.set-with-3-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "setWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.set-with
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "setWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.set-with-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "setWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.update
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "update"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.update-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "update"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.update-with-3
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "updateWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.update-with-3-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "updateWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.update-with
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "updateWith"))))))
+                              (call)))))
                       (call-argument :formal-index 1
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.update-with-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "updateWith")))))))))
+                              (call))))))))
               :dangerous-operand (argument :index 1)
               :accepts [attacker-controlled])]))
   :classification

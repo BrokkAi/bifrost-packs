@@ -3,6 +3,7 @@
 const path = require("path");
 const ejs = require("ejs");
 const { render } = require("ejs");
+const { compile: toTemplate } = require("ejs");
 
 // Positive: the argument is the template text.
 function renderArgument() {
@@ -46,7 +47,13 @@ function renderFixedFile(done) {
   return ejs.renderFile(path.join(__dirname, "views/page.ejs"), { q }, done);
 }
 
+// Positive: a destructured alias.
+function compileAliased() {
+  const text = process.argv[2];
+  return toTemplate(text);
+}
+
 module.exports = {
   renderArgument, renderWithData, renderWithOptions, compileBuilt,
-  renderDestructured, renderData, renderFixedFile,
+  renderDestructured, renderData, renderFixedFile, compileAliased,
 };
