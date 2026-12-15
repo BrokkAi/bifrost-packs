@@ -3,6 +3,7 @@
 const fs = require("fs");
 const Handlebars = require("handlebars");
 const { compile } = require("handlebars");
+const { compile: hbs } = require("handlebars");
 
 // Positive: the argument is the template text.
 function compileArgument() {
@@ -51,7 +52,22 @@ function compileInEnvironment() {
   return Handlebars.create().compile(text);
 }
 
+// Positive: a destructured alias.
+function compileAliased() {
+  const text = process.argv[2];
+  return hbs(text);
+}
+
+// Not reported: a member read into a variable binds to no member; alone, this
+// form leaves the run incomplete.
+function compileHeld() {
+  const text = process.argv[2];
+  const compileFn = Handlebars.compile;
+  return compileFn(text);
+}
+
 module.exports = {
   compileArgument, compileBuilt, precompileArgument, compileDestructured,
   renderData, compileFixedFile, compileChoice, compileInEnvironment,
+  compileAliased, compileHeld,
 };

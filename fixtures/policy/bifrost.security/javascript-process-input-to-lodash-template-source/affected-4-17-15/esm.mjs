@@ -2,6 +2,7 @@
 // Nothing here runs; the functions only give the analyzer call shapes.
 import _ from "lodash";
 import { template } from "lodash";
+import { template as tpl } from "lodash";
 
 // Positive: default import.
 export function compileDefault() {
@@ -13,4 +14,10 @@ export function compileDefault() {
 export function compileNamed() {
   const text = process.argv[2];
   return template(text, { sourceURL: "page" });
+}
+
+// Positive: a named import under another name.
+export function compileRenamed() {
+  const text = process.argv[2];
+  return tpl(text);
 }

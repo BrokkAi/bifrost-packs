@@ -3,6 +3,7 @@
 const fs = require("fs");
 const _ = require("lodash");
 const { template } = require("lodash");
+const { template: compileText } = require("lodash");
 
 // Positive: the argument is the template text.
 function compileArgument() {
@@ -46,7 +47,21 @@ function compileChoice() {
   return _.template(mode === "short" ? "<%= a %>" : "<%= a %> <%= b %>");
 }
 
+// Positive: a destructured alias.
+function compileAliased() {
+  const text = process.argv[2];
+  return compileText(text);
+}
+
+// Not reported: a member read into a variable binds to no member; alone, this
+// form leaves the run incomplete.
+function compileHeld() {
+  const text = process.argv[2];
+  const compileFn = _.template;
+  return compileFn(text);
+}
+
 module.exports = {
   compileArgument, compileBuilt, compileFile, compileDestructured,
-  renderData, compileFixedFile, compileChoice,
+  renderData, compileFixedFile, compileChoice, compileAliased, compileHeld,
 };
