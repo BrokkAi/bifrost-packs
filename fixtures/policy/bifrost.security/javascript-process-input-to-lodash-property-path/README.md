@@ -10,7 +10,9 @@ They bind through the two source-only lodash packs (see
 4.6.0 to 4.17.18 the finding's sink is `lodash-path-affected` ("prototype
 write"); on 4.17.19 or later it is `lodash-path-fixed` ("property path"). The
 packs have no summaries, so every finding is `possible` and every run is
-`inconclusive (partial_discovery)`. The policy is opt-in.
+`inconclusive (partial_discovery)`. The policy is opt-in. The sinks match a
+call by the lodash member it resolves to, not by the name at the call site,
+so import aliases are reported.
 
 The rule and the lodash packs are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
@@ -21,16 +23,19 @@ Each subdirectory is its own workspace. `package.json` declares
 
 `main.js` is the same in `affected-4-17-15` and `fixed-4-17-21`.
 
-- **Positives:** line 10 (`_.set` with the argument as path), 16 (`_.update`
-  with a path built from it), 22 (a destructured `setWith`), 41 (`_.setWith`
-  without a customizer) and 47 (`_.updateWith` with a template literal path).
-- **Near misses:** line 53 (untrusted value, literal path) and line 59 (the
-  argument chooses one of two literal paths). Neither is reported.
-- **Not reported:** line 28 (`path.split(".")`; no model carries taint through
-  `String.prototype.split`) and line 35 (`_.zipObjectDeep([flag], ...)`: there
+- **Positives:** line 11 (`_.set` with the argument as path), 17 (`_.update`
+  with a path built from it), 23 (a destructured `setWith`), 42 (`_.setWith`
+  without a customizer), 48 (`_.updateWith` with a template literal path) and
+  66 (`const { set: assign }`, a destructured alias).
+- **Near misses:** line 54 (untrusted value, literal path), line 60 (the
+  argument chooses one of two literal paths) and line 72 (the alias with a
+  literal path). None is reported.
+- **Not reported:** line 29 (`path.split(".")`; no model carries taint through
+  `String.prototype.split`), line 36 (`_.zipObjectDeep([flag], ...)`: there
   is no `zipObjectDeep` sink, because its props are an array of paths, a string
   is split into characters, and taint isn't carried into an array literal's
-  elements).
+  elements) and line 80 (`_.set` called through a variable; see "Known
+  limits").
 - `unlocked`: no lockfile, so nothing binds: 0 findings, inconclusive. That is
   not a clean result.
 - `per-method`: `require("lodash/set")` is its own module, which no pack
@@ -49,12 +54,23 @@ supplies the Node runtime-values and fs packs. The two lodash packs are
 source-only and come from each workspace's `.bifrost/semantic-models`. Both
 engines gave the same results.
 
-- `affected-4-17-15`: 5 possible findings, at lines 10, 16, 22, 41 and 47, all
-  with sink `lodash-path-affected`.
-- `fixed-4-17-21`: the same 5 lines, with sink `lodash-path-fixed`.
+- `affected-4-17-15`: 6 possible findings, at lines 11, 17, 23, 42, 48 and 66,
+  all with sink `lodash-path-affected`.
+- `fixed-4-17-21`: the same 6 lines, with sink `lodash-path-fixed`.
+- Both runs are `inconclusive (partial_discovery, capability_incomplete)`; the
+  second reason comes from line 80. Without that function the run is
+  `partial_discovery` only, with the same 6 findings.
+- With callee names in the sinks (before this change), the alias call at line
+  66 alone gave `complete` with 0 findings: a false clean.
 - `unlocked` and `per-method`: 0 findings.
 
 ## Known limits
+
+- A member read into a variable (`const f = _.set; f(x)`) binds to no member
+  on 0.16.0 and 0.17.0. The call is not reported, and the engine marks every
+  call in that file `unsupported (local_flow)`, so the run is
+  `capability_incomplete` rather than clean. The other findings in the file
+  are still reported.
 
 - `process.argv[n]` read inline in any argument of the call is not resolved
   as a source, so `_.set(o, path, process.argv[3])` is missed even when

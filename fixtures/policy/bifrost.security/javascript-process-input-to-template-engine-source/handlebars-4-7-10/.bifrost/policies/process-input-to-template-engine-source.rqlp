@@ -26,6 +26,10 @@
 ; Each member is declared twice, as a method of the module and as a static
 ; function (bifrost-dev#11864). One union sink per library names the reported
 ; members.
+; The arms name no callee: a call binds by the member it resolves to, so an
+; import alias (`const { compile: f } = require("handlebars")`, `import { compile as f }`)
+; is reported. A member read into a variable first (`const f = Handlebars.compile; f(x)`)
+; binds to no member on 0.16.0 and 0.17.0, so the run stays incomplete.
 ; Not covered: Handlebars.create() environments and registered partials
 ; (Handlebars.registerPartial), ejs.renderFile and Express view rendering
 ; (the template is a file, not text), templates read from a file the argument
@@ -83,56 +87,56 @@
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "compile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.handlebars-3-0-2.javascript.compile-1-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "compile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.handlebars-3-0-2.javascript.compile-2
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "compile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.handlebars-3-0-2.javascript.compile-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "compile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.handlebars-3-0-2.javascript.precompile-1
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "precompile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.handlebars-3-0-2.javascript.precompile-1-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "precompile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.handlebars-3-0-2.javascript.precompile-2
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "precompile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.handlebars-3-0-2.javascript.precompile-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "precompile")))))))))
+                              (call))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])
             (sink
@@ -150,70 +154,70 @@
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "compile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.ejs.javascript.compile-1-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "compile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.ejs.javascript.compile-2
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "compile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.ejs.javascript.compile-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "compile"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.ejs.javascript.render-1
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "render"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.ejs.javascript.render-1-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "render"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.ejs.javascript.render-2
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "render"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.ejs.javascript.render-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "render"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.ejs.javascript.render-3
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "render"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.ejs.javascript.render-3-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "render")))))))))
+                              (call))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])]))
   :classification

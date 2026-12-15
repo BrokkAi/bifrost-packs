@@ -2,6 +2,7 @@
 // Nothing here runs; the functions only give the analyzer call shapes.
 const _ = require("lodash");
 const { setWith } = require("lodash");
+const { set: assign } = require("lodash");
 
 // Positive: the argument is the path.
 function setOption(config) {
@@ -59,4 +60,27 @@ function setMode(config) {
   return _.set(config, mode === "dev" ? "env.dev" : "env.prod", true);
 }
 
-module.exports = { setOption, setNested, setCustom, setSegments, zipFlags, setPlain, updateCounter, setPort, setMode };
+// Positive: a destructured alias.
+function setAliased(config) {
+  const path = process.argv[2];
+  return assign(config, path, true);
+}
+
+// Near miss: the alias with a literal path.
+function setAliasedPort(config) {
+  const port = process.argv[2];
+  return assign(config, "server.port", Number(port));
+}
+
+// Not reported: a member read into a variable binds to no member; alone, this
+// form leaves the run incomplete.
+function setHeld(config) {
+  const path = process.argv[2];
+  const setFn = _.set;
+  return setFn(config, path, true);
+}
+
+module.exports = {
+  setOption, setNested, setCustom, setSegments, zipFlags, setPlain, updateCounter, setPort, setMode,
+  setAliased, setAliasedPort, setHeld,
+};

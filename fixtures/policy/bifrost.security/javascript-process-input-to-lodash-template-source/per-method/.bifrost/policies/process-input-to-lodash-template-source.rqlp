@@ -21,6 +21,10 @@
 ; { template } from "lodash"`), because on 0.16.0 and 0.17.0 one member binds
 ; only one of those forms (bifrost-dev#11864). One union sink names all eight
 ; members of both ranges.
+; The arms name no callee: a call binds by the member it resolves to, so an
+; import alias (`const { template: f } = require("lodash")`, `import { template as f }`)
+; is reported. A member read into a variable first (`const f = _.template; f(x)`)
+; binds to no member on 0.16.0 and 0.17.0, so the run stays incomplete.
 ; Not covered: a template read from a file the argument names (the fs
 ; summaries carry no taint from a path to content);
 ; require("lodash/template"), lodash-es and lodash/fp, and process.argv[n]
@@ -80,56 +84,56 @@
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "template"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.template-1-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "template"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.template-2
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "template"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.template-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "template"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.template-1
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "template"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.template-1-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "template"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.template-2
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "template"))))))
+                              (call)))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.lodash.javascript.template-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :callee (name "template")))))))))
+                              (call))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])]))
   :classification
