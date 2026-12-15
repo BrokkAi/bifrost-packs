@@ -1,0 +1,623 @@
+; Java request parameters in a JNDI LDAP search filter. The raw filter of
+; DirContext.search is LDAP filter grammar (RFC 4515), so a request value
+; concatenated into it can add assertions, wildcards or OR branches and change
+; which entries the search returns (CWE-90). Sources are
+; ServletRequest.getParameter(String) and getParameterValues(String), javax and
+; Jakarta, and @RequestParam parameters of Spring MVC handler methods. Sinks are
+; the filter argument of the DirContext and InitialDirContext search overloads
+; that take a raw filter, and the filterExpr argument of the overloads that take
+; Object[] filterArgs. A value passed in filterArgs is escaped by the provider
+; and is not reported, and neither is a value in the name argument.
+; Taint is followed through string concatenation, StringBuilder.append(String),
+; StringBuilder.toString() and String.format. Any other call it reaches, an
+; escaping function included, is unmodeled and stops it, so the value is not
+; reported after that call and the run stays inconclusive. The search is
+; reported whether or not its result decides a login.
+; On Bifrost 0.16.0 a class that extends a dependency-JAR type such as
+; HttpServlet (bifrost-dev#20964) and a multi-release dependency JAR
+; (bifrost-dev#20965) give no finding; 0.17.0 reports both. An inline
+; new LdapName(..) base leaves the search unbound on both (bifrost-dev#21748).
+; The policy is opt-in until the pinned engine has those fixes. Every run is
+; inconclusive, because the servlet interfaces and DirContext are not final.
+(policy
+  :schema-version 1
+  :id "bifrost.security.java.request-parameter-to-ldap-filter"
+  :name "Request parameter reaches a JNDI LDAP search filter"
+  :message "A request parameter is part of the filter text of this DirContext.search call"
+  :severity error
+  :description "Reports DirContext.search and InitialDirContext.search calls whose raw filter, or whose filterExpr in the filterArgs overloads, contains a request parameter: ServletRequest.getParameter(String) values and getParameterValues(String) elements, for javax and Jakarta servlets, and org.springframework.web.bind.annotation.RequestParam parameters of Spring MVC handler methods. The value is followed through string concatenation, StringBuilder.append and String.format. Values passed in filterArgs are escaped by JNDI and are not reported. A request value in the filter can add assertions or wildcards and change which directory entries the search returns (CWE-90)."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "java" "ldap-injection" "cwe-90"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.servletrequest.getparameter
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter
+              :display-name "Jakarta ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.servletrequest.getparametervalues
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter-values
+              :display-name "Jakarta ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id spring-request-param
+              :display-name "Spring @RequestParam handler parameter"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (decorator-bindings
+                      :annotation-type "org.springframework.web.bind.annotation.RequestParam"
+                      (inside-decl
+                        (method
+                          :decorators [(decorator :name/regex "^(?:Request|Get|Post|Put|Delete|Patch)Mapping$")])
+                        (parameter)))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id dir-context-search-string-filter
+              :display-name "DirContext.search(String, String, SearchControls) filter"
+              :categories [ldap.query]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.b847bc58d598e6e1d5ee5079a0a5c0d5a1802c3f2ad17c8f5ac216e83f92f143
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "search") (arity 3))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id dir-context-search-name-filter
+              :display-name "DirContext.search(Name, String, SearchControls) filter"
+              :categories [ldap.query]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.fa1641e19bbb238efca605f698aa48be95b75759ee986f0b4d33e5e3f0b326ba
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "search") (arity 3))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id dir-context-search-string-filter-expr
+              :display-name "DirContext.search(String, String, Object[], SearchControls) filterExpr"
+              :categories [ldap.query]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.02a58db15b65879c2c186c539fa6d5d5e700ff0ac6d53deaf2e8f3b3fe53eaa4
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "search") (arity 4))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id dir-context-search-name-filter-expr
+              :display-name "DirContext.search(Name, String, Object[], SearchControls) filterExpr"
+              :categories [ldap.query]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.0879775af80d534ca6ae53f6be73755cf18f0592f28291279f5ccf7bd2ccc1f0
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "search") (arity 4))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id initial-dir-context-search-string-filter
+              :display-name "InitialDirContext.search(String, String, SearchControls) filter"
+              :categories [ldap.query]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.5960f5f7d25b9f7bb30cb78b1e2e4749b2da4988c2c535fe963e55dcf07994bc
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "search") (arity 3))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id initial-dir-context-search-name-filter
+              :display-name "InitialDirContext.search(Name, String, SearchControls) filter"
+              :categories [ldap.query]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.5325ec27147113fe4127511fd23ec0f6524699c94122eae134d366b43ad5769b
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "search") (arity 3))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id initial-dir-context-search-string-filter-expr
+              :display-name "InitialDirContext.search(String, String, Object[], SearchControls) filterExpr"
+              :categories [ldap.query]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.3481a368649bdfe86372739b36d1014c07585f44c6b4c087596c1decb98df24f
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "search") (arity 4))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id initial-dir-context-search-name-filter-expr
+              :display-name "InitialDirContext.search(Name, String, Object[], SearchControls) filterExpr"
+              :categories [ldap.query]
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.f5e3490d440a8d22fcd7b46fbebdb91cffbd2c71fb73d5f04cc18e6a51411e11
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "search") (arity 4))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])])
+      :external-models
+        (endpoint-set
+          :entries [
+            (external-model
+              :id servlet-request-parameter-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.servletrequest.getparameter
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id servlet-request-parameter-values-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.servletrequest.getparametervalues
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-values-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-values-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-builder-append-string-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.eef71424cf5495696f29577238463f69e5fe6d7b730794bae37ed42c80f15dbb
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "append") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-builder-to-string-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.db025349a8f032845639532eddef84ec9657d769e7384b0652a07e84bd52e6cf
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "toString") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-format-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.322aae5af70afb3811863c80f80ac9287af29fccabb71134d2d9e81bb9e675cb
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "format") (arity 2)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id dir-context-search-string-filter-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.b847bc58d598e6e1d5ee5079a0a5c0d5a1802c3f2ad17c8f5ac216e83f92f143
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "search") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id dir-context-search-name-filter-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.fa1641e19bbb238efca605f698aa48be95b75759ee986f0b4d33e5e3f0b326ba
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "search") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id dir-context-search-string-filter-expr-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.02a58db15b65879c2c186c539fa6d5d5e700ff0ac6d53deaf2e8f3b3fe53eaa4
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "search") (arity 4)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id dir-context-search-name-filter-expr-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.0879775af80d534ca6ae53f6be73755cf18f0592f28291279f5ccf7bd2ccc1f0
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "search") (arity 4)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id initial-dir-context-search-string-filter-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.5960f5f7d25b9f7bb30cb78b1e2e4749b2da4988c2c535fe963e55dcf07994bc
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "search") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id initial-dir-context-search-name-filter-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.5325ec27147113fe4127511fd23ec0f6524699c94122eae134d366b43ad5769b
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "search") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id initial-dir-context-search-string-filter-expr-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.3481a368649bdfe86372739b36d1014c07585f44c6b4c087596c1decb98df24f
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "search") (arity 4)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id initial-dir-context-search-name-filter-expr-call
+              :selector
+                  (rql
+                    :schema-version 1
+                    (language java
+                      (resolved-call
+                        :resolves-to member.f5e3490d440a8d22fcd7b46fbebdb91cffbd2c71fb73d5f04cc18e6a51411e11
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "search") (arity 4)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to receiver
+                  :labels [attacker-controlled]
+                  :effect propagate)])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "90")))

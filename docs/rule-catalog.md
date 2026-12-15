@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 333 unique rule IDs from 14 manifest packs.
+This catalog lists 334 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -282,6 +282,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Process argument parsed by legacy url.parse](../rules/bifrost.security/policies/javascript/process-input-to-legacy-url-parse.rqlp) | `bifrost.security.javascript.process-input-to-legacy-url-parse` | javascript | security | warning |
 | [Process argument reaches Node vm code](../rules/bifrost.security/policies/javascript/process-input-to-vm-code.rqlp) | `bifrost.security.javascript.process-input-to-vm-code` | javascript | security | warning |
 | [ObjectInputStream read before an ObjectInputFilter is set](../rules/bifrost.security/policies/jvm/objectinputstream-read-without-filter.rqlp) | `bifrost.security.java.objectinputstream-read-without-filter` | java | security | warning |
+| [Request parameter reaches a JNDI LDAP search filter](../rules/bifrost.security/policies/jvm/request-parameter-to-ldap-filter.rqlp) | `bifrost.security.java.request-parameter-to-ldap-filter` | java | security | error |
 | [Request parameter reaches ObjectInputStream.readObject](../rules/bifrost.security/policies/jvm/request-parameter-to-objectinputstream.rqlp) | `bifrost.security.java.request-parameter-to-objectinputstream` | java | security | error |
 | [Servlet parameter reaches JDBC SQL](../rules/bifrost.security/policies/jvm/servlet-parameter-to-jdbc.rqlp) | `bifrost.security.java.servlet-parameter-to-jdbc` | java | security | error |
 | [Servlet parameter reaches Runtime.exec](../rules/bifrost.security/policies/jvm/servlet-parameter-to-runtime-exec.rqlp) | `bifrost.security.java.servlet-parameter-to-runtime-exec` | java | security | error |

@@ -3,7 +3,10 @@
 This is an **unqualified diagnostic prototype** for
 [`jvm-jndi-filter-escaping`](../../candidates.md#jvm-jndi-filter-escaping)
 and [public issue #27](https://github.com/BrokkAi/bifrost-packs/issues/27).
-It does not register a security rule or change scanner defaults. The exact
+It does not register a security rule or change scanner defaults. The
+request-parameter slice is now the opt-in rule
+`bifrost.security.java.request-parameter-to-ldap-filter`; this prototype and
+its 0.12.0 observations are kept as history. The exact
 JDK overload and provider proof required for a production rule was not
 established by the pinned engine run. The focused upstream blocker is
 [Bifrost #3811](https://github.com/BrokkAi/bifrost-dev/issues/3811).

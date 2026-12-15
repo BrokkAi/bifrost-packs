@@ -195,3 +195,8 @@ workspace. See its `README.md`.
 on Bifrost 0.16.0 and 0.17.0: request parameter bytes that reach
 `ObjectInputStream.readObject()` (opt-in). It needs the servlet API and JDK shards
 only. See its `README.md`.
+
+`java-request-parameter-to-ldap-filter` qualifies BrokkAi/bifrost-packs#27 and
+#300 on Bifrost 0.16.0 and 0.17.0: a request parameter in the filter of a JNDI
+`DirContext.search` call (opt-in). It needs the servlet API and JDK shards only.
+See its `README.md`.

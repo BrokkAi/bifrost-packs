@@ -234,6 +234,24 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Java request parameter to LDAP filter
+
+`bifrost.security` 3.20.0 adds one opt-in rule. It is a minor rules change. It
+needs the servlet API and JDK shards, and no new semantic pack.
+
+- `bifrost.security.java.request-parameter-to-ldap-filter` (#27 and #300,
+  CWE-90, error) reports a JNDI `DirContext.search` or
+  `InitialDirContext.search` whose raw filter, or whose `filterExpr` in the
+  `filterArgs` overloads, contains a javax or Jakarta `getParameter` or
+  `getParameterValues` value, or a Spring MVC handler's `@RequestParam`
+  parameter. Values passed in `filterArgs` are not reported.
+
+It is opt-in for the same 0.16.0 reasons as the ObjectInputStream rule
+(bifrost-dev#20964, #20965). On OWASP BenchmarkJava's LDAP tests, 0.17.0 gives
+6 findings, all true, and reports none of the 32 tests expected false. Every
+run is inconclusive. Findings are possible, except that 0.17.0 reports the
+Jakarta and servlet fixtures as definite.
+
 ### Not yet released: Java request parameter to ObjectInputStream
 
 `bifrost.security` 3.19.0 adds one opt-in rule. It is a minor rules change. It
