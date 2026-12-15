@@ -6,11 +6,11 @@ CWE-918), the version-independent part. The source is a `process.argv` keyed
 read. The sinks are the URL argument of the axios request methods and of
 undici `request`, `stream`, `pipeline` and `fetch`, by the member a call
 resolves to, so destructured calls and import aliases bind too. They bind through the
-source-only `bifrost.npm-axios-0-19-0-javascript-declarations`,
+`bifrost.npm-axios-0-19-0-javascript-declarations`,
 `bifrost.npm-axios-javascript-declarations` and
 `bifrost.npm-undici-javascript-declarations` packs (see
 `semantic-packs/npm/axios/README.md` and `semantic-packs/npm/undici/README.md`),
-copied into each workspace's `.bifrost/semantic-models`, and only when a
+which `packs/v0.24.0` delivers natively, and only when a
 lockfile pins the package. The packs have no summaries, so every finding is
 `possible` and every run is `inconclusive (partial_discovery)`. The policy is
 opt-in.
@@ -63,10 +63,9 @@ identity `e9c1103f2e2af93cd645de4d832b74bd80131016`) and 0.17.0
 evaluation date 2026-12-15, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
 `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
 `--no-incremental` and a fresh `BIFROST_CACHE_DIR` for each run.
-`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE` names the native bundle that CI's
-`Generate native packs` run built from `main` at `9db66b39`, which supplies
-the Node runtime-values pack. The three npm packs are source-only and come from
-each workspace's `.bifrost/semantic-models`. Both engines gave the same
+`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE` names the `packs/v0.24.0` bundle that CI
+built for #738, which supplies the Node runtime-values pack and the three npm
+packs. The workspaces carry no copies of them. Both engines gave the same
 results:
 
 | Workspace | Completion | Findings |

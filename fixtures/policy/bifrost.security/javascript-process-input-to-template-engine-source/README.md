@@ -6,12 +6,12 @@ CVE-2026-106445, CVE-2026-106446; CWE-94). The source is a `process.argv`
 keyed read. The sinks are the template text of `ejs.compile` and `ejs.render`
 on any release, and of `Handlebars.compile` and `Handlebars.precompile` before
 4.7.10, the first release with no known sandbox escape. They bind through the
-source-only `bifrost.npm-handlebars-3-0-2-javascript-declarations` and
+`bifrost.npm-handlebars-3-0-2-javascript-declarations` and
 `bifrost.npm-ejs-javascript-declarations` packs; the
 `bifrost.npm-handlebars-javascript-declarations` pack binds handlebars 4.7.10
 and later, which the rule does not report (see
-`semantic-packs/npm/handlebars/README.md`), copied into each workspace's
-`.bifrost/semantic-models`, and only when a lockfile pins the package. The
+`semantic-packs/npm/handlebars/README.md`), which `packs/v0.24.0` delivers
+natively, and only when a lockfile pins the package. The
 packs have no summaries, so every finding is `possible` and every run is
 `inconclusive (partial_discovery)`. The policy is opt-in. The sinks match a
 call by the member it resolves to, not by the name at the call site, so
@@ -63,9 +63,10 @@ Released Bifrost 0.16.0 and 0.17.0 (`aarch64-apple-darwin`, binary SHA-256
 evaluation date 2026-12-15, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
 `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
 `--no-incremental` and a fresh `BIFROST_CACHE_DIR` for each run.
-`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE` names the `packs/v0.23.0` bundle, which
-supplies the Node runtime-values and fs packs. Both engines gave the same
-results.
+`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE` names the `packs/v0.24.0` bundle that CI
+built for #738, which supplies the Node runtime-values and fs packs and the
+three Handlebars and ejs packs. The workspaces carry no copies of them. Both
+engines gave the same results.
 
 - `handlebars-4-7-8`: 7 possible findings (`esm.mjs` 9, 15; `main.js` 11, 17,
   23, 29, 58), sink `handlebars-template-source-affected`. The run is

@@ -24,6 +24,44 @@ runs on Bifrost 0.17.0. Consumers on 0.15.5 stay on `packs/v0.19.0` and
 `rules/v0.19.2`, and consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
 `rules/v0.18.1`.
 
+`packs/v0.24.0` is prepared next. It is a minor release, because it delivers 15
+new native packs and adds summaries or declarations to eleven others. It is
+built by the same checksum-pinned 0.15.5 producer (index schema 5) and requires
+Bifrost 0.15.5 or later; released 0.16.0 and 0.17.0 load it. The bundle lists
+111 packs, up from 96. The other 85 keep their IDs, versions and manifests, and
+the bundle reads the same model schemas as 0.23.0.
+
+- npm: the eight lodash, Handlebars, ejs, axios and undici declaration packs,
+  all 0.1.0, are delivered natively for the first time (#725, #728, #737). They
+  activate on the version in `package-lock.json` or `pnpm-lock.yaml`. The four
+  opt-in JavaScript rules described below need them; without them no call binds
+  and those runs are inconclusive.
+- PHP: `bifrost.php-builtin` 2026.12.15 adds the `curl` stubs, 59 new records
+  (#710). `bifrost.php-network-summaries` 0.3.0 adds `get_headers`, `curl_init`
+  and `curl_exec`, and `bifrost.php-file-summaries` 0.1.0 is new (#729).
+  `bifrost.php-data-summaries` 0.1.0 is new and `bifrost.php-process-summaries`
+  0.2.0 is delivered natively for the first time (#705).
+- Python: aiohttp is split into four version-range packs. Three new 0.1.0 packs
+  cover 3.12.8 to 3.14.0, and `bifrost.python-aiohttp-declarations` 0.2.0
+  covers `>=3.14.1, <3.15.0` and adds `DigestAuthMiddleware` (#723).
+- Java: the new `bifrost.jdk-collection-summaries` 0.1.0 models ordinary
+  `List`, `ArrayList`, `Map` and `HashMap` calls (#726).
+- Network effects (#699, #692): eight packs now declare `bifrost.network_io` on
+  calls that use the network: `bifrost.go.stdlib.net` and `net-http` 3.2.0,
+  `bifrost.go.stdlib.io`, `compress-gzip` and `encoding-gob` 0.4.0,
+  `bifrost.php.result-use-obligations` 1.1.0,
+  `bifrost.python-security-sink-summaries` 0.7.0 and
+  `bifrost.jdk-object-input-stream-summaries` 0.2.0. A complete summary with no
+  effect told the opt-in `selected-boundary-no-network-io` rules that a call
+  such as Go `net.Dial` uses no network: a false clean. They now report these
+  calls. Where the argument decides, the effect is `possible`, so they also
+  report a function that only reads or removes a local file with `io.ReadAll`
+  or `unlink`. The default `bifrost.performance.network-call-in-loop` had the
+  same false clean for `urlopen` in a loop on CPython 3.13.5 and now reports it.
+
+`rules/v0.22.1` depends exactly on `packs/v0.23.0`, so a consumer that pins both
+keeps that pair until `rules/v0.23.0`, which depends on `packs/v0.24.0`.
+
 `rules/v0.22.1` is a patch release of `rules/v0.22.0`, cut from the
 `rules/v0.22.0` tag rather than `main`, so it carries only the four fixes below
 and none of the rules added on `main` since. On `main` the same changes carry
@@ -314,8 +352,7 @@ in the URL argument of the axios request methods (`request`, `get`,
 `postForm`, `putForm` and `patchForm`) or of undici `request`, `stream`,
 `pipeline` and `fetch`, on every release. It is a minor rules change.
 
-It needs the new source-only packs, all 0.1.0, which no native release recipe
-includes yet:
+It needs these packs, all 0.1.0, which `packs/v0.24.0` delivers natively:
 
 - `bifrost.npm-axios-0-19-0-javascript-declarations` (axios
   `>=0.19.0, <0.27.0`);
@@ -346,7 +383,7 @@ analyzed (bifrost-dev#21540). It is a minor rules change and needs no new pack.
 ### Not yet released: PHP request values to file paths and curl URLs
 
 `bifrost.security` 3.30.0 adds two opt-in rules. It is a minor rules change. It
-needs a packs release after `packs/v0.23.0`, so that packs release comes first.
+needs `packs/v0.24.0`, so that packs release comes first.
 
 Packs (minor):
 
@@ -393,8 +430,7 @@ reports a `process.argv` value in the template text of `ejs.compile` or
 Every Handlebars release before 4.7.10 has a published escape from its
 template sandbox, and none is known in 4.7.10. It is a minor rules change.
 
-It needs the new source-only packs, all 0.1.0, which no native release recipe
-includes yet:
+It needs these packs, all 0.1.0, which `packs/v0.24.0` delivers natively:
 
 - `bifrost.npm-handlebars-3-0-2-javascript-declarations` (handlebars
   `>=3.0.2, <4.7.10`), whose members the rule names;
@@ -418,11 +454,11 @@ CWE-1321) reports one in the path of `_.set`, `_.setWith`, `_.update` or
 locked lodash is in the affected range (4.6.0 to 4.17.18, a prototype write)
 or later (a caller-chosen property path). It is a minor rules change.
 
-Both need the new source-only packs
+Both need the packs
 `bifrost.npm-lodash-4-6-0-javascript-declarations` and
 `bifrost.npm-lodash-javascript-declarations` 0.1.0 (see
-`semantic-packs/npm/lodash/README.md`), which no native release recipe
-includes yet. They activate on a lodash version from `package-lock.json` or
+`semantic-packs/npm/lodash/README.md`), which `packs/v0.24.0` delivers
+natively. They activate on a lodash version from `package-lock.json` or
 `pnpm-lock.yaml`. Without the packs or a lockfile, no call binds and a run
 that uses lodash is inconclusive, not clean. On released Bifrost 0.16.0 and
 0.17.0 with the `packs/v0.23.0` bundle, the fixtures give their expected
@@ -463,7 +499,7 @@ literal `headers=` dict carries a `Cookie` or `Proxy-Authorization` key (before
 `DigestAuthMiddleware` (up to 3.14.0), while redirects stay on. It is a minor
 rules change.
 
-The next packs release must deliver four aiohttp packs together (see
+`packs/v0.24.0` delivers the four aiohttp packs together (see
 [generation](generation.md#aiohttp-version-range-jobs)):
 `bifrost.python-aiohttp-declarations` 0.2.0 narrows to `>=3.14.1, <3.15.0`,
 and the new `bifrost.python-aiohttp-3-12-8-declarations`, `-3-13-4-` and
@@ -656,7 +692,7 @@ say whether they use the network, so
 ### Not yet released: PHP request values to unserialize, shell commands and callbacks
 
 `bifrost.security` 3.16.0 adds three rules. It is a minor rules change. They need
-a packs release after `packs/v0.23.0`, so that packs release comes first.
+`packs/v0.24.0`, so that packs release comes first.
 
 Packs (minor, two new native packs):
 

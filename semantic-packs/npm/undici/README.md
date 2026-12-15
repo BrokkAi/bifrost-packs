@@ -1,6 +1,6 @@
 # undici pack
 
-A source-only declaration pack for the JavaScript `undici` npm package, for
+A declaration pack for the JavaScript `undici` npm package, for
 the `process-input-to-axios-undici-url` security policy (BrokkAi/bifrost-packs#478):
 
 | Pack | Version | Activation | Record ids |
@@ -53,6 +53,6 @@ The pack and the axios and undici rule are public because they serve an
 open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
 The pack carries the repository's `Apache-2.0` model license and sets
-`safety.review_required: false`. It is source-only: no native release recipe
-includes it yet. Declarations restate public signatures from undici (MIT); no
+`safety.review_required: false`. It is delivered natively from
+`packs/v0.24.0` by its job in `native-generation.json`. Declarations restate public signatures from undici (MIT); no
 undici source is copied.
