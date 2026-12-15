@@ -1,6 +1,6 @@
 {
   "schema_version": 16,
-  "pack_id": "bifrost.npm-axios-javascript-declarations",
+  "pack_id": "bifrost.npm-undici-javascript-declarations",
   "version": "0.1.0",
   "producer": {
     "name": "bifrost-reviewed-npm-models",
@@ -12,8 +12,8 @@
     "toolchains": []
   },
   "provenance": {
-    "source": "axios source",
-    "revision": "axios/axios v1.0.0 to v1.22.0 (lib/core/Axios.js)"
+    "source": "undici source",
+    "revision": "nodejs/undici v5.0.0 to v8.14.1 (index.js)"
   },
   "license": "Apache-2.0",
   "completeness": "partial",
@@ -23,12 +23,12 @@
   },
   "shards": [
     {
-      "id": "declarations.axios",
+      "id": "declarations.undici",
       "activation": [
         {
           "package": {
-            "name": "axios",
-            "version": ">=1.0.0, <2.0.0"
+            "name": "undici",
+            "version": ">=5.0.0, <9.0.0"
           },
           "targets": [],
           "configurations": []
@@ -38,22 +38,22 @@
         "kind": "declaration_facts",
         "types": [
           {
-            "id": "type.npm.axios.javascript",
-            "name": "axios",
+            "id": "type.npm.undici.javascript",
+            "name": "undici",
             "type_kind": "module",
             "visibility": "public",
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios"
+              "path": "undici/index.js",
+              "symbol": "undici"
             }
           }
         ],
         "members": [
           {
-            "id": "member.npm.axios.javascript.get-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "get",
+            "id": "member.npm.undici.javascript.request-1",
+            "owner": "type.npm.undici.javascript",
+            "name": "request",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -74,14 +74,43 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.get(url)"
+              "path": "undici/index.js",
+              "symbol": "undici.request(url)"
             }
           },
           {
-            "id": "member.npm.axios.javascript.get-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "get",
+            "id": "member.npm.undici.javascript.request-1-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "request",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "url",
+                  "type": {
+                    "kind": "named",
+                    "name": "any"
+                  }
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "any"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "undici/index.js",
+              "symbol": "undici.request(url)"
+            },
+            "is_static": true
+          },
+          {
+            "id": "member.npm.undici.javascript.request-2",
+            "owner": "type.npm.undici.javascript",
+            "name": "request",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -95,7 +124,7 @@
                   }
                 },
                 {
-                  "name": "config",
+                  "name": "opts",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -109,42 +138,14 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.get(url, config)"
+              "path": "undici/index.js",
+              "symbol": "undici.request(url, opts)"
             }
           },
           {
-            "id": "member.npm.axios.javascript.delete-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "delete",
-            "member_kind": "method",
-            "visibility": "public",
-            "callable_family_complete": true,
-            "signature": {
-              "parameters": [
-                {
-                  "name": "url",
-                  "type": {
-                    "kind": "named",
-                    "name": "any"
-                  }
-                }
-              ],
-              "returns": {
-                "kind": "named",
-                "name": "any"
-              }
-            },
-            "locator": {
-              "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.delete(url)"
-            }
-          },
-          {
-            "id": "member.npm.axios.javascript.delete-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "delete",
+            "id": "member.npm.undici.javascript.request-2-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "request",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -158,7 +159,7 @@
                   }
                 },
                 {
-                  "name": "config",
+                  "name": "opts",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -172,42 +173,15 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.delete(url, config)"
-            }
-          },
-          {
-            "id": "member.npm.axios.javascript.head-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "head",
-            "member_kind": "method",
-            "visibility": "public",
-            "callable_family_complete": true,
-            "signature": {
-              "parameters": [
-                {
-                  "name": "url",
-                  "type": {
-                    "kind": "named",
-                    "name": "any"
-                  }
-                }
-              ],
-              "returns": {
-                "kind": "named",
-                "name": "any"
-              }
+              "path": "undici/index.js",
+              "symbol": "undici.request(url, opts)"
             },
-            "locator": {
-              "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.head(url)"
-            }
+            "is_static": true
           },
           {
-            "id": "member.npm.axios.javascript.head-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "head",
+            "id": "member.npm.undici.javascript.request-3",
+            "owner": "type.npm.undici.javascript",
+            "name": "request",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -221,35 +195,14 @@
                   }
                 },
                 {
-                  "name": "config",
+                  "name": "opts",
                   "type": {
                     "kind": "named",
                     "name": "any"
                   }
-                }
-              ],
-              "returns": {
-                "kind": "named",
-                "name": "any"
-              }
-            },
-            "locator": {
-              "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.head(url, config)"
-            }
-          },
-          {
-            "id": "member.npm.axios.javascript.options-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "options",
-            "member_kind": "method",
-            "visibility": "public",
-            "callable_family_complete": true,
-            "signature": {
-              "parameters": [
+                },
                 {
-                  "name": "url",
+                  "name": "callback",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -263,14 +216,14 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.options(url)"
+              "path": "undici/index.js",
+              "symbol": "undici.request(url, opts, callback)"
             }
           },
           {
-            "id": "member.npm.axios.javascript.options-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "options",
+            "id": "member.npm.undici.javascript.request-3-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "request",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -284,35 +237,14 @@
                   }
                 },
                 {
-                  "name": "config",
+                  "name": "opts",
                   "type": {
                     "kind": "named",
                     "name": "any"
                   }
-                }
-              ],
-              "returns": {
-                "kind": "named",
-                "name": "any"
-              }
-            },
-            "locator": {
-              "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.options(url, config)"
-            }
-          },
-          {
-            "id": "member.npm.axios.javascript.post-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "post",
-            "member_kind": "method",
-            "visibility": "public",
-            "callable_family_complete": true,
-            "signature": {
-              "parameters": [
+                },
                 {
-                  "name": "url",
+                  "name": "callback",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -326,14 +258,15 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.post(url)"
-            }
+              "path": "undici/index.js",
+              "symbol": "undici.request(url, opts, callback)"
+            },
+            "is_static": true
           },
           {
-            "id": "member.npm.axios.javascript.post-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "post",
+            "id": "member.npm.undici.javascript.stream-2",
+            "owner": "type.npm.undici.javascript",
+            "name": "stream",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -347,7 +280,7 @@
                   }
                 },
                 {
-                  "name": "data",
+                  "name": "factory",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -361,14 +294,14 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.post(url, data)"
+              "path": "undici/index.js",
+              "symbol": "undici.stream(url, factory)"
             }
           },
           {
-            "id": "member.npm.axios.javascript.post-3",
-            "owner": "type.npm.axios.javascript",
-            "name": "post",
+            "id": "member.npm.undici.javascript.stream-2-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "stream",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -382,14 +315,7 @@
                   }
                 },
                 {
-                  "name": "data",
-                  "type": {
-                    "kind": "named",
-                    "name": "any"
-                  }
-                },
-                {
-                  "name": "config",
+                  "name": "factory",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -403,42 +329,15 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.post(url, data, config)"
-            }
-          },
-          {
-            "id": "member.npm.axios.javascript.put-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "put",
-            "member_kind": "method",
-            "visibility": "public",
-            "callable_family_complete": true,
-            "signature": {
-              "parameters": [
-                {
-                  "name": "url",
-                  "type": {
-                    "kind": "named",
-                    "name": "any"
-                  }
-                }
-              ],
-              "returns": {
-                "kind": "named",
-                "name": "any"
-              }
+              "path": "undici/index.js",
+              "symbol": "undici.stream(url, factory)"
             },
-            "locator": {
-              "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.put(url)"
-            }
+            "is_static": true
           },
           {
-            "id": "member.npm.axios.javascript.put-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "put",
+            "id": "member.npm.undici.javascript.stream-3",
+            "owner": "type.npm.undici.javascript",
+            "name": "stream",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -452,7 +351,14 @@
                   }
                 },
                 {
-                  "name": "data",
+                  "name": "opts",
+                  "type": {
+                    "kind": "named",
+                    "name": "any"
+                  }
+                },
+                {
+                  "name": "factory",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -466,14 +372,14 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.put(url, data)"
+              "path": "undici/index.js",
+              "symbol": "undici.stream(url, opts, factory)"
             }
           },
           {
-            "id": "member.npm.axios.javascript.put-3",
-            "owner": "type.npm.axios.javascript",
-            "name": "put",
+            "id": "member.npm.undici.javascript.stream-3-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "stream",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -487,14 +393,14 @@
                   }
                 },
                 {
-                  "name": "data",
+                  "name": "opts",
                   "type": {
                     "kind": "named",
                     "name": "any"
                   }
                 },
                 {
-                  "name": "config",
+                  "name": "factory",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -508,42 +414,15 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.put(url, data, config)"
-            }
-          },
-          {
-            "id": "member.npm.axios.javascript.patch-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "patch",
-            "member_kind": "method",
-            "visibility": "public",
-            "callable_family_complete": true,
-            "signature": {
-              "parameters": [
-                {
-                  "name": "url",
-                  "type": {
-                    "kind": "named",
-                    "name": "any"
-                  }
-                }
-              ],
-              "returns": {
-                "kind": "named",
-                "name": "any"
-              }
+              "path": "undici/index.js",
+              "symbol": "undici.stream(url, opts, factory)"
             },
-            "locator": {
-              "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.patch(url)"
-            }
+            "is_static": true
           },
           {
-            "id": "member.npm.axios.javascript.patch-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "patch",
+            "id": "member.npm.undici.javascript.stream-4",
+            "owner": "type.npm.undici.javascript",
+            "name": "stream",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -557,7 +436,21 @@
                   }
                 },
                 {
-                  "name": "data",
+                  "name": "opts",
+                  "type": {
+                    "kind": "named",
+                    "name": "any"
+                  }
+                },
+                {
+                  "name": "factory",
+                  "type": {
+                    "kind": "named",
+                    "name": "any"
+                  }
+                },
+                {
+                  "name": "callback",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -571,14 +464,14 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.patch(url, data)"
+              "path": "undici/index.js",
+              "symbol": "undici.stream(url, opts, factory, callback)"
             }
           },
           {
-            "id": "member.npm.axios.javascript.patch-3",
-            "owner": "type.npm.axios.javascript",
-            "name": "patch",
+            "id": "member.npm.undici.javascript.stream-4-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "stream",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -592,42 +485,21 @@
                   }
                 },
                 {
-                  "name": "data",
+                  "name": "opts",
                   "type": {
                     "kind": "named",
                     "name": "any"
                   }
                 },
                 {
-                  "name": "config",
+                  "name": "factory",
                   "type": {
                     "kind": "named",
                     "name": "any"
                   }
-                }
-              ],
-              "returns": {
-                "kind": "named",
-                "name": "any"
-              }
-            },
-            "locator": {
-              "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.patch(url, data, config)"
-            }
-          },
-          {
-            "id": "member.npm.axios.javascript.post-form-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "postForm",
-            "member_kind": "method",
-            "visibility": "public",
-            "callable_family_complete": true,
-            "signature": {
-              "parameters": [
+                },
                 {
-                  "name": "url",
+                  "name": "callback",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -641,14 +513,15 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.postForm(url)"
-            }
+              "path": "undici/index.js",
+              "symbol": "undici.stream(url, opts, factory, callback)"
+            },
+            "is_static": true
           },
           {
-            "id": "member.npm.axios.javascript.post-form-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "postForm",
+            "id": "member.npm.undici.javascript.pipeline-2",
+            "owner": "type.npm.undici.javascript",
+            "name": "pipeline",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -662,7 +535,7 @@
                   }
                 },
                 {
-                  "name": "data",
+                  "name": "handler",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -676,14 +549,14 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.postForm(url, data)"
+              "path": "undici/index.js",
+              "symbol": "undici.pipeline(url, handler)"
             }
           },
           {
-            "id": "member.npm.axios.javascript.post-form-3",
-            "owner": "type.npm.axios.javascript",
-            "name": "postForm",
+            "id": "member.npm.undici.javascript.pipeline-2-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "pipeline",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -697,14 +570,7 @@
                   }
                 },
                 {
-                  "name": "data",
-                  "type": {
-                    "kind": "named",
-                    "name": "any"
-                  }
-                },
-                {
-                  "name": "config",
+                  "name": "handler",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -718,42 +584,15 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.postForm(url, data, config)"
-            }
-          },
-          {
-            "id": "member.npm.axios.javascript.put-form-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "putForm",
-            "member_kind": "method",
-            "visibility": "public",
-            "callable_family_complete": true,
-            "signature": {
-              "parameters": [
-                {
-                  "name": "url",
-                  "type": {
-                    "kind": "named",
-                    "name": "any"
-                  }
-                }
-              ],
-              "returns": {
-                "kind": "named",
-                "name": "any"
-              }
+              "path": "undici/index.js",
+              "symbol": "undici.pipeline(url, handler)"
             },
-            "locator": {
-              "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.putForm(url)"
-            }
+            "is_static": true
           },
           {
-            "id": "member.npm.axios.javascript.put-form-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "putForm",
+            "id": "member.npm.undici.javascript.pipeline-3",
+            "owner": "type.npm.undici.javascript",
+            "name": "pipeline",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -767,7 +606,14 @@
                   }
                 },
                 {
-                  "name": "data",
+                  "name": "opts",
+                  "type": {
+                    "kind": "named",
+                    "name": "any"
+                  }
+                },
+                {
+                  "name": "handler",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -781,14 +627,14 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.putForm(url, data)"
+              "path": "undici/index.js",
+              "symbol": "undici.pipeline(url, opts, handler)"
             }
           },
           {
-            "id": "member.npm.axios.javascript.put-form-3",
-            "owner": "type.npm.axios.javascript",
-            "name": "putForm",
+            "id": "member.npm.undici.javascript.pipeline-3-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "pipeline",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
@@ -802,14 +648,14 @@
                   }
                 },
                 {
-                  "name": "data",
+                  "name": "opts",
                   "type": {
                     "kind": "named",
                     "name": "any"
                   }
                 },
                 {
-                  "name": "config",
+                  "name": "handler",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -823,21 +669,22 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.putForm(url, data, config)"
-            }
+              "path": "undici/index.js",
+              "symbol": "undici.pipeline(url, opts, handler)"
+            },
+            "is_static": true
           },
           {
-            "id": "member.npm.axios.javascript.patch-form-1",
-            "owner": "type.npm.axios.javascript",
-            "name": "patchForm",
+            "id": "member.npm.undici.javascript.fetch-1",
+            "owner": "type.npm.undici.javascript",
+            "name": "fetch",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
             "signature": {
               "parameters": [
                 {
-                  "name": "url",
+                  "name": "input",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -851,28 +698,21 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.patchForm(url)"
+              "path": "undici/index.js",
+              "symbol": "undici.fetch(input)"
             }
           },
           {
-            "id": "member.npm.axios.javascript.patch-form-2",
-            "owner": "type.npm.axios.javascript",
-            "name": "patchForm",
+            "id": "member.npm.undici.javascript.fetch-1-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "fetch",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
             "signature": {
               "parameters": [
                 {
-                  "name": "url",
-                  "type": {
-                    "kind": "named",
-                    "name": "any"
-                  }
-                },
-                {
-                  "name": "data",
+                  "name": "input",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -886,35 +726,29 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.patchForm(url, data)"
-            }
+              "path": "undici/index.js",
+              "symbol": "undici.fetch(input)"
+            },
+            "is_static": true
           },
           {
-            "id": "member.npm.axios.javascript.patch-form-3",
-            "owner": "type.npm.axios.javascript",
-            "name": "patchForm",
+            "id": "member.npm.undici.javascript.fetch-2",
+            "owner": "type.npm.undici.javascript",
+            "name": "fetch",
             "member_kind": "method",
             "visibility": "public",
             "callable_family_complete": true,
             "signature": {
               "parameters": [
                 {
-                  "name": "url",
+                  "name": "input",
                   "type": {
                     "kind": "named",
                     "name": "any"
                   }
                 },
                 {
-                  "name": "data",
-                  "type": {
-                    "kind": "named",
-                    "name": "any"
-                  }
-                },
-                {
-                  "name": "config",
+                  "name": "init",
                   "type": {
                     "kind": "named",
                     "name": "any"
@@ -928,9 +762,45 @@
             },
             "locator": {
               "kind": "artifact",
-              "path": "axios/lib/core/Axios.js",
-              "symbol": "axios.patchForm(url, data, config)"
+              "path": "undici/index.js",
+              "symbol": "undici.fetch(input, init)"
             }
+          },
+          {
+            "id": "member.npm.undici.javascript.fetch-2-static",
+            "owner": "type.npm.undici.javascript",
+            "name": "fetch",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": {
+                    "kind": "named",
+                    "name": "any"
+                  }
+                },
+                {
+                  "name": "init",
+                  "type": {
+                    "kind": "named",
+                    "name": "any"
+                  }
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "any"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "undici/index.js",
+              "symbol": "undici.fetch(input, init)"
+            },
+            "is_static": true
           }
         ]
       }

@@ -3,32 +3,34 @@
 The packs declare the request functions whose first argument is the URL that
 the client contacts:
 
-- `bifrost.npm-axios-0-19-0-javascript-declarations`: axios `>=0.19.0, <1.0.0`.
+- `bifrost.npm-axios-0-19-0-javascript-declarations`: axios `>=0.19.0, <0.27.0`.
+  `request(url[, config])` (a string first argument becomes `config.url`),
   `get`, `delete`, `head` and `options` take `(url[, config])`; `post`, `put`
   and `patch` take `(url[, data[, config]])`.
-- `bifrost.npm-axios-javascript-declarations`: axios `>=1.0.0, <2.0.0`. The
-  same methods plus `postForm`, `putForm` and `patchForm`, which 1.0.0 added
+- `bifrost.npm-axios-javascript-declarations`: axios `>=0.27.0, <2.0.0`. The
+  same methods plus `postForm`, `putForm` and `patchForm`, which 0.27.0 added
   with the `(url[, data[, config]])` shape.
 - `bifrost.npm-undici-javascript-declarations`: undici `>=5.0.0, <9.0.0`.
-  `request(url[, opts[, callback]])`, `stream(url, opts, factory[, callback])`,
-  `pipeline(url, opts, handler)` and `fetch(input[, init])`.
+  `request(url[, opts[, callback]])`, `stream(url[, opts], factory[, callback])`,
+  `pipeline(url[, opts], handler)` and `fetch(input[, init])`. The dispatcher
+  moves a function-valued second argument into the handler slot, so
+  `stream(url, factory)` and `pipeline(url, handler)` are valid two-argument
+  forms.
 
 axios defines its methods on `Axios.prototype`, and its default export is an
-instance, so the members belong to the module (`axios.get(url)`). axios is
-split at 1.0.0 because the `*Form` methods start there; the record ids carry
-the range, as in the lodash and Handlebars packs. undici is used through
-named exports (`const { request } = require("undici")`), so each undici
-function is declared twice, as a module method and with `is_static: true`; on
-Bifrost 0.16.0 and 0.17.0 one member binds only one of those forms
-(bifrost-dev#11864). axios has no named request exports, so its members are
-module methods only. A call binds to the member with its argument count, so
+instance with those methods bound to it, so the members belong to the module
+(`axios.get(url)`, and `const { get } = require("axios")` too). axios is split
+at 0.27.0 because the `*Form` methods start there; the record ids carry the
+range, as in the lodash and Handlebars packs. Each function is declared twice,
+as a module method and with `is_static: true`, for destructured and named-import
+calls; on Bifrost 0.16.0 and 0.17.0 one member binds only one of those forms
+(bifrost-dev#11864). A call binds to the member with its argument count, so
 each optional trailing parameter has its own member.
 
 Not declared: `axios(url)` and `axios(config)` (a callable module export) and
 `axios.create()` instances, which bind to no model on Bifrost 0.16.0 and 0.17.0
-(bifrost-dev#14203); axios `request(config)`, which takes no URL argument;
-axios `query`, which only recent 1.x releases have; and undici `Client`,
-`Pool` and `Agent` (constructors, same issue).
+(bifrost-dev#14203); axios `query`, which only recent 1.x releases have; and
+undici `Client`, `Pool` and `Agent` (constructors, same issue).
 
 `--verify-source` reads `lib/core/Axios.js` and undici's `index.js` at every
 release tag in those ranges through the GitHub API (`gh api`), so it needs a
@@ -60,7 +62,7 @@ def _forms(name, params, minimum=1):
 
 
 def _axios_members(methods):
-    members = ()
+    members = _forms("request", ("url", "config"))
     for name in methods:
         params = ("url", "config") if name in NO_DATA else ("url", "data", "config")
         members += _forms(name, params)
@@ -70,18 +72,18 @@ def _axios_members(methods):
 PACKAGES = {
     "axios-0-19-0": {
         "package": "axios",
-        "range": ">=0.19.0, <1.0.0",
+        "range": ">=0.19.0, <0.27.0",
         "module_path": "axios/lib/core/Axios.js",
-        "revision": "axios/axios v0.19.0 to v0.30.x (lib/core/Axios.js)",
-        "static": False,
+        "revision": "axios/axios v0.19.0 to v0.26.1 (lib/core/Axios.js)",
+        "static": True,
         "members": _axios_members(NO_DATA + WITH_DATA),
     },
     "axios": {
         "package": "axios",
-        "range": ">=1.0.0, <2.0.0",
+        "range": ">=0.27.0, <2.0.0",
         "module_path": "axios/lib/core/Axios.js",
-        "revision": "axios/axios v1.0.0 to v1.22.0 (lib/core/Axios.js)",
-        "static": False,
+        "revision": "axios/axios v0.27.0 to v1.22.0 (lib/core/Axios.js)",
+        "static": True,
         "members": _axios_members(NO_DATA + WITH_DATA + FORMS),
     },
     "undici": {
@@ -92,7 +94,9 @@ PACKAGES = {
         "static": True,
         "members": (
             _forms("request", ("url", "opts", "callback"))
+            + (("stream-2", "stream", ("url", "factory")),)
             + _forms("stream", ("url", "opts", "factory", "callback"), minimum=3)
+            + (("pipeline-2", "pipeline", ("url", "handler")),)
             + _forms("pipeline", ("url", "opts", "handler"), minimum=3)
             + _forms("fetch", ("input", "init"))
         ),
@@ -184,6 +188,7 @@ def _show(repo, tag, path):
 
 
 AXIOS_DEFINITIONS = (
+    r"typeof (config|configOrUrl) === 'string'",
     r"forEach\(\['delete', 'get', 'head', 'options'\]",
     r"Axios\.prototype\[method\] = (async )?function ?\(url, config\)",
     r"forEach\(\['post', 'put', 'patch'(, 'query')?\]",
@@ -196,6 +201,7 @@ UNDICI_DEFINITIONS = (
     r"module\.exports\.pipeline = makeDispatcher\(api\.pipeline\)",
     r"module\.exports\.fetch = (async )?function fetch \((resource|init)",
     r"return \(url, opts, handler\) =>",
+    r"if \(typeof opts === 'function'\) \{\s*handler = opts",
 )
 
 
@@ -204,7 +210,7 @@ def verify_source():
     checked = 0
     for tag in _tags("axios/axios", (0, 19, 0), (2, 0, 0)):
         source = _show("axios/axios", tag, "lib/core/Axios.js")
-        patterns = AXIOS_DEFINITIONS + ((AXIOS_FORMS,) if _version(tag) >= (1, 0, 0) else ())
+        patterns = AXIOS_DEFINITIONS + ((AXIOS_FORMS,) if _version(tag) >= (0, 27, 0) else ())
         bad += [f"axios {tag}: {p}" for p in patterns if not re.search(p, source)]
         checked += 1
     for tag in _tags("nodejs/undici", (5, 0, 0), (9, 0, 0)):

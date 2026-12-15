@@ -2,6 +2,7 @@
 // Nothing here runs; the functions only give the analyzer call shapes.
 const undici = require("undici");
 const { request, fetch } = require("undici");
+const { request: send, pipeline } = require("undici");
 
 // Positive: a module method.
 function download() {
@@ -33,4 +34,22 @@ function search() {
   return request("https://api.example.test/search", { query: { q } });
 }
 
-module.exports = { download, upload, feed, mirror, search };
+// Positive: an aliased import.
+function aliased() {
+  const target = process.argv[2];
+  return send(target);
+}
+
+// Positive: stream with a factory and no options.
+function mirrorShort() {
+  const target = process.argv[2];
+  return undici.stream(target, () => null);
+}
+
+// Positive: pipeline with a handler and no options.
+function piped() {
+  const target = process.argv[2];
+  return pipeline(target, ({ body }) => body);
+}
+
+module.exports = { download, upload, feed, mirror, search, aliased, mirrorShort, piped };

@@ -279,17 +279,17 @@ reproduces all 314 locked policy identities.
 `bifrost.security` 3.32.0 adds the opt-in
 `javascript.process-input-to-axios-undici-url` (#478; CVE-2025-27152,
 CVE-2024-39338, CVE-2022-35949; CWE-918). It reports a `process.argv` value
-in the URL argument of the axios request methods (`get`, `delete`, `head`,
-`options`, `post`, `put`, `patch`, and the 1.x `postForm`, `putForm` and
-`patchForm`) or of undici `request`, `stream`, `pipeline` and `fetch`, on
-every release. It is a minor rules change.
+in the URL argument of the axios request methods (`request`, `get`,
+`delete`, `head`, `options`, `post`, `put`, `patch`, and from 0.27.0
+`postForm`, `putForm` and `patchForm`) or of undici `request`, `stream`,
+`pipeline` and `fetch`, on every release. It is a minor rules change.
 
 It needs the new source-only packs, all 0.1.0, which no native release recipe
 includes yet:
 
 - `bifrost.npm-axios-0-19-0-javascript-declarations` (axios
-  `>=0.19.0, <1.0.0`);
-- `bifrost.npm-axios-javascript-declarations` (axios `>=1.0.0, <2.0.0`);
+  `>=0.19.0, <0.27.0`);
+- `bifrost.npm-axios-javascript-declarations` (axios `>=0.27.0, <2.0.0`);
 - `bifrost.npm-undici-javascript-declarations` (undici `>=5.0.0, <9.0.0`).
 
 They activate on a version from `package-lock.json` or `pnpm-lock.yaml`.

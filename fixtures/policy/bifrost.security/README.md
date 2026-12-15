@@ -101,7 +101,7 @@ See each `README.md`.
 
 `javascript-process-input-to-axios-undici-url` qualifies the
 version-independent part of BrokkAi/bifrost-packs#478 (axios and undici request
-URLs) on Bifrost 0.16.0 and 0.17.0, with `axios-1-7-9`, `axios-0-27-2` and
+URLs) on Bifrost 0.16.0 and 0.17.0, with `axios-1-7-9`, `axios-0-26-1` and
 `undici-6-21-0` workspaces, a `direct-call` one for the `axios(url)` and
 `axios.create()` forms that bind to no model, and an `unlocked` one with no
 lockfile (0 findings, not clean).

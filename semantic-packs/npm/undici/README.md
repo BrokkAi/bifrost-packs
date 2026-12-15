@@ -10,8 +10,9 @@ the `process-input-to-axios-undici-url` security policy (BrokkAi/bifrost-packs#4
 It declares the module functions whose first argument is the URL:
 
 - `request(url)`, `request(url, opts)` and `request(url, opts, callback)`;
-- `stream(url, opts, factory)` and `stream(url, opts, factory, callback)`;
-- `pipeline(url, opts, handler)`;
+- `stream(url, factory)`, `stream(url, opts, factory)` and
+  `stream(url, opts, factory, callback)`;
+- `pipeline(url, handler)` and `pipeline(url, opts, handler)`;
 - `fetch(input)` and `fetch(input, init)`.
 
 Each function is declared twice: as a `method` of the module
@@ -19,11 +20,14 @@ Each function is declared twice: as a `method` of the module
 in `-static` (`const { request } = require("undici")` and
 `import { request } from "undici"` bind to it). On Bifrost 0.16.0 and 0.17.0 one
 member binds only one of those forms (bifrost-dev#11864), and the policy names
-both. A call binds to the member with its argument count.
+both. A call binds to the member with its argument count. undici's dispatcher
+moves a function-valued second argument into the handler slot, which is why
+the two-argument `stream` and `pipeline` forms exist.
 
 `research/javascript-http-clients/genpacks.py` generates the file; `--check`
 fails when it is stale, and `--verify-source` checks the `index.js` exports and
-the `(url, opts, handler)` dispatcher shape at every release tag from 5.0.0
+the `(url, opts, handler)` dispatcher shape, including that argument shift,
+at every release tag from 5.0.0
 through 8.14.1 through the GitHub API.
 
 ## Activation

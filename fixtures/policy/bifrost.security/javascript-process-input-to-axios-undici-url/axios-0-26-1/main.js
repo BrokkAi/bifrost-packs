@@ -2,7 +2,7 @@
 // Nothing here runs; the functions only give the analyzer call shapes.
 const axios = require("axios");
 
-// Positive: a 0.x release binds to the 0.19.0 pack.
+// Positive: a release before 0.27.0 binds to the 0.19.0 pack.
 function download() {
   const target = process.argv[2];
   return axios.get(target, { timeout: 5000 });
@@ -14,7 +14,7 @@ function update() {
   return axios.patch(target, { state: "done" });
 }
 
-// Not reported: postForm does not exist before 1.0.0, so no member declares it.
+// Not reported: postForm does not exist before 0.27.0, so no member declares it.
 function submit() {
   const target = process.argv[2];
   return axios.postForm(target, { note: "ok" });

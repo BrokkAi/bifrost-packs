@@ -27,7 +27,7 @@ no model on Bifrost 0.16.0 and 0.17.0 (bifrost-dev#14203):
 - CVE-2022-35949 (undici `<=5.8.1`): an absolute `path` replaces the origin of
   a `Client` or `Pool` request.
 
-So the axios packs split at 1.0.0 only for the `*Form` methods, not at an
+So the axios packs split at 0.27.0 only for the `*Form` methods, not at an
 affected range, and the rule has no version gate. Once #14203 lands, a
 `baseURL` rule can name the affected ranges' instance members the way the
 lodash deep-setter rule does.
@@ -37,7 +37,7 @@ lodash deep-setter rule does.
 On released Bifrost 0.16.0 and 0.17.0 (each probe copy adds `engines.node` and
 the rule's `.bifrost` directory):
 
-- **wait-on** (axios 1.20.0 from `package-lock.json`): the 1.x pack activates.
+- **wait-on** (axios 1.20.0 from `package-lock.json`): the later axios pack activates.
   Its only request is `axios(httpOptions)` on an `axios.create()` instance, the
   form that binds to no model, and it reads arguments with
   `process.argv.slice(2)`, not a keyed read. 0 findings, `complete`, 4.8 s CPU.
