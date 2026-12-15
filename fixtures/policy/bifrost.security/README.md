@@ -195,3 +195,8 @@ workspace. See its `README.md`.
 on Bifrost 0.16.0 and 0.17.0: request parameter bytes that reach
 `ObjectInputStream.readObject()` (opt-in). It needs the servlet API and JDK shards
 only. See its `README.md`.
+
+`java-http-response-to-objectinputstream` qualifies BrokkAi/bifrost-packs#302
+(CVE-2026-40859, JDK part) on Bifrost 0.16.0 and 0.17.0: an HTTP response body
+that reaches `ObjectInputStream.readObject()` (opt-in). It needs the JDK shard
+only. See its `README.md`.
