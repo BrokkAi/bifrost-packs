@@ -17,14 +17,14 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-15, the latest published streams are `packs/v0.23.0` and
-`rules/v0.22.1`. `packs/v0.23.0` requires Bifrost 0.15.5 or later;
-`rules/v0.22.1` depends exactly on it and requires Bifrost **0.16.0**. It also
-runs on Bifrost 0.17.0. Consumers on 0.15.5 stay on `packs/v0.19.0` and
+As of 2026-12-15, the latest published streams are `packs/v0.24.0` and
+`rules/v0.22.1`. `packs/v0.24.0` requires Bifrost 0.15.5 or later;
+`rules/v0.22.1` depends exactly on `packs/v0.23.0` and requires Bifrost
+**0.16.0**. It also runs on Bifrost 0.17.0. Consumers on 0.15.5 stay on `packs/v0.19.0` and
 `rules/v0.19.2`, and consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
 `rules/v0.18.1`.
 
-`packs/v0.24.0` is prepared next. It is a minor release, because it delivers 15
+`packs/v0.24.0` is a minor release, because it delivers 15
 new native packs and adds summaries or declarations to eleven others. It is
 built by the same checksum-pinned 0.15.5 producer (index schema 5) and requires
 Bifrost 0.15.5 or later; released 0.16.0 and 0.17.0 load it. The bundle lists
@@ -59,15 +59,13 @@ the bundle reads the same model schemas as 0.23.0.
   or `unlink`. The default `bifrost.performance.network-call-in-loop` had the
   same false clean for `urlopen` in a loop on CPython 3.13.5 and now reports it.
 
-`rules/v0.23.0` follows `packs/v0.24.0` and depends exactly on it, so release the
-packs first. It is a minor release, because it adds 24 policies, five of them on
+`rules/v0.23.0` is prepared next and depends exactly on `packs/v0.24.0`. It is a
+minor release, because it adds 24 policies, five of them on
 by default. Like `rules/v0.22.1` it requires Bifrost **0.16.0** and also runs on
 0.17.0. `bifrost.security` moves from 3.14.1 to 3.33.1 and
 `bifrost.javascript-codeql-quality` from 0.2.2 to 0.2.3; the other policy packs
-are unchanged. There are 347 policies. Do not tag it yet:
-`release-config.rules.json` and the workflow default still name the previous
-release, and change to 0.23.0 with the `packs/v0.24.0` dependency only after that
-packs release is published.
+are unchanged. There are 347 policies. Released 0.16.0 and 0.17.0 both
+reproduce all 347 locked policy identities.
 
 - On by default, structural, and need no semantic pack:
   `php.curl-tls-verification-disabled` and `php.stream-tls-verification-disabled`
