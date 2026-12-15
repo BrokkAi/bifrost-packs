@@ -29,12 +29,14 @@ NETWORK_EFFECTS_COMMIT = "15771b6abf1aa28f477a8cbdd5ebe66f618aab2a"
 NETWORK_EFFECT_JOBS = {"go-stdlib-net", "go-stdlib-net-http", "python-security-sink-summaries"}
 FIRST_JOB = 12
 # Authored jobs that are not legacy built-ins; pinned by test_go_gob_native_jobs,
-# test_go_read_all_native_jobs, test_jdk_object_input_stream_summaries and
+# test_go_read_all_native_jobs, test_jdk_object_input_stream_summaries,
+# test_jdk_collection_summaries and
 # test_authored_native_generation_inputs.
 AUTHORED_AFTER_LEGACY = {
     "go-stdlib-database-sql-declarations",
     "rust-std-deref-summaries",
     "jdk-object-input-stream-summaries",
+    "jdk-collection-summaries",
     "ruby-core-collections",
     "go-stdlib-encoding-gob",
     "go-stdlib-encoding-gob-declarations",

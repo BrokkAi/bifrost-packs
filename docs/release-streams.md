@@ -236,7 +236,7 @@ reproduces all 314 locked policy identities.
 
 ### Not yet released: PHP request values to file paths and curl URLs
 
-`bifrost.security` 3.28.0 adds two opt-in rules. It is a minor rules change. It
+`bifrost.security` 3.29.0 adds two opt-in rules. It is a minor rules change. It
 needs a packs release after `packs/v0.23.0`, so that packs release comes first.
 
 Packs (minor):
@@ -272,6 +272,28 @@ and a path built by concatenating a call result leaves the run inconclusive
 (bifrost-dev#12563). With `packs/v0.23.0` alone the curl rule has no target for
 `curl_init` and the file-path rule's findings on `readfile`, `file`, `copy` and
 `move_uploaded_file` are possible.
+
+### Not yet released: lodash template source and property paths
+
+`bifrost.security` 3.28.0 adds two opt-in JavaScript rules:
+`javascript.process-input-to-lodash-template-source` (#465; CVE-2021-23337,
+CVE-2026-4800; CWE-94) reports a `process.argv` value in the template text of
+`_.template`, which is code on every lodash release, and
+`javascript.process-input-to-lodash-property-path` (#466; CVE-2020-8203;
+CWE-1321) reports one in the path of `_.set`, `_.setWith`, `_.update` or
+`_.updateWith`. Its sink names whether the
+locked lodash is in the affected range (4.6.0 to 4.17.18, a prototype write)
+or later (a caller-chosen property path). It is a minor rules change.
+
+Both need the new source-only packs
+`bifrost.npm-lodash-4-6-0-javascript-declarations` and
+`bifrost.npm-lodash-javascript-declarations` 0.1.0 (see
+`semantic-packs/npm/lodash/README.md`), which no native release recipe
+includes yet. They activate on a lodash version from `package-lock.json` or
+`pnpm-lock.yaml`. Without the packs or a lockfile, no call binds and a run
+that uses lodash is inconclusive, not clean. On released Bifrost 0.16.0 and
+0.17.0 with the `packs/v0.23.0` bundle, the fixtures give their expected
+results.
 
 ### Not yet released: Java ZIP entry path traversal
 
