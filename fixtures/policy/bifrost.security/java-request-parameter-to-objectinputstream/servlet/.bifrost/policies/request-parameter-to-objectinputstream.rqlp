@@ -1,0 +1,555 @@
+; Java request parameters deserialized with ObjectInputStream. readObject() and
+; readUnshared() create any serializable class the bytes name, so a caller who
+; controls them can run gadget chains (CWE-502). Sources are
+; ServletRequest.getParameter(String) and getParameterValues(String), javax and
+; Jakarta, and @RequestParam parameters of Spring MVC handler methods. The sink
+; is the receiver of the read.
+; Reads inside a method, constructor or lambda that calls setObjectInputFilter
+; are left out, whichever stream the filter is set on: a taint sanitizer can't
+; clear the receiver it changes. How strict the filter is, is not judged. A
+; process-wide filter (jdk.serialFilter) is not visible here, so those streams
+; are reported.
+; The JDK transfers are external models on generated JDK 21.0.8 members. An
+; overloaded method called on another call's result does not bind
+; (bifrost-dev#21017), so string-method-on-call-result matches replace and
+; getBytes by name on the result of a replace or getParameter call. Taint only
+; gets into that chain through a resolved String or ServletRequest member, whose
+; result is a String, so the names can only be String methods there.
+; On Bifrost 0.16.0 a class that extends a dependency-JAR type such as
+; HttpServlet (bifrost-dev#20964) and a multi-release dependency JAR
+; (bifrost-dev#20965) give no finding; 0.17.0 reports both. The policy is opt-in
+; until the pinned engine has those fixes. Every run is inconclusive, because the
+; servlet interfaces and ObjectInputStream are not final. Findings are possible,
+; except that 0.17.0 can report a definite one (the Jakarta fixture).
+(policy
+  :schema-version 1
+  :id "bifrost.security.java.request-parameter-to-objectinputstream"
+  :name "Request parameter reaches ObjectInputStream.readObject"
+  :message "A request parameter supplies the bytes this ObjectInputStream deserializes, and the method sets no ObjectInputFilter"
+  :severity error
+  :description "Reports ObjectInputStream.readObject() and readUnshared() calls whose stream is built from a request parameter: ServletRequest.getParameter(String) values and getParameterValues(String) elements, for javax and Jakarta servlets, and org.springframework.web.bind.annotation.RequestParam parameters of Spring MVC handler methods (methods with a RequestMapping, GetMapping, PostMapping, PutMapping, DeleteMapping or PatchMapping annotation). The bytes are followed through String.replace, String.getBytes, Base64.Decoder.decode, new ByteArrayInputStream and new ObjectInputStream. Reads in a method that calls setObjectInputFilter are not reported. Deserializing caller-controlled bytes instantiates any serializable class they name, which can run gadget chains (CWE-502)."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "java" "deserialization" "cwe-502"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparameter
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter
+              :display-name "ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter
+              :display-name "Jakarta ServletRequest.getParameter(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparametervalues
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id javax-generated-servlet-request-parameter-values
+              :display-name "ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id jakarta-servlet-request-parameter-values
+              :display-name "Jakarta ServletRequest.getParameterValues(String)"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :bind return-value
+              :labels [attacker-controlled])
+            (source
+              :id spring-request-param
+              :display-name "Spring @RequestParam handler parameter"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (decorator-bindings
+                      :annotation-type "org.springframework.web.bind.annotation.RequestParam"
+                      (inside-decl
+                        (method
+                          :decorators [(decorator :name/regex "^(?:Request|Get|Post|Put|Delete|Patch)Mapping$")])
+                        (parameter)))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id object-input-stream-read-object
+              :display-name "ObjectInputStream.readObject() stream"
+              :categories [deserialization.untrusted]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.99d78a26d6e3ffae40276c86680eea4dc6923d977dbf42b0113d441121baa69c
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (not-inside
+                            (callable (has (call :callee (name "setObjectInputFilter") (arity 1))))
+                            (call :callee (name "readObject") (arity 0))))))))
+              :dangerous-operand receiver
+              :accepts [attacker-controlled])
+            (sink
+              :id object-input-stream-read-unshared
+              :display-name "ObjectInputStream.readUnshared() stream"
+              :categories [deserialization.untrusted]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.12c359bc465214bf13b9c1648edc47a2fd0264092f601ffd77e434bf5dfe86ca
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (not-inside
+                            (callable (has (call :callee (name "setObjectInputFilter") (arity 1))))
+                            (call :callee (name "readUnshared") (arity 0))))))))
+              :dangerous-operand receiver
+              :accepts [attacker-controlled])])
+      :external-models
+        (endpoint-set
+          :entries [
+            (external-model
+              :id servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparameter
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1768447cc46c6dd9ff62a1d0c098b5b48a263bec29dabb624b348887172fcb08
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.37411473c8205b46f537d2dd45f5068265365b0c2ed02640496ffd7e025f18cc
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameter") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.servletrequest.getparametervalues
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id javax-generated-servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.22d5bd8f0af9c57cabe5a1acaf691cf8a9b6ccbd2f76ffc0682a7c9c16a4e066
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id jakarta-servlet-request-parameter-values-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.1ce8744a56feeffc0700d8dea715d05a87d7ce3fff60c9c1694202c588d5a52a
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "getParameterValues") (arity 1))))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-replace-char-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.317ea9e6c56312b0b6d6387ba92702fd187b71ebac757a2e60e58ad9aee28037
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "replace") (arity 2)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-method-on-call-result
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (call
+                      :callee (or (name "replace") (name "getBytes"))
+                      :receiver
+                        (call
+                          :callee (or (name "replace") (name "getParameter"))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-get-bytes-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.d5c4c8cde890e9253bd3b43054e7211c4f386c5bc0ef04c9cf378eb10205dd18
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getBytes") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-get-bytes-charset-name-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.82e38bf8faf0739e9771730a47ecf0009362bfd324376940177c30f635de8977
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getBytes") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-get-bytes-charset-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.67a34a11cba7cc1779d9df0eb955f780916fde9bc0fb7e66086d976d03c5ee75
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getBytes") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id string-replace-charsequence-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.0d36d4742a73711f50efc27c3d4926f1fd5ca0b664386f1cc9138213afb16633
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "replace") (arity 2)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)
+                (transfer
+                  :from (argument :index 1)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id base64-decode-string-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.366be8d39ba9a4e41a25c4e9d9cc80c9a7d94798659b9811698e082712fc944c
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "decode") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id base64-decode-bytes-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.12a680e5d3a5ab645e5a462dea0563726be96b06d3d5bedc2423ca4ea7a4bcbe
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "decode") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id byte-array-input-stream-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.a1f43c89db92de5a0884976b931beb76bb2884d1f21db0b9fe68a6c88e570456
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "ByteArrayInputStream") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id byte-array-input-stream-range-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.7de277995669ed4be17d1e86e5a01199af6d4fef4eeb9d7597af8beeeec84a20
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "ByteArrayInputStream") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id object-input-stream-read-object-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.99d78a26d6e3ffae40276c86680eea4dc6923d977dbf42b0113d441121baa69c
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "readObject") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id object-input-stream-read-unshared-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.12c359bc465214bf13b9c1648edc47a2fd0264092f601ffd77e434bf5dfe86ca
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "readUnshared") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])
+            (external-model
+              :id object-input-stream-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.7dc60e6847cb9945364968ab78f8ae7479b086308cf24a3d859838e2a14da0d8
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "ObjectInputStream") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [attacker-controlled]
+                  :effect propagate)])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "502")))

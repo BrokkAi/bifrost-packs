@@ -190,3 +190,8 @@ It needs only the Flask and Werkzeug request packs. See its `README.md`.
 CVE-2024-47081) on Bifrost 0.16.0: a host taken from the `netloc` of a parsed URL
 by splitting at a colon (default). It needs no semantic pack and has an `unknown`
 workspace. See its `README.md`.
+
+`java-request-parameter-to-objectinputstream` qualifies BrokkAi/bifrost-packs#671
+on Bifrost 0.16.0 and 0.17.0: request parameter bytes that reach
+`ObjectInputStream.readObject()` (opt-in). It needs the servlet API and JDK shards
+only. See its `README.md`.
