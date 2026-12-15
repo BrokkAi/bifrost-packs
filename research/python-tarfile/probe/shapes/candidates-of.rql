@@ -1,0 +1,5 @@
+(filter :where ((outcome eq selected))
+  (candidates-of
+    (occurrences-in :class reference :role member_position
+      (language python
+        (inside (call :callee (name/regex "^extract(?:all)?$")) (field_access (name/regex "^extract(?:all)?$")))))))
