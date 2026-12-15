@@ -4,9 +4,9 @@ Qualifies `bifrost.security.javascript.process-input-to-lodash-property-path`
 (BrokkAi/bifrost-packs#466; CVE-2020-8203; CWE-1321). The source is a
 `process.argv` keyed read. The sinks are the path of `_.set`, `_.setWith`,
 `_.update` and `_.updateWith`.
-They bind through the two source-only lodash packs (see
-`semantic-packs/npm/lodash/README.md`), copied into each workspace's
-`.bifrost/semantic-models`, and only when a lockfile pins lodash. On lodash
+They bind through the two lodash packs (see
+`semantic-packs/npm/lodash/README.md`), which `packs/v0.24.0` delivers
+natively, and only when a lockfile pins lodash. On lodash
 4.6.0 to 4.17.18 the finding's sink is `lodash-path-affected` ("prototype
 write"); on 4.17.19 or later it is `lodash-path-fixed` ("property path"). The
 packs have no summaries, so every finding is `possible` and every run is
@@ -49,9 +49,9 @@ Released Bifrost 0.16.0 and 0.17.0 (`aarch64-apple-darwin`, binary SHA-256
 evaluation date 2026-12-15, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
 `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
 `--no-incremental` and a fresh `BIFROST_CACHE_DIR` for each run.
-`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE` names the `packs/v0.23.0` bundle, which
-supplies the Node runtime-values and fs packs. The two lodash packs are
-source-only and come from each workspace's `.bifrost/semantic-models`. Both
+`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE` names the `packs/v0.24.0` bundle that CI
+built for #738, which supplies the Node runtime-values and fs packs and the two
+lodash packs. The workspaces carry no copies of them. Both
 engines gave the same results.
 
 - `affected-4-17-15`: 6 possible findings, at lines 11, 17, 23, 42, 48 and 66,
