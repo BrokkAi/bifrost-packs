@@ -66,7 +66,9 @@ Cases:
 Not covered:
 
 - options in a variable, a double splat (`**opts`) or a string key
-  (`"create_additions" => true`);
+  (`"create_additions" => true`). An options hash in braces,
+  `JSON.load(src, nil, {create_additions: false})`, is still reported: the
+  normalized RQL has no kind for a Ruby hash literal;
 - a project that runs json 3.x without locking it, which gets warnings;
 - `JSON.parse` with no options on json before 2.3.0, the original
   CVE-2020-10663. Every released Ruby since 2.7 bundles a later json;
@@ -87,12 +89,14 @@ evaluation date 2026-12-15, with these settings:
   has no Ruby json or web-network pack, so the workspace copies supply them.
 
 Both engines gave the same results. Every finding is `definite` and proven by
-a dataflow witness through the pack's summaries.
+a dataflow witness. The `JSON.load`, `JSON.restore` and `JSON.unsafe_load`
+summaries are `partial`, because `json_create` callbacks can do anything, so
+runs that reach them are `inconclusive` even with findings.
 
 | Workspace | Result |
 | --- | --- |
-| `default-json` | `proven_by_summary`, 6: `feed_client.rb` 8, 12, 16, 21, 25, 29 |
-| `json-2-10-2` | `proven_by_summary`, 6: the same lines |
+| `default-json` | `inconclusive (partial_discovery)`, 6: `feed_client.rb` 8, 12, 16, 21, 25, 29 |
+| `json-2-10-2` | `inconclusive (partial_discovery)`, 6: the same lines |
 | `json-3-0-1` | `inconclusive (partial_discovery)`, 0 |
 | `incomplete/string-eval` | `inconclusive (partial_discovery)`, 0 |
 

@@ -15,8 +15,9 @@
 ; Bifrost has no default-gem or Ruby runtime version evidence
 ; (bifrost-dev#9318), so the pack activates without a version: a project
 ; that runs json 3.x gets warnings for calls that are safe there. A JSON.load,
-; JSON.restore or JSON.unsafe_load call that passes create_additions: false is
-; not reported. JSON.parse needs the literal keyword create_additions: true;
+; JSON.restore or JSON.unsafe_load call that passes the keyword
+; create_additions: false is not reported; the same option in a braced hash
+; literal is, because normalized RQL has no Ruby hash-literal kind. JSON.parse needs the literal keyword create_additions: true;
 ; options in a variable, a double splat or a string key are not examined.
 ; Not covered: request parameters and request bodies as sources (no reviewed
 ; Rails or Rack model binds them yet), and a document stored and read back
