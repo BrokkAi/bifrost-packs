@@ -172,7 +172,8 @@ ALLOWS_NONE = ('(collection_literal :elements [(object_property :key (name "algo
 # With a nonempty key jsonwebtoken rejects an unsigned token whatever the
 # list says, so a "none" entry is reported only when the key is not a string
 # literal: a variable, a lookup, or a key callback may be empty at run time.
-RUNTIME_KEY = "(not (or (string_literal) (comment)))"
+# An empty string literal is falsy, so it is reported.
+RUNTIME_KEY = '(or (string_literal (value "")) (not (or (string_literal) (comment))))'
 CALLBACK = "(or (function) (lambda))"
 
 

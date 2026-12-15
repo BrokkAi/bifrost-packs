@@ -27,7 +27,7 @@ The configuration part of #472, in JavaScript and TypeScript:
   The value must be the array itself: `list.filter((a) => a !== "none")`
   names `"none"` only to drop it, and `"none"` must be an element of the
   array, not inside a conditional element. The key argument must not be a
-  string literal: with a nonempty key jsonwebtoken rejects unsigned tokens
+  nonempty string literal: with a nonempty key jsonwebtoken rejects unsigned tokens
   whatever the list says, so `"none"` matters only when the key, a variable
   or key callback, is empty at run time.
 

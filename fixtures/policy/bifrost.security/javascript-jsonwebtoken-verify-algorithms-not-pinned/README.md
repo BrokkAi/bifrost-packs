@@ -33,8 +33,9 @@ TypeScript files.
     variable and line 68 spreads them from another object. The rule does not
     follow values, so neither is examined.
 - `jsonwebtoken-9-0-2` (fixed range)
-  - **Positives:** `main.js` line 18 (`["RS256", "none"]`) and 22
-    (`["none"]` with a callback); `auth.ts` line 8.
+  - **Positives:** `main.js` line 18 (`["RS256", "none"]`), 22
+    (`["none"]` with a callback) and 43 (`["none"]` with an empty, falsy
+    secret); `auth.ts` line 8.
   - **Near misses:** `main.js` lines 5 and 9 and `auth.ts` line 4 leave out
     `algorithms`, which 9.0.0 and later default from the key type; `main.js`
     line 13 pins it; line 27 names `"none"` only to filter it out; line 31
@@ -65,7 +66,7 @@ run is not a clean one.
 | Workspace | JavaScript rule | TypeScript rule |
 | --- | --- | --- |
 | `jsonwebtoken-8-5-1` | 10: `main.js` 6, 10, 14, 18, 22, 26, 30, 36, 40; `esm.mjs` 5 | 2: `auth.ts` 5, 9 |
-| `jsonwebtoken-9-0-2` | 2: `main.js` 18, 22 | 1: `auth.ts` 8 |
+| `jsonwebtoken-9-0-2` | 3: `main.js` 18, 22, 43 | 1: `auth.ts` 8 |
 | `unlocked` | 0 | 0 |
 
 Before the fix for the shorthand property, `main.js` line 54 was reported;
@@ -76,8 +77,11 @@ direct elements (`:elements`): an `algorithms` key must be a property of the
 options object itself, and `"none"` must be an element of the array itself,
 so the nested key (`main.js` 36) is reported and the conditional element
 (`jsonwebtoken-9-0-2` `main.js` 35) is not. A `"none"` entry is reported
-only when the key argument is not a string literal, since a nonempty key
-rejects unsigned tokens; a variable or key callback may be empty at run time.
+only when the key argument is an empty string literal or not a string literal
+at all, since a nonempty key rejects unsigned tokens; a variable or key
+callback may be empty at run time. Other keys that are certainly nonempty,
+such as `Buffer.from("secret")`, are still reported, and a later duplicate
+`algorithms` property in the same object literal is not considered.
 `algorithms: undefined` also falls back to the default list, but the engine
 gives `undefined` no kind a pattern can name, so it is not reported.
 

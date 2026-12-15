@@ -361,7 +361,7 @@ language. Each reports a `jwt.verify` call on jsonwebtoken before 9.0.0 that pas
 `options.algorithms` (no options, a callback in their place, or an inline
 object without the property, or with `algorithms: null`), and a call on
 any release whose inline `algorithms` list contains `"none"` and whose key is
-not a string literal. It is a minor rules change.
+not a nonempty string literal. It is a minor rules change.
 
 It needs four new source-only packs, all 0.1.0, which no native release recipe
 includes yet, so the next packs release must add them:
