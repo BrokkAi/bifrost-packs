@@ -17,7 +17,9 @@ from urllib.parse import quote
 
 README_START = "<!-- rule-stats:start -->"
 README_END = "<!-- rule-stats:end -->"
-SUPPORTED_POLICY_SCHEMA = 1
+# Policy schema 4 adds field sink ports (bifrost-dev#17731); released Bifrost
+# 0.16.0 and later accept it. The selectors inside stay RQL schema 1.
+SUPPORTED_POLICY_SCHEMAS = ("1", "4")
 SUPPORTED_RQL_SCHEMA = 1
 
 
@@ -213,7 +215,7 @@ def _validate_policy(path: Path, relative_path: str) -> tuple[str, str, str | No
     schema = _scalar(fields.get(":schema-version"))
     if schema is None:
         raise InventoryError(f"{relative_path}: missing top-level :schema-version")
-    if schema != str(SUPPORTED_POLICY_SCHEMA):
+    if schema not in SUPPORTED_POLICY_SCHEMAS:
         raise InventoryError(f"{relative_path}: unsupported policy schema {schema!r}")
 
     rule_id = _scalar(fields.get(":id"))

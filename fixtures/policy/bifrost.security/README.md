@@ -93,11 +93,14 @@ argument array, which runs no shell and is not a sink. See each `README.md`.
 `javascript-process-input-to-lodash-template-source` and
 `javascript-process-input-to-lodash-property-path` qualify the lodash leads
 BrokkAi/bifrost-packs#465 and #466 on Bifrost 0.16.0 and 0.17.0. Each has
-`affected-4-17-15` and `fixed-4-17-21` workspaces with a `package-lock.json`,
-an `unlocked` workspace with none (0 findings, not clean) and a `per-method`
-workspace for the unmodeled `lodash/<method>` modules. The property-path
-finding names the affected-range or fixed-range sink of the locked lodash.
-See each `README.md`.
+`affected-4-17-15`, `middle-4-17-20` and `fixed-4-17-21` workspaces with a
+`package-lock.json`, an `unlocked` workspace with none (0 findings, not clean)
+and a `per-method` workspace for the unmodeled `lodash/<method>` modules. The
+property-path finding names the sink of the locked lodash's range.
+`javascript-process-input-to-lodash-template-variable` qualifies the #465
+options case: `options.variable` on lodash 4.6.0 to 4.17.20, through a field
+sink port, with `affected-4-17-15`, `affected-4-17-20`, `fixed-4-17-21` and
+`unlocked` workspaces. See each `README.md`.
 
 `javascript-jsonwebtoken-verify-algorithms-not-pinned` qualifies the
 configuration part of BrokkAi/bifrost-packs#472 (jsonwebtoken `verify` with no

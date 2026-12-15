@@ -1,0 +1,104 @@
+; Lead: BrokkAi/bifrost-packs#465, options case (CVE-2021-23337,
+; GHSA-35jh-r3h4-6jhm; lodash).
+; Product source contract: before 4.17.21, _.template(string, options) builds
+; the compiled function's source as 'function(' + (options.variable || 'obj')
+; + ') {' ... and compiles it with Function, so a variable name is code. Fix
+; 3469357c (4.17.21) throws on a variable with forbidden identifier
+; characters.
+; Engine contract: the source is a keyed read of the reviewed Node runtime
+; process.argv model; string concatenation and template literals carry it. The
+; sink binds exactly, with declared proof, to template(string, options) in the
+; affected lodash packs, bifrost.npm-lodash-4-6-0-javascript-declarations
+; (>=4.6.0, <4.17.19) and bifrost.npm-lodash-4-17-19-javascript-declarations
+; (>=4.17.19, <4.17.21), as a method and as a static function
+; (bifrost-dev#11864). Its operand is the `variable` property of argument 1, a
+; field sink port (bifrost-dev#17731), which needs policy schema 4; Bifrost
+; 0.16.0 and 0.17.0 run it. Only an inline object literal is examined: options
+; held in a variable stay incomplete (bifrost-dev#17922). The packs activate
+; on a locked lodash version (package-lock.json or pnpm-lock.yaml); without
+; one, no call binds and the run stays incomplete. On 4.17.21 and later no
+; sink binds and the call is not reported. The packs have no summaries, so
+; each finding is possible.
+; Not covered: options.imports keys (CVE-2026-4800, up to 4.17.23), which are
+; object keys rather than a property value; _.templateSettings.variable; the
+; template text itself, which process-input-to-lodash-template-source covers;
+; per-method modules (lodash/template), lodash-es and lodash/fp; and
+; process.argv[n] read inline in the call.
+(policy
+  :schema-version 4
+  :id "bifrost.security.javascript.process-input-to-lodash-template-variable"
+  :name "Process argument compiled as the lodash template variable name"
+  :message "a process argument reached the variable option of _.template, which lodash before 4.17.21 splices unchecked into the source of the compiled function, so it runs as code"
+  :severity warning
+  :description "Reports process.argv values, directly or through string building, that reach the variable property of an inline options object passed to lodash _.template on lodash 4.6.0 to 4.17.20. Those releases splice options.variable into the compiled function source without validation (CVE-2021-23337); 4.17.21 rejects a variable name with forbidden characters."
+  :tags ["security" "javascript" "lodash" "code-injection" "cve-2021-23337" "cwe-94" "node"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id process-argv-read
+              :display-name "process.argv indexed read"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (keyed-read-value
+                      :runtime node
+                      :global process
+                      :container argv
+                      :key-kind static-index
+                      :source-origin pristine_input
+                      (field_access :field (name "argv")))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id lodash-template-variable
+              :display-name "_.template options.variable (lodash 4.6.0 to 4.17.20)"
+              :categories [code.text]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.template-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.template-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.template-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.template-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call))))))))
+              :dangerous-operand (field :name "variable" :of (argument :index 1))
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "94")))

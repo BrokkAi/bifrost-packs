@@ -1,0 +1,364 @@
+; Lead: BrokkAi/bifrost-packs#466 (CVE-2020-8203; lodash).
+; Product source contract: _.set, _.setWith, _.update, _.updateWith and
+; _.zipObjectDeep write through every segment of a caller's property path
+; (baseSet in lodash.js). Before 4.17.19 (fix c84fe827, GHSA-p6mc-m468-83gw) a
+; __proto__, constructor or prototype segment walks onto Object.prototype, so
+; every object inherits the written value. From 4.17.19 those segments are
+; skipped, but the caller still chooses which property of which nested object
+; is written.
+; Engine contract: the source is a keyed read of the reviewed Node runtime
+; process.argv model; concatenation and template literals carry it;
+; String.prototype.split doesn't, so a pre-split path is not reported yet. The
+; sinks bind exactly, with declared proof, to the members of the three lodash
+; declaration packs; each sink's display name names the range:
+; bifrost.npm-lodash-4-6-0-javascript-declarations (>=4.6.0, <4.17.19,
+; prototype write), and bifrost.npm-lodash-4-17-19-javascript-declarations
+; (>=4.17.19, <4.17.21) with bifrost.npm-lodash-javascript-declarations
+; (>=4.17.21, <5.0.0) for the property path. They activate on a locked lodash version
+; (package-lock.json or pnpm-lock.yaml); without one, no call binds and the
+; run stays incomplete. The packs have no summaries, so each finding is
+; possible.
+; Reported: argument 1 (path) of _.set(object, path, value), _.setWith(object,
+; path, value[, customizer]), _.update(object, path, updater) and
+; _.updateWith(object, path, updater[, customizer]), on the lodash default
+; export.
+; Each member is declared twice, as a method of the module and as a static
+; function for destructured and named imports (bifrost-dev#11864). One union
+; sink per lodash range names all of them; separate sinks cost about 40% more
+; analysis time on a large project.
+; The arms name no callee: a call binds by the member it resolves to, so an
+; import alias (`const { set: f } = require("lodash")`, `import { set as f }`)
+; is reported. A member read into a variable first (`const f = _.set; f(x)`)
+; binds to no member on 0.16.0 and 0.17.0, so the run stays incomplete.
+; Not covered: _.zipObjectDeep, which the packs declare but no sink names. Its
+; props are an array of paths: lodash splits a string props into characters,
+; which can't reach a prototype, and the engine doesn't carry taint into array
+; elements, so a sink there would only report strings. Also per-method modules
+; (lodash/set, lodash.set), lodash-es and lodash/fp; process.argv[n] read
+; inline in any argument of the call, which the source selector doesn't
+; resolve; untrusted values with a literal path; and allowlist or segment
+; checks, which the rule doesn't recognize as sanitizers.
+(policy
+  :schema-version 1
+  :id "bifrost.security.javascript.process-input-to-lodash-property-path"
+  :name "Process argument chooses the property path of a lodash deep setter"
+  :message "a process argument chose the property path that a lodash deep setter writes; before lodash 4.17.19 a __proto__ or constructor.prototype path writes onto Object.prototype"
+  :severity warning
+  :description "Reports process.argv values that reach the path of lodash _.set, _.setWith, _.update and _.updateWith. The caller then chooses which property of which nested object is written. On lodash 4.6.0 to 4.17.18 (CVE-2020-8203) a __proto__, constructor or prototype segment writes onto a shared prototype, so every object inherits the value; the sink's name says which range the lodash in the workspace's lockfile is in."
+  :tags ["security" "javascript" "lodash" "prototype-pollution" "cve-2020-8203" "cwe-1321" "node"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id process-argv-read
+              :display-name "process.argv indexed read"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (keyed-read-value
+                      :runtime node
+                      :global process
+                      :container argv
+                      :key-kind static-index
+                      :source-origin pristine_input
+                      (field_access :field (name "argv")))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id lodash-path-affected
+              :display-name "lodash deep-set path (prototype write, lodash 4.6.0 to 4.17.18)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.set
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.set-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.set-with-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.set-with-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.set-with
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.set-with-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.update
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.update-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.update-with-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.update-with-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.update-with
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-6-0.javascript.update-with-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-path-fixed-4-17-19
+              :display-name "lodash deep-set path (property path, lodash 4.17.19 or 4.17.20)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.set
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.set-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.set-with-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.set-with-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.set-with
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.set-with-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.update
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.update-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.update-with-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.update-with-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.update-with
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.update-with-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])
+            (sink
+              :id lodash-path-fixed
+              :display-name "lodash deep-set path (property path, lodash 4.17.21 or later)"
+              :categories [data.property-path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.set
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.set-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.set-with-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.set-with-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.set-with
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.set-with-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.update
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.update-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.update-with-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.update-with-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.update-with
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 1
+                        (resolved-call
+                          :resolves-to member.npm.lodash.javascript.update-with-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call))))))))
+              :dangerous-operand (argument :index 1)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "1321")))

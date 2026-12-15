@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.35.0",
+  "version": "3.36.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1671,8 +1671,8 @@
     {
       "path": "policies/javascript/process-input-to-lodash-template-source.rqlp",
       "id": "bifrost.security.javascript.process-input-to-lodash-template-source",
-      "authored_hash": "eedcea2dbd83c792f4066855e628dbe0c0f410ffa8bef0eeee7613a3ab99be35",
-      "resolved_semantic_hash": "eedcea2dbd83c792f4066855e628dbe0c0f410ffa8bef0eeee7613a3ab99be35",
+      "authored_hash": "31927bacbb08a92f3f2da3ab616e848ad7553dcb9bcc6dca5a070c592c3642b3",
+      "resolved_semantic_hash": "31927bacbb08a92f3f2da3ab616e848ad7553dcb9bcc6dca5a070c592c3642b3",
       "category": "security",
       "supported_languages": [
         "javascript"
@@ -1690,10 +1690,31 @@
       "activation": "opt-in"
     },
     {
+      "path": "policies/javascript/process-input-to-lodash-template-variable.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-lodash-template-variable",
+      "authored_hash": "554527f265f69a614ebc067278cf77f247eb78703a9a32b1c5647a4caef78034",
+      "resolved_semantic_hash": "554527f265f69a614ebc067278cf77f247eb78703a9a32b1c5647a4caef78034",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "lodash before 4.17.21 writes options.variable unchecked into the parameter list of the function it compiles with the Function constructor, so a process argument there runs as code with the process's privileges.",
+      "remediation": "Upgrade lodash to 4.17.21 or later, or pass only a fixed identifier as options.variable; give caller-supplied values to the compiled template as data.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/javascript/process-input-to-lodash-property-path.rqlp",
       "id": "bifrost.security.javascript.process-input-to-lodash-property-path",
-      "authored_hash": "cd189d8707be67938247ef8610c6f612c5be9aa0616b606ca0fbc89a341695ad",
-      "resolved_semantic_hash": "cd189d8707be67938247ef8610c6f612c5be9aa0616b606ca0fbc89a341695ad",
+      "authored_hash": "484672bc2902a1b2f25f611ea8e5619637a9f4f5fcd4b1d5fcfc3d6e7864ee6c",
+      "resolved_semantic_hash": "484672bc2902a1b2f25f611ea8e5619637a9f4f5fcd4b1d5fcfc3d6e7864ee6c",
       "category": "security",
       "supported_languages": [
         "javascript"
