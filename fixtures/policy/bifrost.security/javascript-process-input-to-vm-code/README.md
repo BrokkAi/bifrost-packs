@@ -45,6 +45,12 @@ identity `cc7ebd1676e002b657e10304cfd977bc289e25ed`), evaluation date
 
 ## Known limits
 
+- **False clean for a renamed Node core import** (BrokkAi/bifrost-dev#21843):
+  `const { runInNewContext: run } = require("vm")` or its
+  `import { … as … }` form does not resolve to the declared member on
+  Bifrost 0.16.0 and 0.17.0. The call matches no sink, and the run can be
+  `complete` with no finding. Calls through the module object are not
+  affected.
 - `new vm.Script(source)` compiles without running. The rule reports the
   constructor as a possible sink anyway, so compiling input only to check its
   syntax is a possible false positive.

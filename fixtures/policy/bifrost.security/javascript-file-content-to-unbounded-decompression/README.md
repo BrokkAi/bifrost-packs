@@ -65,6 +65,12 @@ identity `ea8da845e8d702206a9acc0c6f28d8bd18fa71c0`, the identity pinned in
 
 ## Known limits
 
+- **False clean for a renamed Node core import** (BrokkAi/bifrost-dev#21843):
+  `const { gunzipSync: unpack } = require("zlib")` or its
+  `import { … as … }` form does not resolve to the declared member on
+  Bifrost 0.16.0 and 0.17.0. The call matches no sink, and the run can be
+  `complete` with no finding. Calls through the module object are not
+  affected.
 - Every `fs.readFileSync(path)` result is a source, whatever the path. A
   program that decompresses its own bundled asset gets a finding.
 - `readFileSync` with options, network and request bodies, and `fetch` are not

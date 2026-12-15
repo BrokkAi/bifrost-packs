@@ -3,6 +3,15 @@
 ; Engine contract: a modeled Node fs check must precede an unsafe same-path
 ; use in the same procedure. Identity is a lexical binding or decoded literal;
 ; safe reads and descriptor-based operations are not use endpoints.
+; Known false clean (BrokkAi/bifrost-dev#21843): a renamed Node core import,
+;   const { existsSync: exists } = require("fs")
+;   import { existsSync as exists } from "fs"
+; does not resolve to the declared member on Bifrost 0.16.0 and 0.17.0. Its
+; call matches no check or use arm, so the run can be complete with no finding.
+; Calls through the module object (`const m = require(...)`) are not
+; affected. Dropping the callee name only makes such runs inconclusive and
+; multiplies CPU on real code, so the arms keep it until the engine
+; resolves the rename.
 (policy
   :schema-version 1
   :id "bifrost.javascript-codeql-quality.file-system-race"
