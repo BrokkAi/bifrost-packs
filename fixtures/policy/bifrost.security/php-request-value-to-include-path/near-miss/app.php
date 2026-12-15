@@ -32,3 +32,28 @@ final class Renderer
         include 'layouts/' . $this->layout . '.php';
     }
 }
+
+function themeFlag(): void
+{
+    include ($_GET['dark'] ? 'themes/dark.php' : 'themes/light.php');
+}
+
+function isSet(): void
+{
+    include isset($_GET['legacy']) ? 'v1.php' : 'v2.php';
+}
+
+function compared(): void
+{
+    include ($_GET['mode'] === 'print' ? 'print.php' : 'screen.php');
+}
+
+function pageFile(string $page): string
+{
+    return $page === 'about' ? 'pages/about.php' : 'pages/home.php';
+}
+
+function fixedHelper(): void
+{
+    include pageFile($_GET['page']);
+}

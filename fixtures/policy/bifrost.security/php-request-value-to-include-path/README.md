@@ -4,10 +4,13 @@ Qualifies `bifrost.security.php.request-value-to-include-path` for
 BrokkAi/bifrost-packs#505 (CWE-98, CWE-22). The sources are `$_GET`, `$_POST`,
 `$_REQUEST` and `$_COOKIE`. The sink is the path of `include`, `include_once`,
 `require` or `require_once`. These are language constructs, not calls, so the
-rule takes as the sink a variable or request read inside the include operand,
-not an argument. A variable inside `basename`, `intval` or a hash, or inside an
-`(int)`, `(float)` or `(bool)` cast, is not a sink, and `basename` is a
-sanitizer.
+sinks are values inside the include operand, not an argument: a variable or
+request read, unless it sits in a comparison, an `(int)`, `(float)` or `(bool)`
+cast, or a call other than a string function that keeps the value (`trim`,
+`sprintf`, `str_replace`, ...); and the result of the outermost other call, such
+as a project helper, unless it is `basename`, `intval`, a hash, `isset` or a
+file check. `basename` is a sanitizer, and an include whose operand has a
+ternary is not a sink.
 
 Each case directory is its own workspace with `.php-version` 8.4.0 and the
 policy. The rule needs no semantic pack beyond `bifrost.php-builtin`, which
@@ -17,8 +20,8 @@ declares `basename`.
 
 | Case | Code | Expected |
 | --- | --- | --- |
-| `positive` | a request value in `include __DIR__ . '/pages/' . $v . '.php'`, in `include_once` (the librenms `ajax_form.php` shape), through a variable in an interpolated `require`, after `trim` into `require_once`, as the whole operand, in a method, and inside `trim` in the operand | 7 definite (lines 5, 10, 16, 22, 27, 35, 41), `inconclusive`: the engine doesn't prove the semantics of a function with an `include` |
-| `near-miss` | `basename` of the value, an `(int)` cast, a fixed file, a request value that is only echoed next to a fixed include, and `$this->layout` | 0, `inconclusive` for the same reason |
+| `positive` | a request value in `include __DIR__ . '/pages/' . $v . '.php'`, in `include_once` (the librenms `ajax_form.php` shape), through a variable in an interpolated `require`, after `trim` into `require_once`, as the whole operand, in a method, inside `trim` in the operand, through a project helper that returns its argument, and before `??` | 9 definite (lines 5, 10, 16, 22, 27, 35, 41, 51, 56), `inconclusive`: the engine doesn't prove the semantics of a function with an `include` |
+| `near-miss` | `basename` of the value, an `(int)` cast, a fixed file, a request value that is only echoed next to a fixed include, `$this->layout`, a request value that only chooses between fixed files in a ternary, through `isset` or a comparison, and a project helper that maps the value to a fixed file | 0, `inconclusive` for the same reason |
 | `unknown-guard` | an `in_array` allow-list, a `preg_match` name check (the librenms guard), and a `match` over fixed paths | 0, `inconclusive`: each guarded function is undecided |
 | `unknown-file-scope` | the include at file scope | 0, `inconclusive`: the engine doesn't analyze PHP file-scope code (bifrost-dev#21540) |
 
@@ -52,10 +55,12 @@ variable inside the operand.
   not undecided.
 - `basename` is a sanitizer, although the client still chooses which file of
   that one directory runs.
-- A request read inside any call in the operand is reported, except inside
-  `basename`, `intval`, `floatval`, `boolval`, a hash, `count` or `strlen`. A
-  value that reaches the operand through a variable set from a call without a
-  summary leaves the run inconclusive (bifrost-dev#12563).
+- A request value in a branch of a ternary (`include $x ? $_GET['p'] : 'a.php'`)
+  is missed, because an include with a ternary is not a sink.
+- A request read inside a builtin outside the string-function list, such as
+  `pathinfo`, is not reported in the operand. A value that reaches the operand
+  through a variable set from a call without a summary leaves the run
+  inconclusive (bifrost-dev#12563).
 - Not covered: code outside functions (bifrost-dev#21540), framework routers,
   view loaders and handler parameters (the opennetadmin xajax case), and
   `$_SERVER` values.

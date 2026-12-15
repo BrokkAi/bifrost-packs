@@ -40,3 +40,18 @@ function trimmed(): void
 {
     include 'pages/' . trim($_GET['page']) . '.php';
 }
+
+function sameName(string $name): string
+{
+    return $name;
+}
+
+function throughHelper(): void
+{
+    include sameName($_GET['page']) . '.php';
+}
+
+function coalesced(): void
+{
+    include $_GET['page'] ?? 'pages/home.php';
+}
