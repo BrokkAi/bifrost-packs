@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.33.1",
+  "version": "3.34.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1770,6 +1770,26 @@
       ],
       "severity_rationale": "A zlib convenience method called without maxOutputLength buffers its whole output, so a small crafted file can expand until the process runs out of memory.",
       "remediation": "Pass maxOutputLength with a limit that fits the expected data, or decompress through a stream that counts bytes and stops at a limit.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/jsonwebtoken-verify-algorithms-not-pinned.rqlp",
+      "id": "bifrost.security.javascript.jsonwebtoken-verify-algorithms-not-pinned",
+      "authored_hash": "eca8dd6e3989cded067d75edd02c1e347293480ce1a03af257cec8c3f0b63a9d",
+      "resolved_semantic_hash": "eca8dd6e3989cded067d75edd02c1e347293480ce1a03af257cec8c3f0b63a9d",
+      "category": "security",
+      "supported_languages": [
+        "javascript",
+        "typescript"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "Before jsonwebtoken 9.0.0, a verify call with no algorithms list lets the token's alg header choose how its signature is checked: an attacker can sign with the HMAC algorithm using the public key as the secret, use a key of the wrong type, or send an unsigned token when the key is falsy (CVE-2022-23540, CVE-2022-23541, CVE-2022-23539). A list that names none accepts unsigned tokens on any release, so anyone can forge the claims.",
+      "remediation": "Pass options.algorithms with only the algorithms this key is meant for, for example { algorithms: [\"RS256\"] }, and never list \"none\". Upgrade jsonwebtoken to 9.0.0 or later.",
       "activation": "opt-in"
     },
     {

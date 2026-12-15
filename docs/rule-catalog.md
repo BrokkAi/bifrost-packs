@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 347 unique rule IDs from 14 manifest packs.
+This catalog lists 348 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -275,6 +275,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Go network connection decoded with encoding/gob](../rules/bifrost.security/policies/go/gob-decode-network-input.rqlp) | `bifrost.security.go.gob-decode-network-input` | go | security | warning |
 | [Go network connection read to EOF without a size bound](../rules/bifrost.security/policies/go/network-read-all-unbounded.rqlp) | `bifrost.security.go.network-read-all-unbounded` | go | security | warning |
 | [File content decompressed without an output limit](../rules/bifrost.security/policies/javascript/file-content-to-unbounded-decompression.rqlp) | `bifrost.security.javascript.file-content-to-unbounded-decompression` | javascript | security | warning |
+| [jsonwebtoken verify call that lets the token choose its algorithm](../rules/bifrost.security/policies/javascript/jsonwebtoken-verify-algorithms-not-pinned.rqlp) | `bifrost.security.javascript.jsonwebtoken-verify-algorithms-not-pinned` | javascript, typescript | security | warning |
 | [Process argument reaches an axios or undici request URL](../rules/bifrost.security/policies/javascript/process-input-to-axios-undici-url.rqlp) | `bifrost.security.javascript.process-input-to-axios-undici-url` | javascript | security | warning |
 | [Process argument reaches a Node shell command](../rules/bifrost.security/policies/javascript/process-input-to-child-process-command.rqlp) | `bifrost.security.javascript.process-input-to-child-process-command` | javascript | security | warning |
 | [Process argument reaches the fetch URL](../rules/bifrost.security/policies/javascript/process-input-to-fetch-url.rqlp) | `bifrost.security.javascript.process-input-to-fetch-url` | javascript | security | warning |

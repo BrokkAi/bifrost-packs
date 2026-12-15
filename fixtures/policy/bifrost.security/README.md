@@ -99,6 +99,13 @@ workspace for the unmodeled `lodash/<method>` modules. The property-path
 finding names the affected-range or fixed-range sink of the locked lodash.
 See each `README.md`.
 
+`javascript-jsonwebtoken-verify-algorithms-not-pinned` qualifies the
+configuration part of BrokkAi/bifrost-packs#472 (jsonwebtoken `verify` with no
+`algorithms`, or with `"none"`) on Bifrost 0.16.0 and 0.17.0, with
+`jsonwebtoken-8-5-1` (affected), `jsonwebtoken-9-0-2` (fixed: only `"none"` is
+reported) and `unlocked` (no lockfile: 0 findings, not clean) workspaces in
+JavaScript and TypeScript.
+
 `javascript-process-input-to-axios-undici-url` qualifies the
 version-independent part of BrokkAi/bifrost-packs#478 (axios and undici request
 URLs) on Bifrost 0.16.0 and 0.17.0, with `axios-1-7-9`, `axios-0-26-1` and
