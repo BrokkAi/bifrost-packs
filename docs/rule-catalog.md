@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 357 unique rule IDs from 14 manifest packs.
+This catalog lists 360 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -337,7 +337,10 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Python polynomial regular expression backtracking](../rules/bifrost.security/policies/python/polynomial-redos.rqlp) | `bifrost.security.python.polynomial-redos` | python | security | warning |
 | [Python predictable path in the shared temporary directory](../rules/bifrost.security/policies/python/predictable-temporary-path.rqlp) | `bifrost.security.python.predictable-temporary-path` | python | security | warning |
 | [Process input picks the file aiohttp CookieJar.load unpickles](../rules/bifrost.security/policies/python/process-input-to-aiohttp-cookie-jar-load.rqlp) | `bifrost.security.python.process-input-to-aiohttp-cookie-jar-load` | python | security | error |
+| [Process input picks the file joblib.load unpickles](../rules/bifrost.security/policies/python/process-input-to-joblib-load.rqlp) | `bifrost.security.python.process-input-to-joblib-load` | python | security | error |
+| [Process input picks a file numpy.load may unpickle](../rules/bifrost.security/policies/python/process-input-to-numpy-load-pickle.rqlp) | `bifrost.security.python.process-input-to-numpy-load-pickle` | python | security | error |
 | [Process input reaches os.system](../rules/bifrost.security/policies/python/process-input-to-os-system.rqlp) | `bifrost.security.python.process-input-to-os-system` | python | security | error |
+| [Process input picks the file pandas.read_pickle unpickles](../rules/bifrost.security/policies/python/process-input-to-pandas-read-pickle.rqlp) | `bifrost.security.python.process-input-to-pandas-read-pickle` | python | security | error |
 | [Process input reaches urllib.request.urlopen](../rules/bifrost.security/policies/python/process-input-to-urlopen.rqlp) | `bifrost.security.python.process-input-to-urlopen` | python | security | warning |
 | [Process input chooses a venv.create directory](../rules/bifrost.security/policies/python/process-input-to-venv-create.rqlp) | `bifrost.security.python.process-input-to-venv-create` | python | security | warning |
 | [Process input reaches webbrowser.open](../rules/bifrost.security/policies/python/process-input-to-webbrowser-open.rqlp) | `bifrost.security.python.process-input-to-webbrowser-open` | python | security | warning |

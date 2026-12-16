@@ -1,0 +1,98 @@
+{
+  "schema_version": 16,
+  "pack_id": "bifrost.python-joblib-0-7-0-declarations",
+  "version": "0.1.0",
+  "producer": {
+    "name": "bifrost-reviewed-python-models",
+    "version": "0.1.0"
+  },
+  "language": "python",
+  "ecosystem": "python",
+  "compatibility": {
+    "toolchains": []
+  },
+  "provenance": {
+    "source": "joblib source (joblib/numpy_pickle.py)",
+    "revision": "joblib 0.7.0 to 1.4.2, every release tag between"
+  },
+  "license": "Apache-2.0",
+  "completeness": "partial",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "shards": [
+    {
+      "id": "declarations.python-joblib-0-7-0",
+      "activation": [
+        {
+          "package": {
+            "name": "pkg:pypi/joblib",
+            "version": ">=0.7.0, <1.5.0"
+          },
+          "targets": [],
+          "configurations": []
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [
+          {
+            "id": "type.python.joblib-0-7-0",
+            "name": "joblib",
+            "type_kind": "module",
+            "visibility": "public",
+            "aliases": [
+              "joblib"
+            ],
+            "locator": {
+              "kind": "artifact",
+              "path": "joblib/__init__.py",
+              "symbol": "joblib"
+            }
+          }
+        ],
+        "members": [
+          {
+            "id": "member.python.joblib-0-7-0.joblib.load",
+            "owner": "type.python.joblib-0-7-0",
+            "name": "load",
+            "member_kind": "function",
+            "visibility": "public",
+            "is_static": true,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "filename",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  }
+                },
+                {
+                  "name": "mmap_mode",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "builtins.object"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "joblib/numpy_pickle.py",
+              "symbol": "joblib.load(filename, mmap_mode=)"
+            }
+          }
+        ],
+        "relations": []
+      }
+    }
+  ]
+}

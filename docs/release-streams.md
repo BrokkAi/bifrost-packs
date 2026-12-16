@@ -349,6 +349,26 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: process input picks a file that numpy, pandas or joblib unpickles
+
+`bifrost.security` 3.42.0 adds three opt-in taint rules for #446 (CWE-502):
+- `python.process-input-to-joblib-load` (joblib 0.7.0 to 1.6.x);
+- `python.process-input-to-pandas-read-pickle` (pandas 1.0.0 to 3.1.x);
+- `python.process-input-to-numpy-load-pickle`: `allow_pickle=True` on numpy
+  1.10.0 to 2.5.x, or no `allow_pickle` on 1.10.0 to 1.16.2 (CVE-2019-6446).
+
+Each reports an `os.environ` or `sys.argv` value that reaches the loader's file
+argument. It is a minor rules change.
+
+They need the fourteen new source-only packs in
+`semantic-packs/python/pickle-loaders/` (a declarations and a summaries pack
+per signature range). No native release recipe includes them yet, so the next
+packs release must add them.
+
+A `len(sys.argv)` guard anywhere in a file hides every `sys.argv` source in it
+on 0.16.0 and 0.17.0 (bifrost-dev#9999), so most real CLI scripts end
+inconclusive with no finding.
+
 ### Not yet released: urllib3 request bodies sent to the target of a 303 redirect
 
 `bifrost.security` 3.41.0 adds the opt-in

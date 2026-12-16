@@ -109,6 +109,12 @@ configuration part of BrokkAi/bifrost-packs#472 (jsonwebtoken `verify` with no
 reported) and `unlocked` (no lockfile: 0 findings, not clean) workspaces in
 JavaScript and TypeScript.
 
+`python-process-input-to-pickle-loaders` qualifies the three
+BrokkAi/bifrost-packs#446 rules (an `os.environ` or `sys.argv` path loaded by
+`joblib.load`, `pandas.read_pickle` or `numpy.load` with pickle allowed) on
+Bifrost 0.16.0 and 0.17.0, with `legacy-pins`, `current-pins` and `unpinned`
+workspaces. See its `README.md`.
+
 `python-urllib3-303-redirect-body` qualifies BrokkAi/bifrost-packs#749
 (CVE-2023-45803: urllib3 before 1.26.18 and 2.0.7 sends the request body to the
 target of a 303 redirect) for both urllib3 rules on Bifrost 0.16.0 and 0.17.0,
