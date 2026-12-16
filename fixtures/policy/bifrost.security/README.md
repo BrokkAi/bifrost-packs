@@ -109,6 +109,12 @@ configuration part of BrokkAi/bifrost-packs#472 (jsonwebtoken `verify` with no
 reported) and `unlocked` (no lockfile: 0 findings, not clean) workspaces in
 JavaScript and TypeScript.
 
+`python-process-input-to-aiohttp-cookie-jar-load` qualifies the caller variant
+of BrokkAi/bifrost-packs#441 (an `os.environ` or `sys.argv` path unpickled by
+aiohttp `CookieJar.load`) on Bifrost 0.16.0 and 0.17.0, with `affected-3-13-3`,
+`affected-3-7-4` (`uv.lock`), `fixed-3-14-0` and `unpinned` workspaces. See its
+`README.md`.
+
 `javascript-process-input-to-tar-extract-file` qualifies the caller variant of
 BrokkAi/bifrost-packs#483 (a `process.argv` archive path as node-tar
 `options.file`) on Bifrost 0.16.0 and 0.17.0, with `affected-6-1-0`,

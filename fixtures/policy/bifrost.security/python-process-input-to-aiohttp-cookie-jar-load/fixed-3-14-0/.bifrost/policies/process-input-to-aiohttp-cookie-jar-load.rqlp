@@ -1,0 +1,93 @@
+; Lead: BrokkAi/bifrost-packs#441 (CVE-2026-34993, GHSA-jg22-mg44-37j8), caller
+; variant.
+; Product source contract: from aiohttp 3.0.0 up to 3.14.0,
+; CookieJar.load(file_path) opens file_path and passes it to pickle.load, so
+; whoever picks or writes that file runs code in the loading process. 3.14.0
+; loads it through a restricted unpickler that accepts only cookie types, so
+; fixed releases are not reported.
+; Engine contract: the sources are the reviewed os.environ and sys.argv keyed
+; reads of the shipped process-input-to-os-system rule. The sink is formal 0 of
+; member.python.aiohttp-cookie-jar-3-0-0.cookie-jar.load in
+; bifrost.python-aiohttp-cookie-jar-3-0-0-declarations 0.1.0, which activates
+; only on pkg:pypi/aiohttp >=3.0.0, <3.14.0. On a fixed or unpinned release, or
+; when lockfiles pin aiohttp ambiguously, no pack activates and the rule is not
+; run; that is not a clean result. The pack has no summary, so a finding is
+; possible and the run stays inconclusive.
+; Not covered: request inputs (Flask, Django), file names from uploads or shared
+; directories, and process input read inline in the call
+; (`jar.load(sys.argv[1])`), which is not resolved as a source. The direct
+; pickle.load inside aiohttp itself is bifrost.correctness.unsafe-deserialization.
+(policy
+  :schema-version 1
+  :id "bifrost.security.python.process-input-to-aiohttp-cookie-jar-load"
+  :name "Process input picks the file aiohttp CookieJar.load unpickles"
+  :message "A process input picks the file that aiohttp CookieJar.load passes to pickle.load on this aiohttp release"
+  :severity error
+  :description "Reports values read from the CPython process environment (os.environ) or the launch argument vector (sys.argv) that reach the file_path argument of aiohttp CookieJar.load on aiohttp 3.0.0 to 3.13.x. Those releases unpickle the file without restriction, so whoever chooses or writes it runs code in the process (CVE-2026-34993). Source identity is the import binder plus the reviewed process-input model; sink identity is the reviewed CookieJar.load member of a pack that activates only on affected aiohttp releases."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "python" "aiohttp" "deserialization" "cve-2026-34993" "cwe-502"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id os-environ-read
+              :display-name "os.environ keyed read"
+              :categories [input.environment io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (keyed-read-value
+                      :runtime python
+                      :global os
+                      :container environ
+                      :key-kind static-property
+                      :source-origin pristine_input
+                      (field_access :field (name "environ")))))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id sys-argv-read
+              :display-name "sys.argv indexed read"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (keyed-read-value
+                      :runtime python
+                      :global sys
+                      :container argv
+                      :key-kind static-index
+                      :source-origin pristine_input
+                      (field_access :field (name "argv")))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id aiohttp-cookie-jar-load
+              :display-name "aiohttp CookieJar.load file path (aiohttp 3.0.0 to 3.13.x)"
+              :categories [deserialization]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (call-argument :formal-index 0
+                      (resolved-call
+                        :resolves-to member.python.aiohttp-cookie-jar-3-0-0.cookie-jar.load
+                        :proof declared
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "load"))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "502")))

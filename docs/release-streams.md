@@ -349,6 +349,22 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: process input unpickled by aiohttp CookieJar.load
+
+`bifrost.security` 3.38.0 adds the opt-in
+`python.process-input-to-aiohttp-cookie-jar-load` (#441; CVE-2026-34993,
+GHSA-jg22-mg44-37j8; CWE-502). It reports an `os.environ` or `sys.argv` value
+that reaches the `file_path` argument of `aiohttp.CookieJar.load` on aiohttp
+3.0.0 to 3.13.x, which unpickle the file without restriction. It is a minor
+rules change.
+
+It needs the new source-only pack
+`bifrost.python-aiohttp-cookie-jar-3-0-0-declarations` 0.1.0
+(`semantic-packs/python/http-client/`). No native release recipe includes it
+yet, so the next packs release must add it. On jd4 (vijos/jd4 at c68f2e1d,
+aiohttp pinned to 3.7.4) the rule took 4 to 5 s of CPU with 0 findings, against
+1.2 to 1.4 s for `python.process-input-to-os-system`.
+
 ### Not yet released: process arguments as node-tar archive paths
 
 `bifrost.security` 3.37.0 adds the opt-in
