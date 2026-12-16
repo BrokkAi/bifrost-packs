@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.39.0",
+  "version": "3.40.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1241,6 +1241,25 @@
       ],
       "severity_rationale": "On aiohttp before 3.9.2 a static route with follow_symlinks on skips the containment check, so anyone who can send a request reads any file the server process can read by putting ../ segments in the path (CVE-2024-23334).",
       "remediation": "Upgrade aiohttp to 3.9.2 or later, and leave follow_symlinks off unless the static directory's symlinks are trusted; serve static files from a reverse proxy in production.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/requests-proxy-credentials-redirect-affected-version.rqlp",
+      "id": "bifrost.security.python.requests-proxy-credentials-redirect-affected-version",
+      "authored_hash": "0b527df81d3d04d5759bfbd03bbe7d2bd47280368f64bb062f4ee5a0e811412a",
+      "resolved_semantic_hash": "0b527df81d3d04d5759bfbd03bbe7d2bd47280368f64bb062f4ee5a0e811412a",
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On requests before 2.31.0 a redirect to an HTTPS origin re-adds the Proxy-Authorization header inside the proxy's CONNECT tunnel, so any server the request is redirected to receives the proxy username and password (CVE-2023-32681).",
+      "remediation": "Upgrade requests to 2.31.0 or later and rotate the proxy credentials; until then pass allow_redirects=False on calls that use an authenticated proxy.",
       "activation": "opt-in"
     },
     {

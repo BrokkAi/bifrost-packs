@@ -109,6 +109,12 @@ configuration part of BrokkAi/bifrost-packs#472 (jsonwebtoken `verify` with no
 reported) and `unlocked` (no lockfile: 0 findings, not clean) workspaces in
 JavaScript and TypeScript.
 
+`python-requests-proxy-credentials-redirect` qualifies
+BrokkAi/bifrost-packs#751 (CVE-2023-32681: requests before 2.31.0 sends an
+authenticated proxy's `Proxy-Authorization` header to an HTTPS redirect target)
+on Bifrost 0.16.0 and 0.17.0, with `affected-2-28-2`, `uv-lock-2-30-0`
+(`uv.lock`), `fixed-2-31-0` and `unpinned` workspaces. See its `README.md`.
+
 `python-aiohttp-static-follow-symlinks` qualifies the aiohttp configuration
 variant of BrokkAi/bifrost-packs#440 (CVE-2024-23334: a static route with
 `follow_symlinks` on aiohttp before 3.9.2) on Bifrost 0.16.0 and 0.17.0, with

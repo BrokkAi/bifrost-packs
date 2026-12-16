@@ -349,6 +349,24 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: requests proxy credentials sent to an HTTPS redirect target
+
+`bifrost.security` 3.40.0 adds the opt-in
+`python.requests-proxy-credentials-redirect-affected-version` (#751;
+CVE-2023-32681, GHSA-j8r2-6x86-q33q; CWE-200). It reports requests request
+functions and `Session` request methods whose `proxies=` dict literal maps
+`https` to a proxy URL with a username and password, and that follow redirects, on
+requests 2.7.0 to 2.30.x. It is a minor rules change.
+
+It needs the new source-only pack
+`bifrost.python-requests-2-7-0-declarations` 0.1.0
+(`semantic-packs/python/http-client/`). No native release recipe includes it
+yet, so the next packs release must add it.
+
+On sherlock at 8d04b63, pinned to requests 2.28.2, the run is `complete` with
+0 findings (its proxy dict is built from a variable), at about 1 s of CPU, the
+same as `python.process-input-to-os-system`.
+
 ### Not yet released: aiohttp static routes that follow symlinks on affected releases
 
 `bifrost.security` 3.39.0 adds the opt-in
