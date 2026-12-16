@@ -73,3 +73,7 @@ def positional_redirects_off(url):
 
 def overridden(url, extra):
     return requests.get(url, proxies={"https": "http://svc:pw@proxy.internal", **extra})
+
+
+def password_with_asterisks(url):
+    return requests.get(url, proxies={"https": "http://svc:p**ss@proxy.internal"})

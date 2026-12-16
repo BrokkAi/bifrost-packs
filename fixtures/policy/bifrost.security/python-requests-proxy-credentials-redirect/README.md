@@ -21,7 +21,8 @@ Each subdirectory is its own workspace, and `app.py` is the same in every one.
   entry has credentials;
 - line 22: `requests.get` imported as `fetch`, with a SOCKS proxy;
 - line 26: `Session.request`;
-- line 30: `requests.head` with `allow_redirects=True`.
+- line 30: `requests.head` with `allow_redirects=True`;
+- line 79: a password that contains `**`.
 
 Near misses, never reported:
 - line 34: a proxy URL without credentials;
@@ -44,7 +45,7 @@ Same results on Bifrost 0.16.0 and 0.17.0, with only the requests 2.7.0 pack:
 
 | Workspace | Evidence | Result |
 | --- | --- | --- |
-| `affected-2-28-2` | `requirements.txt` `requests==2.28.2` | lines 8, 13, 22, 26 and 30; `complete` |
+| `affected-2-28-2` | `requirements.txt` `requests==2.28.2` | lines 8, 13, 22, 26, 30 and 79; `complete` |
 | `uv-lock-2-30-0` | `uv.lock` 2.30.0 | the same |
 | `fixed-2-31-0` | `requirements.txt` `requests==2.31.0` | 0 findings; `inconclusive (partial_discovery)` |
 | `unpinned` | `pyproject.toml` `requests>=2.20`, no lockfile | 0 findings; `inconclusive (partial_discovery)` |
