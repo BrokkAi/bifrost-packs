@@ -49,7 +49,6 @@ The packs and the rule are public: third-party npm packs serve an open
 benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).
 
 The packs carry the repository's `Apache-2.0` model license and set
-`safety.review_required: false`. They are source-only: no native release
-recipe includes them yet, so the next packs release must add their generation
-specs and jobs in `native-generation.json`. Declarations restate public
+`safety.review_required: false`. Each has its own job in
+`native-generation.json`, and `packs/v0.25.0` delivers all four. Declarations restate public
 signatures from jsonwebtoken (MIT); no jsonwebtoken source is copied.

@@ -37,5 +37,5 @@ before 3.9.2 (47 tags, 0 mismatches):
 - that the containment check runs only when `follow_symlinks` is off;
 - that 3.9.2 no longer gates the check.
 
-Releases before 3.0.0 are not claimed. The pack has no spec in
-`native-generation.json` yet.
+Releases before 3.0.0 are not claimed. It has its own job in
+`native-generation.json`, and `packs/v0.25.0` delivers it.

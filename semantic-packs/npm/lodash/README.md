@@ -80,5 +80,7 @@ The packs and the three lodash rules are public because they serve an open bench
 
 The packs carry the repository's `Apache-2.0` model license and set
 `safety.review_required: false`. They are delivered natively from
-`packs/v0.24.0`, each by its own job in `native-generation.json`. Declarations restate public signatures from lodash
+`packs/v0.24.0`, each by its own job in `native-generation.json`;
+`packs/v0.25.0` delivers the 4.17.21 split (unprefixed 0.2.0 and the new
+4-17-19 pack). Declarations restate public signatures from lodash
 (MIT); no lodash source is copied.

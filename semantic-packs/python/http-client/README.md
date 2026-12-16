@@ -84,7 +84,8 @@ every declared signature at all 21 tags from 1.26.0 to 1.26.20, that the 303
 branch of `PoolManager.urlopen` keeps the body up to 1.26.17, and that 1.26.18
 and later drop it. The 1.26.18 pack lets the #445 rule tell 1.26.18 to 1.26.20,
 which still ignore a constructor `retries` for redirects, from 2.5.0 and later.
-Both are source-only: no native release recipe includes them yet.
+Each has its own job in `native-generation.json`, and `packs/v0.25.0` delivers
+both.
 
 `bifrost.python-urllib3-2-2-2-declarations` 0.2.0 ends at 2.5.0, and
 `bifrost.python-urllib3-2-5-0-declarations` covers 2.5.0 up to 2.7.0. 2.5.0
@@ -138,9 +139,11 @@ each rule reports `not_run`, which is not a clean result.
 
 `native-generation.json` builds the httpx, aiohttp and urllib3 packs, and
 `packs/v0.18.0` is the first packs release that delivers them (urllib3 0.1.0).
-The three urllib3 2.0.x to 2.6.x packs and urllib3 0.2.0 are jobs from #423 on;
-no packs release delivers them yet. Nor does one deliver the three aiohttp
-3.12.8 to 3.14.0 packs or aiohttp 0.2.0 (#424). The requests pack
+`packs/v0.24.0` delivers the urllib3 2.0.x to 2.6.x packs, urllib3 0.2.0, the
+three aiohttp 3.12.8 to 3.14.0 packs and aiohttp 0.2.0 (#423, #424).
+`packs/v0.25.0` adds urllib3 2-0-7, 2-5-0, 1-26-0 and 1-26-18, the 2-0-6 and
+2-2-2 0.2.0 splits, `bifrost.python-requests-2-7-0-declarations` and the
+aiohttp cookie-jar pack. The unversioned requests pack
 is not a job. The pinned 0.15.3 producer requires every shard of an authored
 model to repeat the spec's activation exactly, and this pack's two `Session.get`
 shards activate on narrower ranges than its shared shard. Until the pack is
@@ -215,5 +218,5 @@ pack covers only the affected releases. Its record ids carry the range
 `research/python-aiohttp-cookie-jar/genpacks.py` writes the pack, and `--check`
 fails when it is stale. `--verify-source <aiohttp clone>` checks the export, the
 signatures and the `pickle.load` call at every 3.x tag: 104 affected tags and 0
-mismatches, and no `pickle.load` from 3.14.0. The pack has no spec in
-`native-generation.json` yet.
+mismatches, and no `pickle.load` from 3.14.0. It has its own job in
+`native-generation.json`, and `packs/v0.25.0` delivers it.
