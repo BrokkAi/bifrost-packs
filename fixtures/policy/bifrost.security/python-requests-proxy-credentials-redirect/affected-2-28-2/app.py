@@ -69,3 +69,7 @@ def commented_out(url):
 def positional_redirects_off(url):
     return requests.Session().request("GET", url, None, None, None, None, None, None, None, False,
                                       proxies={"https": "http://svc:pw@proxy.internal"})
+
+
+def overridden(url, extra):
+    return requests.get(url, proxies={"https": "http://svc:pw@proxy.internal", **extra})

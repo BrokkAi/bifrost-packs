@@ -35,7 +35,8 @@ Near misses, never reported:
 - line 58: credentials only on `all`, `HTTPS` and `https://host` entries,
   which `rebuild_proxies` does not read;
 - line 63: the credential-bearing `https` entry is commented out;
-- line 70: `allow_redirects=False` passed positionally to `Session.request`.
+- line 70: `allow_redirects=False` passed positionally to `Session.request`;
+- line 75: a `**` spread after the `https` entry, which may replace it.
 
 ## Results
 
