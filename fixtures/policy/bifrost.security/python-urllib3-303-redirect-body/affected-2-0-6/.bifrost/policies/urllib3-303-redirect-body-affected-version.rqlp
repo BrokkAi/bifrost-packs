@@ -37,7 +37,9 @@
 ; retries=False, 0, a Retry object or a variable (it may disable redirects), or
 ; a fixed release.
 ; On 1.26 no urllib3.request exists and this rule is not run there.
-; Not covered: request_encode_body and request_encode_url, a body passed through
+; Not covered: fields or json passed positionally to request (the fourth and
+; sixth arguments on 2.x; matching them exceeds the 256-pattern-node limit of
+; one query), request_encode_body and request_encode_url, a body passed through
 ; **kwargs, and a method held in a variable.
 ;
 (policy

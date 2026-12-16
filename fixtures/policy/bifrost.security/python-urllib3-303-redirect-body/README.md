@@ -41,6 +41,10 @@ Near misses, never reported:
 - line 86: `HTTPConnectionPool.urlopen` with `retries` passed positionally as
   `False`.
 
+Known limit, not covered by a case: on 2.x, `fields` or `json` passed
+positionally to `request` (the fourth and sixth arguments) is not reported;
+matching them exceeds the 256-pattern-node limit of one query.
+
 ## Results
 
 Same results on Bifrost 0.16.0 and 0.17.0, with every urllib3 pack loaded:
