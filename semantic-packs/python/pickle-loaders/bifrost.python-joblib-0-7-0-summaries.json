@@ -1,0 +1,76 @@
+{
+  "schema_version": 14,
+  "pack_id": "bifrost.python-joblib-0-7-0-summaries",
+  "version": "0.1.0",
+  "producer": {
+    "name": "bifrost-reviewed-python-models",
+    "version": "0.1.0"
+  },
+  "language": "python",
+  "ecosystem": "python",
+  "compatibility": {
+    "toolchains": []
+  },
+  "provenance": {
+    "source": "joblib source (joblib/numpy_pickle.py)",
+    "revision": "joblib 0.7.0 to 1.4.2, every release tag between"
+  },
+  "license": "Apache-2.0",
+  "completeness": "complete",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "shards": [
+    {
+      "id": "summaries.python-joblib-0-7-0",
+      "activation": [
+        {
+          "package": {
+            "name": "pkg:pypi/joblib",
+            "version": ">=0.7.0, <1.5.0"
+          },
+          "targets": [],
+          "configurations": []
+        }
+      ],
+      "payload": {
+        "kind": "procedure_summaries",
+        "summaries": [
+          {
+            "id": "summary.python.joblib-0-7-0.joblib.load",
+            "target": {
+              "path": "joblib/numpy_pickle.py",
+              "symbol": "joblib.load(filename, mmap_mode=)",
+              "has_receiver": false,
+              "parameter_count": 2,
+              "formals": [
+                {
+                  "name": "filename"
+                },
+                {
+                  "name": "mmap_mode",
+                  "optional": true
+                }
+              ]
+            },
+            "completeness": "complete",
+            "covers_overrides": false,
+            "locations": [],
+            "transfers": [],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "python.joblib.load.filename",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

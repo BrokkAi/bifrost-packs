@@ -1,0 +1,88 @@
+{
+  "schema_version": 14,
+  "pack_id": "bifrost.python-numpy-1-10-0-summaries",
+  "version": "0.1.0",
+  "producer": {
+    "name": "bifrost-reviewed-python-models",
+    "version": "0.1.0"
+  },
+  "language": "python",
+  "ecosystem": "python",
+  "compatibility": {
+    "toolchains": []
+  },
+  "provenance": {
+    "source": "numpy source (numpy/lib/npyio.py or numpy/lib/_npyio_impl.py)",
+    "revision": "numpy v1.10.0 to v1.16.2, every release tag between"
+  },
+  "license": "Apache-2.0",
+  "completeness": "complete",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "shards": [
+    {
+      "id": "summaries.python-numpy-1-10-0",
+      "activation": [
+        {
+          "package": {
+            "name": "pkg:pypi/numpy",
+            "version": ">=1.10.0, <1.16.3"
+          },
+          "targets": [],
+          "configurations": []
+        }
+      ],
+      "payload": {
+        "kind": "procedure_summaries",
+        "summaries": [
+          {
+            "id": "summary.python.numpy-1-10-0.numpy.load",
+            "target": {
+              "path": "numpy/lib/_npyio_impl.py",
+              "symbol": "numpy.load(file, mmap_mode=, allow_pickle=, fix_imports=, encoding=)",
+              "has_receiver": false,
+              "parameter_count": 5,
+              "formals": [
+                {
+                  "name": "file"
+                },
+                {
+                  "name": "mmap_mode",
+                  "optional": true
+                },
+                {
+                  "name": "allow_pickle",
+                  "optional": true
+                },
+                {
+                  "name": "fix_imports",
+                  "optional": true
+                },
+                {
+                  "name": "encoding",
+                  "optional": true
+                }
+              ]
+            },
+            "completeness": "complete",
+            "covers_overrides": false,
+            "locations": [],
+            "transfers": [],
+            "effects": [
+              {
+                "kind": "escape",
+                "event": "python.numpy.load.file",
+                "input": {
+                  "kind": "parameter",
+                  "ordinal": 0
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

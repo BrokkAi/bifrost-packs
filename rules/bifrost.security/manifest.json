@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.41.0",
+  "version": "3.42.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1340,6 +1340,69 @@
       ],
       "severity_rationale": "On aiohttp 3.0.0 to 3.13.x, CookieJar.load passes the file to pickle.load, so whoever picks or writes the file that the process input names runs code with the application's privileges (CVE-2026-34993).",
       "remediation": "Upgrade aiohttp to 3.14.0 or later, and load cookie jars only from a path the application controls and that no less-trusted user can write.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/process-input-to-joblib-load.rqlp",
+      "id": "bifrost.security.python.process-input-to-joblib-load",
+      "authored_hash": "bd11416b1a707b4bd271dfacbe4df5ad16a5ad51f64bf02fef7701ed27a2a716",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "joblib.load reconstructs the stored objects with pickle, so whoever picks or writes the file that a process input names runs code with the application's privileges.",
+      "remediation": "Load models only from paths the application controls, such as its own package data, and verify the file's integrity before loading; prefer a format without code execution, such as skops or ONNX, for models from elsewhere.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/process-input-to-pandas-read-pickle.rqlp",
+      "id": "bifrost.security.python.process-input-to-pandas-read-pickle",
+      "authored_hash": "a6d2a99077b3e874e6d563cb359b12b539f3f759652efd1d0c469e566566b414",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "pandas.read_pickle loads the file with pickle, so whoever picks or writes the file that a process input names runs code with the application's privileges.",
+      "remediation": "Read data from untrusted locations with a format that cannot run code, such as Parquet or CSV; keep read_pickle for files the application wrote itself.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/process-input-to-numpy-load-pickle.rqlp",
+      "id": "bifrost.security.python.process-input-to-numpy-load-pickle",
+      "authored_hash": "3232836937784f52073f5514b6b49590f7e9a34582f7c5664eeef81c3f893270",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "numpy.load with pickle allowed unpickles object arrays in the file, so whoever picks or writes the file that a process input names runs code with the application's privileges (CVE-2019-6446).",
+      "remediation": "Pass allow_pickle=False (the default from numpy 1.16.3) for files from outside the application, and upgrade numpy to 1.16.3 or later.",
       "activation": "opt-in"
     },
     {

@@ -1,0 +1,96 @@
+; Lead: BrokkAi/bifrost-packs#446 (joblib part; CVE-2020-13092 is the
+; scikit-learn model case).
+; Product source contract: joblib.load(filename, mmap_mode=None) (and, from
+; 1.5.0, ensure_native_byte_order=) opens the file and reconstructs the stored
+; objects with a pickle Unpickler subclass (joblib/numpy_pickle.py). There is no
+; safe mode.
+;
+; Engine contract: bifrost.python-joblib-0-7-0-declarations (0.7.0 up to 1.5.0)
+; and bifrost.python-joblib-1-5-0-declarations (1.5.0 up to 1.7.0) declare
+; joblib.load and activate on `pkg:pypi/joblib` evidence. Without joblib
+; evidence the sink does not resolve and the rule is not run, which is not a
+; clean result. Sources are os.environ keyed reads and sys.argv indexed reads,
+; as in python.process-input-to-os-system. The sink names the callee `load`
+; (`joblib.load(...)` and `from joblib import load`): with no callee name the
+; engine resolves every call, which took over 12 CPU minutes on a 148-file
+; project (bifrost-dev#21903). So an aliased import such as `from joblib import
+; load as restore` is not reported.
+;
+; Reported: an os.environ or sys.argv value that reaches the filename argument.
+; Not reported: a constant path, or a path the analysis cannot connect to a
+; process input. Not covered: a file object opened from the input and passed to
+; joblib.load (open is not a modelled propagator here), request and upload
+; sources, and paths built through helpers the engine does not model.
+;
+(policy
+  :schema-version 1
+  :id "bifrost.security.python.process-input-to-joblib-load"
+  :name "Process input picks the file joblib.load unpickles"
+  :message "A process input picks the file that joblib.load unpickles"
+  :severity error
+  :description "Reports values read from the CPython process environment (os.environ) or the launch argument vector (sys.argv) that reach the filename argument of joblib.load on joblib 0.7.0 to 1.6.x. joblib.load reconstructs the stored objects with pickle, so whoever chooses or writes the file runs code in the process (the scikit-learn model case of CVE-2020-13092). Source identity is the import binder plus the reviewed process-input model; sink identity is the reviewed joblib.load member."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "python" "joblib" "deserialization" "cwe-502"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id os-environ-read
+              :display-name "os.environ keyed read"
+              :categories [input.environment io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (keyed-read-value
+                      :runtime python
+                      :global os
+                      :container environ
+                      :key-kind static-property
+                      :source-origin pristine_input
+                      (field_access :field (name "environ")))))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id sys-argv-read
+              :display-name "sys.argv indexed read"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (keyed-read-value
+                      :runtime python
+                      :global sys
+                      :container argv
+                      :key-kind static-index
+                      :source-origin pristine_input
+                      (field_access :field (name "argv")))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id joblib-load
+              :display-name "joblib.load filename"
+              :categories [deserialization]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (call-argument :formal-index 0
+                      (resolved-call :resolves-to "joblib.load" :proof exact
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "load"))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "502")))

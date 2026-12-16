@@ -1,0 +1,113 @@
+; Lead: BrokkAi/bifrost-packs#446 (numpy part; CVE-2019-6446, GHSA-9fq2-x9r6-wfmf).
+; Product source contract: numpy.load(file, mmap_mode=None, allow_pickle=...,
+; fix_imports=True, encoding="ASCII") (and, from 1.23.5, *,
+; max_header_size=) unpickles object arrays in .npy and .npz files when
+; allow_pickle is true. allow_pickle defaulted to True from 1.10.0 to 1.16.2;
+; 1.16.3 changed the default to False (fix 89b68873).
+;
+; Engine contract: bifrost.python-numpy-1-10-0-declarations (1.10.0 up to
+; 1.16.3), -1-16-3- (1.16.3 up to 1.23.5) and -1-23-5- (1.23.5 up to 2.6.0)
+; declare numpy.load under record ids that carry the range, and activate on
+; `pkg:pypi/numpy` evidence. The second sink keeps only the 1.10.0 record, so an
+; omitted allow_pickle is reported only where it defaulted to True. Without
+; numpy evidence the sink does not resolve and the rule is not run, which is not
+; a clean result. Sources are os.environ keyed reads and sys.argv indexed reads.
+; The sinks name the callee `load`, so an aliased import (`from numpy import
+; load as np_load`) is not reported (bifrost-dev#21903, see the joblib rule).
+;
+; Reported: an os.environ or sys.argv value that reaches the file argument of
+; numpy.load with allow_pickle=True (keyword or third positional argument), or,
+; on 1.10.0 to 1.16.2, with no allow_pickle argument.
+; Not reported: allow_pickle=False, None or 0, a positional allow_pickle that is
+; not the literal True, a call on 1.16.3 or later without allow_pickle=True, or
+; a constant path. Not covered: allow_pickle held in a variable, NpzFile built
+; directly, and request and upload sources.
+;
+(policy
+  :schema-version 1
+  :id "bifrost.security.python.process-input-to-numpy-load-pickle"
+  :name "Process input picks a file numpy.load may unpickle"
+  :message "A process input picks a file that numpy.load loads with pickle allowed, so object arrays in it are unpickled"
+  :severity error
+  :description "Reports values read from the CPython process environment (os.environ) or the launch argument vector (sys.argv) that reach the file argument of numpy.load when pickle is allowed: allow_pickle=True on numpy 1.10.0 to 2.5.x, or no allow_pickle on numpy 1.10.0 to 1.16.2, where it defaulted to True (CVE-2019-6446). numpy then unpickles object arrays in the file, so whoever chooses or writes it runs code in the process. Source identity is the import binder plus the reviewed process-input model; sink identity is the reviewed numpy.load member of a pack for the release range."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "python" "numpy" "deserialization" "cve-2019-6446" "cwe-502"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id os-environ-read
+              :display-name "os.environ keyed read"
+              :categories [input.environment io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (keyed-read-value
+                      :runtime python
+                      :global os
+                      :container environ
+                      :key-kind static-property
+                      :source-origin pristine_input
+                      (field_access :field (name "environ")))))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id sys-argv-read
+              :display-name "sys.argv indexed read"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (keyed-read-value
+                      :runtime python
+                      :global sys
+                      :container argv
+                      :key-kind static-index
+                      :source-origin pristine_input
+                      (field_access :field (name "argv")))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id numpy-load-allow-pickle
+              :display-name "numpy.load file with allow_pickle=True"
+              :categories [deserialization]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (call-argument :formal-index 0
+                      (resolved-call :resolves-to "numpy.load" :proof exact
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "load") (or (call :kwargs [(allow_pickle (boolean_literal (boolean-value true)))]) (call :args [(capture "file") (capture "mmap_mode") (boolean_literal (boolean-value true))])))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id numpy-load-default-pickle
+              :display-name "numpy.load file with the pre-1.16.3 allow_pickle default"
+              :categories [deserialization]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (call-argument :formal-index 0
+                      (filter :where ((model_record_id in ("member.python.numpy-1-10-0.numpy.load")))
+                      (resolved-call :resolves-to "numpy.load" :proof exact
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "load") (not (or (call :kwargs [(allow_pickle (or (or (boolean_literal (boolean-value false)) (null_literal) (text/regex "^0$")) (boolean_literal (boolean-value true))))]) (call :args [(capture "file") (capture "mmap_mode") (capture "allow_pickle")])))))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "502")))
