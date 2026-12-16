@@ -252,6 +252,10 @@ def run_smoke(binary: Path, output: Path, timeout: int = 120,
     environment = os.environ.copy()
     environment["JAVA_HOME"] = ""
     environment["BIFROST_SEMANTIC_PACK_DOWNLOAD"] = "off"
+    # The smoke policy is structural and needs no semantic packs. Without this,
+    # a cold engine fetches the latest public packs release from GitHub, which
+    # can outlast the timeout on a CI runner.
+    environment["BIFROST_OPEN_PACKS_DISABLE"] = "1"
     engine_version, version_stdout, version_stderr = _run_version(binary, timeout, environment)
     (output / "version.stdout.txt").write_text(version_stdout, encoding="utf-8")
     (output / "version.stderr.txt").write_text(version_stderr, encoding="utf-8")
@@ -274,6 +278,7 @@ def run_smoke(binary: Path, output: Path, timeout: int = 120,
         "environment": {
             "JAVA_HOME": "",
             "BIFROST_SEMANTIC_PACK_DOWNLOAD": "off",
+            "BIFROST_OPEN_PACKS_DISABLE": "1",
         },
         "expected": {
             "positive": {"completion": "complete", "finding_count": 1, "exit_code": 1},
