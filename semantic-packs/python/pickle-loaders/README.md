@@ -40,5 +40,5 @@ run stays incomplete at the sink call; with it the fixtures end
 
 Releases before the first range are not claimed: numpy before 1.10.0 had no
 `allow_pickle`, pandas before 1.0.0 named the argument `path`, and joblib
-before 0.7.0 had no `numpy_pickle.load`. The packs are source-only: no native
-release recipe includes them yet.
+before 0.7.0 had no `numpy_pickle.load`. Each pack has its own job in
+`native-generation.json`, and `packs/v0.25.0` delivers all fourteen.
