@@ -39,6 +39,12 @@ Near misses, never reported:
 - line 70: `allow_redirects=False` passed positionally to `Session.request`;
 - line 75: a `**` spread after the `https` entry, which may replace it.
 
+Known limits, not covered by a case: the rule matches the `https` entry, the
+`**` spread and a second `https` key in the dict literal's source text. A
+password that contains `,**`, another string value that quotes an `"https":`
+entry, or a commented-out second `https` entry can therefore hide a leak or
+report one that cannot happen.
+
 ## Results
 
 Same results on Bifrost 0.16.0 and 0.17.0, with only the requests 2.7.0 pack:
