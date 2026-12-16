@@ -24,6 +24,7 @@ but sends its request with `redirect=False`, which every release honours, so
 the module is skipped.
 
 Known limits (also in the rule header): a retries value in a variable is not
-read; an aliased import of `PoolManager` is not reported; urllib3 before
-1.26.0 has no range pack; the `redirect=False` exclusion is per module, so one
+read; an aliased import of `PoolManager` is not reported; `Retry` is matched
+by name; urllib3 before 1.26.0 has no range pack, and the 1.26 packs are
+source-only (not in the native release recipe yet); the `redirect=False` exclusion is per module, so one
 such request hides every constructor in that module.

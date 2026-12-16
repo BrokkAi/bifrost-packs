@@ -364,8 +364,12 @@ reproduces all 314 locked policy identities.
 - the new source-only `bifrost.python-urllib3-1-26-18-declarations` 0.1.0
   covers `>=1.26.18, <1.27.0`.
 
-The two 2.x packs must ship together. This is a minor rules change and a minor
-packs change.
+The two 2.x packs must ship together, and
+`python.urllib3-redirect-credential-forwarding-affected-version` now also
+accepts the 2-5-0 records, so it keeps its findings on 2.5.x and 2.6.x. The
+1.26 packs are not in the native release recipe, so released packs give the
+new rule 2.0.0 to 2.4.x. This is a minor rules change and a minor packs
+change.
 
 ### Not yet released: Python lookup that can return None dereferenced in the same expression
 

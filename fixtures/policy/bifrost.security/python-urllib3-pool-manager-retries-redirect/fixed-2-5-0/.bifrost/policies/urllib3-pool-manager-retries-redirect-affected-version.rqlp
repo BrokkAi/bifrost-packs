@@ -38,6 +38,11 @@
 ;   - An aliased import such as `from urllib3 import PoolManager as PM` is not
 ;     reported, because the callee is named.
 ;   - urllib3 before 1.26.0 is not covered by the range packs.
+;   - `Retry` is matched by name, so a local callable named Retry is read as
+;     urllib3's.
+;   - The 1.26 packs are source-only: the native release recipe does not
+;     include them yet, so the released packs cover 2.0.0 to 2.4.x and 1.26
+;     needs the workspace packs.
 ;   - The redirect=False exclusion is per module, not per pool: a module that
 ;     turns redirects off on one request hides every constructor in it.
 ;   - The rule reports the constructor, not a later redirect. A pool that only
