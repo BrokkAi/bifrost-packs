@@ -14,12 +14,13 @@ Validated with the Bifrost 0.16.0 and 0.17.0 `aarch64-apple-darwin` releases on 
 - `positive.py:41`: `float(os.environ.get("TIMEOUT"))`.
 - `positive.py:45`: `re.search(...).span()`.
 
-The near misses in `near_miss.py` and `near_miss_local_names.py` produce no findings:
+The near misses in `near_miss.py`, `near_miss_local_names.py` and `near_miss_other_import.py` produce no findings:
 - a match stored and checked;
 - `os.environ.get` and `os.getenv` with a positional or keyword default, including under `int`;
 - `session.get(url).json()` and `record.get("id").strip()`: general `.get` is not selected;
 - `config.getenv("PORT").strip()`: only `getenv` and `os.getenv` are selected;
 - bare `environ.get(...)` and `getenv(...)` in a module whose `environ` and `getenv` are its own objects, not imported with `from os import`;
+- a module-level `environ` dict in a module that imports only `getenv` from `os`;
 - `os.environ["HOME"]`;
 - `(re.match(...) or fallback).group(0)`;
 - chains in functions that catch `AttributeError`, `Exception` or everything, including an `except (` tuple spread over several lines;
@@ -42,5 +43,6 @@ Every yt-dlp finding is a real unguarded chain. For example, `re.search(r'https?
 - A subscript on a match (`re.match(...)[1]`) is not selected: Python subscript patterns end `capability_incomplete` (bifrost-dev#7432).
 - The engine has no try-statement kind, so an `except AttributeError`, `TypeError`, `Exception` or bare `except:` anywhere in the function excludes all its chains, even ones outside the `try`.
 - `os.environ.get(key, None)` is not selected.
+- A bare `environ` or `getenv` counts as the os one when its module imports that name from `os`. A parameter or local of the same name that shadows the import would still be reported.
 - A pattern that always matches, or a match the caller has already checked, is still reported.
 - The regex arm matches by method names, not types. A non-regex `match`, `search` or `fullmatch` whose result has a `group`-like method and is never None would be reported.

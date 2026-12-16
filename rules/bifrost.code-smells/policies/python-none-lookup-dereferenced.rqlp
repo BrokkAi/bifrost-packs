@@ -34,6 +34,10 @@
 ;   - A subscript on a match (`re.match(...)[1]`) is not selected: subscript
 ;     patterns end capability_incomplete on Python (bifrost-dev#7432).
 ;   - `os.environ.get(key, None)` is not selected.
+;   - A bare `environ` or `getenv` counts as the os one when its module has
+;     `from os import environ` (or `getenv`). A parameter or local of the same
+;     name that shadows the import is not told apart, because the binding is
+;     not resolved here.
 ;   - A pattern that always matches, such as `re.match(r".*", s)`, is still
 ;     reported.
 ;   - The regex arm matches by method names, not types: any `match`, `search`
@@ -67,11 +71,20 @@
               :args [(call (or (call :callee (name "get") :receiver (text/regex "^os\\.environ$")) (call :callee (name "getenv") (text/regex "^os\\.getenv\\(")))
                 (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))]))
           (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
-            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\b(?:environ|getenv)\\b"))))
-              (call :receiver (call (or (call :callee (name "get") :receiver (text/regex "^environ$")) (call :callee (name "getenv") (text/regex "^getenv\\(")))
+            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\benviron\\b"))))
+              (call :receiver (call (or (call :callee (name "get") :receiver (text/regex "^environ$")))
               (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))])))))))
           (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
-            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\b(?:environ|getenv)\\b"))))
+            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\benviron\\b"))))
               (call :callee (name/regex "^(?:int|float)$")
-              :args [(call (or (call :callee (name "get") :receiver (text/regex "^environ$")) (call :callee (name "getenv") (text/regex "^getenv\\(")))
+              :args [(call (or (call :callee (name "get") :receiver (text/regex "^environ$")))
+                (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))])))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\bgetenv\\b"))))
+              (call :receiver (call (or (call :callee (name "getenv") (text/regex "^getenv\\(")))
+              (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))])))))))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\bgetenv\\b"))))
+              (call :callee (name/regex "^(?:int|float)$")
+              :args [(call (or (call :callee (name "getenv") (text/regex "^getenv\\(")))
                 (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))]))))))))
