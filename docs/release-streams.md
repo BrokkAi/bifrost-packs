@@ -355,7 +355,7 @@ reproduces all 314 locked policy identities.
 `python.requests-proxy-credentials-redirect-affected-version` (#751;
 CVE-2023-32681, GHSA-j8r2-6x86-q33q; CWE-200). It reports requests request
 functions and `Session` request methods whose `proxies=` dict literal maps
-`https` or `all` to a proxy URL with credentials, and that follow redirects, on
+`https` to a proxy URL with a username and password, and that follow redirects, on
 requests 2.7.0 to 2.30.x. It is a minor rules change.
 
 It needs the new source-only pack

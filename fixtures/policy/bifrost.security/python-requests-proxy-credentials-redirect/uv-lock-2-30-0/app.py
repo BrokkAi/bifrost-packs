@@ -19,11 +19,11 @@ def session_post(url, body):
 
 
 def aliased(url):
-    return fetch(url, proxies={"all": "socks5h://svc:hunter2@proxy.internal:1080"})
+    return fetch(url, proxies={"https": "socks5h://svc:hunter2@proxy.internal:1080"})
 
 
-def host_key(url):
-    return requests.request("GET", url, proxies={"https://api.example.com": "http://svc:pw@proxy.internal"})
+def session_request(url):
+    return requests.Session().request("GET", url, proxies={"https": "http://svc:pw@proxy.internal"})
 
 
 def head_following(url):
@@ -48,3 +48,24 @@ def head_default(url):
 
 def from_variable(url):
     return requests.get(url, proxies=PROXIES)
+
+
+def username_only(url):
+    return requests.get(url, proxies={"https": "http://svc@proxy.internal:3128"})
+
+
+def other_keys(url):
+    return requests.get(url, proxies={"all": "http://svc:pw@proxy.internal", "HTTPS": "http://svc:pw@proxy.internal",
+                                      "https://api.example.com": "http://svc:pw@proxy.internal"})
+
+
+def commented_out(url):
+    return requests.get(url, proxies={
+        "https": "http://proxy.internal:3128",
+        # "https": "http://svc:hunter2@old-proxy.internal:3128",
+    })
+
+
+def positional_redirects_off(url):
+    return requests.Session().request("GET", url, None, None, None, None, None, None, None, False,
+                                      proxies={"https": "http://svc:pw@proxy.internal"})

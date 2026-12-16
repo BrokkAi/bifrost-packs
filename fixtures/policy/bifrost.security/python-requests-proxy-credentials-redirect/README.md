@@ -3,9 +3,10 @@
 Qualifies `bifrost.security.python.requests-proxy-credentials-redirect-affected-version`
 (BrokkAi/bifrost-packs#751; CVE-2023-32681, GHSA-j8r2-6x86-q33q; CWE-200).
 - The rule reports requests request functions and `Session` request methods
-  whose own `proxies=` dict literal maps `https`, `all` or an `https://host`
-  key to a proxy URL with user information, with redirects on, on requests
-  2.7.0 to 2.30.x.
+  whose own `proxies=` dict literal maps the `https` key to a proxy URL with
+  a username and a password, with redirects on, on requests 2.7.0 to 2.30.x.
+  `rebuild_proxies` reads only that key for an HTTPS target, and adds the
+  header only when both parts are non-empty.
 - It needs `bifrost.python-requests-2-7-0-declarations` (see
   `semantic-packs/python/http-client/README.md`).
 - It is opt-in.
@@ -18,8 +19,8 @@ Each subdirectory is its own workspace, and `app.py` is the same in every one.
 - line 8: `requests.get` with an `https` proxy that carries credentials;
 - line 13: `Session.post` with `allow_redirects=True`, where only the `https`
   entry has credentials;
-- line 22: `requests.get` imported as `fetch`, with an `all` SOCKS proxy;
-- line 26: `requests.request` with an `https://host` key;
+- line 22: `requests.get` imported as `fetch`, with a SOCKS proxy;
+- line 26: `Session.request`;
 - line 30: `requests.head` with `allow_redirects=True`.
 
 Near misses, never reported:
@@ -29,7 +30,12 @@ Near misses, never reported:
 - line 42: `allow_redirects=False`;
 - line 46: `requests.head`, which does not follow redirects by default;
 - line 50: the proxies dict in a module variable, which the rule does not
-  follow.
+  follow;
+- line 54: a username without a password;
+- line 58: credentials only on `all`, `HTTPS` and `https://host` entries,
+  which `rebuild_proxies` does not read;
+- line 63: the credential-bearing `https` entry is commented out;
+- line 70: `allow_redirects=False` passed positionally to `Session.request`.
 
 ## Results
 
