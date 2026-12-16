@@ -61,8 +61,8 @@ class PolicyIdentityTests(unittest.TestCase):
         self.rules.mkdir(parents=True)
         self.output = self.base / "output"
         self.policy_data = {
-            "available": b"(policy available)\n",
-            "workspace": b"(policy workspace-required)\n",
+            "available": b"(policy :schema-version 1 available)\n",
+            "workspace": b"(policy :schema-version 1 workspace-required)\n",
         }
         self.authored = {
             "available": "a" * 64,
@@ -100,7 +100,7 @@ class PolicyIdentityTests(unittest.TestCase):
             policies.append(policy)
         if extra_policy:
             path, policy_id = extra_policy
-            data = b"(policy duplicate identity)\n"
+            data = b"(policy :schema-version 1 duplicate identity)\n"
             (self.rules / path).parent.mkdir(parents=True, exist_ok=True)
             (self.rules / path).write_bytes(data)
             policies.append(

@@ -334,6 +334,19 @@ class ReleaseTests(unittest.TestCase):
         self.assertTrue(all(len(policy['authored_hash']) == 64 for policy in policies))
         release.make_manifest(dict(self.config, artifact_role='source'), 'b' * 40, contents, self.archive)
 
+    def test_policy_rows_carry_their_declared_document_schema(self):
+        lock, _ = release.load_content_lock(ROOT)
+        rows = {row['identity']: row for row in release.public_contents(ROOT, lock) if row['kind'] == 'policy'}
+        variable = 'bifrost.security.javascript.process-input-to-lodash-template-variable'
+        self.assertEqual(rows[variable]['schemas']['policy_document'], [4])
+        self.assertEqual(rows['bifrost.security.javascript.process-input-to-lodash-template-source']['schemas']['policy_document'], [1])
+        policy = Path(self.temp.name) / 'commented.rqlp'
+        policy.write_text('; (policy :schema-version 9)\n(policy\n  :schema-version 4\n  :id "x")\n')
+        self.assertEqual(release.policy_document_schema(policy, 'commented.rqlp'), 4)
+        policy.write_text('(policy :id "x")\n')
+        with self.assertRaisesRegex(release.ReleaseError, 'no top-level :schema-version'):
+            release.policy_document_schema(policy, 'bare.rqlp')
+
     def test_missing_profile_and_ambiguous_precedence(self):
         with self.assertRaises(release.ReleaseError):
             release.validate_profile({'engine_version': '0.12.0'})

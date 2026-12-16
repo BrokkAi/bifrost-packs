@@ -69,6 +69,7 @@ AUTHORED_AFTER_LEGACY = {
     "npm-handlebars-3-0-2-javascript-declarations",
     "npm-handlebars-javascript-declarations",
     "npm-lodash-4-6-0-javascript-declarations",
+    "npm-lodash-4-17-19-javascript-declarations",
     "npm-lodash-javascript-declarations",
     "npm-undici-javascript-declarations",
     "rust-core-logging",

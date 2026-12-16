@@ -7,10 +7,11 @@
 ; and safe for untrusted values.
 ; Engine contract: the source is a keyed read of the reviewed Node runtime
 ; process.argv model; string concatenation and template literals carry it. The
-; sinks bind exactly, with declared proof, to the template members of the two
+; sinks bind exactly, with declared proof, to the template members of the three
 ; lodash declaration packs: bifrost.npm-lodash-4-6-0-javascript-declarations
-; (>=4.6.0, <4.17.19) and bifrost.npm-lodash-javascript-declarations
-; (>=4.17.19, <5.0.0). They activate on a locked lodash version
+; (>=4.6.0, <4.17.19), bifrost.npm-lodash-4-17-19-javascript-declarations
+; (>=4.17.19, <4.17.21) and bifrost.npm-lodash-javascript-declarations
+; (>=4.17.21, <5.0.0). They activate on a locked lodash version
 ; (package-lock.json or pnpm-lock.yaml). Without one, no call binds and the
 ; run stays incomplete. The packs have no summaries, so each finding is
 ; possible.
@@ -19,8 +20,8 @@
 ; Each member is declared twice, as a method of the module (`_.template(s)`)
 ; and as a static function (`const { template } = require("lodash")`, `import
 ; { template } from "lodash"`), because on 0.16.0 and 0.17.0 one member binds
-; only one of those forms (bifrost-dev#11864). One union sink names all eight
-; members of both ranges.
+; only one of those forms (bifrost-dev#11864). One union sink names all twelve
+; members of the three ranges.
 ; The arms name no callee: a call binds by the member it resolves to, so an
 ; import alias (`const { template: f } = require("lodash")`, `import { template as f }`)
 ; is reported. A member read into a variable first (`const f = _.template; f(x)`)
@@ -29,10 +30,10 @@
 ; summaries carry no taint from a path to content);
 ; require("lodash/template"), lodash-es and lodash/fp, and process.argv[n]
 ; read inline in any argument of the call, which the source selector doesn't
-; resolve (assign it to a variable or build a string); and the options variant
-; (an untrusted options.variable before 4.17.21, or untrusted options.imports
-; keys up to 4.17.23), which needs a sink on an options-object property or key
-; that the engine can't express.
+; resolve (assign it to a variable or build a string); an untrusted
+; options.variable before 4.17.21, which process-input-to-lodash-template-variable
+; reports; and untrusted options.imports keys (up to 4.17.23), which need a sink
+; on an object key that the engine can't express.
 (policy
   :schema-version 1
   :id "bifrost.security.javascript.process-input-to-lodash-template-source"
@@ -102,6 +103,34 @@
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.lodash-4-6-0.javascript.template-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.template-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.template-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.template-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.lodash-4-17-19.javascript.template-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
