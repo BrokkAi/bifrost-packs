@@ -22,9 +22,10 @@
 ;   (def add_routes(app): app.router.add_static(...)) doesn't bind and leaves
 ;   the run inconclusive (bifrost-dev#21775 for annotated parameters).
 ;
-; Reported: a follow_symlinks= keyword whose value is not the literal False on
+; Reported: a follow_symlinks= keyword whose value is not a falsy literal on
 ; either call. A variable is reported: it is usually a configuration value
-; that can be True. Not reported: no follow_symlinks keyword, or False.
+; that can be True. Not reported: no follow_symlinks keyword, or False, None,
+; 0, an empty string or an empty literal container.
 ; Not covered: keywords passed through a ** mapping, StaticResource built
 ; directly, releases before 3.0.0, and the general path-traversal pattern of
 ; #440 (joined request paths resolved before a containment check), which needs
@@ -35,7 +36,7 @@
   :name "aiohttp static route follows symlinks on a release that lets requests leave its directory"
   :message "This static route sets follow_symlinks on an aiohttp release before 3.9.2, where a request path with ../ segments reads files outside the directory"
   :severity error
-  :description "Reports UrlDispatcher.add_static and web.static calls that pass follow_symlinks with a value other than False, on aiohttp 3.0.0 to 3.9.1. Those releases skip the check that a requested file stays under the static directory when follow_symlinks is on, so a request with ../ segments reads any file the server can read (CVE-2024-23334). Identity is the reviewed aiohttp member of a pack that activates only on affected releases."
+  :description "Reports UrlDispatcher.add_static and web.static calls that pass follow_symlinks with a value other than a falsy literal, on aiohttp 3.0.0 to 3.9.1. Those releases skip the check that a requested file stays under the static directory when follow_symlinks is on, so a request with ../ segments reads any file the server can read (CVE-2024-23334). Identity is the reviewed aiohttp member of a pack that activates only on affected releases."
   :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
   :tags ["security" "python" "aiohttp" "path-traversal" "cve-2024-23334" "cwe-22"]
   :analysis (analysis
@@ -48,13 +49,13 @@
               (call-shape
                 (language python
                   (call :callee (name "static")
-                    :kwargs [(follow_symlinks (not (boolean_literal (boolean-value false))))])))))
+                    :kwargs [(follow_symlinks (not (or (boolean_literal (boolean-value false)) (null_literal) (text/regex "^(?:0|0\\.0|\"\"|''|\\[\\]|\\{\\}|\\(\\))$"))))])))))
           (resolved-call :resolves-to "aiohttp.web_urldispatcher.UrlDispatcher.add_static" :proof declared
             (call-bindings
               (call-shape
                 (language python
                   (call :callee (name "add_static")
-                    :kwargs [(follow_symlinks (not (boolean_literal (boolean-value false))))]))))))))
+                    :kwargs [(follow_symlinks (not (or (boolean_literal (boolean-value false)) (null_literal) (text/regex "^(?:0|0\\.0|\"\"|''|\\[\\]|\\{\\}|\\(\\))$"))))]))))))))
     (group :name by-call :by (follows.site_id)
       (aggregate :name sites :op count))
     (assert :group by-call :value sites :cardinality (exactly 0)))

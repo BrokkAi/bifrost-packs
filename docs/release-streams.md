@@ -355,7 +355,7 @@ reproduces all 314 locked policy identities.
 `python.aiohttp-static-follow-symlinks-affected-version` (#440;
 CVE-2024-23334, GHSA-5h86-8mv2-jq9f; CWE-22). It reports
 `UrlDispatcher.add_static` and `web.static` calls that pass `follow_symlinks`
-with a value other than `False`, on aiohttp 3.0.0 to 3.9.1. It is a minor rules
+with a value other than a falsy literal, on aiohttp 3.0.0 to 3.9.1. It is a minor rules
 change.
 
 It needs the new source-only pack

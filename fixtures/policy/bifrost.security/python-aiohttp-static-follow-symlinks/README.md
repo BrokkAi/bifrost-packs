@@ -4,7 +4,8 @@ Qualifies `bifrost.security.python.aiohttp-static-follow-symlinks-affected-versi
 (BrokkAi/bifrost-packs#440, the aiohttp configuration variant; CVE-2024-23334,
 GHSA-5h86-8mv2-jq9f; CWE-22).
 - The rule reports `UrlDispatcher.add_static` and `web.static` calls with a
-  `follow_symlinks` keyword whose value is not the literal `False`, on aiohttp
+  `follow_symlinks` keyword whose value is not a falsy literal (`False`,
+  `None`, `0`, or an empty string or container), on aiohttp
   3.0.0 to 3.9.1.
 - It needs `bifrost.python-aiohttp-web-3-0-0-declarations` (see
   `semantic-packs/python/web-server/README.md`).
@@ -22,7 +23,9 @@ Each subdirectory is its own workspace, and `app.py` is the same in every one.
 
 Near misses, never reported:
 - lines 36 and 37: no `follow_symlinks`;
-- line 43: `follow_symlinks=False`.
+- line 43: `follow_symlinks=False`;
+- lines 54 and 55: `follow_symlinks=None` and `follow_symlinks=0`, which aiohttp
+  treats as off.
 
 Line 48 calls `add_static` on an unannotated parameter. It doesn't bind and
 leaves the run inconclusive.

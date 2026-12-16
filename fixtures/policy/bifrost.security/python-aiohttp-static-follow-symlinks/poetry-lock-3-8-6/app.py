@@ -47,3 +47,10 @@ def explicit_off():
 
 def add_routes(app):
     app.router.add_static("/shared", STATIC, follow_symlinks=True)
+
+
+def falsy_values():
+    app = web.Application()
+    app.router.add_static("/a", STATIC, follow_symlinks=None)
+    app.add_routes([web.static("/b", STATIC, follow_symlinks=0)])
+    return app
