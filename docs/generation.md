@@ -401,13 +401,16 @@ opt-in.
 
 ## urllib3 version-range jobs
 
-Three authored jobs follow `python-urllib3-declarations`:
-`python-urllib3-2-0-0-declarations`, `-2-0-6-` and `-2-2-2-` deliver
-`bifrost.python-urllib3-2-0-0-declarations`, `-2-0-6-` and `-2-2-2-` 0.1.0 for
-urllib3 `>=2.0.0, <2.0.6`, `>=2.0.6, <2.2.2` and `>=2.2.2, <2.7.0`. The
+Four authored jobs follow `python-urllib3-declarations`:
+`python-urllib3-2-0-0-declarations`, `-2-0-6-`, `-2-0-7-` and `-2-2-2-`
+deliver `bifrost.python-urllib3-2-0-0-declarations` 0.1.0 for urllib3
+`>=2.0.0, <2.0.6`, `-2-0-6-` 0.2.0 for `>=2.0.6, <2.0.7`, `-2-0-7-` 0.1.0 for
+`>=2.0.7, <2.2.2` and `-2-2-2-` 0.1.0 for `>=2.2.2, <2.7.0`. `-2-0-6-` 0.1.0
+covered `>=2.0.6, <2.2.2`; #749 split off 2.0.6, the last release that sends
+a request body to the target of a 303 redirect (CVE-2023-45803). The
 existing job now delivers `bifrost.python-urllib3-declarations` 0.2.0, which
 narrows its activation from `>=2.0.0, <2.9.0` to `>=2.7.0, <2.9.0` and adds
-the request members. Its 0.1.0 records keep their IDs. All four declare the
+the request members. Its 0.1.0 records keep their IDs. All five declare the
 same members; their record IDs carry the range, which is how
 `python.urllib3-redirect-credential-forwarding-affected-version` (#423) tells
 an affected urllib3 release from a fixed one. Together they cover 2.0.0 up to

@@ -349,6 +349,32 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: urllib3 request bodies sent to the target of a 303 redirect
+
+`bifrost.security` 3.41.0 adds the opt-in
+`python.urllib3-303-redirect-body-affected-version` (urllib3 2.0.0 to 2.0.6)
+and `python.urllib3-1-26-303-redirect-body-affected-version` (1.26.0 to
+1.26.17) (#749; CVE-2023-45803, GHSA-g4mx-q9vg-27p4; CWE-200). They report
+urllib3 calls that send a request body with redirects on: a 303 See Other then
+turns the request into a GET but keeps the body. They are two rules because
+`urllib3.request` does not exist on 1.26. It is a minor rules change. The
+`python.urllib3-redirect-credential-forwarding-affected-version` rule now also
+names the `-2-0-7-` records, with the same results.
+
+Packs:
+- `bifrost.python-urllib3-2-0-6-declarations` 0.2.0 narrows its activation
+  from `>=2.0.6, <2.2.2` to `>=2.0.6, <2.0.7`, and the new
+  `bifrost.python-urllib3-2-0-7-declarations` 0.1.0 covers `>=2.0.7, <2.2.2`.
+  Both are in `native-generation.json`; the next packs release must ship them
+  together, or 2.0.7 to 2.2.1 loses the urllib3 TLS and redirect rules.
+- The new source-only `bifrost.python-urllib3-1-26-0-declarations` 0.1.0 is not
+  in a native release recipe yet, so the next packs release must add it.
+
+On medialab/minet at a6043be, pinned to urllib3 1.26.17, the 1.26 rule is
+`complete` with 0 findings (its one call passes the body through `**kwargs`
+with a variable method), at 11 to 14 s of CPU, the same as
+`python.process-input-to-os-system`.
+
 ### Not yet released: requests proxy credentials sent to an HTTPS redirect target
 
 `bifrost.security` 3.40.0 adds the opt-in

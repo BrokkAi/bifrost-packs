@@ -57,6 +57,7 @@ AUTHORED_AFTER_LEGACY = {
     "python-urllib3-declarations",
     "python-urllib3-2-0-0-declarations",
     "python-urllib3-2-0-6-declarations",
+    "python-urllib3-2-0-7-declarations",
     "python-urllib3-2-2-2-declarations",
     "python-untrusted-parsing-declarations",
     "python-untrusted-parsing-summaries",

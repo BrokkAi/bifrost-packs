@@ -53,7 +53,7 @@ bifrost --root . --policy-file .bifrost/policies/urllib3-redirect-credential-for
 | Case | urllib3 evidence | Selected pack | Result |
 | --- | --- | --- | --- |
 | `affected-2-0-5` | `requirements.txt` `urllib3==2.0.5` | `-2-0-0-` | complete; 6 definite findings: lines 6, 11, 15, 20, 25 and 30 |
-| `uv-lock-2-2-1` | `uv.lock` 2.2.1 (`pyproject.toml` asks `>=2,<3`) | `-2-0-6-` | complete; 4 definite findings: lines 11, 20, 25 and 30. The `Cookie` calls at 6 and 15 are fixed in 2.0.6 |
+| `uv-lock-2-2-1` | `uv.lock` 2.2.1 (`pyproject.toml` asks `>=2,<3`) | `-2-0-7-` | complete; 4 definite findings: lines 11, 20, 25 and 30. The `Cookie` calls at 6 and 15 are fixed in 2.0.6 |
 | `poetry-lock-2-6-3` | `poetry.lock` 2.6.3 (`pyproject.toml` asks `^2.6`) | `-2-2-2-` | complete; 2 definite findings: the pool calls at 25 and 30 |
 | `fixed-2-7-0` | `requirements.txt` `urllib3==2.7.0` | `bifrost.python-urllib3-declarations` 0.2.0 | complete; 0 findings. Every call binds to a fixed-range record |
 | `near-miss` | `requirements.txt` `urllib3==2.0.5` | `-2-0-0-` | complete; 0 findings. See below |

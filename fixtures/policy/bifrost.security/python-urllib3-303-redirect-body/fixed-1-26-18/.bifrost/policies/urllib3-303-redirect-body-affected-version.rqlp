@@ -1,0 +1,115 @@
+; Lead: BrokkAi/bifrost-packs#749.
+; Advisory: CVE-2023-45803 (GHSA-g4mx-q9vg-27p4): before urllib3 1.26.18 and
+; 2.0.7, PoolManager.urlopen and HTTPConnectionPool.urlopen answered a 303 See
+; Other redirect by switching the method to GET but kept the request body, so
+; the redirect target received it (fixes b594c5ce and 4e50fbc5).
+; Product source contract: RequestMethods.request forwards body= (1.26: through
+; **urlopen_kw), json= (2.x) and fields= to urlopen; fields go into the body for
+; methods other than GET, HEAD, DELETE and OPTIONS. On 2.x the third positional
+; argument of request is body, on 1.26 it is fields. PoolManager.urlopen takes
+; redirect third; HTTPConnectionPool.urlopen takes body third and redirect
+; sixth. redirect=False, retries=False or retries=0 do not follow a redirect.
+;
+; This rule covers urllib3 2.x; python.urllib3-1-26-303-redirect-body-affected-
+; version covers 1.26.x. They are two rules because urllib3.request, which this
+; one matches, does not exist on 1.26, and a qualified locator that resolves to
+; nothing leaves the rule not run.
+;
+; Engine contract: bifrost.python-urllib3-2-0-0-declarations (2.0.0 up to
+; 2.0.6) and bifrost.python-urllib3-2-0-6-declarations 0.2.0 (2.0.6 only)
+; declare the affected releases under record ids that carry the range. Each arm binds with
+; :proof exact and keeps only those record ids, so a call on a fixed release
+; binds to another record and is not reported. Without urllib3 evidence no pack
+; activates and the rule is not run, which is not a clean result. The method
+; arms name their callee (request or urlopen), which an import alias cannot
+; rename; without it the engine tries every call in the workspace against
+; every arm (BrokkAi/bifrost-dev#21903). The urllib3.request arm names
+; no callee, so an aliased import of it is reported.
+;
+; Reported: a call with a body that is not the literal None: body=, json=, or,
+; on request with a string-literal method other than GET, HEAD, DELETE or
+; OPTIONS, fields= or a third positional argument; on HTTPConnectionPool.urlopen
+; also a third positional argument. Redirects must stay on: no redirect argument
+; or redirect=True, no positional redirect, and retries absent, None or a
+; positive number.
+; Not reported: no body, a GET whose fields go into the URL, redirect=False,
+; retries=False, 0, a Retry object or a variable (it may disable redirects), or
+; a fixed release.
+; On 1.26 no urllib3.request exists and this rule is not run there.
+; Not covered: request_encode_body and request_encode_url, a body passed through
+; **kwargs, and a method held in a variable.
+;
+(policy
+  :schema-version 1
+  :id "bifrost.security.python.urllib3-303-redirect-body-affected-version"
+  :name "urllib3 2.x request with a body that follows redirects on a release that sends the body after a 303"
+  :message "This urllib3 call sends a request body and follows redirects on a urllib3 release before 2.0.7, which sends the body again to the target of a 303 See Other redirect"
+  :severity warning
+  :description "Reports urllib3 calls that send a request body (body=, json=, or fields= or a positional body on a method that encodes fields into the body) with redirects on, on urllib3 2.0.0 to 2.0.6. On those releases a 303 See Other redirect turns the request into a GET but keeps the body, so the redirect target receives it (CVE-2023-45803). Identity is the reviewed urllib3 member of a pack that activates only on affected releases."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "python" "urllib3" "redirect" "information-disclosure" "cve-2023-45803" "cwe-200"]
+  :analysis (analysis
+    :type assertion
+    (bind :name sends :query
+      (rql :schema-version 1
+        (union
+          (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3.request" "member.python.urllib3-2-0-6.urllib3.request")))
+            (resolved-call :resolves-to "urllib3.request" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (call (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3-poolmanager-pool-manager.request" "member.python.urllib3-2-0-6.urllib3-poolmanager-pool-manager.request")))
+            (resolved-call :resolves-to "urllib3.poolmanager.PoolManager.request" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3-poolmanager-proxy-manager.request" "member.python.urllib3-2-0-6.urllib3-poolmanager-proxy-manager.request")))
+            (resolved-call :resolves-to "urllib3.poolmanager.ProxyManager.request" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3-connectionpool-httpconnection-pool.request" "member.python.urllib3-2-0-6.urllib3-connectionpool-httpconnection-pool.request")))
+            (resolved-call :resolves-to "urllib3.connectionpool.HTTPConnectionPool.request" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3-connectionpool-httpsconnection-pool.request" "member.python.urllib3-2-0-6.urllib3-connectionpool-httpsconnection-pool.request")))
+            (resolved-call :resolves-to "urllib3.connectionpool.HTTPSConnectionPool.request" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3-poolmanager-pool-manager.urlopen" "member.python.urllib3-2-0-6.urllib3-poolmanager-pool-manager.urlopen")))
+            (resolved-call :resolves-to "urllib3.poolmanager.PoolManager.urlopen" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (call :callee (name "urlopen") (or (call :kwargs [(body (not (null_literal)))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))]) (call :args [(capture "method") (capture "url") (capture "redirect")])))))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3-poolmanager-proxy-manager.urlopen" "member.python.urllib3-2-0-6.urllib3-poolmanager-proxy-manager.urlopen")))
+            (resolved-call :resolves-to "urllib3.poolmanager.ProxyManager.urlopen" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (call :callee (name "urlopen") (or (call :kwargs [(body (not (null_literal)))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))]) (call :args [(capture "method") (capture "url") (capture "redirect")])))))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3-connectionpool-httpconnection-pool.urlopen" "member.python.urllib3-2-0-6.urllib3-connectionpool-httpconnection-pool.urlopen")))
+            (resolved-call :resolves-to "urllib3.connectionpool.HTTPConnectionPool.urlopen" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (call :callee (name "urlopen") (or (call :kwargs [(body (not (null_literal)))]) (call :args [(capture "method") (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))]) (call :args [(capture "a0") (capture "a1") (capture "a2") (capture "a3") (capture "a4") (capture "a5")])))))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3-connectionpool-httpsconnection-pool.urlopen" "member.python.urllib3-2-0-6.urllib3-connectionpool-httpsconnection-pool.urlopen")))
+            (resolved-call :resolves-to "urllib3.connectionpool.HTTPConnectionPool.urlopen" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (call :callee (name "urlopen") (or (call :kwargs [(body (not (null_literal)))]) (call :args [(capture "method") (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))]) (call :args [(capture "a0") (capture "a1") (capture "a2") (capture "a3") (capture "a4") (capture "a5")]))))))))))))
+    (group :name by-call :by (sends.site_id)
+      (aggregate :name sites :op count))
+    (assert :group by-call :value sites :cardinality (exactly 0)))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "200")))

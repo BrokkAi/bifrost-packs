@@ -109,6 +109,12 @@ configuration part of BrokkAi/bifrost-packs#472 (jsonwebtoken `verify` with no
 reported) and `unlocked` (no lockfile: 0 findings, not clean) workspaces in
 JavaScript and TypeScript.
 
+`python-urllib3-303-redirect-body` qualifies BrokkAi/bifrost-packs#749
+(CVE-2023-45803: urllib3 before 1.26.18 and 2.0.7 sends the request body to the
+target of a 303 redirect) for both urllib3 rules on Bifrost 0.16.0 and 0.17.0,
+with `affected-1-26-17`, `affected-2-0-6`, `fixed-1-26-18`, `fixed-2-0-7` and
+`unpinned` workspaces. See its `README.md`.
+
 `python-requests-proxy-credentials-redirect` qualifies
 BrokkAi/bifrost-packs#751 (CVE-2023-32681: requests before 2.31.0 sends an
 authenticated proxy's `Proxy-Authorization` header to an HTTPS redirect target)
