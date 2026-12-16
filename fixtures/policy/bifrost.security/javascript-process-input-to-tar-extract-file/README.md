@@ -32,8 +32,9 @@ Each subdirectory is its own workspace. `package.json` declares
   (`preservePaths: false`) and line 46 (shorthand `{ file }`).
 - **Near misses:** line 34 passes the argument as `cwd`, with a literal archive
   name (not reported on any release); line 40 is not reported on 8.x.
-- **Not reported:** line 53 passes options held in a variable, which no sink
-  arm binds (see "Known limits").
+- **Not examined:** line 53 passes options held in a variable. The call binds,
+  and the field port marks the run `capability_incomplete` instead of
+  reporting it (bifrost-dev#17922).
 - `affected-6-1-0` and `affected-7-5-24`: lines 9, 15, 22, 28, 40 and 46.
 - `current-8-1-9`: lines 15 and 28, and `sync.js` line 7 (`tar.extractSync`
   with `preservePaths: true`).
@@ -52,15 +53,17 @@ carries the tar packs yet, so each workspace was copied with the Node
 runtime-values pack and the two tar packs in `.bifrost/semantic-models`, with
 no bundle, and `HOME` pointed at an empty directory (Bifrost also loads a
 bundle installed in `~/Library/Caches/bifrost`). Both engines gave the results
-listed under "Cases", each run `inconclusive (partial_discovery)`.
+listed under "Cases". The three locked runs are `inconclusive
+(partial_discovery, capability_incomplete)`, the second reason from line 53;
+`unlocked` is `inconclusive (partial_discovery)`.
 
 ## Known limits
 
 - Options held in a variable, built by a helper or spread from another object
-  are not examined (bifrost-dev#17922). No arm binds such a call, so it does
-  not mark the run `capability_incomplete` either.
-- On 8.x, a `preservePaths` value other than the literal `true` is not
-  reported.
+  are not examined (bifrost-dev#17922); they leave the run
+  `capability_incomplete`.
+- On 8.x, a `preservePaths` value held in a variable is reported as if it were
+  `true`; only the literal `false` is excluded.
 - An archive piped into `tar.x()` as a stream has no `file` option and is not
   covered, nor are archives that arrive over the network or as an upload.
 - Hand-written extractors over `tar-stream`, `yauzl` or `adm-zip`, and the

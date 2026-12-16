@@ -365,9 +365,11 @@ It needs the new source-only packs
 `bifrost.npm-tar-3-0-0-javascript-declarations` and
 `bifrost.npm-tar-javascript-declarations` 0.1.0 (`semantic-packs/npm/tar/`),
 which no native release recipe includes yet, so the next packs release must
-add them. Options held in a variable are not examined (bifrost-dev#17922). On
-node-gyp 9.4.1 with tar pinned at 6.1.2 the rule took 18 s of CPU, against
-14 to 16 s for `javascript.process-input-to-fs-write-path`.
+add them. Options held in a variable are not examined and leave the run
+incomplete (bifrost-dev#17922). On node-gyp 9.4.1 with tar pinned at 6.1.2 the
+rule took 69 s of CPU, against 15 s for
+`javascript.process-input-to-fs-write-path`; most of that is the engine trying
+bindings for calls the arms can't name by callee (bifrost-dev#21903).
 ### Not yet released: lodash template variable names, and lodash split at 4.17.21
 
 `bifrost.security` 3.36.0 adds the opt-in
