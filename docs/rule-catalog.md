@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 360 unique rule IDs from 14 manifest packs.
+This catalog lists 361 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -36,6 +36,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Python absent member](../rules/bifrost.code-smells/policies/python-absent-member.rqlp) | `bifrost.correctness.python-absent-member` | python | correctness | error |
 | [Public function validates an argument with assert](../rules/bifrost.code-smells/policies/python-assert-argument-validation.rqlp) | `bifrost.correctness.python-assert-argument-validation` | python | correctness | note |
 | [Python assert True](../rules/bifrost.code-smells/policies/python-assert-true.rqlp) | `bifrost.correctness.python-assert-true` | python | correctness | warning |
+| [Python lookup that can return None is dereferenced in the same expression](../rules/bifrost.code-smells/policies/python-none-lookup-dereferenced.rqlp) | `bifrost.correctness.python-none-lookup-dereferenced` | python | correctness | warning |
 | [Global numpy RNG used next to a local generator](../rules/bifrost.code-smells/policies/python-numpy-global-rng-with-local-generator.rqlp) | `bifrost.correctness.python-numpy-global-rng-with-local-generator` | python | correctness | warning |
 | [Caller's dict mutated after x = x or {}](../rules/bifrost.code-smells/policies/python-or-default-argument-mutation.rqlp) | `bifrost.correctness.python-or-default-argument-mutation` | python | correctness | warning |
 | [inplace=True on a pandas selection](../rules/bifrost.code-smells/policies/python-pandas-chained-inplace.rqlp) | `bifrost.correctness.python-pandas-chained-inplace` | python | correctness | warning |

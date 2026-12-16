@@ -349,6 +349,18 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Python lookup that can return None dereferenced in the same expression
+
+`bifrost.code-smells` 4.3.0 adds the opt-in structural rule
+`bifrost.correctness.python-none-lookup-dereferenced`, the Python slice of #638.
+It reports a regex match chained into `group`, `groups`, `groupdict`, `start`,
+`end`, `span` or `expand`. It also reports `os.environ.get` or `os.getenv` with
+no default when the result is chained into a method call or passed to `int` or
+`float`. It is a minor rules change and needs no semantic models.
+
+The general shape, a result stored and dereferenced later without a check,
+waits on nilness facts for Python, Java and C# (bifrost-dev#21938).
+
 ### Not yet released: process input picks a file that numpy, pandas or joblib unpickles
 
 `bifrost.security` 3.42.0 adds three opt-in taint rules for #446 (CWE-502):
