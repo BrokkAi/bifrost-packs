@@ -14,11 +14,12 @@ Validated with the Bifrost 0.16.0 and 0.17.0 `aarch64-apple-darwin` releases on 
 - `positive.py:41`: `float(os.environ.get("TIMEOUT"))`.
 - `positive.py:45`: `re.search(...).span()`.
 
-The near misses in `near_miss.py` produce no findings:
+The near misses in `near_miss.py` and `near_miss_local_names.py` produce no findings:
 - a match stored and checked;
 - `os.environ.get` and `os.getenv` with a positional or keyword default, including under `int`;
 - `session.get(url).json()` and `record.get("id").strip()`: general `.get` is not selected;
 - `config.getenv("PORT").strip()`: only `getenv` and `os.getenv` are selected;
+- bare `environ.get(...)` and `getenv(...)` in a module whose `environ` and `getenv` are its own objects, not imported with `from os import`;
 - `os.environ["HOME"]`;
 - `(re.match(...) or fallback).group(0)`;
 - chains in functions that catch `AttributeError`, `Exception` or everything, including an `except (` tuple spread over several lines;
