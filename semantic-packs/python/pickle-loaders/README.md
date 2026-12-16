@@ -30,7 +30,10 @@ activate on different ranges. Record ids carry the range
 1.10.0 record for its omitted-`allow_pickle` sink.
 
 The summary of each loader is complete: one escape of the file argument and no
-transfers. The loaded object comes from the file's bytes, not from the path
+transfers. The pandas summaries also declare a possible `bifrost.network_io`
+effect, because `read_pickle` fetches URL arguments (through `urlopen` in its
+common I/O layer, and fsspec from 1.2.0). Without it, an effect-boundary policy
+could pass a call that reaches the network. The loaded object comes from the file's bytes, not from the path
 value, so no transfer to the return is claimed. Without the summary the taint
 run stays incomplete at the sink call; with it the fixtures end
 `proven_by_summary`.

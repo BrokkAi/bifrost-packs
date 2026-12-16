@@ -27,7 +27,10 @@ Near misses, never reported:
 - lines 43 and 47: `joblib.load` and `pandas.read_pickle` of constant paths;
 - line 39 on `current-pins`: `numpy.load(path)` on numpy 2.2.6;
 - lines 52, 57 and 62: `allow_pickle=False`, positional `False`, and a
-  memory-mapped load with `allow_pickle=False`.
+  memory-mapped load with `allow_pickle=False`;
+- line 68: `allow_pickle=enabled` with `enabled = False`. On `legacy-pins` this
+  is not the pre-1.16.3 default either: any `allow_pickle` keyword other than
+  the literal `True` is not reported.
 
 ## Results
 

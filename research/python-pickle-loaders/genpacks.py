@@ -56,6 +56,11 @@ LIBRARIES = {
         ("joblib-1-5-0", ">=1.5.0, <1.7.0", (1, 5, 0), (1, 7, 0), JOBLIB_LOAD_ORDER, None),
     ]),
 }
+# Loaders that fetch a URL argument (pandas resolves http(s), ftp and fsspec URLs through its
+# common I/O layer), so their complete summaries must declare a possible network effect: a
+# summary without it would let an effect-boundary policy pass a call that reaches the network.
+# joblib.load and numpy.load open local files only.
+URL_LOADERS = {"pandas"}
 # Release tags each range was verified at, first and last (filled by --verify-source runs; see README).
 REVIEWED = {
     "numpy-1-10-0": ("v1.10.0", "v1.16.2"),
@@ -164,6 +169,8 @@ def build_summaries(library, rng):
             "transfers": [],
             "effects": [{"kind": "escape", "event": f"python.{module}.{function}.{formals[0]['name']}",
                          "input": {"kind": "parameter", "ordinal": 0}}],
+            **({"declared_effects": [{"id": "bifrost.network_io", "timing": "immediate", "certainty": "possible"}]}
+               if library in URL_LOADERS else {}),
         }]},
     }]
     return pack

@@ -60,3 +60,9 @@ def array_positional_no_pickle():
 def array_mmap_only():
     path = sys.argv[7]
     return np.load(path, "r", allow_pickle=False)
+
+
+def array_flag_off():
+    path = sys.argv[8]
+    enabled = False
+    return np.load(path, allow_pickle=enabled)

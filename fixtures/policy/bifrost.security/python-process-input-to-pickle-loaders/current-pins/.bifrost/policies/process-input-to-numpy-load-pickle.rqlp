@@ -17,11 +17,12 @@
 ;
 ; Reported: an os.environ or sys.argv value that reaches the file argument of
 ; numpy.load with allow_pickle=True (keyword or third positional argument), or,
-; on 1.10.0 to 1.16.2, with no allow_pickle argument.
-; Not reported: allow_pickle=False, None or 0, a positional allow_pickle that is
-; not the literal True, a call on 1.16.3 or later without allow_pickle=True, or
-; a constant path. Not covered: allow_pickle held in a variable, NpzFile built
-; directly, and request and upload sources.
+; on 1.10.0 to 1.16.2, with no allow_pickle argument at all.
+; Not reported: an allow_pickle keyword or third positional argument with any
+; value other than the literal True (on every release), a call on 1.16.3 or
+; later without allow_pickle=True, or a constant path. Not covered:
+; allow_pickle held in a variable that is True, NpzFile built directly, and
+; request and upload sources.
 ;
 (policy
   :schema-version 1
@@ -105,7 +106,7 @@
                       (resolved-call :resolves-to "numpy.load" :proof exact
                         (call-bindings
                           (call-shape
-                            (call :callee (name "load") (not (or (call :kwargs [(allow_pickle (or (or (boolean_literal (boolean-value false)) (null_literal) (text/regex "^0$")) (boolean_literal (boolean-value true))))]) (call :args [(capture "file") (capture "mmap_mode") (capture "allow_pickle")])))))))))))
+                            (call :callee (name "load") (not (or (call :kwargs [(allow_pickle (capture "flag"))]) (call :args [(capture "file") (capture "mmap_mode") (capture "allow_pickle")])))))))))))
               :dangerous-operand (argument :index 0)
               :accepts [attacker-controlled])]))
   :classification
