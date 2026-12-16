@@ -106,6 +106,12 @@ configuration part of BrokkAi/bifrost-packs#472 (jsonwebtoken `verify` with no
 reported) and `unlocked` (no lockfile: 0 findings, not clean) workspaces in
 JavaScript and TypeScript.
 
+`javascript-process-input-to-tar-extract-file` qualifies the caller variant of
+BrokkAi/bifrost-packs#483 (a `process.argv` archive path as node-tar
+`options.file`) on Bifrost 0.16.0 and 0.17.0, with `affected-6-1-0`,
+`affected-7-5-24`, `current-8-1-9` (reported only with `preservePaths`) and
+`unlocked` workspaces. See its `README.md`.
+
 `javascript-process-input-to-axios-undici-url` qualifies the
 version-independent part of BrokkAi/bifrost-packs#478 (axios and undici request
 URLs) on Bifrost 0.16.0 and 0.17.0, with `axios-1-7-9`, `axios-0-26-1` and

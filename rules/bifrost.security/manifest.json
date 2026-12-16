@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.35.0",
+  "version": "3.36.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1603,6 +1603,27 @@
       ],
       "severity_rationale": "Whoever supplies the process argument chooses which file the program writes: path.join, path.normalize and path.resolve resolve `..` and keep absolute segments, and affected Windows runtimes also keep device names (CVE-2025-27210).",
       "remediation": "Resolve the joined path, then reject it unless it stays inside the intended base directory (compare path.relative against `..` and absolute results), or map the argument to a fixed allowlist of file names.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-tar-extract-file.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-tar-extract-file",
+      "authored_hash": "c616ff866dc337e48509a4c4a998eba88c320f176e94f27ceb44a754326e96b9",
+      "resolved_semantic_hash": "c616ff866dc337e48509a4c4a998eba88c320f176e94f27ceb44a754326e96b9",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Whoever supplies the process argument chooses the archive that node-tar unpacks; on tar 3.0.0 to 7.x crafted entry paths and link targets can write outside cwd, and preservePaths keeps absolute and .. paths on every release.",
+      "remediation": "Upgrade tar to 8.0.0 or later, never set preservePaths for archives the program did not create, and extract only archives from a trusted location.",
       "activation": "opt-in"
     },
     {

@@ -1,0 +1,267 @@
+; Lead: BrokkAi/bifrost-packs#483 (CVE-2021-32804, CVE-2026-23745 and the
+; later node-tar extraction advisories; tar).
+; Product source contract: tar.x / tar.extract writes every archive entry under
+; options.cwd. Each release before 8.0.0 has a published way for an entry path
+; or link target to land outside it: repeated absolute roots before 3.2.2,
+; 4.4.14, 5.0.6 and 6.1.1 (CVE-2021-32804), symlink and link-target escapes
+; through 7.5.x (CVE-2021-32803, CVE-2021-37701, CVE-2026-23745, CVE-2026-24842
+; and others), and the symlink containment bypasses fixed in 8.0.0
+; (GHSA-hqgx-p3r3-2cfg and others). On every release, preservePaths: true (or
+; its alias P) keeps absolute paths and `..` by design.
+; Engine contract: the source is a keyed read of the reviewed Node runtime
+; process.argv model; string concatenation and template literals carry it.
+; The sinks bind exactly, with declared proof, to the tar declaration packs:
+; bifrost.npm-tar-3-0-0-javascript-declarations (>=3.0.0, <8.0.0, every
+; extraction) and bifrost.npm-tar-javascript-declarations (>=8.0.0, <9.0.0,
+; only with an inline preservePaths: true or P: true). Each sink's operand is
+; the `file` property of the options object, a field sink port
+; (bifrost-dev#17731) that needs policy schema 4; Bifrost 0.16.0 and 0.17.0
+; run it. The packs activate on a locked tar version (package-lock.json or
+; pnpm-lock.yaml); without one, no call binds and the run stays incomplete.
+; The packs have no summaries, so each finding is possible.
+; Reported: options.file of tar.x(options[, files][, callback]) and
+; tar.extract(...) on 3.0.0 to 7.x, and of tar.x, tar.extract and
+; tar.extractSync on 8.x with preservePaths. Each member is declared as a
+; method of the module and as a static function (bifrost-dev#11864).
+; The arms name no callee, so import aliases (`const { extract: unpack } =
+; require("tar")`) are reported. Instead each call shape requires an inline
+; options object with a `file` key (or shorthand `file`): the field port reads
+; only an inline object, and without that filter the engine tries call
+; bindings for every call (108 s against 18 s of CPU on node-gyp 9.4.1).
+; Not covered: options held in a variable (bifrost-dev#17922), which no arm
+; binds, so such a call is neither reported nor marked incomplete (accepting
+; an identifier argument restores the incomplete mark at twice the cost); on
+; 8.x also a preservePaths value that isn't the literal true; an archive piped into
+; tar.x() as a stream (fs.createReadStream(path).pipe(tar.x(...))), which has
+; no file option; archives that arrive over the network or as an upload;
+; hand-written extractors over tar-stream, yauzl or adm-zip; and
+; process.argv[n] read inline in the call.
+(policy
+  :schema-version 4
+  :id "bifrost.security.javascript.process-input-to-tar-extract-file"
+  :name "Process argument names an archive that node-tar extracts unsafely"
+  :message "a process argument names the archive that tar.x or tar.extract unpacks, on a node-tar release or with options that let entries write outside cwd"
+  :severity warning
+  :description "Reports process.argv values that reach the file option of an inline options object passed to node-tar tar.x, tar.extract or tar.extractSync, on tar 3.0.0 to 7.x, whose extraction lets crafted entry paths and link targets escape cwd (CVE-2021-32804, CVE-2026-23745 and later advisories fixed in 8.0.0), or on 8.x with preservePaths: true, which keeps absolute and .. paths."
+  :tags ["security" "javascript" "tar" "path-traversal" "cve-2021-32804" "cve-2026-23745" "cwe-22" "node"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id process-argv-read
+              :display-name "process.argv indexed read"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (keyed-read-value
+                      :runtime node
+                      :global process
+                      :container argv
+                      :key-kind static-index
+                      :source-origin pristine_input
+                      (field_access :field (name "argv")))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id tar-extract-affected
+              :display-name "tar.x options.file (node-tar 3.0.0 to 7.x, entries can escape cwd)"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.x-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.x-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.x-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))]) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.x-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))]) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.x-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))]) (not-kind comment) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.x-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))]) (not-kind comment) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.extract-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.extract-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.extract-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))]) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.extract-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))]) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.extract-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))]) (not-kind comment) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar-3-0-0.javascript.extract-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(or (object_property :key (name "file")) (identifier (name "file")))]) (not-kind comment) (not-kind comment)]))))))))
+              :dangerous-operand (field :name "file" :of (argument :index 0))
+              :accepts [attacker-controlled])
+            (sink
+              :id tar-extract-preserve-paths
+              :display-name "tar.x options.file with preservePaths (node-tar 8.x)"
+              :categories [file.path]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.x-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.x-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.x-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))]) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.x-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))]) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.extract-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.extract-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.extract-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))]) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.extract-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))]) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.extract-sync-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.extract-sync-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))])])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.extract-sync-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))]) (not-kind comment)])))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.tar.javascript.extract-sync-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call :args [(collection_literal :elements [(object_property :key (or (name "preservePaths") (name "P")) :value (boolean_literal (boolean-value true)))]) (not-kind comment)]))))))))
+              :dangerous-operand (field :name "file" :of (argument :index 0))
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "22")))
