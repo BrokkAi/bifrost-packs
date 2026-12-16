@@ -32,11 +32,14 @@ RELEASED_COMMIT = "03088bb6a8e0519b55bceab2d35be1ef0445da66"
 RELEASED_SPEC_COMMIT = "4498e78e853e2c3e7068b181417010d63f4d0cde"
 # Commit whose tree holds the generated artifacts; specs pin their URL to it.
 URL_COMMIT = "645a4f31a814026162ac66019caa6b45047c25de"
+# Packs whose artifact changed later pin a later commit (#749 split 2-0-6).
+URL_COMMITS = {"2-0-6": "59c392e2ceeea6cb798768024aee42a784336e1d", "2-0-7": "59c392e2ceeea6cb798768024aee42a784336e1d"}
 
 REVIEWED_TAGS = {
     "2.0.0": "6446fef0cf432ca035169602a1447a0d8ef53e80",
     "2.0.5": "d9f85a749488188c286cd50606d159874db94d5f",
     "2.0.6": "262e3e332209ee93ff70e2b13502c8f20c105ac8",
+    "2.0.7": "56f01e088dc006c03d4ee6ea9da4ab810f1ed700",
     "2.2.1": "54d6edf2a671510a5c029d3b76ffe71a5b07147a",
     "2.2.2": "27e2a5c5a7ab6a517252cc8dcef3ffa6ffb8f61a",
     "2.6.3": "0248277dd7ac0239204889ca991353ad3e3a1ddc",
@@ -45,9 +48,13 @@ REVIEWED_TAGS = {
 }
 
 # (tag used in pack and record ids, pack version, range, first and last reviewed tag)
+# 2.0.6 has its own pack since 0.2.0: 2.0.7 stopped sending the request body to
+# the target of a 303 redirect (CVE-2023-45803, #749), so the rule for that
+# needs 2.0.6 apart from 2.0.7 to 2.2.1.
 RANGES = [
     ("2-0-0", "0.1.0", ">=2.0.0, <2.0.6", "2.0.0", "2.0.5"),
-    ("2-0-6", "0.1.0", ">=2.0.6, <2.2.2", "2.0.6", "2.2.1"),
+    ("2-0-6", "0.2.0", ">=2.0.6, <2.0.7", "2.0.6", "2.0.6"),
+    ("2-0-7", "0.1.0", ">=2.0.7, <2.2.2", "2.0.7", "2.2.1"),
     ("2-2-2", "0.1.0", ">=2.2.2, <2.7.0", "2.2.2", "2.6.3"),
     (None, "0.2.0", ">=2.7.0, <2.9.0", "2.7.0", "2.8.0"),
 ]
@@ -226,8 +233,9 @@ def build_spec(released_spec, tag, version, rng, first, last, artifact_bytes):
     name = f"{pack_id(tag)}.json"
     spec["artifact"]["file_name"] = name
     spec["artifact"]["sha256"] = hashlib.sha256(artifact_bytes).hexdigest()
-    spec["artifact"]["url"] = None if URL_COMMIT is None else (
-        f"https://github.com/BrokkAi/bifrost-packs/blob/{URL_COMMIT}/semantic-packs/python/http-client/{name}")
+    commit = URL_COMMITS.get(tag, URL_COMMIT)
+    spec["artifact"]["url"] = None if commit is None else (
+        f"https://github.com/BrokkAi/bifrost-packs/blob/{commit}/semantic-packs/python/http-client/{name}")
     spec["activation"] = activation(rng)
     spec["measurement_activation"] = {"package": {"name": "pkg:pypi/urllib3", "version": f"={first}"},
                                       "targets": [], "configurations": []}

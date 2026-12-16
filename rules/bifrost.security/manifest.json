@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.40.0",
+  "version": "3.41.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1189,7 +1189,7 @@
     {
       "path": "policies/python/urllib3-redirect-credential-forwarding-affected-version.rqlp",
       "id": "bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version",
-      "authored_hash": "adedb994c362c4db09eeef5f4abcdc3a473322c1fc21758216cdc0db5cd4292d",
+      "authored_hash": "a708296c6790895137df51f5013df70feedd2ae55e1fe768c159d8d897975edc",
       "resolved_semantic_hash": null,
       "category": "security",
       "supported_languages": [
@@ -1260,6 +1260,44 @@
       ],
       "severity_rationale": "On requests before 2.31.0 a redirect to an HTTPS origin re-adds the Proxy-Authorization header inside the proxy's CONNECT tunnel, so any server the request is redirected to receives the proxy username and password (CVE-2023-32681).",
       "remediation": "Upgrade requests to 2.31.0 or later and rotate the proxy credentials; until then pass allow_redirects=False on calls that use an authenticated proxy.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/urllib3-303-redirect-body-affected-version.rqlp",
+      "id": "bifrost.security.python.urllib3-303-redirect-body-affected-version",
+      "authored_hash": "95a1e3a1bd14235510a63334e46145b997515e666026aa70275751ff56fa9cae",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On urllib3 2.0.0 to 2.0.6 a 303 See Other redirect turns the request into a GET but keeps the body, so whoever controls the redirect target receives form data, tokens or JSON that were meant for the original endpoint (CVE-2023-45803). It needs the origin to redirect to an attacker-controlled location, so it is a warning.",
+      "remediation": "Upgrade urllib3 to 1.26.18 or 2.0.7 or later; until then pass redirect=False on requests that carry sensitive bodies and follow redirects explicitly.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/urllib3-1-26-303-redirect-body-affected-version.rqlp",
+      "id": "bifrost.security.python.urllib3-1-26-303-redirect-body-affected-version",
+      "authored_hash": "e6896d6337652683f6ea45848db0b443209a40f36f976bbba0a6f54cd3d9b911",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On urllib3 1.26.0 to 1.26.17 a 303 See Other redirect turns the request into a GET but keeps the body, so whoever controls the redirect target receives form data or tokens that were meant for the original endpoint (CVE-2023-45803). It needs the origin to redirect to an attacker-controlled location, so it is a warning.",
+      "remediation": "Upgrade urllib3 to 1.26.18 or 2.0.7 or later; until then pass redirect=False on requests that carry sensitive bodies and follow redirects explicitly.",
       "activation": "opt-in"
     },
     {
