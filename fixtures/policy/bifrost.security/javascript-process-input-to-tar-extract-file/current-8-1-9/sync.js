@@ -7,4 +7,11 @@ function extractSyncPreserving() {
   return tar.extractSync({ file: archive, cwd: "out", preservePaths: true });
 }
 
-module.exports = { extractSyncPreserving };
+// Positive on 8.x: shorthand preservePaths.
+function extractShorthandPreserving() {
+  const file = process.argv[2];
+  const preservePaths = true;
+  return tar.x({ file, preservePaths });
+}
+
+module.exports = { extractSyncPreserving, extractShorthandPreserving };

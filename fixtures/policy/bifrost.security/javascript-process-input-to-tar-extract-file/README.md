@@ -36,8 +36,8 @@ Each subdirectory is its own workspace. `package.json` declares
   and the field port marks the run `capability_incomplete` instead of
   reporting it (bifrost-dev#17922).
 - `affected-6-1-0` and `affected-7-5-24`: lines 9, 15, 22, 28, 40 and 46.
-- `current-8-1-9`: lines 15 and 28, and `sync.js` line 7 (`tar.extractSync`
-  with `preservePaths: true`).
+- `current-8-1-9`: lines 15 and 28, and `sync.js` lines 7 (`tar.extractSync`
+  with `preservePaths: true`) and 14 (shorthand `{ file, preservePaths }`).
 - `unlocked`: `package.json` names tar but there is no lockfile, so no pack
   activates: 0 findings, inconclusive. That is not a clean result.
 

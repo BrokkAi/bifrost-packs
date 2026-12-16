@@ -30,7 +30,7 @@
 ; Without that filter the engine tries call bindings for every call
 ; (bifrost-dev#21903): 108 s of CPU on node-gyp 9.4.1 against 69 s with it.
 ; On 8.x the object must set preservePaths (or P) to anything but the literal
-; false.
+; false, or name it in shorthand (`{ file, preservePaths }`).
 ; Not covered: options held in a variable or built by a call
 ; (bifrost-dev#17922). Such a call binds, and the field port leaves the run
 ; capability_incomplete rather than clean. A preservePaths value held in a
@@ -185,84 +185,84 @@
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access))])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access))])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.x-1-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access))])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access))])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.x-2
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.x-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.extract-1
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access))])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access))])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.extract-1-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access))])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access))])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.extract-2
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.extract-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.extract-sync-1
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access))])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access))])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.extract-sync-1-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access))])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access))])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.extract-sync-2
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)])))))
                       (call-argument :formal-index 0
                         (resolved-call
                           :resolves-to member.npm.tar.javascript.extract-sync-2-static
                           :proof declared
                           (call-bindings
                             (call-shape
-                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)]))))))))
+                              (call :args [(or (collection_literal :elements [(or (object_property :key (or (name "preservePaths") (name "P")) :value (not (boolean_literal (boolean-value false)))) (identifier (name "preservePaths")) (identifier (name "P")) (spread_element))]) (identifier) (call) (field_access)) (not-kind comment)]))))))))
               :dangerous-operand (field :name "file" :of (argument :index 0))
               :accepts [attacker-controlled])]))
   :classification
