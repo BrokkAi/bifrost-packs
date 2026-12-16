@@ -33,7 +33,7 @@ RELEASED_SPEC_COMMIT = "4498e78e853e2c3e7068b181417010d63f4d0cde"
 # Commit whose tree holds the generated artifacts; specs pin their URL to it.
 URL_COMMIT = "645a4f31a814026162ac66019caa6b45047c25de"
 # Packs whose artifact changed later pin a later commit (#749 split 2-0-6).
-URL_COMMITS = {"2-0-6": None, "2-0-7": None}
+URL_COMMITS = {"2-0-6": "59c392e2ceeea6cb798768024aee42a784336e1d", "2-0-7": "59c392e2ceeea6cb798768024aee42a784336e1d"}
 
 REVIEWED_TAGS = {
     "2.0.0": "6446fef0cf432ca035169602a1447a0d8ef53e80",
