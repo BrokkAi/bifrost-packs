@@ -349,6 +349,28 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: urllib3 PoolManager retries ignored for redirects
+
+`bifrost.security` 3.43.0 adds the opt-in rule
+`python.urllib3-pool-manager-retries-redirect-affected-version` for #445
+(CVE-2025-50181). It reports a `PoolManager`, `ProxyManager` or
+`proxy_from_url` call whose `retries` is `False`, `0`, or a `Retry` with
+`redirect`, `total` or its first argument `False` or `0`, on urllib3 1.26.0 to
+2.4.x. Those releases still follow redirects. The models change too:
+- `bifrost.python-urllib3-2-2-2-declarations` 0.2.0 narrows to
+  `>=2.2.2, <2.5.0`;
+- the new `bifrost.python-urllib3-2-5-0-declarations` 0.1.0 covers
+  `>=2.5.0, <2.7.0`;
+- the new source-only `bifrost.python-urllib3-1-26-18-declarations` 0.1.0
+  covers `>=1.26.18, <1.27.0`.
+
+The two 2.x packs must ship together, and
+`python.urllib3-redirect-credential-forwarding-affected-version` now also
+accepts the 2-5-0 records, so it keeps its findings on 2.5.x and 2.6.x. The
+1.26 packs are not in the native release recipe, so released packs give the
+new rule 2.0.0 to 2.4.x. This is a minor rules change and a minor packs
+change.
+
 ### Not yet released: Python lookup that can return None dereferenced in the same expression
 
 `bifrost.code-smells` 4.3.0 adds the opt-in structural rule

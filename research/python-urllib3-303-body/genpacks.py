@@ -1,4 +1,4 @@
-"""Generate the urllib3 1.26.0 to 1.26.17 declaration pack (BrokkAi/bifrost-packs#749).
+"""Generate the urllib3 1.26 declaration packs (BrokkAi/bifrost-packs#749 and #445).
 
 Before 1.26.18 (and 2.0.7), when a redirect answered with 303 See Other turned
 a request into a GET, urllib3 still sent the original body to the redirect
@@ -7,9 +7,14 @@ target (CVE-2023-45803, GHSA-g4mx-q9vg-27p4; fixes b594c5ce for 1.26.18 and
 `research/python-urllib3-redirect/genpacks.py`. This pack declares the 1.26
 request surface under record ids that carry the range
 (`member.python.urllib3-1-26-0.<...>`), so the rule selects only affected
-releases. `--verify-source` checks every declared signature at all 18 tags from
-1.26.0 to 1.26.17, that the 303 branch of `PoolManager.urlopen` keeps the body
-there, and that 1.26.18 drops it.
+releases. `--verify-source` checks every declared signature at all 21 tags from
+1.26.0 to 1.26.20, that the 303 branch of `PoolManager.urlopen` keeps the body
+up to 1.26.17, and that 1.26.18 and later drop it.
+
+A second pack, `bifrost.python-urllib3-1-26-18-declarations`, declares the same
+surface for 1.26.18 up to 1.27.0 under `member.python.urllib3-1-26-18.<...>`
+ids (#445: every 1.26 release ignores a `retries` value given to the
+PoolManager constructor when it follows redirects, CVE-2025-50181).
 
 Usage:
   python3 research/python-urllib3-303-body/genpacks.py [--check]
@@ -24,13 +29,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PACK = ROOT / "semantic-packs/python/http-client/bifrost.python-urllib3-1-26-0-declarations.json"
-PACK_ID = "bifrost.python-urllib3-1-26-0-declarations"
-VERSION = "0.1.0"
-RANGE = ">=1.26.0, <1.26.18"
-RID = "urllib3-1-26-0"
-FIRST = ("1.26.0", "ddb8c96bd93f3a00fe9eba142e6739533c2b7164")
-LAST = ("1.26.17", "c9016bf464751a02b7e46f8b86504f47d4238784")
+PACK_DIR = ROOT / "semantic-packs/python/http-client"
+# (record tag, pack version, range, first and last reviewed tag)
+RANGES = [
+    ("urllib3-1-26-0", "0.1.0", ">=1.26.0, <1.26.18",
+     ("1.26.0", "ddb8c96bd93f3a00fe9eba142e6739533c2b7164"), ("1.26.17", "c9016bf464751a02b7e46f8b86504f47d4238784")),
+    ("urllib3-1-26-18", "0.1.0", ">=1.26.18, <1.27.0",
+     ("1.26.18", "9c2c2307dd1d6af504e09aac0326d86ee3597a0b"), ("1.26.20", "6f2ad7ca0cdde53751bab29cbc10bcc965bb4387")),
+]
 FIXED = "1.26.18"
 OBJ = {"kind": "named", "name": "builtins.object"}
 NONE = {"kind": "named", "name": "builtins.NoneType"}
@@ -110,11 +116,10 @@ def symbol(spec):
     return ", ".join(spec.split(","))
 
 
-def type_id(slug=None):
-    return f"type.python.{RID}" if slug is None else f"type.python.{RID}.{slug}"
+def build(RID, VERSION, RANGE, FIRST, LAST):
+    def type_id(slug=None):
+        return f"type.python.{RID}" if slug is None else f"type.python.{RID}.{slug}"
 
-
-def build():
     types = [{"id": type_id(), "name": "urllib3", "type_kind": "module", "visibility": "public",
               "aliases": ["urllib3"], "locator": {"kind": "artifact", "path": "urllib3/__init__.py",
                                                   "symbol": "urllib3"}}]
@@ -138,7 +143,7 @@ def build():
         })
     return {
         "schema_version": 16,
-        "pack_id": PACK_ID,
+        "pack_id": f"bifrost.python-{RID}-declarations",
         "version": VERSION,
         "producer": {"name": "bifrost-reviewed-python-models", "version": "0.1.0"},
         "language": "python",
@@ -160,8 +165,9 @@ def build():
     }
 
 
-def render():
-    return json.dumps(build(), indent=2) + "\n"
+def outputs():
+    for rng in RANGES:
+        yield PACK_DIR / f"bifrost.python-{rng[0]}-declarations.json", json.dumps(build(*rng), indent=2) + "\n"
 
 
 def source_formals(node):
@@ -185,8 +191,7 @@ def verify_source(clone):
         return result.stdout if result.returncode == 0 else ""
 
     tags = subprocess.run(["git", "-C", clone, "tag"], check=True, capture_output=True, text=True).stdout.split()
-    tags = sorted((t for t in tags if re.fullmatch(r"1\.26\.\d+", t) and int(t.split(".")[2]) < 18),
-                  key=lambda t: int(t.split(".")[2]))
+    tags = sorted((t for t in tags if re.fullmatch(r"1\.26\.\d+", t)), key=lambda t: int(t.split(".")[2]))
     bad = []
     for tag in tags:
         trees = {}
@@ -218,27 +223,28 @@ def verify_source(clone):
                 bad.append(f"{tag}: {alias} not exported")
         urlopen = ast.get_source_segment(show(tag, "urllib3/poolmanager.py"),
                                          find("urllib3/poolmanager.py", "PoolManager", "urlopen"))
-        if "response.status == 303" not in urlopen or 'kw["body"] = None' in urlopen:
-            bad.append(f"{tag}: the 303 branch of PoolManager.urlopen does not keep the body")
-    fixed = show(FIXED, "urllib3/poolmanager.py")
-    if 'kw["body"] = None' not in fixed:
-        bad.append(f"{FIXED}: PoolManager.urlopen still keeps the body on a 303")
+        keeps_body = "response.status == 303" in urlopen and 'kw["body"] = None' not in urlopen
+        if keeps_body != (int(tag.split(".")[2]) < int(FIXED.split(".")[2])):
+            bad.append(f"{tag}: the 303 branch of PoolManager.urlopen {'keeps' if keeps_body else 'drops'} the body")
     for line in bad:
         print(line)
-    print(f"{len(tags)} affected tags checked ({tags[0]} to {tags[-1]}), {len(bad)} mismatches")
+    print(f"{len(tags)} tags checked ({tags[0]} to {tags[-1]}), {len(bad)} mismatches")
     return not bad
 
 
 def main(argv):
     if argv[:1] == ["--verify-source"]:
         return 0 if verify_source(argv[1]) else 1
-    text = render()
-    if argv[:1] == ["--check"]:
-        if not PACK.exists() or PACK.read_text(encoding="utf-8") != text:
-            print(f"{PACK.relative_to(ROOT)} is stale; run genpacks.py")
-            return 1
-        return 0
-    PACK.write_text(text, encoding="utf-8")
+    stale = []
+    for path, text in outputs():
+        if argv[:1] == ["--check"]:
+            if not path.exists() or path.read_text(encoding="utf-8") != text:
+                stale.append(str(path.relative_to(ROOT)))
+        else:
+            path.write_text(text, encoding="utf-8")
+    if stale:
+        print("stale; run genpacks.py: " + ", ".join(stale))
+        return 1
     return 0
 
 

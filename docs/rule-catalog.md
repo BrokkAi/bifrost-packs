@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 361 unique rule IDs from 14 manifest packs.
+This catalog lists 362 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -349,6 +349,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [requests call with TLS certificate verification disabled](../rules/bifrost.security/policies/python/requests-tls-verification-disabled.rqlp) | `bifrost.security.python.requests-tls-verification-disabled` | python | security | warning |
 | [urllib3 1.26.x request with a body that follows redirects on a release that sends the body after a 303](../rules/bifrost.security/policies/python/urllib3-1-26-303-redirect-body-affected-version.rqlp) | `bifrost.security.python.urllib3-1-26-303-redirect-body-affected-version` | python | security | warning |
 | [urllib3 2.x request with a body that follows redirects on a release that sends the body after a 303](../rules/bifrost.security/policies/python/urllib3-303-redirect-body-affected-version.rqlp) | `bifrost.security.python.urllib3-303-redirect-body-affected-version` | python | security | warning |
+| [urllib3 PoolManager constructed with redirects disabled on a release that ignores it](../rules/bifrost.security/policies/python/urllib3-pool-manager-retries-redirect-affected-version.rqlp) | `bifrost.security.python.urllib3-pool-manager-retries-redirect-affected-version` | python | security | warning |
 | [urllib3 request on an affected release that forwards credentials on cross-host redirects](../rules/bifrost.security/policies/python/urllib3-redirect-credential-forwarding-affected-version.rqlp) | `bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version` | python | security | warning |
 | [urllib3 pool with TLS certificate or hostname verification disabled](../rules/bifrost.security/policies/python/urllib3-tls-verification-disabled.rqlp) | `bifrost.security.python.urllib3-tls-verification-disabled` | python | security | warning |
 | [Python XML bomb input](../rules/bifrost.security/policies/python/xml-bomb.rqlp) | `bifrost.security.python.xml-bomb` | python | security | warning |

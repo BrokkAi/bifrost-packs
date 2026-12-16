@@ -401,27 +401,31 @@ opt-in.
 
 ## urllib3 version-range jobs
 
-Four authored jobs follow `python-urllib3-declarations`:
-`python-urllib3-2-0-0-declarations`, `-2-0-6-`, `-2-0-7-` and `-2-2-2-`
-deliver `bifrost.python-urllib3-2-0-0-declarations` 0.1.0 for urllib3
+Five authored jobs follow `python-urllib3-declarations`:
+`python-urllib3-2-0-0-declarations`, `-2-0-6-`, `-2-0-7-`, `-2-2-2-` and
+`-2-5-0-` deliver `bifrost.python-urllib3-2-0-0-declarations` 0.1.0 for urllib3
 `>=2.0.0, <2.0.6`, `-2-0-6-` 0.2.0 for `>=2.0.6, <2.0.7`, `-2-0-7-` 0.1.0 for
-`>=2.0.7, <2.2.2` and `-2-2-2-` 0.1.0 for `>=2.2.2, <2.7.0`. `-2-0-6-` 0.1.0
+`>=2.0.7, <2.2.2`, `-2-2-2-` 0.2.0 for `>=2.2.2, <2.5.0` and `-2-5-0-` 0.1.0
+for `>=2.5.0, <2.7.0`. `-2-2-2-` 0.1.0 covered `>=2.2.2, <2.7.0`; #445 split
+off 2.5.0, the first release whose `PoolManager` constructor `retries` governs
+redirects (CVE-2025-50181). A packs release must deliver `-2-2-2-` 0.2.0 and
+`-2-5-0-` together, or 2.5.0 to 2.6.x lose the urllib3 rules. `-2-0-6-` 0.1.0
 covered `>=2.0.6, <2.2.2`; #749 split off 2.0.6, the last release that sends
 a request body to the target of a 303 redirect (CVE-2023-45803). The
 existing job now delivers `bifrost.python-urllib3-declarations` 0.2.0, which
 narrows its activation from `>=2.0.0, <2.9.0` to `>=2.7.0, <2.9.0` and adds
-the request members. Its 0.1.0 records keep their IDs. All five declare the
+the request members. Its 0.1.0 records keep their IDs. All six declare the
 same members; their record IDs carry the range, which is how
 `python.urllib3-redirect-credential-forwarding-affected-version` (#423) tells
 an affected urllib3 release from a fixed one. Together they cover 2.0.0 up to
 2.9.0, as 0.1.0 did, so the TLS rule binds on the same releases.
 
-They are four packs, not one pack with four shards: the released 0.15.5 and
+They are five packs, not one pack with five shards: the released 0.15.5 and
 0.16.0 producers both refuse a model whose shards activate on different
 ranges ("authored semantic model shards must repeat the pinned activation
 exactly"). The ranges don't overlap, because two selected packs that declare
 the same class make its locators ambiguous. A packs release must deliver all
-four together. Shipping the new packs while a bundle still has urllib3 0.1.0
+five together. Shipping the new packs while a bundle still has urllib3 0.1.0
 would make 2.0.x to 2.6.x ambiguous for both urllib3 rules (not run, not a
 false clean).
 
