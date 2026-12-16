@@ -6,10 +6,9 @@ and its TypeScript twin `bifrost.security.typescript.jsonwebtoken-verify-algorit
 CWE-347). Each workspace carries both in `.bifrost/policies/`. The rules
 report a `jwt.verify` call that leaves out `options.algorithms` on
 jsonwebtoken before 9.0.0, and one whose inline `algorithms` array contains
-`"none"` on any release. They bind through the four source-only
+`"none"` on any release. They bind through the four
 `bifrost.npm-jsonwebtoken-*-declarations` packs
-(`semantic-packs/npm/jsonwebtoken/`), which each workspace carries in
-`.bifrost/semantic-models/` until a packs release delivers them. The packs
+(`semantic-packs/npm/jsonwebtoken/`), which `packs/v0.25.0` delivers. The packs
 activate only when a lockfile pins the package. Both policies are opt-in.
 
 Each subdirectory is its own workspace, with JavaScript (CommonJS and ESM) and
@@ -55,9 +54,10 @@ Released Bifrost 0.16.0 and 0.17.0 (`aarch64-apple-darwin`, archive SHA-256
 evaluation date 2026-12-15, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
 `BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
 `--no-incremental`, a fresh `BIFROST_CACHE_ROOT` for each run, and the
-`packs/v0.24.0` native bundle as `BIFROST_OPEN_SEMANTIC_PACK_BUNDLE` (it has
-no jsonwebtoken pack; the workspace copies supply them). Both engines gave the
-same results. Every finding is `definite` (a direct structural match on the
+`packs/v0.24.0` native bundle as `BIFROST_OPEN_SEMANTIC_PACK_BUNDLE`, with
+workspace copies of the four packs. Both engines gave the same results. On
+2026-12-16 the copies were removed and the `packs/v0.25.0` trial bundle gave
+the same findings on both engines. Every finding is `definite` (a direct structural match on the
 exact member). Every run with a JavaScript or TypeScript file is
 `inconclusive (partial_discovery)`, some also `capability_incomplete`, as
 with the other npm rules, so an empty

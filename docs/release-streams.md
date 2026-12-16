@@ -54,6 +54,38 @@ manifests.
   pinned producer takes authored schemas 8 to 45. The Ruby CVE rules still need
   workspace copies; without them the runs are inconclusive, not clean.
 
+`rules/v0.24.0` is prepared next and depends exactly on `packs/v0.25.0`. It
+is a minor release, because it adds 15 policies, all opt-in, and changes three.
+Like `rules/v0.23.0` it requires Bifrost **0.16.0** and also runs on 0.17.0.
+`bifrost.security` moves from 3.33.1 to 3.43.0 and `bifrost.code-smells` from
+4.2.2 to 4.3.0; the other policy packs are unchanged. There are 362 policies.
+Released 0.16.0 and 0.17.0 both reproduce all 362 locked policy identities, and
+no default policy is added or changed.
+
+- Opt-in JavaScript and TypeScript rules: the two
+  `jsonwebtoken-verify-algorithms-not-pinned` rules (#472),
+  `process-input-to-lodash-template-variable` (#465) and
+  `process-input-to-tar-extract-file` (#483). They need the jsonwebtoken,
+  lodash and tar packs of `packs/v0.25.0`.
+- Opt-in Python rules: `process-input-to-aiohttp-cookie-jar-load` (#441),
+  `aiohttp-static-follow-symlinks-affected-version` (#440),
+  `requests-proxy-credentials-redirect-affected-version` (#751), the two
+  urllib3 `303-redirect-body` rules (#749),
+  `urllib3-pool-manager-retries-redirect-affected-version` (#445), and the
+  joblib, pandas and numpy pickle-loader rules (#446). They need the packs of
+  `packs/v0.25.0`.
+- `bifrost.correctness.python-none-lookup-dereferenced` (#638) is structural
+  and needs no semantic pack.
+- Opt-in `ruby.network-input-to-json-object-creation` (#227) needs workspace
+  copies of `bifrost.ruby.json` and `bifrost.web-network-ruby`, like the other
+  Ruby CVE rules: they are schema 2 packs that no native release delivers.
+- Changed: the two lodash rules name the 4.17.19 records, and
+  `urllib3-redirect-credential-forwarding-affected-version` names the 2-0-7 and
+  2-5-0 records, so they keep their findings across the pack splits.
+- Catalog load: `bifrost --list-policies` takes 4 to 7 percent more CPU than
+  with `rules/v0.23.0`: 1.93 s against 1.86 s on 0.16.0, and 2.03 s against
+  1.89 s on 0.17.0 (macOS arm64, four runs each).
+
 `packs/v0.24.0` is a minor release, because it delivers 15
 new native packs and adds summaries or declarations to eleven others. It is
 built by the same checksum-pinned 0.15.5 producer (index schema 5) and requires
@@ -379,7 +411,7 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
-### Not yet released: urllib3 PoolManager retries ignored for redirects
+### Prepared for rules 0.24.0: urllib3 PoolManager retries ignored for redirects
 
 `bifrost.security` 3.43.0 adds the opt-in rule
 `python.urllib3-pool-manager-retries-redirect-affected-version` for #445
@@ -400,7 +432,7 @@ accepts the 2-5-0 records, so it keeps its findings on 2.5.x and 2.6.x. `packs/v
 1.26 packs, so the new rule covers 1.26.0 to 2.4.x. This is a minor rules change and a minor packs
 change.
 
-### Not yet released: Python lookup that can return None dereferenced in the same expression
+### Prepared for rules 0.24.0: Python lookup that can return None dereferenced in the same expression
 
 `bifrost.code-smells` 4.3.0 adds the opt-in structural rule
 `bifrost.correctness.python-none-lookup-dereferenced`, the Python slice of #638.
@@ -412,7 +444,7 @@ no default when the result is chained into a method call or passed to `int` or
 The general shape, a result stored and dereferenced later without a check,
 waits on nilness facts for Python, Java and C# (bifrost-dev#21938).
 
-### Not yet released: process input picks a file that numpy, pandas or joblib unpickles
+### Prepared for rules 0.24.0: process input picks a file that numpy, pandas or joblib unpickles
 
 `bifrost.security` 3.42.0 adds three opt-in taint rules for #446 (CWE-502):
 - `python.process-input-to-joblib-load` (joblib 0.7.0 to 1.6.x);
@@ -431,7 +463,7 @@ A `len(sys.argv)` guard anywhere in a file hides every `sys.argv` source in it
 on 0.16.0 and 0.17.0 (bifrost-dev#9999), so most real CLI scripts end
 inconclusive with no finding.
 
-### Not yet released: urllib3 request bodies sent to the target of a 303 redirect
+### Prepared for rules 0.24.0: urllib3 request bodies sent to the target of a 303 redirect
 
 `bifrost.security` 3.41.0 adds the opt-in
 `python.urllib3-303-redirect-body-affected-version` (urllib3 2.0.0 to 2.0.6)
@@ -457,7 +489,7 @@ On medialab/minet at a6043be, pinned to urllib3 1.26.17, the 1.26 rule is
 with a variable method), at 11 to 14 s of CPU, the same as
 `python.process-input-to-os-system`.
 
-### Not yet released: requests proxy credentials sent to an HTTPS redirect target
+### Prepared for rules 0.24.0: requests proxy credentials sent to an HTTPS redirect target
 
 `bifrost.security` 3.40.0 adds the opt-in
 `python.requests-proxy-credentials-redirect-affected-version` (#751;
@@ -474,7 +506,7 @@ On sherlock at 8d04b63, pinned to requests 2.28.2, the run is `complete` with
 0 findings (its proxy dict is built from a variable), at about 1 s of CPU, the
 same as `python.process-input-to-os-system`.
 
-### Not yet released: aiohttp static routes that follow symlinks on affected releases
+### Prepared for rules 0.24.0: aiohttp static routes that follow symlinks on affected releases
 
 `bifrost.security` 3.39.0 adds the opt-in
 `python.aiohttp-static-follow-symlinks-affected-version` (#440;
@@ -493,7 +525,7 @@ Results on real projects:
 - On smoked-salmon at b148e31 (`poetry.lock` 3.9.1) the call goes through an
   unannotated parameter, so the run is inconclusive with 0 findings. It took
   10 s of CPU, against 5 s for `python.process-input-to-os-system`.
-### Not yet released: process input unpickled by aiohttp CookieJar.load
+### Prepared for rules 0.24.0: process input unpickled by aiohttp CookieJar.load
 
 `bifrost.security` 3.38.0 adds the opt-in
 `python.process-input-to-aiohttp-cookie-jar-load` (#441; CVE-2026-34993,
@@ -508,7 +540,7 @@ It needs the new pack
 aiohttp pinned to 3.7.4) the rule took 4 to 5 s of CPU with 0 findings, against
 1.2 to 1.4 s for `python.process-input-to-os-system`.
 
-### Not yet released: process arguments as node-tar archive paths
+### Prepared for rules 0.24.0: process arguments as node-tar archive paths
 
 `bifrost.security` 3.37.0 adds the opt-in
 `javascript.process-input-to-tar-extract-file` (#483; CVE-2021-32804,
@@ -528,7 +560,7 @@ incomplete (bifrost-dev#17922). On node-gyp 9.4.1 with tar pinned at 6.1.2 the
 rule took 69 s of CPU, against 15 s for
 `javascript.process-input-to-fs-write-path`; most of that is the engine trying
 bindings for calls the arms can't name by callee (bifrost-dev#21903).
-### Not yet released: lodash template variable names, and lodash split at 4.17.21
+### Prepared for rules 0.24.0: lodash template variable names, and lodash split at 4.17.21
 
 `bifrost.security` 3.36.0 adds the opt-in
 `javascript.process-input-to-lodash-template-variable` (#465, options case;
@@ -558,7 +590,7 @@ commit; the packs release should re-pin them to main.
 
 `tools/rule_stats.py` now accepts policy schema 4.
 
-### Not yet released: network JSON parsed with object creation enabled (Ruby)
+### Prepared for rules 0.24.0: network JSON parsed with object creation enabled (Ruby)
 
 `bifrost.security` 3.35.0 adds the opt-in
 `ruby.network-input-to-json-object-creation` (#227; CVE-2020-10663; CWE-502).
@@ -583,7 +615,7 @@ string `eval` in a Ruby workspace stops every model-declared call from binding
 (bifrost-dev#21878), so such projects are inconclusive. On released Bifrost
 0.16.0 and 0.17.0 the fixtures give their expected results.
 
-### Not yet released: jsonwebtoken verify calls that do not pin the algorithms
+### Prepared for rules 0.24.0: jsonwebtoken verify calls that do not pin the algorithms
 
 `bifrost.security` 3.34.0 adds two opt-in rules,
 `javascript.jsonwebtoken-verify-algorithms-not-pinned` and
