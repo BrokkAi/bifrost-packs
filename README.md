@@ -96,7 +96,8 @@ earlier stay on `packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.25.0` is
 prepared next: it delivers 28 new native packs (jsonwebtoken, node-tar,
 requests, urllib3 1.26 and 2.x splits, aiohttp cookie jar and web, and the
 joblib, numpy and pandas pickle loaders) and the lodash split at 4.17.21. The
-matching rules release adds the opt-in rules that read them. See [release streams](docs/release-streams.md).
+matching `rules/v0.24.0` adds 15 opt-in rules, most of which read them. It
+depends exactly on `packs/v0.25.0` and still requires 0.16.0. See [release streams](docs/release-streams.md).
 
 ## Source verification
 
