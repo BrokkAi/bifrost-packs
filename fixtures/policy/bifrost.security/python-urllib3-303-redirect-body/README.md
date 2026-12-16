@@ -27,7 +27,8 @@ Each subdirectory is its own workspace, and `app.py` is the same in every one.
 - line 36: `ProxyManager.request` with `body=` and `retries=3`;
 - line 76 (2.x only): a third positional argument on a `GET`, which is the
   body on 2.x and URL-encoded `fields` on 1.26;
-- line 81: `fields=` with `method="POST"` passed by keyword.
+- line 81: `fields=` with `method="POST"` passed by keyword;
+- line 91: `HTTPSConnectionPool.urlopen` with `body=`.
 
 Near misses, never reported:
 - line 41: `fields=` on a `GET`, which go into the URL;
@@ -51,8 +52,8 @@ Same results on Bifrost 0.16.0 and 0.17.0, with every urllib3 pack loaded:
 
 | Workspace | Evidence | 2.x rule | 1.26 rule |
 | --- | --- | --- | --- |
-| `affected-1-26-17` | `requirements.txt` `urllib3==1.26.17` | `not_run` (no `urllib3.request` on 1.26) | lines 11, 16, 21, 26, 31, 36 and 81; `complete` |
-| `affected-2-0-6` | `requirements.txt` `urllib3==2.0.6` | lines 11, 16, 21, 26, 31, 36, 76 and 81; `complete` | 0 findings; `complete` |
+| `affected-1-26-17` | `requirements.txt` `urllib3==1.26.17` | `not_run` (no `urllib3.request` on 1.26) | lines 11, 16, 21, 26, 31, 36, 81 and 91; `complete` |
+| `affected-2-0-6` | `requirements.txt` `urllib3==2.0.6` | lines 11, 16, 21, 26, 31, 36, 76, 81 and 91; `complete` | 0 findings; `complete` |
 | `fixed-1-26-18` | `requirements.txt` `urllib3==1.26.18` | `not_run` | `not_run`: no pack covers 1.26.18 |
 | `fixed-2-0-7` | `requirements.txt` `urllib3==2.0.7` | 0 findings; `complete` | 0 findings; `complete` |
 | `unpinned` | `pyproject.toml` `urllib3>=1.26`, no lockfile | `not_run` | `not_run` |

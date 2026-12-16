@@ -84,3 +84,8 @@ def method_keyword_fields(url, password):
 def pool_positional_retries_off():
     pool = urllib3.HTTPConnectionPool("api.internal")
     return pool.urlopen("POST", "/login", TOKEN_BODY, {}, False)
+
+
+def https_pool_body():
+    pool = urllib3.HTTPSConnectionPool("api.internal")
+    return pool.urlopen("POST", "/login", body=TOKEN_BODY, assert_same_host=False)

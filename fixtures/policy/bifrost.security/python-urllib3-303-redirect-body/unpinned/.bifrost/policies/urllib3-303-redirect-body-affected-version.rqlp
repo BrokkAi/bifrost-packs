@@ -105,7 +105,7 @@
                   (language python
                     (call :callee (name "urlopen") (or (call :kwargs [(body (not (null_literal)))]) (call :args [(capture "method") (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))]) (call :args [(capture "a0") (capture "a1") (capture "a2") (capture "a3") (capture "a4")])))))))))
           (filter :where ((model_record_id in ("member.python.urllib3-2-0-0.urllib3-connectionpool-httpsconnection-pool.urlopen" "member.python.urllib3-2-0-6.urllib3-connectionpool-httpsconnection-pool.urlopen")))
-            (resolved-call :resolves-to "urllib3.connectionpool.HTTPConnectionPool.urlopen" :proof exact
+            (resolved-call :resolves-to "urllib3.connectionpool.HTTPSConnectionPool.urlopen" :proof exact
               (call-bindings
                 (call-shape
                   (language python
