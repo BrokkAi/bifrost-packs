@@ -24,12 +24,13 @@
 ; every arm (BrokkAi/bifrost-dev#21903).
 ;
 ; Reported: a call with a body that is not the literal None: body= (json= is
-; 2.x only and checked for symmetry), or,
-; on request with a string-literal method other than GET, HEAD, DELETE or
-; OPTIONS, fields= or a third positional argument; on HTTPConnectionPool.urlopen
-; also a third positional argument. Redirects must stay on: no redirect argument
-; or redirect=True, no positional redirect, and retries absent, None or a
-; positive number.
+; 2.x only and checked for symmetry), a third positional argument on
+; HTTPConnectionPool.urlopen, or, with a string-literal method (positional or
+; method=) other than GET, HEAD, DELETE or OPTIONS, fields= or a third
+; positional argument on request (fields on 1.26). Redirects must stay on: no
+; redirect argument or redirect=True, no positional redirect or retries
+; (PoolManager.urlopen: a third positional argument; HTTPConnectionPool.urlopen:
+; a fifth or later), and retries absent, None or a positive number.
 ; Not reported: no body, a GET whose fields go into the URL, redirect=False,
 ; retries=False, 0, a Retry object or a variable (it may disable redirects), or
 ; a fixed release.
@@ -55,25 +56,25 @@
               (call-bindings
                 (call-shape
                   (language python
-                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
+                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :kwargs [(method (and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))) (fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
           (filter :where ((model_record_id in ("member.python.urllib3-1-26-0.urllib3-poolmanager-proxy-manager.request")))
             (resolved-call :resolves-to "urllib3.poolmanager.ProxyManager.request" :proof exact
               (call-bindings
                 (call-shape
                   (language python
-                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
+                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :kwargs [(method (and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))) (fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
           (filter :where ((model_record_id in ("member.python.urllib3-1-26-0.urllib3-connectionpool-httpconnection-pool.request")))
             (resolved-call :resolves-to "urllib3.connectionpool.HTTPConnectionPool.request" :proof exact
               (call-bindings
                 (call-shape
                   (language python
-                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
+                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :kwargs [(method (and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))) (fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
           (filter :where ((model_record_id in ("member.python.urllib3-1-26-0.urllib3-connectionpool-httpsconnection-pool.request")))
             (resolved-call :resolves-to "urllib3.connectionpool.HTTPSConnectionPool.request" :proof exact
               (call-bindings
                 (call-shape
                   (language python
-                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
+                    (call :callee (name "request") (or (call :kwargs [(body (not (null_literal)))]) (call :kwargs [(json (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))] :kwargs [(fields (not (null_literal)))]) (call :kwargs [(method (and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$"))))) (fields (not (null_literal)))]) (call :args [(and (string_literal) (not (string_literal (value/regex "(?i)^(?:get|head|delete|options)$")))) (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))])))))))))
           (filter :where ((model_record_id in ("member.python.urllib3-1-26-0.urllib3-poolmanager-pool-manager.urlopen")))
             (resolved-call :resolves-to "urllib3.poolmanager.PoolManager.urlopen" :proof exact
               (call-bindings
@@ -91,13 +92,13 @@
               (call-bindings
                 (call-shape
                   (language python
-                    (call :callee (name "urlopen") (or (call :kwargs [(body (not (null_literal)))]) (call :args [(capture "method") (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))]) (call :args [(capture "a0") (capture "a1") (capture "a2") (capture "a3") (capture "a4") (capture "a5")])))))))))
+                    (call :callee (name "urlopen") (or (call :kwargs [(body (not (null_literal)))]) (call :args [(capture "method") (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))]) (call :args [(capture "a0") (capture "a1") (capture "a2") (capture "a3") (capture "a4")])))))))))
           (filter :where ((model_record_id in ("member.python.urllib3-1-26-0.urllib3-connectionpool-httpsconnection-pool.urlopen")))
             (resolved-call :resolves-to "urllib3.connectionpool.HTTPConnectionPool.urlopen" :proof exact
               (call-bindings
                 (call-shape
                   (language python
-                    (call :callee (name "urlopen") (or (call :kwargs [(body (not (null_literal)))]) (call :args [(capture "method") (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))]) (call :args [(capture "a0") (capture "a1") (capture "a2") (capture "a3") (capture "a4") (capture "a5")]))))))))))))
+                    (call :callee (name "urlopen") (or (call :kwargs [(body (not (null_literal)))]) (call :args [(capture "method") (capture "url") (not (null_literal))])) (not (or (call :kwargs [(redirect (not (boolean_literal (boolean-value true))))]) (call :kwargs [(retries (or (not-kind [numeric_literal null_literal]) (numeric_literal :integer-value "0")))]) (call :args [(capture "a0") (capture "a1") (capture "a2") (capture "a3") (capture "a4")]))))))))))))
     (group :name by-call :by (sends.site_id)
       (aggregate :name sites :op count))
     (assert :group by-call :value sites :cardinality (exactly 0)))

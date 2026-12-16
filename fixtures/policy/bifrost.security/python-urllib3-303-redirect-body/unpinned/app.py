@@ -69,3 +69,18 @@ def urlopen_positional_redirect(url):
 def pool_positional_redirect():
     pool = urllib3.HTTPConnectionPool("api.internal")
     return pool.urlopen("POST", "/login", TOKEN_BODY, None, None, False)
+
+
+def get_positional_body(url):
+    http = urllib3.PoolManager()
+    return http.request("GET", url, TOKEN_BODY)
+
+
+def method_keyword_fields(url, password):
+    http = urllib3.PoolManager()
+    return http.request(method="POST", url=url, fields={"password": password})
+
+
+def pool_positional_retries_off():
+    pool = urllib3.HTTPConnectionPool("api.internal")
+    return pool.urlopen("POST", "/login", TOKEN_BODY, {}, False)
