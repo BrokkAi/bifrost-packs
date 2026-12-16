@@ -10,6 +10,7 @@ urllib3 and aiohttp redirect rules for #423 and #424 use:
 - `bifrost.security.python.urllib3-tls-verification-disabled`
 - `bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version`
 - `bifrost.security.python.aiohttp-redirect-credential-forwarding-affected-version`
+- `bifrost.security.python.process-input-to-aiohttp-cookie-jar-load` (#441)
 
 | Pack | Version | Activates on | Reviewed at |
 | --- | --- | --- | --- |
@@ -19,6 +20,7 @@ urllib3 and aiohttp redirect rules for #423 and #424 use:
 | `bifrost.python-aiohttp-3-13-4-declarations` | 0.1.0 | `pkg:pypi/aiohttp` `>=3.13.4, <3.14.0` | v3.13.4, v3.13.5 |
 | `bifrost.python-aiohttp-3-14-0-declarations` | 0.1.0 | `pkg:pypi/aiohttp` `>=3.14.0, <3.14.1` | v3.14.0 |
 | `bifrost.python-aiohttp-declarations` | 0.2.0 | `pkg:pypi/aiohttp` `>=3.14.1, <3.15.0` | v3.14.1, v3.14.5 |
+| `bifrost.python-aiohttp-cookie-jar-3-0-0-declarations` | 0.1.0 | `pkg:pypi/aiohttp` `>=3.0.0, <3.14.0` | every 3.x tag from v3.0.0 to v3.13.5 |
 | `bifrost.python-urllib3-2-0-0-declarations` | 0.1.0 | `pkg:pypi/urllib3` `>=2.0.0, <2.0.6` | 2.0.0, 2.0.5 |
 | `bifrost.python-urllib3-2-0-6-declarations` | 0.1.0 | `pkg:pypi/urllib3` `>=2.0.6, <2.2.2` | 2.0.6, 2.2.1 |
 | `bifrost.python-urllib3-2-2-2-declarations` | 0.1.0 | `pkg:pypi/urllib3` `>=2.2.2, <2.7.0` | 2.2.2, 2.6.3 |
@@ -156,3 +158,23 @@ receiver (`Session.__enter__`, `requests.session`, `ClientSession.__aenter__`).
 The packs carry the repository's `Apache-2.0` model license. They describe API
 identity, not library code, and set `safety.review_required: false` as
 first-party content.
+
+## aiohttp CookieJar
+
+`bifrost.python-aiohttp-cookie-jar-3-0-0-declarations` declares only the
+`aiohttp.cookiejar.CookieJar` class (alias `aiohttp.CookieJar`), its
+constructor and `load(file_path)`. From 3.0.0 up to 3.14.0, `load` passes the
+file to `pickle.load` (CVE-2026-34993); 3.14.0 uses a restricted unpickler. The
+pack covers only the affected releases. Its record ids carry the range
+(`member.python.aiohttp-cookie-jar-3-0-0.<...>`).
+- It declares no `aiohttp` module type, so it coexists with the redirect packs
+  above.
+- The constructor declares the union of its keyword-only formals: `unsafe` and
+  `loop` from 3.0.0, `quote_cookie` from 3.7.0 and `treat_as_secure_origin`
+  from 3.8.0.
+
+`research/python-aiohttp-cookie-jar/genpacks.py` writes the pack, and `--check`
+fails when it is stale. `--verify-source <aiohttp clone>` checks the export, the
+signatures and the `pickle.load` call at every 3.x tag: 104 affected tags and 0
+mismatches, and no `pickle.load` from 3.14.0. The pack has no spec in
+`native-generation.json` yet.
