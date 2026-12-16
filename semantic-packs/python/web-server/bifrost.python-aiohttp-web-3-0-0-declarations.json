@@ -1,0 +1,272 @@
+{
+  "schema_version": 16,
+  "pack_id": "bifrost.python-aiohttp-web-3-0-0-declarations",
+  "version": "0.1.0",
+  "producer": {
+    "name": "bifrost-reviewed-python-models",
+    "version": "0.1.0"
+  },
+  "language": "python",
+  "ecosystem": "python",
+  "compatibility": {
+    "toolchains": []
+  },
+  "provenance": {
+    "source": "aiohttp source (aiohttp/web.py, web_app.py, web_routedef.py, web_urldispatcher.py)",
+    "revision": "aio-libs/aiohttp v3.0.0 (5cf72cf5b2444a8fad1ae7db6ca5b76e2a092e27) to v3.9.1 (6333c026422c6b0fe57ff63cde4104e2d00f47f4), every 3.x tag between"
+  },
+  "license": "Apache-2.0",
+  "completeness": "partial",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "shards": [
+    {
+      "id": "declarations.python-aiohttp-web-3-0-0",
+      "activation": [
+        {
+          "package": {
+            "name": "pkg:pypi/aiohttp",
+            "version": ">=3.0.0, <3.9.2"
+          },
+          "targets": [],
+          "configurations": []
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [
+          {
+            "id": "type.python.aiohttp-web-3-0-0.web",
+            "name": "aiohttp.web",
+            "type_kind": "module",
+            "visibility": "public",
+            "aliases": [
+              "aiohttp.web"
+            ],
+            "locator": {
+              "kind": "artifact",
+              "path": "aiohttp/web.py",
+              "symbol": "aiohttp.web"
+            }
+          },
+          {
+            "id": "type.python.aiohttp-web-3-0-0.application",
+            "name": "aiohttp.web_app.Application",
+            "type_kind": "class",
+            "visibility": "public",
+            "aliases": [
+              "aiohttp.web.Application"
+            ],
+            "locator": {
+              "kind": "artifact",
+              "path": "aiohttp/web_app.py",
+              "symbol": "aiohttp.web_app.Application"
+            }
+          },
+          {
+            "id": "type.python.aiohttp-web-3-0-0.url-dispatcher",
+            "name": "aiohttp.web_urldispatcher.UrlDispatcher",
+            "type_kind": "class",
+            "visibility": "public",
+            "aliases": [
+              "aiohttp.web.UrlDispatcher"
+            ],
+            "locator": {
+              "kind": "artifact",
+              "path": "aiohttp/web_urldispatcher.py",
+              "symbol": "aiohttp.web_urldispatcher.UrlDispatcher"
+            }
+          }
+        ],
+        "members": [
+          {
+            "id": "member.python.aiohttp-web-3-0-0.web.static",
+            "owner": "type.python.aiohttp-web-3-0-0.web",
+            "name": "static",
+            "member_kind": "function",
+            "visibility": "public",
+            "is_static": true,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "prefix",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  }
+                },
+                {
+                  "name": "path",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  }
+                },
+                {
+                  "name": "kwargs",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "passing_mode": "named_only",
+                  "variadic": true
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "builtins.object"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "aiohttp/web_routedef.py",
+              "symbol": "aiohttp.web_routedef.static(prefix, path, **kwargs)"
+            }
+          },
+          {
+            "id": "member.python.aiohttp-web-3-0-0.application.init",
+            "owner": "type.python.aiohttp-web-3-0-0.application",
+            "name": "__init__",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "kwargs",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "passing_mode": "named_only",
+                  "variadic": true
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "builtins.object"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "aiohttp/web_app.py",
+              "symbol": "aiohttp.web_app.Application.__init__(**kwargs)"
+            }
+          },
+          {
+            "id": "member.python.aiohttp-web-3-0-0.application.router",
+            "owner": "type.python.aiohttp-web-3-0-0.application",
+            "name": "router",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "value_type": {
+              "kind": "named",
+              "name": "aiohttp.web_urldispatcher.UrlDispatcher"
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "aiohttp/web_app.py",
+              "symbol": "aiohttp.web_app.Application.router"
+            }
+          },
+          {
+            "id": "member.python.aiohttp-web-3-0-0.url-dispatcher.add-static",
+            "owner": "type.python.aiohttp-web-3-0-0.url-dispatcher",
+            "name": "add_static",
+            "member_kind": "method",
+            "visibility": "public",
+            "is_static": false,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "prefix",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  }
+                },
+                {
+                  "name": "path",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true,
+                  "passing_mode": "named_only"
+                },
+                {
+                  "name": "expect_handler",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true,
+                  "passing_mode": "named_only"
+                },
+                {
+                  "name": "chunk_size",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true,
+                  "passing_mode": "named_only"
+                },
+                {
+                  "name": "show_index",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true,
+                  "passing_mode": "named_only"
+                },
+                {
+                  "name": "follow_symlinks",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true,
+                  "passing_mode": "named_only"
+                },
+                {
+                  "name": "append_version",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true,
+                  "passing_mode": "named_only"
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "builtins.object"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "aiohttp/web_urldispatcher.py",
+              "symbol": "aiohttp.web_urldispatcher.UrlDispatcher.add_static(prefix, path, *, name=, expect_handler=, chunk_size=, show_index=, follow_symlinks=, append_version=)"
+            }
+          }
+        ],
+        "relations": []
+      }
+    }
+  ]
+}

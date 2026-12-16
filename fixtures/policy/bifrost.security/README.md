@@ -109,6 +109,11 @@ configuration part of BrokkAi/bifrost-packs#472 (jsonwebtoken `verify` with no
 reported) and `unlocked` (no lockfile: 0 findings, not clean) workspaces in
 JavaScript and TypeScript.
 
+`python-aiohttp-static-follow-symlinks` qualifies the aiohttp configuration
+variant of BrokkAi/bifrost-packs#440 (CVE-2024-23334: a static route with
+`follow_symlinks` on aiohttp before 3.9.2) on Bifrost 0.16.0 and 0.17.0, with
+`affected-3-9-1`, `poetry-lock-3-8-6`, `fixed-3-9-2` and `unpinned` workspaces.
+See its `README.md`.
 `python-process-input-to-aiohttp-cookie-jar-load` qualifies the caller variant
 of BrokkAi/bifrost-packs#441 (an `os.environ` or `sys.argv` path unpickled by
 aiohttp `CookieJar.load`) on Bifrost 0.16.0 and 0.17.0, with `affected-3-13-3`,

@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 353 unique rule IDs from 14 manifest packs.
+This catalog lists 354 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -316,6 +316,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [PHP stream context without TLS certificate verification](../rules/bifrost.security/policies/php/stream-tls-verification-disabled.rqlp) | `bifrost.security.php.stream-tls-verification-disabled` | php | security | warning |
 | [unserialize call that allows every class](../rules/bifrost.security/policies/php/unserialize-without-allowed-classes.rqlp) | `bifrost.security.php.unserialize-without-allowed-classes` | php | security | warning |
 | [aiohttp request on an affected release that forwards credentials to a redirect's new origin](../rules/bifrost.security/policies/python/aiohttp-redirect-credential-forwarding-affected-version.rqlp) | `bifrost.security.python.aiohttp-redirect-credential-forwarding-affected-version` | python | security | warning |
+| [aiohttp static route follows symlinks on a release that lets requests leave its directory](../rules/bifrost.security/policies/python/aiohttp-static-follow-symlinks-affected-version.rqlp) | `bifrost.security.python.aiohttp-static-follow-symlinks-affected-version` | python | security | error |
 | [aiohttp request or connector with TLS certificate verification disabled](../rules/bifrost.security/policies/python/aiohttp-tls-verification-disabled.rqlp) | `bifrost.security.python.aiohttp-tls-verification-disabled` | python | security | warning |
 | [Python socket binds to all network interfaces](../rules/bifrost.security/policies/python/bind-socket-all-network-interfaces.rqlp) | `bifrost.security.python.bind-socket-all-network-interfaces` | python | security | warning |
 | [Django request value reaches urllib.request.urlopen](../rules/bifrost.security/policies/python/django-request-to-urlopen.rqlp) | `bifrost.security.python.django-request-to-urlopen` | python | security | error |
