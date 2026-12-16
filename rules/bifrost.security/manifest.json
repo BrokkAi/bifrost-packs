@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.38.0",
+  "version": "3.39.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1262,6 +1262,27 @@
       ],
       "severity_rationale": "The env_dir passed to venv.create picks where an interpreter and activation scripts are written and which directory clear=True empties, and on affected interpreters an unquoted directory name runs shell commands when the environment is activated (CVE-2024-9287).",
       "remediation": "Do not let process input choose a virtual-environment directory. Build the path from a fixed base directory and a validated name (for example, letters, digits, dash and underscore only), and confirm the resolved path stays under that base.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/process-input-to-aiohttp-cookie-jar-load.rqlp",
+      "id": "bifrost.security.python.process-input-to-aiohttp-cookie-jar-load",
+      "authored_hash": "ee2de870e2751155f0b0ff72c08670d7e2c9d0516629d5efb893b86797d8b98e",
+      "resolved_semantic_hash": "ee2de870e2751155f0b0ff72c08670d7e2c9d0516629d5efb893b86797d8b98e",
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "On aiohttp 3.0.0 to 3.13.x, CookieJar.load passes the file to pickle.load, so whoever picks or writes the file that the process input names runs code with the application's privileges (CVE-2026-34993).",
+      "remediation": "Upgrade aiohttp to 3.14.0 or later, and load cookie jars only from a path the application controls and that no less-trusted user can write.",
       "activation": "opt-in"
     },
     {

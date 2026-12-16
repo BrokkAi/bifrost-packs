@@ -351,7 +351,7 @@ reproduces all 314 locked policy identities.
 
 ### Not yet released: aiohttp static routes that follow symlinks on affected releases
 
-`bifrost.security` 3.38.0 adds the opt-in
+`bifrost.security` 3.39.0 adds the opt-in
 `python.aiohttp-static-follow-symlinks-affected-version` (#440;
 CVE-2024-23334, GHSA-5h86-8mv2-jq9f; CWE-22). It reports
 `UrlDispatcher.add_static` and `web.static` calls that pass `follow_symlinks`
@@ -369,6 +369,21 @@ Results on real projects:
 - On smoked-salmon at b148e31 (`poetry.lock` 3.9.1) the call goes through an
   unannotated parameter, so the run is inconclusive with 0 findings. It took
   10 s of CPU, against 5 s for `python.process-input-to-os-system`.
+### Not yet released: process input unpickled by aiohttp CookieJar.load
+
+`bifrost.security` 3.38.0 adds the opt-in
+`python.process-input-to-aiohttp-cookie-jar-load` (#441; CVE-2026-34993,
+GHSA-jg22-mg44-37j8; CWE-502). It reports an `os.environ` or `sys.argv` value
+that reaches the `file_path` argument of `aiohttp.CookieJar.load` on aiohttp
+3.0.0 to 3.13.x, which unpickle the file without restriction. It is a minor
+rules change.
+
+It needs the new source-only pack
+`bifrost.python-aiohttp-cookie-jar-3-0-0-declarations` 0.1.0
+(`semantic-packs/python/http-client/`). No native release recipe includes it
+yet, so the next packs release must add it. On jd4 (vijos/jd4 at c68f2e1d,
+aiohttp pinned to 3.7.4) the rule took 4 to 5 s of CPU with 0 findings, against
+1.2 to 1.4 s for `python.process-input-to-os-system`.
 
 ### Not yet released: process arguments as node-tar archive paths
 
