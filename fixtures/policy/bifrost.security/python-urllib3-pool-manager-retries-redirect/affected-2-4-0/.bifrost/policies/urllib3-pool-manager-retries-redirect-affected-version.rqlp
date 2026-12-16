@@ -1,0 +1,86 @@
+; Lead: BrokkAi/bifrost-packs#445 (CVE-2025-50181, GHSA-pq67-6m6q-mj2v; fix
+; f05b1329 in urllib3 2.5.0).
+; Product source contract: before 2.5.0, `PoolManager(retries=...)`,
+; `ProxyManager(retries=...)` and `proxy_from_url(url, retries=...)` store the
+; value in connection_pool_kw for the connection pools only. PoolManager.urlopen
+; sends each request with redirect=False and follows redirects itself, building
+; its policy from the per-request `retries` (`kw.get("retries")`, default None).
+; So a constructor `retries=False` or `Retry(redirect=0)` does not stop
+; redirects. 2.5.0 converts a constructor `retries` in __init__ and falls back
+; to `response.retries` in urlopen.
+; research/python-urllib3-retries-redirect/verify_source.py checks this at all
+; 44 tags from 1.26.0 to 2.8.1: 36 affected (1.26.0 to 2.4.0), none from 2.5.0.
+;
+; Engine contract: the urllib3 range packs give PoolManager.__init__,
+; ProxyManager.__init__ and proxy_from_url record ids that carry the range. The
+; filters keep the affected ones: 1-26-0 and 1-26-18 (source-only, from
+; research/python-urllib3-303-body/genpacks.py), and 2-0-0, 2-0-6, 2-0-7 and
+; 2-2-2 (research/python-urllib3-redirect/genpacks.py, where 2-2-2 now ends at
+; 2.5.0 and 2-5-0 covers 2.5.0 up to 2.7.0). Without urllib3 version evidence
+; the members do not resolve and the rule is not run, which is not a clean
+; result.
+;
+; Reported: a constructor call on an affected release whose `retries` keyword
+; is the literal False or 0, or a `Retry(...)` call whose `redirect` or `total`
+; keyword or first positional argument is False or 0.
+; Not reported:
+;   - other retries values, such as `Retry(3)`, `Retry(redirect=5)` or None;
+;   - a per-request `retries=False` or `redirect=False` on request or urlopen,
+;     which every release honours;
+;   - HTTPConnectionPool and HTTPSConnectionPool, which apply their own
+;     retries;
+;   - any call on urllib3 2.5.0 or later;
+;   - a constructor in a module that also sends a request, urlopen or
+;     request_encode_* call with redirect=False: such code handles redirects
+;     per request, which every release honours.
+; Known limits:
+;   - A retries value held in a variable or a module constant is not read.
+;   - An aliased import such as `from urllib3 import PoolManager as PM` is not
+;     reported, because the callee is named.
+;   - urllib3 before 1.26.0 is not covered by the range packs.
+;   - The redirect=False exclusion is per module, not per pool: a module that
+;     turns redirects off on one request hides every constructor in it.
+;   - The rule reports the constructor, not a later redirect. A pool that only
+;     talks to trusted hosts still gets the warning.
+;
+(policy
+  :schema-version 1
+  :id "bifrost.security.python.urllib3-pool-manager-retries-redirect-affected-version"
+  :name "urllib3 PoolManager constructed with redirects disabled on a release that ignores it"
+  :message "This urllib3 PoolManager disables retries or redirects in its constructor, but urllib3 releases before 2.5.0 ignore that for redirects, so requests through it still follow them"
+  :severity warning
+  :description "Reports urllib3.PoolManager, ProxyManager and proxy_from_url calls whose retries keyword is False, 0, or a Retry with redirect, total or its first argument False or 0, on urllib3 1.26.0 to 2.4.x. Those releases apply a constructor retries value to the connection pools only: PoolManager.urlopen follows redirects itself with the per-request retries, so redirects are still followed (CVE-2025-50181). Code that relies on the setting to keep requests on the intended host, for example to block SSRF through an open redirect, is not protected. Identity is the reviewed urllib3 member of a pack that activates only on affected releases."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "python" "urllib3" "redirect" "ssrf" "cve-2025-50181" "cwe-601"]
+  :analysis (analysis
+    :type assertion
+    (bind :name ignored :query
+      (rql :schema-version 1
+        (union
+          (filter :where ((model_record_id in ("member.python.urllib3-1-26-0.urllib3-poolmanager-pool-manager.init" "member.python.urllib3-1-26-18.urllib3-poolmanager-pool-manager.init" "member.python.urllib3-2-0-0.urllib3-poolmanager-pool-manager.init" "member.python.urllib3-2-0-6.urllib3-poolmanager-pool-manager.init" "member.python.urllib3-2-0-7.urllib3-poolmanager-pool-manager.init" "member.python.urllib3-2-2-2.urllib3-poolmanager-pool-manager.init")))
+            (resolved-call :resolves-to "urllib3.poolmanager.PoolManager.__init__" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (not-inside (module (has (call :callee (name/regex "^(?:request|urlopen|request_encode_url|request_encode_body)$") :kwargs [(redirect (boolean_literal (boolean-value false)))])))
+                      (call :callee (name "PoolManager") :kwargs [(retries (or (or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0")) (call :callee (name "Retry") (or (call :kwargs [(redirect (or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0")))]) (call :kwargs [(total (or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0")))]) (call :args [(or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0"))])))))])))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-1-26-0.urllib3-poolmanager-proxy-manager.init" "member.python.urllib3-1-26-18.urllib3-poolmanager-proxy-manager.init" "member.python.urllib3-2-0-0.urllib3-poolmanager-proxy-manager.init" "member.python.urllib3-2-0-6.urllib3-poolmanager-proxy-manager.init" "member.python.urllib3-2-0-7.urllib3-poolmanager-proxy-manager.init" "member.python.urllib3-2-2-2.urllib3-poolmanager-proxy-manager.init")))
+            (resolved-call :resolves-to "urllib3.poolmanager.ProxyManager.__init__" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (not-inside (module (has (call :callee (name/regex "^(?:request|urlopen|request_encode_url|request_encode_body)$") :kwargs [(redirect (boolean_literal (boolean-value false)))])))
+                      (call :callee (name "ProxyManager") :kwargs [(retries (or (or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0")) (call :callee (name "Retry") (or (call :kwargs [(redirect (or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0")))]) (call :kwargs [(total (or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0")))]) (call :args [(or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0"))])))))])))))))
+          (filter :where ((model_record_id in ("member.python.urllib3-1-26-0.urllib3.proxy-from-url" "member.python.urllib3-1-26-18.urllib3.proxy-from-url" "member.python.urllib3-2-0-0.urllib3.proxy-from-url" "member.python.urllib3-2-0-6.urllib3.proxy-from-url" "member.python.urllib3-2-0-7.urllib3.proxy-from-url" "member.python.urllib3-2-2-2.urllib3.proxy-from-url")))
+            (resolved-call :resolves-to "urllib3.proxy_from_url" :proof exact
+              (call-bindings
+                (call-shape
+                  (language python
+                    (not-inside (module (has (call :callee (name/regex "^(?:request|urlopen|request_encode_url|request_encode_body)$") :kwargs [(redirect (boolean_literal (boolean-value false)))])))
+                      (call :callee (name "proxy_from_url") :kwargs [(retries (or (or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0")) (call :callee (name "Retry") (or (call :kwargs [(redirect (or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0")))]) (call :kwargs [(total (or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0")))]) (call :args [(or (boolean_literal (boolean-value false)) (numeric_literal :integer-value "0"))])))))]))))))))))
+    (group :name by-call :by (ignored.site_id)
+      (aggregate :name sites :op count))
+    (assert :group by-call :value sites :cardinality (exactly 0)))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "601")))
