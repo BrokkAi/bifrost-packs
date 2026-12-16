@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.37.0",
+  "version": "3.38.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -1222,6 +1222,25 @@
       ],
       "severity_rationale": "On the pinned aiohttp release, a redirect to another origin receives this request's Cookie or Proxy-Authorization header or its cookies= argument, or this DigestAuthMiddleware answers that origin's challenge, so that server, or anyone who can make the request redirect, gets the session, proxy or digest credential (CVE-2026-34518, CVE-2026-47265, CVE-2026-54276).",
       "remediation": "Upgrade aiohttp to 3.14.1 or later. Until then, pass allow_redirects=False and follow redirects yourself, checking the new origin before you send credentials again; give DigestAuthMiddleware only to sessions that never leave the trusted origin.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/aiohttp-static-follow-symlinks-affected-version.rqlp",
+      "id": "bifrost.security.python.aiohttp-static-follow-symlinks-affected-version",
+      "authored_hash": "a5645041a1f518196076683808534e9672249861db78bed542bb364e0fa82501",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On aiohttp before 3.9.2 a static route with follow_symlinks on skips the containment check, so anyone who can send a request reads any file the server process can read by putting ../ segments in the path (CVE-2024-23334).",
+      "remediation": "Upgrade aiohttp to 3.9.2 or later, and leave follow_symlinks off unless the static directory's symlinks are trusted; serve static files from a reverse proxy in production.",
       "activation": "opt-in"
     },
     {

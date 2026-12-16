@@ -349,6 +349,27 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: aiohttp static routes that follow symlinks on affected releases
+
+`bifrost.security` 3.38.0 adds the opt-in
+`python.aiohttp-static-follow-symlinks-affected-version` (#440;
+CVE-2024-23334, GHSA-5h86-8mv2-jq9f; CWE-22). It reports
+`UrlDispatcher.add_static` and `web.static` calls that pass `follow_symlinks`
+with a value other than `False`, on aiohttp 3.0.0 to 3.9.1. It is a minor rules
+change.
+
+It needs the new source-only pack
+`bifrost.python-aiohttp-web-3-0-0-declarations` 0.1.0
+(`semantic-packs/python/web-server/`). No native release recipe includes it
+yet, so the next packs release must add it.
+
+Results on real projects:
+- The vulhub CVE-2024-23334 demo server reports its `web.static` line, and the
+  run is `complete`.
+- On smoked-salmon at b148e31 (`poetry.lock` 3.9.1) the call goes through an
+  unannotated parameter, so the run is inconclusive with 0 findings. It took
+  10 s of CPU, against 5 s for `python.process-input-to-os-system`.
+
 ### Not yet released: process arguments as node-tar archive paths
 
 `bifrost.security` 3.37.0 adds the opt-in

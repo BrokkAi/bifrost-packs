@@ -1,0 +1,63 @@
+; Lead: BrokkAi/bifrost-packs#440, the aiohttp configuration variant.
+; Advisory: CVE-2024-23334 (GHSA-5h86-8mv2-jq9f): from 1.0.5 up to 3.9.2, a
+; static route added with follow_symlinks=True serves files outside its
+; directory, because StaticResource checked that the resolved path stays under
+; the directory only when follow_symlinks was off (fix 1c335944, released in
+; 3.9.2).
+; Product source contract: UrlDispatcher.add_static(prefix, path, *, ...)
+; registers the static resource; web.static(prefix, path, **kwargs) (3.1.0 and
+; later) is a route definition that app.add_routes passes to add_static with
+; the same keywords. follow_symlinks defaults to False on both.
+;
+; Engine contract: bifrost.python-aiohttp-web-3-0-0-declarations activates on
+; `pkg:pypi/aiohttp` >=3.0.0, <3.9.2, from a lockfile, a pinned requirement or
+; a declared environment. On a fixed, unpinned or ambiguously pinned release no
+; pack activates and the rule is not run; that is not a clean result.
+; - web.static binds with :proof exact.
+; - add_static is reached through Application.router, which the pack declares
+;   as a field of type UrlDispatcher. On 0.16.0 and 0.17.0 a method call on a
+;   receiver reached through a field binds to the declared target but gets no
+;   exact proof, so that arm uses :proof declared and a run that reports it
+;   stays inconclusive. A receiver that is an unannotated parameter
+;   (def add_routes(app): app.router.add_static(...)) doesn't bind and leaves
+;   the run inconclusive (bifrost-dev#21775 for annotated parameters).
+;
+; Reported: a follow_symlinks= keyword whose value is not the literal False on
+; either call. A variable is reported: it is usually a configuration value
+; that can be True. Not reported: no follow_symlinks keyword, or False.
+; Not covered: keywords passed through a ** mapping, StaticResource built
+; directly, releases before 3.0.0, and the general path-traversal pattern of
+; #440 (joined request paths resolved before a containment check), which needs
+; branch-sensitive containment sanitizers.
+(policy
+  :schema-version 1
+  :id "bifrost.security.python.aiohttp-static-follow-symlinks-affected-version"
+  :name "aiohttp static route follows symlinks on a release that lets requests leave its directory"
+  :message "This static route sets follow_symlinks on an aiohttp release before 3.9.2, where a request path with ../ segments reads files outside the directory"
+  :severity error
+  :description "Reports UrlDispatcher.add_static and web.static calls that pass follow_symlinks with a value other than False, on aiohttp 3.0.0 to 3.9.1. Those releases skip the check that a requested file stays under the static directory when follow_symlinks is on, so a request with ../ segments reads any file the server can read (CVE-2024-23334). Identity is the reviewed aiohttp member of a pack that activates only on affected releases."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "python" "aiohttp" "path-traversal" "cve-2024-23334" "cwe-22"]
+  :analysis (analysis
+    :type assertion
+    (bind :name follows :query
+      (rql :schema-version 1
+        (union
+          (resolved-call :resolves-to "aiohttp.web.static" :proof exact
+            (call-bindings
+              (call-shape
+                (language python
+                  (call :callee (name "static")
+                    :kwargs [(follow_symlinks (not (boolean_literal (boolean-value false))))])))))
+          (resolved-call :resolves-to "aiohttp.web_urldispatcher.UrlDispatcher.add_static" :proof declared
+            (call-bindings
+              (call-shape
+                (language python
+                  (call :callee (name "add_static")
+                    :kwargs [(follow_symlinks (not (boolean_literal (boolean-value false))))]))))))))
+    (group :name by-call :by (follows.site_id)
+      (aggregate :name sites :op count))
+    (assert :group by-call :value sites :cardinality (exactly 0)))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "22")))
