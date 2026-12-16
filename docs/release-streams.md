@@ -349,6 +349,27 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: process arguments as node-tar archive paths
+
+`bifrost.security` 3.37.0 adds the opt-in
+`javascript.process-input-to-tar-extract-file` (#483; CVE-2021-32804,
+CVE-2026-23745 and later node-tar advisories; CWE-22). It reports a
+`process.argv` value that reaches the `file` property of an inline options
+object passed to `tar.x` or `tar.extract` on tar 3.0.0 to 7.x, where crafted
+entries can write outside `cwd`. On 8.x it reports the same value only when
+the options also set `preservePaths: true` (or `P: true`), for `tar.x`,
+`tar.extract` and `tar.extractSync`. It uses policy schema 4 for its field
+sink ports (bifrost-dev#17731). It is a minor rules change.
+
+It needs the new source-only packs
+`bifrost.npm-tar-3-0-0-javascript-declarations` and
+`bifrost.npm-tar-javascript-declarations` 0.1.0 (`semantic-packs/npm/tar/`),
+which no native release recipe includes yet, so the next packs release must
+add them. Options held in a variable are not examined and leave the run
+incomplete (bifrost-dev#17922). On node-gyp 9.4.1 with tar pinned at 6.1.2 the
+rule took 69 s of CPU, against 15 s for
+`javascript.process-input-to-fs-write-path`; most of that is the engine trying
+bindings for calls the arms can't name by callee (bifrost-dev#21903).
 ### Not yet released: lodash template variable names, and lodash split at 4.17.21
 
 `bifrost.security` 3.36.0 adds the opt-in
