@@ -1,6 +1,6 @@
 # Rule catalog
 
-This catalog lists 350 unique rule IDs from 14 manifest packs.
+This catalog lists 351 unique rule IDs from 14 manifest packs.
 Supported languages come only from each rule's manifest declaration. Language counts overlap when one policy declares multiple languages. These declarations do not establish tested, enabled, or qualified behavior.
 
 | Policy | Stable ID | Manifest support / query scopes | Category | Severity |
@@ -284,6 +284,7 @@ Supported languages come only from each rule's manifest declaration. Language co
 | [Process argument parsed by legacy url.parse](../rules/bifrost.security/policies/javascript/process-input-to-legacy-url-parse.rqlp) | `bifrost.security.javascript.process-input-to-legacy-url-parse` | javascript | security | warning |
 | [Process argument chooses the property path of a lodash deep setter](../rules/bifrost.security/policies/javascript/process-input-to-lodash-property-path.rqlp) | `bifrost.security.javascript.process-input-to-lodash-property-path` | javascript | security | warning |
 | [Process argument compiled as lodash template source](../rules/bifrost.security/policies/javascript/process-input-to-lodash-template-source.rqlp) | `bifrost.security.javascript.process-input-to-lodash-template-source` | javascript | security | warning |
+| [Process argument compiled as the lodash template variable name](../rules/bifrost.security/policies/javascript/process-input-to-lodash-template-variable.rqlp) | `bifrost.security.javascript.process-input-to-lodash-template-variable` | javascript | security | warning |
 | [Process argument compiled as Handlebars or ejs template source](../rules/bifrost.security/policies/javascript/process-input-to-template-engine-source.rqlp) | `bifrost.security.javascript.process-input-to-template-engine-source` | javascript | security | warning |
 | [Process argument reaches Node vm code](../rules/bifrost.security/policies/javascript/process-input-to-vm-code.rqlp) | `bifrost.security.javascript.process-input-to-vm-code` | javascript | security | warning |
 | [DocumentBuilder from a factory that allows external entities](../rules/bifrost.security/policies/jvm/document-builder-factory-xxe.rqlp) | `bifrost.security.java.document-builder-factory-xxe` | java | security | warning |

@@ -4,9 +4,9 @@ Qualifies `bifrost.security.javascript.process-input-to-lodash-template-source`
 (BrokkAi/bifrost-packs#465; CVE-2021-23337, CVE-2026-4800; CWE-94). The source
 is a `process.argv` keyed read. The sinks are the template text of
 `_.template(string)` and `_.template(string, options)`, which lodash compiles
-into a function on every release. They bind through the two
-lodash packs (see `semantic-packs/npm/lodash/README.md`), which
-`packs/v0.24.0` delivers natively, and only when a lockfile pins lodash.
+into a function on every release. They bind through the three
+lodash packs (see `semantic-packs/npm/lodash/README.md`), and only when a
+lockfile pins lodash.
 The packs have no summaries, so every finding is `possible` and every run is
 `inconclusive (partial_discovery)`. The policy is opt-in. The sinks match a
 call by the lodash member it resolves to, not by the name at the call site,
@@ -19,8 +19,9 @@ Each subdirectory is its own workspace. `package.json` declares
 
 ## Cases
 
-`main.js` and `esm.mjs` are the same in `affected-4-17-15` and
-`fixed-4-17-21`: the rule reports the template text on both ranges.
+`main.js` and `esm.mjs` are the same in `affected-4-17-15`,
+`middle-4-17-20` and `fixed-4-17-21`: the rule reports the template text on
+every range.
 
 - **Positives:** `main.js` line 11 (the argument), 17 (a string built from it,
   with options), 30 (a destructured `template`, with a template literal) and
@@ -52,8 +53,17 @@ built for #738, which supplies the Node runtime-values and fs packs and the two
 lodash packs. The workspaces carry no copies of them. Both
 engines gave the same results.
 
-- `affected-4-17-15` and `fixed-4-17-21`: 7 possible findings each, at
-  `esm.mjs` 10, 16 and 22 and `main.js` 11, 17, 30 and 53. Both runs are
+`middle-4-17-20` (added with the lodash split at 4.17.21) was validated the
+same way but with no bundle: `packs/v0.24.0` still carries the 0.1.0
+unprefixed lodash pack (`>=4.17.19, <5.0.0`), which overlaps the new `-4-17-19`
+pack. Each workspace was copied with the Node runtime-values and fs packs and
+the three lodash packs from this commit in `.bifrost/semantic-models`, and
+`HOME` pointed at an empty directory, because Bifrost also loads a bundle
+installed in `~/Library/Caches/bifrost`. The other cases gave the same results
+that way.
+
+- `affected-4-17-15`, `middle-4-17-20` and `fixed-4-17-21`: 7 possible findings each, at
+  `esm.mjs` 10, 16 and 22 and `main.js` 11, 17, 30 and 53. All runs are
   `inconclusive (partial_discovery, capability_incomplete)`; the second reason
   comes from line 61.
 - With callee names in the sinks (before this change), the alias calls at
@@ -71,8 +81,9 @@ engines gave the same results.
 
 - `process.argv[n]` read inline in any argument of the call is not resolved
   as a source; the positives assign it to a variable first.
-- The options variant, an untrusted `options.variable` (before 4.17.21) or
-  untrusted `options.imports` keys (up to 4.17.23), needs a sink on an
-  options-object property or key, which the engine can't express.
+- An untrusted `options.variable` (before 4.17.21) is covered by
+  `process-input-to-lodash-template-variable`. Untrusted `options.imports`
+  keys (up to 4.17.23) need a sink on an object key, which the engine can't
+  express.
 - `lodash-es`, `lodash/fp` and per-method packages (`lodash.template`) are
   not modeled.

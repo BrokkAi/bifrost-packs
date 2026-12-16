@@ -349,6 +349,37 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: lodash template variable names, and lodash split at 4.17.21
+
+`bifrost.security` 3.36.0 adds the opt-in
+`javascript.process-input-to-lodash-template-variable` (#465, options case;
+CVE-2021-23337; CWE-94). It reports a `process.argv` value that reaches the
+`variable` property of an inline options object passed to `_.template` on
+lodash 4.6.0 to 4.17.20, which splice it unchecked into the compiled
+function's source. It is the first policy here on policy schema 4, which its
+field sink port (bifrost-dev#17731) needs; released Bifrost 0.16.0 and 0.17.0
+run it. Options held in a variable are not examined (bifrost-dev#17922). It is
+a minor rules change.
+
+The lodash packs split at 4.17.21:
+`bifrost.npm-lodash-javascript-declarations` 0.2.0 now activates on
+`>=4.17.21, <5.0.0`, and the new `bifrost.npm-lodash-4-17-19-javascript-declarations`
+0.1.0 covers `>=4.17.19, <4.17.21` with `member.npm.lodash-4-17-19.*` record
+ids. Both are in `native-generation.json`, so the next packs release
+delivers them. The two existing lodash rules name the new records too, so
+they keep their findings on 4.17.19 and 4.17.20 after the split; the
+property-path rule reports those under a new sink,
+`lodash-path-fixed-4-17-19`, because one union allows at most 16 branches.
+With packs 0.24.0 the existing rules still bind there through the 0.1.0
+unprefixed pack, and the new rule doesn't bind on 4.17.19 or 4.17.20, so
+those runs are inconclusive rather than clean. A workspace copy of the new pack
+beside packs 0.24.0 makes two active packs declare the same members, which
+leaves the call unresolved. Ship these rules with the packs release that
+carries the split. The specs' artifact URLs point at this change's branch
+commit; the packs release should re-pin them to main.
+
+`tools/rule_stats.py` now accepts policy schema 4.
+
 ### Not yet released: network JSON parsed with object creation enabled (Ruby)
 
 `bifrost.security` 3.35.0 adds the opt-in

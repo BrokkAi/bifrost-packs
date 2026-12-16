@@ -465,6 +465,18 @@ def load_content_lock(root):
     return lock, content_lock.lock_bytes(lock)
 
 
+POLICY_SCHEMA = re.compile(r'\(policy\s+:schema-version\s+(\d+)\b')
+
+
+def policy_document_schema(path, name):
+    """The policy document schema a policy declares; consumers must read it."""
+    text = '\n'.join(line for line in path.read_text(encoding='utf-8').splitlines() if not line.lstrip().startswith(';'))
+    match = POLICY_SCHEMA.search(text)
+    if match is None:
+        fail('invalid-manifest', f'policy has no top-level :schema-version: {name}')
+    return int(match.group(1))
+
+
 def public_contents(root, lock, component=None):
     entries = lock['files']
     expected = digest(''.join(f"{e['sha256']}  {e['path']}\n" for e in sorted(entries, key=lambda e: e['path'])).encode())
@@ -489,7 +501,7 @@ def public_contents(root, lock, component=None):
                 policy_path = parent + '/' + safe_path(policy['path'])
                 if policy_path not in locked:
                     fail('integrity-error', f'missing policy: {policy_path}')
-                schemas = empty_schemas(); schemas['policy_document'] = [1]; schemas['rql'] = [1]
+                schemas = empty_schemas(); schemas['policy_document'] = [policy_document_schema(root / policy_path, policy_path)]; schemas['rql'] = [1]
                 contents.append(dict(kind='policy', identity=policy['id'], path=policy_path, sha256=locked[policy_path]['sha256'], languages=policy['supported_languages'], dependencies=policy.get('dependencies', []), schemas=schemas, required_capabilities=policy['required_capabilities'], authored_hash=policy['authored_hash'], resolved_semantic_hash=policy.get('resolved_semantic_hash')))
         elif path.startswith('semantic-packs/') and path.endswith('.json'):
             native, _ = load_json(root / path)

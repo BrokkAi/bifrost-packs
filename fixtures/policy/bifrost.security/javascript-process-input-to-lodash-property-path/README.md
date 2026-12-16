@@ -4,11 +4,11 @@ Qualifies `bifrost.security.javascript.process-input-to-lodash-property-path`
 (BrokkAi/bifrost-packs#466; CVE-2020-8203; CWE-1321). The source is a
 `process.argv` keyed read. The sinks are the path of `_.set`, `_.setWith`,
 `_.update` and `_.updateWith`.
-They bind through the two lodash packs (see
-`semantic-packs/npm/lodash/README.md`), which `packs/v0.24.0` delivers
-natively, and only when a lockfile pins lodash. On lodash
-4.6.0 to 4.17.18 the finding's sink is `lodash-path-affected` ("prototype
-write"); on 4.17.19 or later it is `lodash-path-fixed` ("property path"). The
+They bind through the three lodash packs (see
+`semantic-packs/npm/lodash/README.md`), and only when a lockfile pins lodash.
+On lodash 4.6.0 to 4.17.18 the finding's sink is `lodash-path-affected`
+("prototype write"); on 4.17.19 and 4.17.20 it is `lodash-path-fixed-4-17-19`
+and on 4.17.21 or later `lodash-path-fixed` (both "property path"). The
 packs have no summaries, so every finding is `possible` and every run is
 `inconclusive (partial_discovery)`. The policy is opt-in. The sinks match a
 call by the lodash member it resolves to, not by the name at the call site,
@@ -21,7 +21,8 @@ Each subdirectory is its own workspace. `package.json` declares
 
 ## Cases
 
-`main.js` is the same in `affected-4-17-15` and `fixed-4-17-21`.
+`main.js` is the same in `affected-4-17-15`, `middle-4-17-20` and
+`fixed-4-17-21`.
 
 - **Positives:** line 11 (`_.set` with the argument as path), 17 (`_.update`
   with a path built from it), 23 (a destructured `setWith`), 42 (`_.setWith`
@@ -54,10 +55,20 @@ built for #738, which supplies the Node runtime-values and fs packs and the two
 lodash packs. The workspaces carry no copies of them. Both
 engines gave the same results.
 
+`middle-4-17-20` (added with the lodash split at 4.17.21) was validated the
+same way but with no bundle: `packs/v0.24.0` still carries the 0.1.0
+unprefixed lodash pack (`>=4.17.19, <5.0.0`), which overlaps the new `-4-17-19`
+pack. Each workspace was copied with the Node runtime-values and fs packs and
+the three lodash packs from this commit in `.bifrost/semantic-models`, and
+`HOME` pointed at an empty directory, because Bifrost also loads a bundle
+installed in `~/Library/Caches/bifrost`. The other cases gave the same results
+that way.
+
 - `affected-4-17-15`: 6 possible findings, at lines 11, 17, 23, 42, 48 and 66,
   all with sink `lodash-path-affected`.
+- `middle-4-17-20`: the same 6 lines, with sink `lodash-path-fixed-4-17-19`.
 - `fixed-4-17-21`: the same 6 lines, with sink `lodash-path-fixed`.
-- Both runs are `inconclusive (partial_discovery, capability_incomplete)`; the
+- All three runs are `inconclusive (partial_discovery, capability_incomplete)`; the
   second reason comes from line 80. Without that function the run is
   `partial_discovery` only, with the same 6 findings.
 - With callee names in the sinks (before this change), the alias call at line
