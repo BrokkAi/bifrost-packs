@@ -8,8 +8,11 @@ Qualifies `bifrost.security.python.process-input-to-aiohttp-cookie-jar-load`
   3.0.0 up to 3.14.0 it passes the file to `pickle.load`.
 - The sink is declared by `bifrost.python-aiohttp-cookie-jar-3-0-0-declarations`,
   which activates only on `pkg:pypi/aiohttp` `>=3.0.0, <3.14.0` (see
-  `semantic-packs/python/http-client/README.md`). The pack has no summary, so a
-  finding is `possible` and a run is `inconclusive (partial_discovery)`.
+  `semantic-packs/python/http-client/README.md`).
+- On 0.16.0 and 0.17.0 a taint sink on a Python method never gets exact proof,
+  even on a receiver built in the same function and with a complete summary for
+  `load` (bifrost-dev#21911). So the sink uses `:proof declared`, a finding is
+  `possible` and a run is `inconclusive (partial_discovery)`.
 - The policy is opt-in.
 
 Each subdirectory is its own workspace, and `app.py` is the same in every one.

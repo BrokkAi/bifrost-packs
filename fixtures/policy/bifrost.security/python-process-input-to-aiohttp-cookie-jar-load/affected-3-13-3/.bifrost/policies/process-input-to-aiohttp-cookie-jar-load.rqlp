@@ -11,8 +11,11 @@
 ; bifrost.python-aiohttp-cookie-jar-3-0-0-declarations 0.1.0, which activates
 ; only on pkg:pypi/aiohttp >=3.0.0, <3.14.0. On a fixed or unpinned release, or
 ; when lockfiles pin aiohttp ambiguously, no pack activates and the rule is not
-; run; that is not a clean result. The pack has no summary, so a finding is
-; possible and the run stays inconclusive.
+; run; that is not a clean result. On 0.16.0 and 0.17.0 a taint sink on a
+; Python method never gets exact proof, even on a receiver the function
+; constructs and with a complete summary for load (bifrost-dev#21911). So the
+; sink uses :proof declared, every finding is possible and a run stays
+; inconclusive.
 ; Not covered: request inputs (Flask, Django), file names from uploads or shared
 ; directories, and process input read inline in the call
 ; (`jar.load(sys.argv[1])`), which is not resolved as a source. The direct
