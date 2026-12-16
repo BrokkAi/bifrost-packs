@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 
 from aiohttp import web
+from aiohttp.web import static as static_route
 
 STATIC = Path(__file__).parent / "static"
 FOLLOW = os.environ.get("STATIC_FOLLOW_SYMLINKS") == "1"
@@ -53,4 +54,10 @@ def falsy_values():
     app = web.Application()
     app.router.add_static("/a", STATIC, follow_symlinks=None)
     app.add_routes([web.static("/b", STATIC, follow_symlinks=0)])
+    return app
+
+
+def aliased_route():
+    app = web.Application()
+    app.add_routes([static_route("/c", STATIC, follow_symlinks=True)])
     return app

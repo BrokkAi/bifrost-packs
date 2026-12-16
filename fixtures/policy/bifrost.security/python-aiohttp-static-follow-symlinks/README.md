@@ -16,23 +16,24 @@ Each subdirectory is its own workspace, and `app.py` is the same in every one.
 ## Cases
 
 `app.py` positives:
-- line 12: `app.router.add_static(..., follow_symlinks=True)`;
-- line 18: `web.static(..., follow_symlinks=True)` in `app.add_routes`;
-- line 25: `add_static` on a local copy of `app.router`;
-- line 31: `follow_symlinks` set from a configuration value.
+- line 13: `app.router.add_static(..., follow_symlinks=True)`;
+- line 19: `web.static(..., follow_symlinks=True)` in `app.add_routes`;
+- line 26: `add_static` on a local copy of `app.router`;
+- line 32: `follow_symlinks` set from a configuration value;
+- line 62: `web.static` imported as `static_route`.
 
 Near misses, never reported:
-- lines 36 and 37: no `follow_symlinks`;
-- line 43: `follow_symlinks=False`;
-- lines 54 and 55: `follow_symlinks=None` and `follow_symlinks=0`, which aiohttp
+- lines 37 and 38: no `follow_symlinks`;
+- line 45: `follow_symlinks=False`;
+- lines 55 and 56: `follow_symlinks=None` and `follow_symlinks=0`, which aiohttp
   treats as off.
 
-Line 48 calls `add_static` on an unannotated parameter. It doesn't bind and
+Line 50 calls `add_static` on an unannotated parameter. It doesn't bind and
 leaves the run inconclusive.
 
 | Case | aiohttp evidence | Result |
 | --- | --- | --- |
-| `affected-3-9-1` | `requirements.txt` `aiohttp==3.9.1` | lines 12, 18, 25 and 31; `inconclusive (partial_discovery)` |
+| `affected-3-9-1` | `requirements.txt` `aiohttp==3.9.1` | lines 13, 19, 26, 32 and 62; `inconclusive (partial_discovery)` |
 | `poetry-lock-3-8-6` | `poetry.lock` 3.8.6 | the same |
 | `fixed-3-9-2` | `requirements.txt` `aiohttp==3.9.2` | `not_run`: the pack does not activate |
 | `unpinned` | `pyproject.toml` `aiohttp>=3.8`, no lockfile | `not_run`, not clean |
@@ -40,7 +41,7 @@ leaves the run inconclusive.
 The affected runs are inconclusive for two reasons:
 - the `add_static` arm binds with `:proof declared`, because a call on a
   receiver reached through `Application.router` gets no exact proof;
-- line 48 doesn't bind at all.
+- line 50 doesn't bind at all.
 
 A workspace that only uses `web.static` on an affected release is `complete`.
 The vulhub demo server for this CVE is one such workspace.

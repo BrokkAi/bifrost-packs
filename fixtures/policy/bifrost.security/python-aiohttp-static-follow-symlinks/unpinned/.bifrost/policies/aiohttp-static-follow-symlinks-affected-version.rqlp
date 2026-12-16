@@ -13,7 +13,8 @@
 ; `pkg:pypi/aiohttp` >=3.0.0, <3.9.2, from a lockfile, a pinned requirement or
 ; a declared environment. On a fixed, unpinned or ambiguously pinned release no
 ; pack activates and the rule is not run; that is not a clean result.
-; - web.static binds with :proof exact.
+; - web.static binds with :proof exact. Its arm names no callee, so an
+;   aliased import (from aiohttp.web import static as route) is reported.
 ; - add_static is reached through Application.router, which the pack declares
 ;   as a field of type UrlDispatcher. On 0.16.0 and 0.17.0 a method call on a
 ;   receiver reached through a field binds to the declared target but gets no
@@ -48,7 +49,7 @@
             (call-bindings
               (call-shape
                 (language python
-                  (call :callee (name "static")
+                  (call
                     :kwargs [(follow_symlinks (not (or (boolean_literal (boolean-value false)) (null_literal) (text/regex "^(?:0|0\\.0|\"\"|''|\\[\\]|\\{\\}|\\(\\))$"))))])))))
           (resolved-call :resolves-to "aiohttp.web_urldispatcher.UrlDispatcher.add_static" :proof declared
             (call-bindings
