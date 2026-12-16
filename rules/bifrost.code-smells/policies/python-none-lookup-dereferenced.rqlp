@@ -6,7 +6,8 @@
 ;     methods of a compiled pattern) chained into `group`, `groups`,
 ;     `groupdict`, `start`, `end`, `span` or `expand`;
 ;   - `os.environ.get(key)` (or `environ.get` after `from os import environ`)
-;     or `os.getenv(key)` with no default, chained into a method call, or
+;     or `os.getenv(key)` (or `getenv` after `from os import getenv`, but not
+;     another object's getenv method) with no default, chained into a method call, or
 ;     passed whole to `int` or `float`.
 ; On a miss these raise AttributeError or TypeError.
 ;
@@ -35,6 +36,12 @@
 ;   - `os.environ.get(key, None)` is not selected.
 ;   - A pattern that always matches, such as `re.match(r".*", s)`, is still
 ;     reported.
+;   - The regex arm matches by method names, not types: any `match`, `search`
+;     or `fullmatch` call whose result is used directly by `group`, `groups`,
+;     `groupdict`, `start`, `end`, `span` or `expand` is reported. Compiled
+;     patterns have arbitrary names, so the receiver cannot be restricted. A
+;     non-regex API with this pair of names whose match never returns None
+;     would be reported.
 (policy
   :schema-version 1
   :id "bifrost.correctness.python-none-lookup-dereferenced"
@@ -49,16 +56,16 @@
     :selector (rql :schema-version 1
       (language python
         (union
-          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:\\n]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
             (call :callee (name/regex "^(?:group|groups|groupdict|start|end|span|expand)$")
               :receiver (call :callee (name/regex "^(?:match|search|fullmatch)$"))))
-          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:\\n]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
             (call :receiver (call :callee (name "get") :receiver (text/regex "^(?:os\\.)?environ$")
               (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))))
-          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:\\n]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
-            (call :receiver (call :callee (name "getenv")
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (call :receiver (call :callee (name "getenv") (text/regex "^(?:os\\.)?getenv\\(")
               (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))))
-          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:\\n]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
             (call :callee (name/regex "^(?:int|float)$")
-              :args [(call (or (call :callee (name "getenv")) (call :callee (name "get") :receiver (text/regex "^(?:os\\.)?environ$")))
+              :args [(call (or (call :callee (name "getenv") (text/regex "^(?:os\\.)?getenv\\(")) (call :callee (name "get") :receiver (text/regex "^(?:os\\.)?environ$")))
                 (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))])))))))

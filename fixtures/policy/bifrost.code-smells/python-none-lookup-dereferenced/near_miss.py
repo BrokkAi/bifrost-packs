@@ -75,3 +75,17 @@ def try_call(*funcs):
 
 def deferred_match(text):
     return try_call(lambda: re.match(r"(\w+)", text).group(1))
+
+
+def settings_lookup(config):
+    return config.getenv("PORT").strip()
+
+
+def multiline_handler(text):
+    try:
+        return re.search(r"(\d+)", text).group(1)
+    except (
+        AttributeError,
+        IndexError,
+    ):
+        return None

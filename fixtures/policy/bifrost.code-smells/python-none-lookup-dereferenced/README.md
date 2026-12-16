@@ -18,9 +18,10 @@ The near misses in `near_miss.py` produce no findings:
 - a match stored and checked;
 - `os.environ.get` and `os.getenv` with a positional or keyword default, including under `int`;
 - `session.get(url).json()` and `record.get("id").strip()`: general `.get` is not selected;
+- `config.getenv("PORT").strip()`: only `getenv` and `os.getenv` are selected;
 - `os.environ["HOME"]`;
 - `(re.match(...) or fallback).group(0)`;
-- chains in functions that catch `AttributeError`, `Exception` or everything;
+- chains in functions that catch `AttributeError`, `Exception` or everything, including an `except (` tuple spread over several lines;
 - `path.match("*.py")`;
 - `str(os.getenv(...))`;
 - a chain inside a lambda passed to a `try_call` helper.
@@ -41,3 +42,4 @@ Every yt-dlp finding is a real unguarded chain. For example, `re.search(r'https?
 - The engine has no try-statement kind, so an `except AttributeError`, `TypeError`, `Exception` or bare `except:` anywhere in the function excludes all its chains, even ones outside the `try`.
 - `os.environ.get(key, None)` is not selected.
 - A pattern that always matches, or a match the caller has already checked, is still reported.
+- The regex arm matches by method names, not types. A non-regex `match`, `search` or `fullmatch` whose result has a `group`-like method and is never None would be reported.
