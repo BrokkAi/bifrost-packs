@@ -34,7 +34,7 @@ RELEASED_SPEC_COMMIT = "4498e78e853e2c3e7068b181417010d63f4d0cde"
 URL_COMMIT = "645a4f31a814026162ac66019caa6b45047c25de"
 # Packs whose artifact changed later pin a later commit (#749 split 2-0-6).
 URL_COMMITS = {"2-0-6": "59c392e2ceeea6cb798768024aee42a784336e1d", "2-0-7": "59c392e2ceeea6cb798768024aee42a784336e1d",
-               "2-2-2": None, "2-5-0": None}
+               "2-2-2": "edfa2cdfae37fbf421e78de8de904f2a773e8a6f", "2-5-0": "edfa2cdfae37fbf421e78de8de904f2a773e8a6f"}
 
 REVIEWED_TAGS = {
     "2.0.0": "6446fef0cf432ca035169602a1447a0d8ef53e80",
