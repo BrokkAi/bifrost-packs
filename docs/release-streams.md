@@ -75,9 +75,12 @@ that native releases refuse:
   stays inconclusive, not clean. json 4 gets only the json 2.x declarations, so
   it is reported, not silent.
 - The fixtures keep their workspace copies until a packs release delivers the
-  packs; remove them then. With them removed and the generated packs in the
-  bundle, released Bifrost 0.16.0 gives the same findings as with the copies.
-  See each Ruby rule's fixture README.
+  packs; remove them then. With them removed and the CI-generated bundle
+  (144 packs), released Bifrost 0.16.0 gives the same completion and findings
+  as with the copies in all 32 fixture runs. See each Ruby rule's fixture README.
+- On released Bifrost 0.17.2 the bundle and the copies also agree, but
+  `ruby.network-input-to-gem-installer` loses its findings there (inconclusive,
+  not clean) with or without copies; 0.17.0 and 0.17.1 still report them.
 
 `rules/v0.24.0` is prepared next and depends exactly on `packs/v0.25.0`. It
 is a minor release, because it adds 15 policies, all opt-in, and changes three.

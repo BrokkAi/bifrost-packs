@@ -1,6 +1,6 @@
 # Network XML parsed by an affected REXML release
 
-Qualifies two version-gated Ruby rules against `bifrost.ruby.rexml` 0.1.0:
+Qualifies two version-gated Ruby rules against `bifrost.ruby.rexml` 0.2.0:
 
 - `bifrost.security.ruby.network-xml-to-rexml-attribute-value-dos`:
   BrokkAi/bifrost-packs#363 (CVE-2024-35176, rexml before 3.2.7).
@@ -59,3 +59,38 @@ Run from a case directory:
 ```console
 bifrost --root . --policy-file .bifrost/policies/network-xml-to-rexml-attribute-value-dos.rqlp --policy-file .bifrost/policies/network-xml-to-rexml-repeated-declaration-dos.rqlp --no-builtin-policies --no-incremental --format json --evaluation-date 2026-11-13
 ```
+
+## Native delivery (#760)
+
+The packs this rule needs are native-generation jobs from #760, so the next
+packs release delivers them and a workspace no longer needs copies in
+`.bifrost/semantic-models`. Until that release ships, the cases keep their
+copies; remove them then.
+
+Released Bifrost 0.16.0 (`aarch64-apple-darwin`, archive SHA-256
+`2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`), JDK
+21.0.8, an empty `HOME`, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
+`BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
+`--no-incremental` and a fresh `BIFROST_CACHE_ROOT` per run, evaluation date
+2026-12-17. Each case ran with its copies removed and, as
+`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE`, the 144-pack bundle that CI generated for
+#760 (Actions run 50011649311, pinned 0.15.5 producer), and again with
+`packs/v0.25.0` merged with the same five Ruby packs. Both give the same
+completion and findings as the case with its copies on `packs/v0.25.0` alone:
+
+| Case | Rule | Completion | Findings |
+| --- | --- | --- | --- |
+| `incomplete/helper` | `network-xml-to-rexml-attribute-value-dos` | `inconclusive (partial_discovery)` | 0 |
+| `incomplete/helper` | `network-xml-to-rexml-repeated-declaration-dos` | `complete` | 0 |
+| `incomplete/unlocked` | `network-xml-to-rexml-attribute-value-dos` | `inconclusive (partial_discovery)` | 0 |
+| `incomplete/unlocked` | `network-xml-to-rexml-repeated-declaration-dos` | `inconclusive (partial_discovery)` | 0 |
+| `rexml-3.2.6` | `network-xml-to-rexml-attribute-value-dos` | `proven_by_summary` | 2 (lines 8, 12) |
+| `rexml-3.2.6` | `network-xml-to-rexml-repeated-declaration-dos` | `complete` | 0 |
+| `rexml-3.4.1` | `network-xml-to-rexml-attribute-value-dos` | `complete` | 0 |
+| `rexml-3.4.1` | `network-xml-to-rexml-repeated-declaration-dos` | `proven_by_summary` | 2 (lines 8, 12) |
+| `rexml-3.4.2` | `network-xml-to-rexml-attribute-value-dos` | `complete` | 0 |
+| `rexml-3.4.2` | `network-xml-to-rexml-repeated-declaration-dos` | `complete` | 0 |
+
+Released Bifrost 0.17.2 (archive SHA-256
+`c8e68252dbfeb133dec6ad051254bc2bbe51027e09fc8c782909cf710781ed13`) gives the
+same results with the bundle as with the copies. Runs that are `proven_by_summary` on 0.16.0 end `inconclusive (partial_discovery)` there, with the same findings.

@@ -10,7 +10,7 @@ evidence that Bifrost 0.15.2 doesn't have, so the parse-only slice
 (`Gem::Package.new`, `Gem::Specification.from_yaml`) isn't covered.
 
 The source is the reviewed `bifrost.web-network-ruby` `Net::HTTP.get`.
-`bifrost.ruby.rubygems-installer` 0.1.0 activates in every Ruby workspace
+`bifrost.ruby.rubygems-installer` 0.2.0 activates in every Ruby workspace
 (RubyGems ships with the interpreter) and summarizes `Gem::Installer.at` as
 passing its path argument to the installer it returns. Its `Gem::Installer#install`
 summary declares possible network I/O at an unknown time, because the gem's own
@@ -84,3 +84,32 @@ Run from a case directory:
 ```console
 bifrost --root . --policy-file .bifrost/policies/network-input-to-gem-installer.rqlp --no-builtin-policies --no-incremental --format json --evaluation-date 2026-11-13
 ```
+
+## Native delivery (#760)
+
+The packs this rule needs are native-generation jobs from #760, so the next
+packs release delivers them and a workspace no longer needs copies in
+`.bifrost/semantic-models`. Until that release ships, the cases keep their
+copies; remove them then.
+
+Released Bifrost 0.16.0 (`aarch64-apple-darwin`, archive SHA-256
+`2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`), JDK
+21.0.8, an empty `HOME`, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
+`BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
+`--no-incremental` and a fresh `BIFROST_CACHE_ROOT` per run, evaluation date
+2026-12-17. Each case ran with its copies removed and, as
+`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE`, the 144-pack bundle that CI generated for
+#760 (Actions run 50011649311, pinned 0.15.5 producer), and again with
+`packs/v0.25.0` merged with the same five Ruby packs. Both give the same
+completion and findings as the case with its copies on `packs/v0.25.0` alone:
+
+| Case | Completion | Findings |
+| --- | --- | --- |
+| `incomplete/helper` | `inconclusive (partial_discovery)` | 0 |
+| `incomplete/lookalike` | `inconclusive (partial_discovery)` | 2 (lines 8, 13) |
+| `install` | `proven_by_summary` | 2 (lines 8, 13) |
+| `template` | `proven_by_summary` | 2 (lines 8, 13) |
+
+Released Bifrost 0.17.2 (archive SHA-256
+`c8e68252dbfeb133dec6ad051254bc2bbe51027e09fc8c782909cf710781ed13`) gives the
+same results with the bundle as with the copies. It loses the findings of `incomplete/lookalike`, `install` and `template`: the runs end `inconclusive (partial_discovery)` with 0 findings, with or without copies, while 0.17.0 and 0.17.1 still report them. That is an engine change, not a false clean.

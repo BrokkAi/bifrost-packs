@@ -1,7 +1,8 @@
 # Ruby json object creation (BrokkAi/bifrost-packs#227)
 
 `genpack.py` writes `semantic-packs/ruby/bifrost.ruby.json.json`, the
-source-only `bifrost.ruby.json` 0.1.0 used by
+`bifrost.ruby.json` 0.2.0 (authored schema 16, a native-generation job since
+#760) used by
 `bifrost.security.ruby.network-input-to-json-object-creation`. Run it from the
 repository root. Pass `--check` to fail when the committed pack is stale. It
 reuses the canonical Ruby type id and member helpers of
@@ -36,9 +37,11 @@ v2.3.0, v2.7.2, v2.8.0, v2.9.1, v2.10.2, v2.21.2, v3.0.0 and v3.3.0:
   package version.
 - A `members.ruby.json.json-3` shard declares the same functions under
   `member.ruby.json.json-3.*` ids. It activates when `Gemfile.lock` selects
-  json 3.0.0 or later. Both shards are then active, each call has two declared
-  targets, and Bifrost leaves it unresolved. The rule selects only the
-  unversioned ids, so json 3 projects get gaps, not warnings.
+  json 3.x (`>=3.0.0, <4.0.0`: the native producer requires an upper bound).
+  Both shards are then active, each call has two declared targets, and
+  Bifrost leaves it unresolved. The rule selects only the unversioned ids, so
+  json 3 projects get gaps, not warnings. json 4.0.0 and later get only the
+  json 2.x declarations, so they are reported.
 - Ruby passes keyword-style options to the trailing options hash, but Bifrost
   binds keyword arguments only to a named-only variadic parameter. Every
   function therefore declares one (`kwargs`) after its positional parameters.
