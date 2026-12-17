@@ -54,6 +54,34 @@ manifests.
   pinned producer takes authored schemas 8 to 45. The Ruby CVE rules still need
   workspace copies; without them the runs are inconclusive, not clean.
 
+**The next packs release must carry the Ruby CVE packs (#760).** They are now
+native-generation jobs, so the next packs release delivers them and the Ruby
+CVE rules no longer need workspace copies. It is a minor release for these
+packs, because they are new native capabilities. All five moved from model
+schema 2 to authored schema 16, without the engine-version compatibility key
+that native releases refuse:
+
+- `bifrost.ruby.json` 0.2.0, `bifrost.ruby.net-imap` 0.3.0,
+  `bifrost.ruby.rexml` 0.2.0 and `bifrost.ruby.rubygems-installer` 0.2.0
+  (`semantic-packs/ruby/`), and their `bifrost.web-network-ruby` 2.0.0 source.
+  Pack, shard, type and member IDs are unchanged, so the rules are unchanged.
+- The json, net-imap and rexml packs keep their per-range shards. Their specs
+  pin each shard's activation (`shard_activation_pins`), which the pinned
+  0.15.5 producer accepts, so no pack is split.
+- The producer requires an upper bound on every package range, so the newest
+  range of each gem now ends at its next breaking release: json `>=3.0.0,
+  <4.0.0` (the json-3 shard), net-imap `>=0.6.5, <0.7.0` and rexml `>=3.4.2,
+  <4.0.0`. A project on net-imap 0.7 or rexml 4 activates no member shard and
+  stays inconclusive, not clean. json 4 gets only the json 2.x declarations, so
+  it is reported, not silent.
+- The fixtures keep their workspace copies until a packs release delivers the
+  packs; remove them then. With them removed and the CI-generated bundle
+  (144 packs), released Bifrost 0.16.0 gives the same completion and findings
+  as with the copies in all 32 fixture runs. See each Ruby rule's fixture README.
+- On released Bifrost 0.17.2 the bundle and the copies also agree, but
+  `ruby.network-input-to-gem-installer` loses its findings there (inconclusive,
+  not clean) with or without copies; 0.17.0 and 0.17.1 still report them.
+
 `rules/v0.24.0` is prepared next and depends exactly on `packs/v0.25.0`. It
 is a minor release, because it adds 15 policies, all opt-in, and changes three.
 Like `rules/v0.23.0` it requires Bifrost **0.16.0** and also runs on 0.17.0.

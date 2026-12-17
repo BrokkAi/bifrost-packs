@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "pack_id": "bifrost.ruby.rubygems-installer",
+  "pack_version": "0.2.0",
+  "ecosystem": "rubygems",
+  "kind": {
+    "artifact_kind": "authored_semantic_model"
+  },
+  "artifact": {
+    "file_name": "bifrost.ruby.rubygems-installer.json",
+    "sha256": "4158c455e7144b428b2da42298cc074d92464720e81c58fe351601feed416c08",
+    "url": "https://github.com/BrokkAi/bifrost-packs/blob/6412674a1afd859a2ada388ebb3cbed75f260797/semantic-packs/ruby/bifrost.ruby.rubygems-installer.json",
+    "container": null
+  },
+  "compatibility": {
+    "toolchains": []
+  },
+  "activation": [
+    {
+      "targets": [],
+      "configurations": []
+    }
+  ],
+  "provenance": {
+    "source": "rubygems Gem::Installer.at(path, options = {}) and Gem::Installer#install in lib/rubygems/installer.rb. On every RubyGems release Gem::Installer.at wraps the archive at path (Gem::Package.new) in an installer, and #install unpacks it and runs its extension builds and plugins, so #install may perform any effect, network I/O included",
+    "revision": "rubygems 3.5"
+  },
+  "license": "Apache-2.0",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "notices": [
+    "notices/ruby-cve-models.txt"
+  ],
+  "measurement_activation": {
+    "targets": [],
+    "configurations": []
+  },
+  "measurement_queries": [
+    {
+      "kind": "type",
+      "name": "Gem::Installer"
+    },
+    {
+      "kind": "member",
+      "owner": "Gem::Installer",
+      "name": "at"
+    },
+    {
+      "kind": "procedure",
+      "language": "ruby",
+      "owner": "Gem::Installer",
+      "name": "at",
+      "has_receiver": true,
+      "parameter_count": 1
+    }
+  ]
+}

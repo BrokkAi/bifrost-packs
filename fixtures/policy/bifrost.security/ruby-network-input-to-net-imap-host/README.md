@@ -11,7 +11,7 @@ The rule reports a `Net::HTTP.get` response body (the reviewed
 `bifrost.web-network-ruby` source) that reaches the host argument of
 `Net::IMAP.new`, for example a mail autoconfiguration document that names the
 server. The sink is the `new` member of the `cve-2026-42245-affected` shard of
-`bifrost.ruby.net-imap` 0.2.0, which activates from a Gemfile.lock net-imap
+`bifrost.ruby.net-imap` 0.3.0, which activates from a Gemfile.lock net-imap
 version before 0.4.24, from 0.5.0 up to 0.5.14, or from 0.6.0 up to 0.6.4. The
 `cve-2026-42245-unaffected` shard declares the same constructor for the fixed
 ranges, except 0.6.4. The rule uses `require-model` and is opt-in.
@@ -91,3 +91,36 @@ Run from a case directory:
 ```console
 bifrost --root . --policy-file .bifrost/policies/network-input-to-net-imap-host.rqlp --no-builtin-policies --no-incremental --format json --evaluation-date 2026-11-17
 ```
+
+## Native delivery (#760)
+
+The packs this rule needs are native-generation jobs from #760, so the next
+packs release delivers them and a workspace no longer needs copies in
+`.bifrost/semantic-models`. Until that release ships, the cases keep their
+copies; remove them then.
+
+Released Bifrost 0.16.0 (`aarch64-apple-darwin`, archive SHA-256
+`2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`), JDK
+21.0.8, an empty `HOME`, `BIFROST_WORKSPACE_SEMANTIC_MODELS=on`,
+`BIFROST_SEMANTIC_PACK_DOWNLOAD=off`, `--no-builtin-policies`,
+`--no-incremental` and a fresh `BIFROST_CACHE_ROOT` per run, evaluation date
+2026-12-17. Each case ran with its copies removed and, as
+`BIFROST_OPEN_SEMANTIC_PACK_BUNDLE`, the 144-pack bundle that CI generated for
+#760 (Actions run 50011649311, pinned 0.15.5 producer), and again with
+`packs/v0.25.0` merged with the same five Ruby packs. Both give the same
+completion and findings as the case with its copies on `packs/v0.25.0` alone:
+
+| Case | Completion | Findings |
+| --- | --- | --- |
+| `incomplete/double-splat` | `inconclusive (partial_discovery)` | 0 |
+| `incomplete/net-imap-0.6.4` | `inconclusive (partial_discovery)` | 0 |
+| `incomplete/unlocked` | `inconclusive (partial_discovery)` | 0 |
+| `net-imap-0.4.23` | `proven_by_summary` | 4 (lines 7, 11, 16, 21) |
+| `net-imap-0.4.24` | `complete` | 0 |
+| `net-imap-0.5.13` | `proven_by_summary` | 4 (lines 7, 11, 16, 21) |
+| `net-imap-0.5.14` | `complete` | 0 |
+| `net-imap-0.6.3` | `proven_by_summary` | 4 (lines 7, 11, 16, 21) |
+
+Released Bifrost 0.17.2 (archive SHA-256
+`c8e68252dbfeb133dec6ad051254bc2bbe51027e09fc8c782909cf710781ed13`), run only
+with the bundle. Runs that are `proven_by_summary` on 0.16.0 end `inconclusive (partial_discovery)` there, with the same findings.

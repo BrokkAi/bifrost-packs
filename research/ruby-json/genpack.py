@@ -18,7 +18,9 @@ json is a default gem: most projects load the copy that ships with Ruby and
 lock no version, and Bifrost has no default-gem or Ruby runtime version
 evidence (bifrost-dev#9318). So the json 2.x declarations activate without a
 package version. A second member shard declares the same functions under
-json-3 member ids and activates when Gemfile.lock selects json 3.0.0 or later.
+json-3 member ids and activates when Gemfile.lock selects json 3.x. The
+native producer requires an upper bound on every package range, so json 4.0.0
+and later get only the json 2.x declarations.
 There both shards are active, each call has two declared targets, and
 Bifrost leaves it unresolved: the run is incomplete at the call rather than
 reporting a call that is safe on json 3.x.
@@ -38,12 +40,12 @@ from genmodels import canonical_type_id, member, pack, param  # noqa: E402
 
 OUT = ROOT / "semantic-packs" / "ruby" / "bifrost.ruby.json.json"
 PACK_ID = "bifrost.ruby.json"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SLUG = "ruby.json"
 OWNER = "JSON"
 PATH = "json/common.rb"
 UNGATED = [{"targets": [], "configurations": []}]
-JSON_3 = [{"targets": [], "configurations": [], "package": {"name": "json", "version": ">=3.0.0"}}]
+JSON_3 = [{"targets": [], "configurations": [], "package": {"name": "json", "version": ">=3.0.0, <4.0.0"}}]
 
 # Ruby hands keyword-style options (`create_additions: true`) to the trailing
 # options hash, but Bifrost binds keyword arguments only to a named-only

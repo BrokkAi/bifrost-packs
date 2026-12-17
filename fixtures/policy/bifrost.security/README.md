@@ -247,13 +247,14 @@ It needs no semantic pack and has `unknown-` workspaces. See its `README.md`.
 `ruby-network-input-to-net-imap-host` qualifies BrokkAi/bifrost-packs#284
 (CVE-2026-42245): a `Net::HTTP.get` body that chooses the server of
 `Net::IMAP.new` on an affected net-imap. It needs Bifrost 0.15.3, which binds
-keyword arguments to model members, and `bifrost.ruby.net-imap` 0.2.0. See its
+keyword arguments to model members, and `bifrost.ruby.net-imap` 0.2.0 or later. See its
 `README.md`.
 
 `ruby-network-input-to-json-object-creation` qualifies BrokkAi/bifrost-packs#227
 (CVE-2020-10663): a `Net::HTTP.get` body that reaches `JSON.load`,
 `JSON.restore`, `JSON.unsafe_load`, or `JSON.parse` with `create_additions: true`.
-It needs the source-only `bifrost.ruby.json` 0.1.0, which each case carries.
+It needs `bifrost.ruby.json` 0.2.0, which each case carries until a packs
+release delivers it natively (#760).
 A `Gemfile.lock` on json 3.x leaves the calls unresolved, not reported. See its
 `README.md`.
 
