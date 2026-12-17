@@ -1,0 +1,321 @@
+; Lead: BrokkAi/bifrost-packs#512.
+; Product source contract (PHP SSL context options): since PHP 5.6 verify_peer
+; and verify_peer_name are on by default, and a value that is false as a PHP
+; boolean turns them off: false, null, 0, '', '0' or []. The string 'false' is
+; true, so it keeps them on. allow_self_signed is off by default, and a true
+; value accepts any self-signed certificate, also next to a cafile. With
+; 'false' as a string it is on.
+; peer_fingerprint is checked even with verify_peer off, so a literal fingerprint
+; is safe and a computed one undecided. local_cert often means a server context,
+; where verify_peer is about client certificates, so an off value next to it is
+; undecided too. The second argument can carry the same options under 'options', so a call
+; with 'options' there is undecided. A call with one positional argument and a
+; named params: is too: the (not (call :kwargs [(params ...)])) around both branches
+; keeps it out of the safe one.
+; Identity is structural, without a semantic pack, as in
+; unserialize-without-allowed-classes.rqlp: a call without a receiver or
+; qualifier is the builtin. A same-named function or an import of one anywhere in
+; the workspace leaves the run inconclusive.
+; Undecided calls: (value/regex "^undecided$") on a name never matches, and the
+; engine records a gap at that line, so the run is inconclusive. Inside (and ...)
+; the marker comes last, after every condition that selects the call.
+; Undecided here: options, an ssl entry or a value in a variable, constant or
+; call; a key that is not a literal; an unpacked element;
+; a computed or duplicate key after an off value, or a second argument other
+; than null, [] or a notification callback; the second argument in a
+; variable; stream_context_create(...) as a callable; and the spellings
+; Stream_Context_Create, Stream_context_create and STREAM_CONTEXT_CREATE.
+; Comments inside a call are not parsed: one between the function name and its
+; '(' makes the call silent, and one next to a key, '=>' or an argument can hide
+; what the rule looks for there, such as a duplicate key, so the result can be
+; wrong either way. Not covered, and silent: other mixed-case spellings (a query for any letter case
+; marks every file that the PHP parser can't fully read, which made clean projects
+; inconclusive);
+; stream_context_set_option, stream_context_set_options,
+; stream_context_set_default, stream_context_set_params, and the same options in
+; SoapClient or framework configuration that does not call this function.
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.stream-tls-verification-disabled"
+  :name "PHP stream context without TLS certificate verification"
+  :message "This ssl context option turns off TLS verification, so anyone on the network path can impersonate the server; remove it, or set cafile to trust a private CA"
+  :severity warning
+  :description "Reports a stream_context_create call whose literal ssl options turn off verify_peer or verify_peer_name, or turn on allow_self_signed. https:// and ssl:// streams that use the context then accept a certificate from an attacker on the network (CWE-295). Values follow PHP's boolean rules, so the string 'false' keeps verify_peer on. A context that also pins peer_fingerprint is accepted. Options the engine can't read, such as a variable, and a context with local_cert, which is often a server, leave the run inconclusive. Options set later with stream_context_set_option or stream_context_set_default are not checked."
+  :help-uri "https://www.php.net/manual/en/context.ssl.php"
+  :tags ["security" "php" "tls" "certificate-validation" "cwe-295"]
+  :analysis
+    (analysis :type assertion
+      (bind :name site
+        :query (rql :schema-version 1
+          (union
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "stream_context_create")
+                    (text/regex "^\\\\?stream_context_create\\s*\\(")
+                    (and
+                      (or
+                        (call (arity :max 1) (not (call :kwargs [(params (capture "params"))])))
+                        (call
+                          (arity 2)
+                          :args [
+                            (capture "options")
+                            (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,+]*,?\\s*)?[\\])])$")]))
+                      (or
+                        (call
+                          :args [
+                            (collection_literal
+                              (has
+                                (collection_entry :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
+                                  :value (collection_literal
+                                    (or
+                                      (has
+                                        (collection_entry
+                                          :key (text/regex "^[bB]?[\"'](?:verify_peer(?:_name)?)[\"']$")
+                                          :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'0?'|\"0?\"|\\[\\s*\\])\\s*\\)*$")))
+                                      (has
+                                        (collection_entry
+                                          :key (text/regex "^[bB]?[\"'](?:allow_self_signed)[\"']$")
+                                          :value (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
+                                    (not
+                                      (has
+                                        (collection_entry
+                                          :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))
+                              (not
+                                (or
+                                  (has (spread_element))
+                                  (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>")
+                                  (has (collection_entry :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$")))))))])
+                        (call
+                          :kwargs [
+                            (options
+                              (collection_literal
+                                (has
+                                  (collection_entry :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
+                                    :value (collection_literal
+                                      (or
+                                        (has
+                                          (collection_entry
+                                            :key (text/regex "^[bB]?[\"'](?:verify_peer(?:_name)?)[\"']$")
+                                            :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'0?'|\"0?\"|\\[\\s*\\])\\s*\\)*$")))
+                                        (has
+                                          (collection_entry
+                                            :key (text/regex "^[bB]?[\"'](?:allow_self_signed)[\"']$")
+                                            :value (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
+                                      (not
+                                        (has
+                                          (collection_entry
+                                            :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))
+                                (not
+                                  (or
+                                    (has (spread_element))
+                                    (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>")
+                                    (has
+                                      (collection_entry :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))))))])))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "stream_context_create")
+                    (text/regex "^\\\\?stream_context_create\\s*\\(")
+                    (not
+                      (or
+                        (text/regex "[(]\\s*[)]$")
+                        (and
+                          (or
+                            (call (arity :max 1) (not (call :kwargs [(params (capture "params"))])))
+                            (call
+                              (arity 2)
+                              :args [
+                                (capture "options")
+                                (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,+]*,?\\s*)?[\\])])$")]))
+                          (or
+                            (call
+                              :args [
+                                (collection_literal
+                                  (has
+                                    (collection_entry
+                                      :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
+                                      :value (collection_literal
+                                        (or
+                                          (has
+                                            (collection_entry
+                                              :key (text/regex "^[bB]?[\"'](?:verify_peer(?:_name)?)[\"']$")
+                                              :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'0?'|\"0?\"|\\[\\s*\\])\\s*\\)*$")))
+                                          (has
+                                            (collection_entry
+                                              :key (text/regex "^[bB]?[\"'](?:allow_self_signed)[\"']$")
+                                              :value (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
+                                        (not
+                                          (has
+                                            (collection_entry
+                                              :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))
+                                  (not
+                                    (or
+                                      (has (spread_element))
+                                      (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>")
+                                      (has
+                                        (collection_entry :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$")))))))])
+                            (call
+                              :kwargs [
+                                (options
+                                  (collection_literal
+                                    (has
+                                      (collection_entry
+                                        :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
+                                        :value (collection_literal
+                                          (or
+                                            (has
+                                              (collection_entry
+                                                :key (text/regex "^[bB]?[\"'](?:verify_peer(?:_name)?)[\"']$")
+                                                :value (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'0?'|\"0?\"|\\[\\s*\\])\\s*\\)*$")))
+                                            (has
+                                              (collection_entry
+                                                :key (text/regex "^[bB]?[\"'](?:allow_self_signed)[\"']$")
+                                                :value (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
+                                          (not
+                                            (has
+                                              (collection_entry
+                                                :key (text/regex "^[bB]?[\"'](?:peer_fingerprint|local_cert)[\"']$")))))))
+                                    (not
+                                      (or
+                                        (has (spread_element))
+                                        (text/regex "(?s)[,\\[(]\\s*\\(+[^()]*\\)+\\s*=>|verify_peer[\"']\\s*=>.*verify_peer[\"']\\s*=>|verify_peer_name[\"']\\s*=>.*verify_peer_name[\"']\\s*=>|self_signed[\"']\\s*=>.*self_signed[\"']\\s*=>|[\"']ssl[\"']\\s*=>.*[\"']ssl[\"']\\s*=>")
+                                        (has
+                                          (collection_entry
+                                            :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))))))])
+                            (call
+                              (arity 1)
+                              :args [
+                                (or
+                                  (text/regex "^\\(*\\s*(?:(?i:null))\\s*\\)*$")
+                                  (collection_literal
+                                    (not
+                                      (or
+                                        (has (spread_element))
+                                        (has
+                                          (collection_entry
+                                            :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))
+                                        (has
+                                          (collection_entry
+                                            :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
+                                            :value (not
+                                              (collection_literal
+                                                (or
+                                                  (and
+                                                    (has
+                                                      (collection_entry
+                                                        :key (text/regex "^[bB]?[\"'](?:peer_fingerprint)[\"']$")
+                                                        :value (or
+                                                          (string_literal)
+                                                          (collection_literal (not (has (identifier)))))))
+                                                    (not
+                                                      (text/regex "(?s)peer_fingerprint.*peer_fingerprint")))
+                                                  (not
+                                                    (or
+                                                      (has
+                                                        (collection_entry
+                                                          :key (text/regex "^[bB]?[\"'](?:verify_peer(?:_name)?)[\"']$")
+                                                          :value (not
+                                                            (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
+                                                      (has
+                                                        (collection_entry
+                                                          :key (text/regex "^[bB]?[\"'](?:allow_self_signed)[\"']$")
+                                                          :value (not
+                                                            (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'0?'|\"0?\"|\\[\\s*\\])\\s*\\)*$")))))))
+                                                (not
+                                                  (or
+                                                    (has (spread_element))
+                                                    (has
+                                                      (collection_entry
+                                                        :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))))))))))))])
+                            (call
+                              (arity 2)
+                              :args [
+                                (or
+                                  (text/regex "^\\(*\\s*(?:(?i:null))\\s*\\)*$")
+                                  (collection_literal
+                                    (not
+                                      (or
+                                        (has (spread_element))
+                                        (has
+                                          (collection_entry
+                                            :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))
+                                        (has
+                                          (collection_entry
+                                            :key (text/regex "^[bB]?[\"'](?:ssl)[\"']$")
+                                            :value (not
+                                              (collection_literal
+                                                (or
+                                                  (and
+                                                    (has
+                                                      (collection_entry
+                                                        :key (text/regex "^[bB]?[\"'](?:peer_fingerprint)[\"']$")
+                                                        :value (or
+                                                          (string_literal)
+                                                          (collection_literal (not (has (identifier)))))))
+                                                    (not
+                                                      (text/regex "(?s)peer_fingerprint.*peer_fingerprint")))
+                                                  (not
+                                                    (or
+                                                      (has
+                                                        (collection_entry
+                                                          :key (text/regex "^[bB]?[\"'](?:verify_peer(?:_name)?)[\"']$")
+                                                          :value (not
+                                                            (text/regex "^\\(*\\s*(?:\\\\?(?i:true)|[+-]?[1-9][0-9_]*|'(?:[^'\\\\0]|[^'\\\\]{2,})'|\"(?:[^\"$\\\\0]|[^\"$\\\\]{2,})\")\\s*\\)*$"))))
+                                                      (has
+                                                        (collection_entry
+                                                          :key (text/regex "^[bB]?[\"'](?:allow_self_signed)[\"']$")
+                                                          :value (not
+                                                            (text/regex "^\\(*\\s*(?:\\\\?(?i:false|null)|[+-]?0+(?:\\.0*)?|0[xXbBoO]0+|'0?'|\"0?\"|\\[\\s*\\])\\s*\\)*$")))))))
+                                                (not
+                                                  (or
+                                                    (has (spread_element))
+                                                    (has
+                                                      (collection_entry
+                                                        :key (not (text/regex "^[\"'][^\"'$\\\\]*[\"']$"))))))))))))))
+                                (text/regex "(?s)^(?:(?i:null)|(?:\\[|(?i:array)\\s*\\()\\s*(?:[\"']notification[\"']\\s*=>[^,+]*,?\\s*)?[\\])])$")])))))
+                    (and
+                      (call :callee (name "stream_context_create"))
+                      (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "Stream_Context_Create")
+                    (text/regex "^\\\\?Stream_Context_Create\\s*\\(")
+                    (and
+                      (call :callee (name "Stream_Context_Create"))
+                      (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "Stream_context_create")
+                    (text/regex "^\\\\?Stream_context_create\\s*\\(")
+                    (and
+                      (call :callee (name "Stream_context_create"))
+                      (call :callee (value/regex "^undecided$")))))))
+            (project :columns ((site_ast_id ast_id) (callee_name callee))
+              (call-shape
+                (language php
+                  (call :callee (name "STREAM_CONTEXT_CREATE")
+                    (text/regex "^\\\\?STREAM_CONTEXT_CREATE\\s*\\(")
+                    (and
+                      (call :callee (name "STREAM_CONTEXT_CREATE"))
+                      (call :callee (value/regex "^undecided$")))))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (function
+                  (name "stream_context_create")
+                  (and (name "stream_context_create") (value/regex "^undecided$")))))
+            (project :columns (ast_id (name callee))
+              (language php
+                (import
+                  (text/regex "(?is)\\bfunction\\b[^;]*(?:\\w\\\\stream_context_create\\b|\\{[^}]*\\bstream_context_create\\b|\\bas\\s+stream_context_create\\b)|\\bfunction\\b[^;]*\\bstream_context_create\\s+as\\b")
+                  (has
+                    (identifier
+                      (name "stream_context_create")
+                      (and (name "stream_context_create") (value/regex "^undecided$"))))))))))
+      (group :name by-site :by (site.ast_id) (aggregate :name calls :op count))
+      (assert :group by-site :value calls :cardinality (exactly 0)))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "295")))

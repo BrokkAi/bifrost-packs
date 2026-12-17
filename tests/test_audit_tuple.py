@@ -81,7 +81,7 @@ class TupleAuditTests(unittest.TestCase):
                     "required_capabilities": ["structural-match"],
                 }],
             }, sort_keys=True) + "\n",
-            "rules/demo/policies/check.rqlp": "(policy :id \"demo.check\")\n",
+            "rules/demo/policies/check.rqlp": "(policy :schema-version 1 :id \"demo.check\")\n",
         }
         lock_files = []
         for path, text in files.items():

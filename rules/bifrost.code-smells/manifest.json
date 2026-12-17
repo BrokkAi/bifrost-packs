@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.code-smells",
-  "version": "4.1.2",
+  "version": "4.3.0",
   "name": "Bifrost code smells",
   "description": "Curated structured RQLP checks for bug-prone and potentially expensive source patterns.",
   "policies": [
@@ -90,8 +90,8 @@
     {
       "path": "policies/identical-conditional-branches.rqlp",
       "id": "bifrost.correctness.identical-conditional-branches",
-      "authored_hash": "28e3dee19cdd3b5ba0b43b219c44ccfdf76f15a50b8375b687eef75cc20d1617",
-      "resolved_semantic_hash": "28e3dee19cdd3b5ba0b43b219c44ccfdf76f15a50b8375b687eef75cc20d1617",
+      "authored_hash": "6753314f73cdd968fc56446a199851d49e6da1322b1083f6ca16e3c51bb8239f",
+      "resolved_semantic_hash": "6753314f73cdd968fc56446a199851d49e6da1322b1083f6ca16e3c51bb8239f",
       "category": "correctness",
       "supported_languages": [
         "java",
@@ -285,8 +285,8 @@
     {
       "path": "policies/empty-failure-handler.rqlp",
       "id": "bifrost.correctness.empty-failure-handler",
-      "authored_hash": "4a04ab2836e28d9acc2fa68250cf64b1500a041193e2cbb385483a60568d4cf1",
-      "resolved_semantic_hash": "4a04ab2836e28d9acc2fa68250cf64b1500a041193e2cbb385483a60568d4cf1",
+      "authored_hash": "bcc5235638d8cf839fe40df941329ba2a2d9eeeb3619e25daf4c425ae1721212",
+      "resolved_semantic_hash": "bcc5235638d8cf839fe40df941329ba2a2d9eeeb3619e25daf4c425ae1721212",
       "category": "correctness",
       "supported_languages": [
         "java",
@@ -960,6 +960,22 @@
       "remediation": "Either keep inplace=True and use the original object, or drop inplace=True and use the returned copy."
     },
     {
+      "path": "policies/python-none-lookup-dereferenced.rqlp",
+      "id": "bifrost.correctness.python-none-lookup-dereferenced",
+      "authored_hash": "146e03722d52167c4274f811aa076442e2c7f22541a2670d4bb60deb46e2a8ea",
+      "resolved_semantic_hash": "146e03722d52167c4274f811aa076442e2c7f22541a2670d4bb60deb46e2a8ea",
+      "category": "correctness",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "structural-match"
+      ],
+      "severity_rationale": "A regex match or environment lookup returns None on a miss, so using its result directly raises AttributeError or TypeError whenever the input does not match or the variable is unset.",
+      "remediation": "Store the result and check it for None before use, give the lookup a default, or use os.environ[key] when the variable is required and a KeyError is the intended failure.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/python-pandas-chained-inplace.rqlp",
       "id": "bifrost.correctness.python-pandas-chained-inplace",
       "authored_hash": "162e95ae5b978a1f80ece1e5588b9a936764c54bb7111b341eb92a35fa0de0d6",
@@ -1025,8 +1041,8 @@
     {
       "path": "policies/python-shared-class-attribute-mutation.rqlp",
       "id": "bifrost.correctness.python-shared-class-attribute-mutation",
-      "authored_hash": "d9ac7d2a93c1c05f5bfb49ca39e18b6e28ec3f135e8367a7328e44333511955c",
-      "resolved_semantic_hash": "d9ac7d2a93c1c05f5bfb49ca39e18b6e28ec3f135e8367a7328e44333511955c",
+      "authored_hash": "e417821cb3f7b672849d39f9f5468b3115904cd651e1d9c2987f9b310ccc6110",
+      "resolved_semantic_hash": "e417821cb3f7b672849d39f9f5468b3115904cd651e1d9c2987f9b310ccc6110",
       "category": "correctness",
       "supported_languages": [
         "python"

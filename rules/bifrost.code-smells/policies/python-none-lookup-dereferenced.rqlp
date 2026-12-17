@@ -1,0 +1,90 @@
+; Lead: BrokkAi/bifrost-packs#638, the Python slice (CRBugBench home-assistant
+; core_comment60997 and similar). A lookup that returns None on a miss is
+; dereferenced in the same expression, so no check can come between the lookup
+; and the use:
+;   - a regex match (`re.match`, `re.search`, `re.fullmatch`, or the same
+;     methods of a compiled pattern) chained into `group`, `groups`,
+;     `groupdict`, `start`, `end`, `span` or `expand`;
+;   - `os.environ.get(key)` or `os.getenv(key)` with no default, or bare
+;     `environ.get(key)` or `getenv(key)` in a module that imports them with
+;     `from os import ...`, chained into a method call, or
+;     passed whole to `int` or `float`.
+; On a miss these raise AttributeError or TypeError.
+;
+; Why only the chained shape: nilness facts and guard dominance exist only for
+; Go (`nilness-operations`). For Python, Java and C# they end
+; unsupported_structural_feature on 0.16.0 and 0.17.0 (bifrost-dev#21938). So a
+; result stored in a local and dereferenced later, the general #638 shape, is
+; not covered here.
+;
+; Not reported:
+;   - a lookup stored first and checked;
+;   - `os.environ.get(key, default)` and `os.getenv(key, default=...)`;
+;   - `os.environ[key]`;
+;   - `(re.match(...) or fallback).group(0)`;
+;   - any chain inside a function with an `except` clause for AttributeError,
+;     TypeError, Exception or BaseException, or a bare `except:`. The engine has
+;     no try-statement kind, so a handler anywhere in the function counts;
+;   - any chain inside a lambda body: a lambda is usually passed to a helper
+;     that catches the error, such as yt-dlp's try_call and traverse_obj.
+;
+; Known limits:
+;   - General `dict.get(key).x` is not selected, because the receiver type is
+;     not resolved and `session.get(url).json()` has the same shape.
+;   - A subscript on a match (`re.match(...)[1]`) is not selected: subscript
+;     patterns end capability_incomplete on Python (bifrost-dev#7432).
+;   - `os.environ.get(key, None)` is not selected.
+;   - A bare `environ` or `getenv` counts as the os one when its module has
+;     `from os import environ` (or `getenv`). A parameter or local of the same
+;     name that shadows the import is not told apart, because the binding is
+;     not resolved here.
+;   - A pattern that always matches, such as `re.match(r".*", s)`, is still
+;     reported.
+;   - The regex arm matches by method names, not types: any `match`, `search`
+;     or `fullmatch` call whose result is used directly by `group`, `groups`,
+;     `groupdict`, `start`, `end`, `span` or `expand` is reported. Compiled
+;     patterns have arbitrary names, so the receiver cannot be restricted. A
+;     non-regex API with this pair of names whose match never returns None
+;     would be reported.
+(policy
+  :schema-version 1
+  :id "bifrost.correctness.python-none-lookup-dereferenced"
+  :name "Python lookup that can return None is dereferenced in the same expression"
+  :message "This lookup returns None on a miss and the result is used directly; check it for None first or give a default."
+  :severity warning
+  :description "Reports a regex match (re.match, re.search, re.fullmatch, or a compiled pattern's match, search or fullmatch) whose result is used directly as the receiver of group, groups, groupdict, start, end, span or expand. Also reports os.environ.get or os.getenv with no default whose result is used directly as a method receiver or passed whole to int or float. These lookups return None on a miss, so the expression raises AttributeError or TypeError. A lookup stored and checked first, a lookup with a default, os.environ[key], a chain in a function that catches AttributeError, TypeError, Exception or everything, and a chain inside a lambda are not reported."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-code-smell-pack"
+  :tags ["correctness" "python" "none" "code-smell"]
+  :analysis (analysis
+    :type match
+    :selector (rql :schema-version 1
+      (language python
+        (union
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (call :callee (name/regex "^(?:group|groups|groupdict|start|end|span|expand)$")
+              :receiver (call :callee (name/regex "^(?:match|search|fullmatch)$"))))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (call :receiver (call (or (call :callee (name "get") :receiver (text/regex "^os\\.environ$")) (call :callee (name "getenv") (text/regex "^os\\.getenv\\(")))
+              (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (call :callee (name/regex "^(?:int|float)$")
+              :args [(call (or (call :callee (name "get") :receiver (text/regex "^os\\.environ$")) (call :callee (name "getenv") (text/regex "^os\\.getenv\\(")))
+                (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))]))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\benviron\\b"))))
+              (call :receiver (call (or (call :callee (name "get") :receiver (text/regex "^environ$")))
+              (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))])))))))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\benviron\\b"))))
+              (call :callee (name/regex "^(?:int|float)$")
+              :args [(call (or (call :callee (name "get") :receiver (text/regex "^environ$")))
+                (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))])))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\bgetenv\\b"))))
+              (call :receiver (call (or (call :callee (name "getenv") (text/regex "^getenv\\(")))
+              (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))])))))))
+          (not-inside (or (lambda) (callable (text/regex "(?m)^\\s*except\\s*(?::|\\(?[^:]*\\b(?:AttributeError|TypeError|Exception|BaseException)\\b)")))
+            (inside (module (has (import (text/regex "^from\\s+os\\s+import\\b[^#]*\\bgetenv\\b"))))
+              (call :callee (name/regex "^(?:int|float)$")
+              :args [(call (or (call :callee (name "getenv") (text/regex "^getenv\\(")))
+                (not (or (call :args [(capture "key") (capture "default")]) (call :kwargs [(default (capture "default"))]))))]))))))))

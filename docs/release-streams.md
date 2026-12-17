@@ -17,11 +17,327 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-07, the latest published streams are `packs/v0.19.0` and
-`rules/v0.19.1`. Both require Bifrost **0.15.5** and are qualified on it.
-Consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and `rules/v0.18.1`.
-`rules/v0.19.2` is prepared next. It depends exactly on the published
-`packs/v0.19.0`, so it needs no packs release first.
+As of 2026-12-16, the latest published streams are `packs/v0.24.0` and
+`rules/v0.23.0`. `packs/v0.24.0` requires Bifrost 0.15.5 or later;
+`rules/v0.23.0` depends exactly on `packs/v0.24.0` and requires Bifrost
+**0.16.0**. It also runs on Bifrost 0.17.0. Consumers on 0.15.5 stay on `packs/v0.19.0` and
+`rules/v0.19.2`, and consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
+`rules/v0.18.1`.
+
+`packs/v0.25.0` is prepared next. It is a minor release, because it delivers
+28 new native packs and narrows three others. The matching rules release adds
+the opt-in rules that read them. It is built by the same checksum-pinned 0.15.5
+producer (index schema 5) and requires Bifrost 0.15.5 or later. The bundle
+lists 139 packs, up from 111. The other 108 keep their IDs, versions and
+manifests.
+
+- npm: the four jsonwebtoken declaration packs, JavaScript and TypeScript for
+  `>=4.0.0, <9.0.0` and `>=9.0.0, <10.0.0` (#743), and the two node-tar packs,
+  `>=3.0.0, <8.0.0` and `>=8.0.0, <9.0.0` (#747), all 0.1.0.
+- lodash splits at 4.17.21 (#745): `bifrost.npm-lodash-javascript-declarations`
+  0.2.0 activates on `>=4.17.21, <5.0.0`, and the new
+  `bifrost.npm-lodash-4-17-19-javascript-declarations` 0.1.0 covers
+  `>=4.17.19, <4.17.21`.
+- urllib3: `bifrost.python-urllib3-2-0-6-declarations` 0.2.0 narrows to
+  `>=2.0.6, <2.0.7` and the new `2-0-7` 0.1.0 covers `>=2.0.7, <2.2.2` (#754);
+  `2-2-2` 0.2.0 narrows to `>=2.2.2, <2.5.0` and the new `2-5-0` 0.1.0 covers
+  `>=2.5.0, <2.7.0` (#757). The new `1-26-0` and `1-26-18` packs cover 1.26.
+  Each split ships with its pair, so the urllib3 TLS and redirect rules keep
+  their findings on every range, 2.5.x and 2.6.x included.
+- Python, all 0.1.0: `bifrost.python-requests-2-7-0-declarations` (requests
+  2.7.0 to 2.30.x, #753), `bifrost.python-aiohttp-cookie-jar-3-0-0-declarations`
+  (#748), `bifrost.python-aiohttp-web-3-0-0-declarations` (#752), and fourteen
+  joblib, numpy and pandas declaration and summaries packs in
+  `semantic-packs/python/pickle-loaders/` (#755).
+- Not included: `bifrost.ruby.json` (#744). It is a model schema 2 pack, like
+  the other Ruby CVE packs and their `bifrost.web-network-ruby` source, and the
+  pinned producer takes authored schemas 8 to 45. The Ruby CVE rules still need
+  workspace copies; without them the runs are inconclusive, not clean.
+
+`rules/v0.24.0` is prepared next and depends exactly on `packs/v0.25.0`. It
+is a minor release, because it adds 15 policies, all opt-in, and changes three.
+Like `rules/v0.23.0` it requires Bifrost **0.16.0** and also runs on 0.17.0.
+`bifrost.security` moves from 3.33.1 to 3.43.0 and `bifrost.code-smells` from
+4.2.2 to 4.3.0; the other policy packs are unchanged. There are 362 policies.
+Released 0.16.0 and 0.17.0 both reproduce all 362 locked policy identities, and
+no default policy is added or changed.
+
+- Opt-in JavaScript and TypeScript rules: the two
+  `jsonwebtoken-verify-algorithms-not-pinned` rules (#472),
+  `process-input-to-lodash-template-variable` (#465) and
+  `process-input-to-tar-extract-file` (#483). They need the jsonwebtoken,
+  lodash and tar packs of `packs/v0.25.0`.
+- Opt-in Python rules: `process-input-to-aiohttp-cookie-jar-load` (#441),
+  `aiohttp-static-follow-symlinks-affected-version` (#440),
+  `requests-proxy-credentials-redirect-affected-version` (#751), the two
+  urllib3 `303-redirect-body` rules (#749),
+  `urllib3-pool-manager-retries-redirect-affected-version` (#445), and the
+  joblib, pandas and numpy pickle-loader rules (#446). They need the packs of
+  `packs/v0.25.0`.
+- `bifrost.correctness.python-none-lookup-dereferenced` (#638) is structural
+  and needs no semantic pack.
+- Opt-in `ruby.network-input-to-json-object-creation` (#227) needs workspace
+  copies of `bifrost.ruby.json` and `bifrost.web-network-ruby`, like the other
+  Ruby CVE rules: they are schema 2 packs that no native release delivers.
+- Changed: the two lodash rules name the 4.17.19 records, and
+  `urllib3-redirect-credential-forwarding-affected-version` names the 2-0-7 and
+  2-5-0 records, so they keep their findings across the pack splits.
+- Catalog load: `bifrost --list-policies` takes 4 to 7 percent more CPU than
+  with `rules/v0.23.0`: 1.93 s against 1.86 s on 0.16.0, and 2.03 s against
+  1.89 s on 0.17.0 (macOS arm64, four runs each).
+
+`packs/v0.24.0` is a minor release, because it delivers 15
+new native packs and adds summaries or declarations to eleven others. It is
+built by the same checksum-pinned 0.15.5 producer (index schema 5) and requires
+Bifrost 0.15.5 or later; released 0.16.0 and 0.17.0 load it. The bundle lists
+111 packs, up from 96. The other 85 keep their IDs, versions and manifests, and
+the bundle reads the same model schemas as 0.23.0.
+
+- npm: the eight lodash, Handlebars, ejs, axios and undici declaration packs,
+  all 0.1.0, are delivered natively for the first time (#725, #728, #737). They
+  activate on the version in `package-lock.json` or `pnpm-lock.yaml`. The four
+  opt-in JavaScript rules described below need them; without them no call binds
+  and those runs are inconclusive.
+- PHP: `bifrost.php-builtin` 2026.12.15 adds the `curl` stubs, 59 new records
+  (#710). `bifrost.php-network-summaries` 0.3.0 adds `get_headers`, `curl_init`
+  and `curl_exec`, and `bifrost.php-file-summaries` 0.1.0 is new (#729).
+  `bifrost.php-data-summaries` 0.1.0 is new and `bifrost.php-process-summaries`
+  0.2.0 is delivered natively for the first time (#705).
+- Python: aiohttp is split into four version-range packs. Three new 0.1.0 packs
+  cover 3.12.8 to 3.14.0, and `bifrost.python-aiohttp-declarations` 0.2.0
+  covers `>=3.14.1, <3.15.0` and adds `DigestAuthMiddleware` (#723).
+- Java: the new `bifrost.jdk-collection-summaries` 0.1.0 models ordinary
+  `List`, `ArrayList`, `Map` and `HashMap` calls (#726).
+- Network effects (#699, #692): eight packs now declare `bifrost.network_io` on
+  calls that use the network: `bifrost.go.stdlib.net` and `net-http` 3.2.0,
+  `bifrost.go.stdlib.io`, `compress-gzip` and `encoding-gob` 0.4.0,
+  `bifrost.php.result-use-obligations` 1.1.0,
+  `bifrost.python-security-sink-summaries` 0.7.0 and
+  `bifrost.jdk-object-input-stream-summaries` 0.2.0. A complete summary with no
+  effect told the opt-in `selected-boundary-no-network-io` rules that a call
+  such as Go `net.Dial` uses no network: a false clean. They now report these
+  calls. Where the argument decides, the effect is `possible`, so they also
+  report a function that only reads or removes a local file with `io.ReadAll`
+  or `unlink`. The default `bifrost.performance.network-call-in-loop` had the
+  same false clean for `urlopen` in a loop on CPython 3.13.5 and now reports it.
+
+`rules/v0.23.0` depends exactly on `packs/v0.24.0`. It is a
+minor release, because it adds 24 policies, five of them on
+by default. Like `rules/v0.22.1` it requires Bifrost **0.16.0** and also runs on
+0.17.0. `bifrost.security` moves from 3.14.1 to 3.33.1 and
+`bifrost.javascript-codeql-quality` from 0.2.2 to 0.2.3; the other policy packs
+are unchanged. There are 347 policies. Released 0.16.0 and 0.17.0 both
+reproduce all 347 locked policy identities.
+
+- On by default, structural, and need no semantic pack:
+  `php.curl-tls-verification-disabled` and `php.stream-tls-verification-disabled`
+  (#512), `php.single-pass-traversal-removal` (#523),
+  `php.dynamic-code-evaluation` (#506) and `python.netloc-split-as-host` (#425).
+  A value held in a variable leaves them inconclusive.
+- `java.servlet-parameter-to-jdbc` selects parameters by index, so a JAR compiled
+  without parameter names binds (#395). Findings on 0.16.0 are unchanged.
+- Opt-in PHP request rules: `request-value-to-unserialize` (#502),
+  `request-input-to-shell-command` (#513), `request-value-chooses-callback`
+  (#522), `request-value-to-include-path` (#505), `request-value-to-file-path`
+  (#514), `request-url-to-curl` (#515) and `unserialize-without-allowed-classes`
+  (#503). They need the PHP packs of `packs/v0.24.0`.
+- Opt-in Java rules: `request-parameter-to-processbuilder` (#307),
+  `request-parameter-to-objectinputstream`, `-to-ldap-filter` and
+  `-to-jndi-lookup` with cookie sources (#715),
+  `http-response-to-objectinputstream`, `document-builder-factory-xxe` and
+  `zip-entry-path-traversal` (#303).
+- Opt-in JavaScript rules on `process.argv` values: the two lodash rules (#465,
+  #466), Handlebars and ejs template source (#470) and axios and undici URLs
+  (#478). They match the resolved member, so import aliases are reported (#739),
+  and need the npm packs of `packs/v0.24.0`.
+- Opt-in `python.aiohttp-redirect-credential-forwarding-affected-version` (#424)
+  needs the four aiohttp packs of `packs/v0.24.0`.
+- Known limit (#740): the seven Node runtime rules in `bifrost.security` and
+  `file-system-race` miss a renamed Node core import (`const { execSync: run } =
+  require("child_process")`). The run can be `complete` with no finding: a false
+  clean, until bifrost-dev#21843 is fixed. The rules only document it.
+- Catalog load: the new opt-in PHP rules carry large pattern sets, which the
+  engine compiles many times per start (bifrost-dev#21659), so
+  `bifrost --list-policies` takes about 2.6 times the CPU of `rules/v0.22.1`
+  on 0.16.0 and 0.17.0 alike, for example 2.2 s against 0.85 s.
+
+`rules/v0.22.1` is a patch release of `rules/v0.22.0`, cut from the
+`rules/v0.22.0` tag rather than `main`, so it carries only the four fixes below
+and none of the rules added on `main` since. On `main` the same changes carry
+later pack versions, because they landed among other changes; the sections for
+them below give both. Like 0.22.0 it depends exactly on
+`packs/v0.23.0`. Released 0.16.0 and 0.17.0 both reproduce all 323 locked
+policy identities, and both load the catalog with the same output. Policy IDs,
+scope and required capabilities are unchanged; no policy is added or removed.
+
+- Findings that rest on `may` evidence (#708). Bifrost 0.17.0 withholds such an
+  assertion finding unless the policy asks for it (bifrost-dev#21111). Thirteen
+  opt-in rules now ask with `treat-may-as-finding`: the 12
+  `bifrost.effects.*.selected-boundary-no-network-io` rules (`bifrost.effects`
+  2.0.1), when a pack declares the network effect as `possible`, and
+  `bifrost.security.python.incomplete-url-alias-sanitization`
+  (`bifrost.security` 3.14.1), when the checked local holds the URL or host on
+  only some paths. These findings are now `possible` on 0.16.0 and 0.17.0. Rules
+  0.22.0 reports them as `definite` on 0.16.0, which is too strong, and misses
+  them on 0.17.0 with an inconclusive run. Use 0.22.1 before you move to 0.17.0.
+- `bifrost.correctness.python-shared-class-attribute-mutation`
+  (`bifrost.code-smells` 4.2.2) takes about as long as in rules 0.21.0 again
+  (#703). Rules 0.22.0 made it 25 to 50 times slower on some Python changes. The
+  rule now traces only receivers that can be a shared class attribute
+  (bifrost-dev#21664). Findings are unchanged.
+- Faster catalog loading (#704). Every Bifrost start compiles each copy of each
+  pattern in the catalog about 20 times, also for opt-in rules
+  (bifrost-dev#21659). `php.request-host-to-socket`,
+  `php.request-url-to-stream-open` and the two Python `incomplete-url-` rules
+  (`bifrost.security` 3.14.1) now use `[0-9A-Za-z_\x{80}-\x{10FFFF}]` instead
+  of `\w`, which matches the same names. `bifrost --list-policies` takes about
+  1.2 s of CPU instead of 2.7 s on 0.16.0 and 0.17.0 (macOS arm64).
+- `bifrost.python-codeql-quality.implicit-string-concatenation-in-list`
+  (`bifrost.python-codeql-quality` 0.1.4) now says that on Bifrost 0.17.0 it
+  reports only strings concatenated on one line, one finding per concatenation
+  (bifrost-dev#20542, #709). The query is unchanged, and 0.16.0 still reports
+  the split-line cases.
+
+The `packs/v0.23.0` and `rules/v0.22.0` notes follow.
+
+`packs/v0.23.0` is a minor release, because it delivers two new native packs and
+adds declarations to a third. It is built by the same checksum-pinned 0.15.5
+producer (index schema 5) and requires Bifrost 0.15.5 or later; 0.16.0 also
+loads it. The producer stays on 0.15.5 because the 0.16.0 producer still refuses
+`bifrost.scala-library` (bifrost-dev#20684).
+
+- `bifrost.php-builtin` 2026.12.14 adds the `SimpleXML`, `dom`, `libxml`,
+  `xmlreader` and `filter` stubs (part of #318): 751 new records. All 4,992
+  records of 2026.9.4 keep their IDs.
+- `bifrost.php-xml-summaries` 0.3.0 and `bifrost.php-network-summaries` 0.2.0 are
+  delivered natively for the first time. They let the four opt-in PHP request
+  rules described below report definite findings. See
+  [generation](generation.md#php-xml-and-network-summary-jobs).
+- Both summary packs declare a `possible` network effect on the builtins that can
+  open a URL or a socket. So the opt-in
+  `bifrost.effects.php.selected-boundary-no-network-io` now reports a selected
+  function that calls one of them, where it was inconclusive before. It also
+  reports a call that only reads a local file, because the effect does not depend
+  on the argument.
+- The other 93 packs keep their IDs, versions and manifests. The bundle lists
+  96 packs.
+
+`rules/v0.22.0` is a minor release that depends exactly on `packs/v0.23.0`. It
+is minor because it adds five opt-in policies and widens two others. Like
+`rules/v0.21.0` it requires Bifrost **0.16.0**. Released 0.16.0 reproduces all
+323 locked policy identities.
+
+- Four opt-in PHP rules for request values (`bifrost.security` 3.11.0 to 3.13.0),
+  described below: `request-xml-external-entities` (#310),
+  `request-url-to-xml-loader` (#316), `request-url-to-stream-open` (#309) and
+  `request-host-to-socket` (#314). With `packs/v0.23.0` they report definite
+  findings for calls to PHP functions; `DOMDocument` and `SimpleXMLElement`
+  methods, and socket calls with error arguments, get possible findings. Code
+  outside functions is not analyzed (bifrost-dev#21540).
+- `java.objectinputstream-read-without-filter` (`bifrost.security` 3.10.0) also
+  reports `readUnshared()` (#301).
+- Opt-in `python.incomplete-url-alias-sanitization` (`bifrost.security` 3.14.0)
+  reports a host check on a local that holds a URL or host, and
+  `python.incomplete-url-substring-sanitization` now also covers named keys,
+  nested calls, `getlist(...)[0]` and `removeprefix`/`removesuffix` (#663). Both
+  run without a semantic pack.
+- `python-shared-class-attribute-mutation` (`bifrost.code-smells` 4.2.1) reports
+  findings on 0.16.0 again (#683). `print-during-import`
+  (`bifrost.python-codeql-quality` 0.1.3) and `alert-call`
+  (`bifrost.javascript-codeql-quality` 0.2.2) no longer report names in the
+  arguments.
+- All other policies, IDs and required capabilities are unchanged from
+  `rules/v0.21.0`.
+
+The `packs/v0.22.0` and `rules/v0.21.0` notes follow.
+
+`packs/v0.22.0` is a minor release, because it delivers three new native
+packs. It is built by the same checksum-pinned 0.15.5 producer (index schema 5)
+and requires Bifrost 0.15.5 or later; 0.16.0 also loads it. The producer stays
+on 0.15.5 because the 0.16.0 producer still refuses `bifrost.scala-library`
+(bifrost-dev#20684).
+
+- urllib3 version ranges, described below: `bifrost.python-urllib3-declarations`
+  0.2.0 narrows to `>=2.7.0, <2.9.0`, and the new
+  `bifrost.python-urllib3-2-0-0-declarations`, `-2-0-6-` and `-2-2-2-` 0.1.0
+  cover 2.0.0 up to 2.7.0. Together they cover the range 0.1.0 covered, and they
+  add the request members the redirect rule reads. Deliver the four together.
+- The other 90 packs keep their IDs, versions and manifests. The bundle lists
+  94 packs.
+
+`rules/v0.21.0` is a minor release that depends exactly on `packs/v0.22.0`
+and, like `rules/v0.20.0`, requires Bifrost **0.16.0**. Released 0.16.0
+reproduces all 318 locked policy identities.
+
+- `bifrost.security` 3.7.0 adds the opt-in
+  `bifrost.security.java.servlet-parameter-to-runtime-exec` (#134, CWE-78):
+  javax and Jakarta `ServletRequest.getParameter` and `getParameterValues`
+  values that reach `Runtime.exec(String)`. It is opt-in because calls in a
+  class that extends a dependency-JAR type such as `HttpServlet` stay
+  unresolved on 0.16.0, so that common shape gives no finding
+  (bifrost-dev#20964).
+- `bifrost.security.java.servlet-parameter-to-jdbc` (`bifrost.security` 3.8.0)
+  also takes Spring `@RequestParam` parameters of request-mapping handlers as a
+  source (#135). The annotation is matched by resolved type; an on-demand
+  import leaves the run inconclusive.
+- `bifrost.security` 3.9.0 adds the opt-in urllib3 redirect rule, described
+  below. It needs `packs/v0.22.0` and is not run with earlier packs.
+- `python.overly-permissive-file` reports world bits or group-write only
+  (3.6.1), limits its candidates to `os.chmod`/`os.open` call shapes (3.9.1),
+  and covers parenthesized `os` receivers and tuple aliases (3.9.2), all
+  described below.
+- All other policies, IDs and required capabilities are unchanged from
+  `rules/v0.20.0`.
+
+The `packs/v0.21.0` notes follow.
+
+`packs/v0.21.0` is a minor release, because it delivers a
+new native pack. It is built by the same checksum-pinned 0.15.5 producer
+(index schema 5) and requires Bifrost 0.15.5 or later; 0.16.0 also loads it.
+
+- Rust std transfer summaries, described below: `bifrost.rust-std-transfers`
+  0.1.0 is delivered natively for the first time. No released rule reads it
+  yet; `rust.uncontrolled-allocation-size` (#421) will.
+- `bifrost.rust-std-sql-taint` 0.2.1 shares its `Result` and `Result::unwrap`
+  records with that pack, described below.
+- The other 89 packs keep their IDs, versions and manifests. The bundle lists
+  91 packs.
+
+The `packs/v0.20.0` and `rules/v0.20.0` notes follow.
+
+`packs/v0.20.0` is a minor release. It is built by the same checksum-pinned
+0.15.5 producer as `packs/v0.19.0` (index schema 5) and still requires
+Bifrost 0.15.5; 0.16.0 also loads it. The producer stays on 0.15.5 because
+the 0.16.0 producer refuses `bifrost.scala-library` (bifrost-dev#20684).
+
+- Go stdlib applicability, described below: 28 Go standard-library packs take
+  a minor version with older toolchain floors.
+- Result-use taint transfers, described below: the PHP, C# and Ruby
+  result-use obligation packs move to 1.0.1.
+- Rust command and path injection, described below: `bifrost.rust-std-sql-taint`
+  0.2.0, `bifrost.rust-std-process` 0.1.0 and `bifrost.rust-std-fs` 0.1.0 are
+  delivered natively for the first time.
+- The other 56 packs keep their IDs, versions and manifests. The bundle lists
+  90 packs.
+
+`rules/v0.20.0` is a minor release that depends exactly on `packs/v0.20.0`
+and requires Bifrost **0.16.0**. Bifrost 0.15.5 refuses
+`identical-conditional-branches` as invalid, so consumers on 0.15.5 stay on
+`rules/v0.19.2`. Released 0.16.0 reproduces all locked policy identities.
+
+- `identical-conditional-branches` (`bifrost.code-smells` 4.2.0) reports
+  adjacent runs only, described below. This change sets the engine
+  requirement.
+- `empty-failure-handler` (`bifrost.code-smells` 4.1.3) skips absent-outcome
+  Python handlers, described below.
+- `python.incomplete-url-substring-sanitization` requires host literals and
+  URL provenance, described below.
+- `bifrost.security` 3.6.0 adds two opt-in Rust rules,
+  `rust.command-line-injection` and `rust.path-injection`, described below.
+- All other policies, IDs and required capabilities are unchanged from
+  `rules/v0.19.2`.
+
+The `rules/v0.19.2` notes follow.
 
 `rules/v0.19.2` is a patch release on the same packs and engine. All other
 policies, IDs and required capabilities are unchanged from `rules/v0.19.1`.
@@ -95,6 +411,1011 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Prepared for rules 0.24.0: urllib3 PoolManager retries ignored for redirects
+
+`bifrost.security` 3.43.0 adds the opt-in rule
+`python.urllib3-pool-manager-retries-redirect-affected-version` for #445
+(CVE-2025-50181). It reports a `PoolManager`, `ProxyManager` or
+`proxy_from_url` call whose `retries` is `False`, `0`, or a `Retry` with
+`redirect`, `total` or its first argument `False` or `0`, on urllib3 1.26.0 to
+2.4.x. Those releases still follow redirects. The models change too:
+- `bifrost.python-urllib3-2-2-2-declarations` 0.2.0 narrows to
+  `>=2.2.2, <2.5.0`;
+- the new `bifrost.python-urllib3-2-5-0-declarations` 0.1.0 covers
+  `>=2.5.0, <2.7.0`;
+- the new `bifrost.python-urllib3-1-26-18-declarations` 0.1.0
+  covers `>=1.26.18, <1.27.0`.
+
+The two 2.x packs must ship together, and
+`python.urllib3-redirect-credential-forwarding-affected-version` now also
+accepts the 2-5-0 records, so it keeps its findings on 2.5.x and 2.6.x. `packs/v0.25.0` delivers all three, and the
+1.26 packs, so the new rule covers 1.26.0 to 2.4.x. This is a minor rules change and a minor packs
+change.
+
+### Prepared for rules 0.24.0: Python lookup that can return None dereferenced in the same expression
+
+`bifrost.code-smells` 4.3.0 adds the opt-in structural rule
+`bifrost.correctness.python-none-lookup-dereferenced`, the Python slice of #638.
+It reports a regex match chained into `group`, `groups`, `groupdict`, `start`,
+`end`, `span` or `expand`. It also reports `os.environ.get` or `os.getenv` with
+no default when the result is chained into a method call or passed to `int` or
+`float`. It is a minor rules change and needs no semantic models.
+
+The general shape, a result stored and dereferenced later without a check,
+waits on nilness facts for Python, Java and C# (bifrost-dev#21938).
+
+### Prepared for rules 0.24.0: process input picks a file that numpy, pandas or joblib unpickles
+
+`bifrost.security` 3.42.0 adds three opt-in taint rules for #446 (CWE-502):
+- `python.process-input-to-joblib-load` (joblib 0.7.0 to 1.6.x);
+- `python.process-input-to-pandas-read-pickle` (pandas 1.0.0 to 3.1.x);
+- `python.process-input-to-numpy-load-pickle`: `allow_pickle=True` on numpy
+  1.10.0 to 2.5.x, or no `allow_pickle` on 1.10.0 to 1.16.2 (CVE-2019-6446).
+
+Each reports an `os.environ` or `sys.argv` value that reaches the loader's file
+argument. It is a minor rules change.
+
+They need the fourteen new packs in
+`semantic-packs/python/pickle-loaders/` (a declarations and a summaries pack
+per signature range). `packs/v0.25.0` delivers them.
+
+A `len(sys.argv)` guard anywhere in a file hides every `sys.argv` source in it
+on 0.16.0 and 0.17.0 (bifrost-dev#9999), so most real CLI scripts end
+inconclusive with no finding.
+
+### Prepared for rules 0.24.0: urllib3 request bodies sent to the target of a 303 redirect
+
+`bifrost.security` 3.41.0 adds the opt-in
+`python.urllib3-303-redirect-body-affected-version` (urllib3 2.0.0 to 2.0.6)
+and `python.urllib3-1-26-303-redirect-body-affected-version` (1.26.0 to
+1.26.17) (#749; CVE-2023-45803, GHSA-g4mx-q9vg-27p4; CWE-200). They report
+urllib3 calls that send a request body with redirects on: a 303 See Other then
+turns the request into a GET but keeps the body. They are two rules because
+`urllib3.request` does not exist on 1.26. It is a minor rules change. The
+`python.urllib3-redirect-credential-forwarding-affected-version` rule now also
+names the `-2-0-7-` records, with the same results.
+
+Packs:
+- `bifrost.python-urllib3-2-0-6-declarations` 0.2.0 narrows its activation
+  from `>=2.0.6, <2.2.2` to `>=2.0.6, <2.0.7`, and the new
+  `bifrost.python-urllib3-2-0-7-declarations` 0.1.0 covers `>=2.0.7, <2.2.2`.
+  `packs/v0.25.0` ships them together; apart, 2.0.7 to 2.2.1 would lose the
+  urllib3 TLS and redirect rules.
+- `packs/v0.25.0` also delivers the new
+  `bifrost.python-urllib3-1-26-0-declarations` 0.1.0.
+
+On medialab/minet at a6043be, pinned to urllib3 1.26.17, the 1.26 rule is
+`complete` with 0 findings (its one call passes the body through `**kwargs`
+with a variable method), at 11 to 14 s of CPU, the same as
+`python.process-input-to-os-system`.
+
+### Prepared for rules 0.24.0: requests proxy credentials sent to an HTTPS redirect target
+
+`bifrost.security` 3.40.0 adds the opt-in
+`python.requests-proxy-credentials-redirect-affected-version` (#751;
+CVE-2023-32681, GHSA-j8r2-6x86-q33q; CWE-200). It reports requests request
+functions and `Session` request methods whose `proxies=` dict literal maps
+`https` to a proxy URL with a username and password, and that follow redirects, on
+requests 2.7.0 to 2.30.x. It is a minor rules change.
+
+It needs the new pack
+`bifrost.python-requests-2-7-0-declarations` 0.1.0
+(`semantic-packs/python/http-client/`), which `packs/v0.25.0` delivers.
+
+On sherlock at 8d04b63, pinned to requests 2.28.2, the run is `complete` with
+0 findings (its proxy dict is built from a variable), at about 1 s of CPU, the
+same as `python.process-input-to-os-system`.
+
+### Prepared for rules 0.24.0: aiohttp static routes that follow symlinks on affected releases
+
+`bifrost.security` 3.39.0 adds the opt-in
+`python.aiohttp-static-follow-symlinks-affected-version` (#440;
+CVE-2024-23334, GHSA-5h86-8mv2-jq9f; CWE-22). It reports
+`UrlDispatcher.add_static` and `web.static` calls that pass `follow_symlinks`
+with a value other than a falsy literal, on aiohttp 3.0.0 to 3.9.1. It is a minor rules
+change.
+
+It needs the new pack
+`bifrost.python-aiohttp-web-3-0-0-declarations` 0.1.0
+(`semantic-packs/python/web-server/`), which `packs/v0.25.0` delivers.
+
+Results on real projects:
+- The vulhub CVE-2024-23334 demo server reports its `web.static` line, and the
+  run is `complete`.
+- On smoked-salmon at b148e31 (`poetry.lock` 3.9.1) the call goes through an
+  unannotated parameter, so the run is inconclusive with 0 findings. It took
+  10 s of CPU, against 5 s for `python.process-input-to-os-system`.
+### Prepared for rules 0.24.0: process input unpickled by aiohttp CookieJar.load
+
+`bifrost.security` 3.38.0 adds the opt-in
+`python.process-input-to-aiohttp-cookie-jar-load` (#441; CVE-2026-34993,
+GHSA-jg22-mg44-37j8; CWE-502). It reports an `os.environ` or `sys.argv` value
+that reaches the `file_path` argument of `aiohttp.CookieJar.load` on aiohttp
+3.0.0 to 3.13.x, which unpickle the file without restriction. It is a minor
+rules change.
+
+It needs the new pack
+`bifrost.python-aiohttp-cookie-jar-3-0-0-declarations` 0.1.0
+(`semantic-packs/python/http-client/`), which `packs/v0.25.0` delivers. On jd4 (vijos/jd4 at c68f2e1d,
+aiohttp pinned to 3.7.4) the rule took 4 to 5 s of CPU with 0 findings, against
+1.2 to 1.4 s for `python.process-input-to-os-system`.
+
+### Prepared for rules 0.24.0: process arguments as node-tar archive paths
+
+`bifrost.security` 3.37.0 adds the opt-in
+`javascript.process-input-to-tar-extract-file` (#483; CVE-2021-32804,
+CVE-2026-23745 and later node-tar advisories; CWE-22). It reports a
+`process.argv` value that reaches the `file` property of an inline options
+object passed to `tar.x` or `tar.extract` on tar 3.0.0 to 7.x, where crafted
+entries can write outside `cwd`. On 8.x it reports the same value only when
+the options also set `preservePaths: true` (or `P: true`), for `tar.x`,
+`tar.extract` and `tar.extractSync`. It uses policy schema 4 for its field
+sink ports (bifrost-dev#17731). It is a minor rules change.
+
+It needs the new packs
+`bifrost.npm-tar-3-0-0-javascript-declarations` and
+`bifrost.npm-tar-javascript-declarations` 0.1.0 (`semantic-packs/npm/tar/`),
+which `packs/v0.25.0` delivers. Options held in a variable are not examined and leave the run
+incomplete (bifrost-dev#17922). On node-gyp 9.4.1 with tar pinned at 6.1.2 the
+rule took 69 s of CPU, against 15 s for
+`javascript.process-input-to-fs-write-path`; most of that is the engine trying
+bindings for calls the arms can't name by callee (bifrost-dev#21903).
+### Prepared for rules 0.24.0: lodash template variable names, and lodash split at 4.17.21
+
+`bifrost.security` 3.36.0 adds the opt-in
+`javascript.process-input-to-lodash-template-variable` (#465, options case;
+CVE-2021-23337; CWE-94). It reports a `process.argv` value that reaches the
+`variable` property of an inline options object passed to `_.template` on
+lodash 4.6.0 to 4.17.20, which splice it unchecked into the compiled
+function's source. It is the first policy here on policy schema 4, which its
+field sink port (bifrost-dev#17731) needs; released Bifrost 0.16.0 and 0.17.0
+run it. Options held in a variable are not examined (bifrost-dev#17922). It is
+a minor rules change.
+
+The lodash packs split at 4.17.21:
+`bifrost.npm-lodash-javascript-declarations` 0.2.0 now activates on
+`>=4.17.21, <5.0.0`, and the new `bifrost.npm-lodash-4-17-19-javascript-declarations`
+0.1.0 covers `>=4.17.19, <4.17.21` with `member.npm.lodash-4-17-19.*` record
+ids. `packs/v0.25.0` delivers both. The two existing lodash rules name the new records too, so
+they keep their findings on 4.17.19 and 4.17.20 after the split; the
+property-path rule reports those under a new sink,
+`lodash-path-fixed-4-17-19`, because one union allows at most 16 branches.
+With packs 0.24.0 the existing rules still bind there through the 0.1.0
+unprefixed pack, and the new rule doesn't bind on 4.17.19 or 4.17.20, so
+those runs are inconclusive rather than clean. A workspace copy of the new pack
+beside packs 0.24.0 makes two active packs declare the same members, which
+leaves the call unresolved. Ship these rules with the packs release that
+carries the split. The specs' artifact URLs point at this change's branch
+commit; the packs release should re-pin them to main.
+
+`tools/rule_stats.py` now accepts policy schema 4.
+
+### Prepared for rules 0.24.0: network JSON parsed with object creation enabled (Ruby)
+
+`bifrost.security` 3.35.0 adds the opt-in
+`ruby.network-input-to-json-object-creation` (#227; CVE-2020-10663; CWE-502).
+It reports a `Net::HTTP.get` response body that reaches `JSON.load`,
+`JSON.restore` or `JSON.unsafe_load` (unless the call passes
+`create_additions: false`), or `JSON.parse` or `JSON.parse!` with
+`create_additions: true`. On json 2.x those calls instantiate the class a
+document names in `json_class`; json 3.0.0 removed `create_additions`. It is a
+minor rules change.
+
+It needs the new source-only pack `bifrost.ruby.json` 0.1.0
+(`semantic-packs/ruby/bifrost.ruby.json.json`). It is a model schema 2 pack,
+which the pinned 0.15.5 producer can't take, so `packs/v0.25.0` does not
+deliver it, and a workspace must supply it in `.bifrost/semantic-models`, as
+for the other Ruby CVE rules. The pack also needs the
+Ruby `bifrost.web-network-ruby` source. Its declarations activate without a
+package version, because json is a default gem and Bifrost has no default-gem
+version evidence (bifrost-dev#9318). A `Gemfile.lock` on json 3.0.0 or later
+adds a second declaration, which leaves each call unresolved (inconclusive, not
+reported). A project that runs json 3.x without locking it gets warnings. One
+string `eval` in a Ruby workspace stops every model-declared call from binding
+(bifrost-dev#21878), so such projects are inconclusive. On released Bifrost
+0.16.0 and 0.17.0 the fixtures give their expected results.
+
+### Prepared for rules 0.24.0: jsonwebtoken verify calls that do not pin the algorithms
+
+`bifrost.security` 3.34.0 adds two opt-in rules,
+`javascript.jsonwebtoken-verify-algorithms-not-pinned` and
+`typescript.jsonwebtoken-verify-algorithms-not-pinned` (#472; CVE-2022-23540,
+CVE-2022-23541, CVE-2022-23539; CWE-347). They are the same apart from the
+language. Each reports a `jwt.verify` call on jsonwebtoken before 9.0.0 that passes no
+`options.algorithms` (no options, a callback in their place, or an inline
+object without the property, or with `algorithms: null`), and a call on
+any release whose inline `algorithms` list contains `"none"` and whose key is
+not a nonempty string literal. It is a minor rules change.
+
+It needs four new packs, all 0.1.0, which `packs/v0.25.0` delivers:
+
+- `bifrost.npm-jsonwebtoken-4-0-0-{javascript,typescript}-declarations`
+  (jsonwebtoken `>=4.0.0, <9.0.0`);
+- `bifrost.npm-jsonwebtoken-{javascript,typescript}-declarations`
+  (jsonwebtoken `>=9.0.0, <10.0.0`).
+
+They activate on a version from `package-lock.json` or `pnpm-lock.yaml`.
+Without the packs or a lockfile, no call binds and the run is inconclusive, not
+clean. Options held in a variable or spread from another object are not
+examined; nor is an `algorithms` array literal holding `"none"` in an object
+that also has a spread. On released Bifrost 0.16.0 and 0.17.0 the fixtures
+give their expected results.
+
+### Released in rules 0.23.0: Node runtime rules document the renamed-import gap
+
+`bifrost.security` 3.33.1 and `bifrost.javascript-codeql-quality` 0.2.3
+change only comments. The seven Node runtime rules in `bifrost.security`
+(child-process command, fs path, fs write path, vm code, legacy URL parse,
+fetch URL and unbounded decompression) and `file-system-race` now state a
+known false clean. A renamed Node core import (`const { execSync: run } =
+require("child_process")`, `import { readFileSync as read } from "fs"`) does
+not resolve to the declared member on Bifrost 0.16.0 and 0.17.0. Its call
+binds no sink, so the run can be `complete` with no finding. The fix needs
+the engine (bifrost-dev#21843): matching without the callee name, as the npm
+rules now do, only makes those runs inconclusive and multiplies CPU on real
+code. No rule behaviour or pack changes; it is a patch rules change.
+
+### Released in rules 0.23.0: npm rules match aliased imports
+
+`bifrost.security` 3.33.0 changes how three opt-in JavaScript rules match their
+sinks: `javascript.process-input-to-lodash-template-source`,
+`javascript.process-input-to-lodash-property-path` and
+`javascript.process-input-to-template-engine-source`. Their sinks used to
+require the method name at the call site as well as the resolved lodash,
+Handlebars or ejs member, so an import alias (`const { set: assign } =
+require("lodash")`, `import { compile as c } from "handlebars"`) bound
+nothing. A file with only alias calls ran `complete` with no finding: a false
+clean. The sinks now match the resolved member alone, as the axios and undici
+rule does. Calling a member through a variable (`const f = _.set; f(x)`) still
+binds to no member on Bifrost 0.16.0 and 0.17.0; the run is then
+`capability_incomplete`, not clean. It is a patch rules change; no pack
+changes.
+
+### Released in rules 0.23.0: axios and undici request URLs
+
+`bifrost.security` 3.32.0 adds the opt-in
+`javascript.process-input-to-axios-undici-url` (#478; CVE-2025-27152,
+CVE-2024-39338, CVE-2022-35949; CWE-918). It reports a `process.argv` value
+in the URL argument of the axios request methods (`request`, `get`,
+`delete`, `head`, `options`, `post`, `put`, `patch`, and from 0.27.0
+`postForm`, `putForm` and `patchForm`) or of undici `request`, `stream`,
+`pipeline` and `fetch`, on every release. It is a minor rules change.
+
+It needs these packs, all 0.1.0, which `packs/v0.24.0` delivers natively:
+
+- `bifrost.npm-axios-0-19-0-javascript-declarations` (axios
+  `>=0.19.0, <0.27.0`);
+- `bifrost.npm-axios-javascript-declarations` (axios `>=0.27.0, <2.0.0`);
+- `bifrost.npm-undici-javascript-declarations` (undici `>=5.0.0, <9.0.0`).
+
+They activate on a version from `package-lock.json` or `pnpm-lock.yaml`.
+Without the packs or a lockfile, no call binds and a run that uses them is
+inconclusive, not clean. `axios(url)` calls and `axios.create()` instances bind
+to no model (bifrost-dev#14203), so the `baseURL` bypass of CVE-2025-27152
+itself is not reported. On released Bifrost 0.16.0 and 0.17.0 with the CI
+native bundle from `main` at `9db66b39`, the fixtures give their expected
+results.
+
+### Released in rules 0.23.0: PHP request values in include paths
+
+`bifrost.security` 3.31.0 adds the opt-in
+`bifrost.security.php.request-value-to-include-path` (#505, CWE-98, CWE-22). It
+reports a `$_GET`, `$_POST`, `$_REQUEST` or `$_COOKIE` value in the path of
+`include`, `include_once`, `require` or `require_once`. These constructs are not
+calls, so the sink is the value inside the include operand. A `basename` result
+and an `(int)`, `(float)` or `(bool)` cast are not reported. A function with a
+check that looks like a fixed list, a pattern or a path check, or with a
+`switch` or `match`, is never reported and is undecided (bifrost-dev#21539).
+Code outside functions, where most include-by-request code lives, is not
+analyzed (bifrost-dev#21540). It is a minor rules change and needs no new pack.
+
+### Released in rules 0.23.0: PHP request values to file paths and curl URLs
+
+`bifrost.security` 3.30.0 adds two opt-in rules. It is a minor rules change. It
+needs `packs/v0.24.0`, so that packs release comes first.
+
+Packs (minor):
+
+- `bifrost.php-file-summaries` 0.1.0 is new: `basename`, `realpath`, `readfile`,
+  `file`, `copy` and `move_uploaded_file`.
+- `bifrost.php-network-summaries` 0.3.0 adds `get_headers`, `curl_init` and
+  `curl_exec`. It needs `bifrost.php-builtin` 2026.12.15 (the curl stubs, #710) in
+  the same release.
+- `readfile`, `file`, `copy`, `get_headers` and `curl_exec` declare a `possible`
+  network effect. The opt-in
+  `bifrost.effects.php.selected-boundary-no-network-io` now reports a selected
+  function that calls one, where it was inconclusive.
+
+Rules:
+
+- `bifrost.security.php.request-value-to-file-path` (#514, CWE-22, CWE-73)
+  reports a request value, or the `full_path` the client sent for an upload, in the
+  path of `readfile`, `file`, `file_put_contents`, `unlink`, `copy`, `rename` or
+  `move_uploaded_file`. A `basename` result is not followed. `fopen` and
+  `file_get_contents` stay with `request-url-to-stream-open`.
+- `bifrost.security.php.request-url-to-curl` (#515, CWE-918) reports a request
+  value in the URL of `curl_init` or `get_headers`, in `curl_setopt` with
+  `CURLOPT_URL`, or in a `curl_setopt_array` `CURLOPT_URL` entry, also after
+  `FILTER_VALIDATE_URL`. Findings through `curl_setopt` are possible, because it
+  changes the handle and has no summary.
+
+Both are opt-in. A function with a check that looks like a fixed list or a path
+or URL check, or with a `switch` or `match`, is never reported and leaves the run
+inconclusive (bifrost-dev#21539). A checked value passed on to a helper is lost,
+as in `request-url-to-stream-open`. Code outside functions is not analyzed (bifrost-dev#21540),
+and a path built by concatenating a call result leaves the run inconclusive
+(bifrost-dev#12563). With `packs/v0.23.0` alone the curl rule has no target for
+`curl_init` and the file-path rule's findings on `readfile`, `file`, `copy` and
+`move_uploaded_file` are possible.
+
+### Released in rules 0.23.0: Handlebars and ejs template source
+
+`bifrost.security` 3.29.0 adds the opt-in
+`javascript.process-input-to-template-engine-source` (#470; CVE-2021-23369,
+CVE-2019-20920, CVE-2026-33937, CVE-2026-106445, CVE-2026-106446; CWE-94). It
+reports a `process.argv` value in the template text of `ejs.compile` or
+`ejs.render` on any release, or of `Handlebars.compile` or
+`Handlebars.precompile` before 4.7.10. ejs runs template code by design.
+Every Handlebars release before 4.7.10 has a published escape from its
+template sandbox, and none is known in 4.7.10. It is a minor rules change.
+
+It needs these packs, all 0.1.0, which `packs/v0.24.0` delivers natively:
+
+- `bifrost.npm-handlebars-3-0-2-javascript-declarations` (handlebars
+  `>=3.0.2, <4.7.10`), whose members the rule names;
+- `bifrost.npm-handlebars-javascript-declarations` (handlebars
+  `>=4.7.10, <5.0.0`), which keeps fixed releases bound;
+- `bifrost.npm-ejs-javascript-declarations` (ejs `>=2.5.1, <8.0.0`). They activate on a version from
+`package-lock.json` or `pnpm-lock.yaml`. Without the packs or a lockfile, no
+call binds and a run that uses them is inconclusive, not clean. On released
+Bifrost 0.16.0 and 0.17.0 with the `packs/v0.23.0` bundle, the fixtures give
+their expected results.
+
+### Released in rules 0.23.0: lodash template source and property paths
+
+`bifrost.security` 3.28.0 adds two opt-in JavaScript rules:
+`javascript.process-input-to-lodash-template-source` (#465; CVE-2021-23337,
+CVE-2026-4800; CWE-94) reports a `process.argv` value in the template text of
+`_.template`, which is code on every lodash release, and
+`javascript.process-input-to-lodash-property-path` (#466; CVE-2020-8203;
+CWE-1321) reports one in the path of `_.set`, `_.setWith`, `_.update` or
+`_.updateWith`. Its sink names whether the
+locked lodash is in the affected range (4.6.0 to 4.17.18, a prototype write)
+or later (a caller-chosen property path). It is a minor rules change.
+
+Both need the packs
+`bifrost.npm-lodash-4-6-0-javascript-declarations` and
+`bifrost.npm-lodash-javascript-declarations` 0.1.0 (see
+`semantic-packs/npm/lodash/README.md`), which `packs/v0.24.0` delivers
+natively. They activate on a lodash version from `package-lock.json` or
+`pnpm-lock.yaml`. Without the packs or a lockfile, no call binds and a run
+that uses lodash is inconclusive, not clean. On released Bifrost 0.16.0 and
+0.17.0 with the `packs/v0.23.0` bundle, the fixtures give their expected
+results.
+
+### Released in rules 0.23.0: Java ZIP entry path traversal
+
+`bifrost.security` 3.27.0 adds one opt-in rule. It is a minor rules change. It
+needs only the JDK shard, and no new semantic pack.
+
+- `bifrost.security.java.zip-entry-path-traversal` (#303, CWE-22, error)
+  reports file writes (`new FileOutputStream`, `new FileWriter`, `Files.copy`,
+  `Files.newOutputStream`, `Files.write`, `Files.writeString`,
+  `Files.newBufferedWriter`) whose path is built from `ZipEntry.getName()`
+  through `new File`, `Path.resolve`, `Paths.get`, `Path.of` or string
+  concatenation (zip slip, CVE-2025-70952). A method that normalizes the path
+  and calls `startsWith`, compares a canonical path with a trailing separator,
+  or calls a containment check (by name) is not reported. A canonical-path
+  prefix check without the separator is.
+
+It is opt-in because the guard is matched by method and call names, not by
+the paths compared, and because two engine gaps hide findings: a constructor
+whose argument is a `new` expression or a JDK static field doesn't bind, as in
+`new FileOutputStream(new File(dir, name))` (bifrost-dev#21767), and a Maven
+archetype template in the tree stops all resolution (bifrost-dev#21770). On
+pf4j it reports the CVE write before the fix and nothing after it on 0.17.0;
+0.16.0 doesn't bind that tree. Every run is inconclusive and findings are
+possible.
+
+### Released in rules 0.23.0: aiohttp credential forwarding on redirects
+
+`bifrost.security` 3.26.0 adds the opt-in
+`bifrost.security.python.aiohttp-redirect-credential-forwarding-affected-version`
+(#424; CVE-2026-34518, CVE-2026-47265, CVE-2026-54276; CWE-200). On a pinned
+aiohttp release that forwards it, it reports a request or session whose
+literal `headers=` dict carries a `Cookie` or `Proxy-Authorization` key (before
+3.13.4), a request's own `cookies=` argument (before 3.14.0), and every
+`DigestAuthMiddleware` (up to 3.14.0), while redirects stay on. It is a minor
+rules change.
+
+`packs/v0.24.0` delivers the four aiohttp packs together (see
+[generation](generation.md#aiohttp-version-range-jobs)):
+`bifrost.python-aiohttp-declarations` 0.2.0 narrows to `>=3.14.1, <3.15.0`,
+and the new `bifrost.python-aiohttp-3-12-8-declarations`, `-3-13-4-` and
+`-3-14-0-` 0.1.0 cover 3.12.8 up to 3.14.1. The rule needs that packs release:
+with `packs/v0.23.0`, whose aiohttp 0.1.0 has no `DigestAuthMiddleware` and no
+affected-range records, it is not run (not a clean result). `aiohttp-tls-verification-disabled`
+binds on every range, now from 3.12.8. On released Bifrost 0.16.0 and 0.17.0
+with a bundle of the four generated packs, the fixtures give their expected
+results, with aiohttp versions from `requirements.txt`, `uv.lock` and
+`poetry.lock`.
+
+### Released in rules 0.23.0: JDBC rule selects parameters by index
+
+`bifrost.security` 3.25.1 is a patch (#395). `servlet-parameter-to-jdbc`
+selected the `getParameter` name and the `execute`/`executeQuery` SQL text by
+parameter name (`:formal-name`). A JAR compiled without parameter names, such
+as `javax.servlet-api` 4.0.1, left those selectors undecided on 0.15.1. They now
+select by `:formal-index 0`. All eight selectors are on one-parameter
+signatures. On the 0.16.0 pin, results don't change: the old and new selectors
+give the same findings on the Spring fixture and on the new servlet fixture.
+
+### Released in rules 0.23.0: Java request input to ProcessBuilder arguments
+
+`bifrost.security` 3.25.0 adds one opt-in rule. It is a minor rules change. It
+needs the servlet API and JDK shards, and no new semantic pack.
+
+- `bifrost.security.java.request-parameter-to-processbuilder` (#307, CWE-88,
+  error) reports the arguments of `new ProcessBuilder(String...)` and
+  `ProcessBuilder.command(String...)` that come from a request parameter, a
+  cookie value, or a Spring `@RequestParam` or `@CookieValue` handler
+  parameter. This is the JDK part of CVE-2026-40047.
+
+`new ProcessBuilder(List)`, `command(List)` and a single-`String`
+`new ProcessBuilder(x)` don't bind on 0.16.0 or 0.17.0 (bifrost-dev#21764), so
+they give no finding. The `List` form is the one in the advisory. The rule is
+opt-in for that gap and for the servlet gaps of the rules below. Every run is
+inconclusive and every finding possible.
+
+### Released in rules 0.23.0: cookie sources for the Java request-input rules
+
+`bifrost.security` 3.24.0 adds cookie values as sources of three opt-in rules
+(#715). It is a minor rules change, with no new semantic pack.
+
+- `request-parameter-to-objectinputstream`, `request-parameter-to-ldap-filter`
+  and `request-parameter-to-jndi-lookup` now also take javax and Jakarta
+  `Cookie.getValue()` values and Spring `@CookieValue` handler parameters.
+- The ObjectInputStream rule also follows `Base64.Decoder.wrap(InputStream)` and
+  `cookie.getValue().getBytes(..)`.
+- Spring Boot apps get the servlet API only through a starter, so `Cookie` stays
+  unresolved and their runs end inconclusive (bifrost-dev#21759).
+  java-sec-code and verademo are such apps.
+
+### Released in rules 0.23.0: Java default DocumentBuilderFactory XXE
+
+`bifrost.security` 3.23.0 adds one opt-in rule. It is a minor rules change. It
+needs only the JDK shard, and no new semantic pack.
+
+- `bifrost.security.java.document-builder-factory-xxe` (#306, CWE-611,
+  warning) reports `newDocumentBuilder()` on a factory from
+  `DocumentBuilderFactory.newInstance()`, `newDefaultInstance()`,
+  `newNSInstance()` or `newDefaultNSInstance()` that was not hardened first
+  with `disallow-doctype-decl`, secure processing, an empty
+  `ACCESS_EXTERNAL_DTD`, or both external entity features and external DTD
+  loading off. A later setter that turns a defense back off undoes it. This is the JDK
+  part of CVE-2026-54082. Whether the XML is untrusted is not checked.
+
+It is opt-in because the parsed XML is often the application's own, and
+because a factory that is configured before `newDocumentBuilder()` is lost at
+its first setter call on 0.16.0 and 0.17.0 (bifrost-dev#21755): only chained
+factories and factories whose first call is `newDocumentBuilder()` are
+reported. On joychou/java-sec-code it reports the request-body XXE handler and
+two class-path config parsers. Every run is inconclusive and findings are
+possible.
+
+### Released in rules 0.23.0: Java request parameter to JNDI lookup
+
+`bifrost.security` 3.22.0 adds one opt-in rule. It is a minor rules change. It
+needs the servlet API and JDK shards, and no new semantic pack.
+
+- `bifrost.security.java.request-parameter-to-jndi-lookup` (#304, CWE-74,
+  error) reports the name of `Context.lookup(String)` and
+  `InitialContext.lookup(String)` when it comes from a javax or Jakarta
+  `getParameter` or `getParameterValues` value, or from a Spring MVC handler's
+  `@RequestParam` parameter. This is the JDK part of CVE-2026-50632.
+  `new InitialContext().lookup(name)`, which does not bind, is matched by name.
+
+It is opt-in for the same reason as the ObjectInputStream rule below: Bifrost
+0.16.0 gives no finding in an `HttpServlet` subclass or next to a multi-release
+dependency JAR (bifrost-dev#20964, #20965). Every run is inconclusive and every
+finding possible.
+
+### Released in rules 0.23.0: Java request parameter to LDAP filter
+
+`bifrost.security` 3.21.0 adds one opt-in rule. It is a minor rules change. It
+needs the servlet API and JDK shards, and no new semantic pack.
+
+- `bifrost.security.java.request-parameter-to-ldap-filter` (#27 and #300,
+  CWE-90, error) reports a JNDI `DirContext.search` or
+  `InitialDirContext.search` whose raw filter, or whose `filterExpr` in the
+  `filterArgs` overloads, contains a javax or Jakarta `getParameter` or
+  `getParameterValues` value, or a Spring MVC handler's `@RequestParam`
+  parameter. Values passed in `filterArgs` are not reported.
+
+It is opt-in for the same 0.16.0 reasons as the ObjectInputStream rule
+(bifrost-dev#20964, #20965). On OWASP BenchmarkJava's LDAP tests, 0.17.0 gives
+6 findings, all true, and reports none of the 32 tests expected false. Every
+run is inconclusive. Findings are possible, except that 0.17.0 reports the
+Jakarta and servlet fixtures as definite.
+
+### Released in rules 0.23.0: Java HTTP response to ObjectInputStream
+
+`bifrost.security` 3.20.0 adds one opt-in rule. It is a minor rules change. It
+needs only the JDK shard.
+
+- `bifrost.security.java.http-response-to-objectinputstream` (#302, CWE-502,
+  warning) reports `readObject()` and `readUnshared()` on an `ObjectInputStream`
+  built from `URLConnection.getInputStream()`, `HttpURLConnection.getErrorStream()`
+  or `java.net.http.HttpResponse.body()`. This is the JDK part of
+  CVE-2026-40859. A method that calls `setObjectInputFilter` is left out.
+
+It is opt-in because `URLConnection.getInputStream()` also reads `file:` and
+`jar:` URLs, and because many applications trust the server they call. Every
+run is inconclusive; the fixture's findings are definite.
+
+### Released in rules 0.23.0: Java request parameter to ObjectInputStream
+
+`bifrost.security` 3.19.0 adds one opt-in rule. It is a minor rules change. It
+needs the servlet API and JDK shards, and no new semantic pack.
+
+- `bifrost.security.java.request-parameter-to-objectinputstream` (#671, CWE-502,
+  error) reports `readObject()` and `readUnshared()` on an `ObjectInputStream`
+  built from a javax or Jakarta `getParameter` or `getParameterValues` value, or
+  from a Spring MVC handler's `@RequestParam` parameter. A method that calls
+  `setObjectInputFilter` is left out.
+
+It is opt-in because Bifrost 0.16.0 gives no finding in a class that extends
+`HttpServlet`, or in a project with a multi-release dependency JAR
+(bifrost-dev#20964, #20965). Bifrost 0.17.0 reports both. Every run is
+inconclusive. Findings are possible, except that 0.17.0 reports the Jakarta
+fixture as definite.
+
+### Released in rules 0.23.0: Python host taken from netloc
+
+`bifrost.security` 3.18.0 adds one rule that **runs by default**. It is a minor
+rules change. It is structural and needs no semantic pack.
+
+- `bifrost.security.python.netloc-split-as-host` (#425, CWE-20) reports
+  `urlparse(url).netloc.split(":")[0]` and the same with `urlsplit`, `rsplit`,
+  `partition`, unpacking, or the parsed URL or netloc in a local. For
+  `http://trusted.example:@attacker.example/` that text is `trusted.example`, but
+  the request goes to `attacker.example`. `hostname` is the correct attribute.
+  This is the defect behind requests CVE-2024-47081.
+
+It reports the split, not a later use of the host. A function that checks for `@`
+or `username`, or removes the userinfo, is left out. In a function, a netloc of
+unknown origin, and yarl's `authority` and `raw_authority`, leave the run
+inconclusive.
+
+### Released in rules 0.23.0: PHP TLS verification and single-pass traversal filters
+
+`bifrost.security` 3.17.0 adds three rules that **run by default**. It is a minor
+rules change. They are structural, need no semantic pack, and also cover code
+outside functions.
+
+- `bifrost.security.php.curl-tls-verification-disabled` (#512, CWE-295) reports
+  `curl_setopt` and `curl_setopt_array` calls that set `CURLOPT_SSL_VERIFYPEER` or
+  `CURLOPT_SSL_VERIFYHOST` to a literal off value. `CURLOPT_SSL_VERIFYHOST` with 1
+  is not reported: libcurl keeps the full check for it since 7.28.1.
+- `bifrost.security.php.stream-tls-verification-disabled` (#512, CWE-295) reports a
+  `stream_context_create` literal that turns off `verify_peer` or
+  `verify_peer_name`, or turns on `allow_self_signed`.
+- `bifrost.security.php.single-pass-traversal-removal` (#523, CWE-22) reports a
+  `str_replace`, `str_ireplace` or `preg_replace` that removes `../` or `..\` once,
+  because `....//` then becomes `../`. A loop that may repeat until the text stops
+  changing is not reported; it leaves the run inconclusive.
+
+A value, option or options array in a variable leaves the TLS rules inconclusive.
+The traversal rule is inconclusive when the same function also calls `realpath` or
+`basename` or searches for `..`.
+
+`bifrost.php-builtin` 2026.12.15 adds the `curl` stubs (part of #501): 59
+declarations, and no change to the 5,743 earlier records. It is a minor packs
+change. The new rules don't read it, so users who have the rules but not the new
+pack get the same results. Without it, a taint rule that names a `curl_*` function
+as its sink (#515) has no target. The pack declares the functions only. It doesn't
+say whether they use the network, so
+`bifrost.effects.php.selected-boundary-no-network-io` stays inconclusive on
+`curl_exec`, as before.
+
+### Released in rules 0.23.0: PHP request values to unserialize, shell commands and callbacks
+
+`bifrost.security` 3.16.0 adds three rules. It is a minor rules change. They need
+`packs/v0.24.0`, so that packs release comes first.
+
+Packs (minor, two new native packs):
+
+- `bifrost.php-process-summaries` 0.2.0 is delivered natively for the first time.
+  It covers `proc_open`, `exec`, `shell_exec`, `system`, `passthru`, `popen`
+  and `escapeshellcmd`. The released opt-in
+  `request-input-to-proc-open-command` rule now reports definite findings and can
+  complete. With `packs/v0.23.0` its findings are possible and every run that
+  meets a `proc_open` call is inconclusive.
+- `bifrost.php-data-summaries` 0.1.0 is new: `base64_decode`, `urldecode`,
+  `rawurldecode`, `stripslashes`, `hex2bin` and `json_decode`.
+- The functions that start a command declare a `possible` network effect. The opt-in
+  `bifrost.effects.php.selected-boundary-no-network-io` now reports a selected
+  function that calls one, where it was inconclusive.
+
+Rules:
+
+- `bifrost.security.php.request-value-to-unserialize` (#502, CWE-502) is opt-in. It
+  reports a request or cookie value, or the request body, that reaches
+  `unserialize`, also with `allowed_classes => false`: the option stops objects,
+  but the client still chooses the data. The opt-in
+  `unserialize-without-allowed-classes` checks only that option and not the source,
+  so one call can get a finding from each.
+- `bifrost.security.php.request-input-to-shell-command` (#513, CWE-78) is opt-in. It
+  reports a request value in the command of `exec`, `system`, `shell_exec`,
+  `passthru` or `popen`, also after `escapeshellcmd`. A command built with
+  `escapeshellarg` is not reported, but leaves the run inconclusive, as does a
+  backtick command with a variable (bifrost-dev#21619).
+- `bifrost.security.php.request-value-chooses-callback` (#522, CWE-470) is opt-in.
+  Findings are always possible, because the engine doesn't know what the callback
+  does. `array_map`, `array_walk` (bifrost-dev#21618) and `$f()` leave the run
+  inconclusive.
+
+A function that checks a value against a fixed list is never reported and leaves
+the run inconclusive (bifrost-dev#21539). Code outside functions is not analyzed
+(bifrost-dev#21540).
+
+All three are opt-in because they rarely give a verdict on real projects yet, not
+because they are noisy: they had no finding on the projects tried. One file with a
+closure that uses `$this` can fail the run (bifrost-dev#21606), and on a project
+of 540 PHP files the released `proc_open` rule doesn't finish in 30 minutes
+(bifrost-dev#21638).
+
+### Released in rules 0.23.0: PHP unserialize and dynamic code evaluation
+
+`bifrost.security` 3.15.0 adds two rules. It is a minor rules change. Both are
+structural, need no semantic pack, and also cover code outside functions.
+
+- `bifrost.security.php.dynamic-code-evaluation` (#506, CWE-95) **runs by
+  default**. It reports `eval` and the global `create_function` when the code is
+  not a constant string. Code made of named constants leaves the run
+  inconclusive.
+- `bifrost.security.php.unserialize-without-allowed-classes` (#503, CWE-502) is
+  opt-in. It reports a call to the global `unserialize` without options, or with a
+  literal options array that leaves `allowed_classes` out or sets it to `true`. It
+  doesn't check where the data comes from, so most findings are hardening work.
+  Options in a variable leave the run inconclusive.
+
+A project that declares its own `unserialize` or `create_function` in a namespace
+gets findings on calls to it, and the run is inconclusive. The exact dispatch
+evidence that would tell them apart is missing on Bifrost 0.16.0 in files with a
+closure that uses `$this` (bifrost-dev#21606) and at file scope
+(bifrost-dev#21540).
+
+### Released in rules 0.22.1: findings that rest on `may` evidence
+
+Bifrost 0.17.0 withholds an assertion finding that rests only on `may` evidence,
+unless the policy asks for it (bifrost-dev#21111). Thirteen opt-in rules now ask
+for it with `treat-may-as-finding` (#708). This is a patch change: IDs, scope and
+required capabilities are unchanged. Use these versions before you move to 0.17.0.
+
+- `bifrost.security.python.incomplete-url-alias-sanitization`
+  (`bifrost.security` 3.17.1), when the checked local holds the URL or host on
+  only some paths.
+- The 12 `bifrost.effects.*.selected-boundary-no-network-io` rules
+  (`bifrost.effects` 2.0.1), when a pack declares the network effect as
+  `possible`.
+
+These findings are now `possible` on 0.16.0 and 0.17.0. Earlier versions of the
+rules report them as `definite` on 0.16.0, which was too strong, and miss them on
+0.17.0 with an inconclusive run. `slopcop check` lists only `definite` findings by
+default, so pass `--certainty all` to see them there.
+
+In `rules/v0.22.1` these are `bifrost.security` 3.14.1 and `bifrost.effects`
+2.0.1.
+
+### Released in rules 0.22.1: implicit string concatenation on Bifrost 0.17.0
+
+On Bifrost 0.17.0, `bifrost.python-codeql-quality.implicit-string-concatenation-in-list`
+reports only strings concatenated on one line, such as `["-Wall" "-Werror"]`.
+The engine no longer proves a concatenation split over lines or grouped in
+parentheses, because those are often deliberate wraps (bifrost-dev#20542). It
+also reports one finding per concatenation, not one per literal. The rule's
+text and fixture now say so (`bifrost.python-codeql-quality` 0.1.4, #709). This
+is a patch change: the query, ID and required capabilities are unchanged, and
+0.16.0 still reports the split-line cases. On `mail-parser`, the move to 0.17.0
+drops 30 findings of this rule, all deliberate wraps in test strings.
+
+`rules/v0.22.1` carries this change with the same version.
+
+### Released in rules 0.22.1: faster catalog loading
+
+`bifrost.security` 3.16.1 is a patch: its findings stay the same. Every Bifrost
+start compiles each copy of each pattern in the catalog about 20 times, also for
+opt-in rules (bifrost-dev#21659). Seven PHP rules and the two Python
+`incomplete-url-` rules repeated `\w` in them, up to 987 times in one rule, and
+`\w` is expensive because it covers all of Unicode (#704).
+
+- They now use `[0-9A-Za-z_\x{80}-\x{10FFFF}]`, which matches the same names. It
+  also accepts non-ASCII punctuation, as PHP names do.
+- Four PHP rules also write "a word other than null, true or false" in a quarter
+  of the length.
+
+`tests/test_rule_patterns.py` keeps new rules from repeating `\w`. Loading still
+takes longer than with `rules/v0.21.0` until the engine shares compiled patterns.
+
+`rules/v0.22.1` carries this change for the four of these rules that exist in
+`rules/v0.22.0`: `php.request-host-to-socket`, `php.request-url-to-stream-open`
+and the two Python `incomplete-url-` rules, in `bifrost.security` 3.14.1. With
+it `bifrost --list-policies` takes about 1.2 s of CPU instead of 2.7 s.
+
+### Released in rules 0.22.1: faster python-shared-class-attribute-mutation
+
+`bifrost.correctness.python-shared-class-attribute-mutation`
+(`bifrost.code-smells` 4.2.2) takes about as long as in rules 0.21.0 again
+(#703). Rules 0.22.0 made it 25 to 50 times slower on some Python changes,
+enough to reach a 60 s deadline on `psf/requests`. On Bifrost 0.16.0
+`candidates-of` traces a whole file for a single row (bifrost-dev#21664), so the
+rule now sends it only receivers that can be a shared class attribute. A large
+file with such a receiver still pays for that trace. This is a patch change:
+findings, ID and required capabilities are unchanged.
+
+`rules/v0.22.1` carries this change with the same version.
+
+### Released in rules 0.22.0: Python URL substring checks through keys, nested calls and locals
+
+`bifrost.security` 3.14.0 widens one rule and adds one (#663). It is a minor
+rules change. Existing IDs and required capabilities are unchanged.
+
+- `bifrost.security.python.incomplete-url-substring-sanitization` now also
+  accepts keys that are names with URL vocabulary (`request.META[HOST_KEY]`) on
+  request and environment mappings, nested calls in `.get(...)` defaults and in
+  the arguments of URL-returning calls, `request.args.getlist("next")[0]`, and
+  `removeprefix`/`removesuffix`. Subscripts are still matched on source text,
+  because 0.16.0 has no Python `subscript` kind (bifrost-dev#7432).
+- `bifrost.security.python.incomplete-url-alias-sanitization` is new and opt-in.
+  It reports a local that is assigned a URL or host and then checked with a host
+  literal, such as `h = request.get_host(); h.endswith("example.com")`. It needs
+  no semantic model and never reports a check the first rule reports. A run with
+  a finding is often inconclusive until bifrost-dev#21567 is fixed; the finding
+  stays definite. #694 lists the aliases it doesn't follow.
+
+### Released in rules 0.22.0: rules that read a whole call or assignment
+
+Three rules selected names with `occurrences-in` over a whole call or
+assignment, which also yields the names in its arguments or right-hand side
+(#683). All three changes are patches: they restore declared behavior, and IDs
+and required capabilities are unchanged.
+
+- `bifrost.correctness.python-shared-class-attribute-mutation`
+  (`bifrost.code-smells` 4.2.1) resolves only the mutated or assigned
+  `self.<name>`. On 0.16.0, unresolved members left 29 of 50 measured hosted
+  Python checks without a verdict (bifrost-dev#21117). The rule also reports
+  its findings on 0.16.0 again, where it had none. A run stays inconclusive when a mutated attribute is unresolved,
+  and, until bifrost-dev#21554 is fixed, when it is a class-body attribute.
+- `bifrost.python-codeql-quality.print-during-import`
+  (`bifrost.python-codeql-quality` 0.1.3) no longer reports other builtins
+  called in the arguments, such as `len` in `print(len(x))`.
+- `bifrost.javascript-codeql-quality.alert-call`
+  (`bifrost.javascript-codeql-quality` 0.2.2) no longer reports the names in
+  the arguments, such as `x` in `alert(x)`.
+
+### Released in rules 0.22.0: PHP request values that choose a fetched URL or a socket host
+
+`bifrost.security` 3.13.0 adds two opt-in rules (CWE-918). It is a minor rules
+change.
+
+- `bifrost.security.php.request-url-to-stream-open` (#309): a `$_GET`, `$_POST`,
+  `$_REQUEST` or `$_COOKIE` value that reaches the file name or URL of
+  `file_get_contents` or `fopen`, also after `filter_var` with
+  `FILTER_VALIDATE_URL`.
+- `bifrost.security.php.request-host-to-socket` (#314): such a value that reaches
+  the host of `fsockopen` or the address of `stream_socket_client`, also after a
+  comparison of its `parse_url` result.
+
+A function that checks a value against a fixed list leaves the run inconclusive
+and is not reported, because the engine can't prove PHP guards yet
+(bifrost-dev#21539). A location or host that comes from a variable, a property,
+an array or a call also leaves the run inconclusive, but request values that
+reach it are still reported.
+
+What they need for definite findings:
+
+- `bifrost.php-builtin` 2026.12.14, which adds the `filter` stub (part of #318)
+  to the XML stubs of 2026.12.13. Only the URL rule needs it; the host rule works
+  with the declarations of `packs/v0.22.0`.
+- `bifrost.php-network-summaries`. The URL rule also uses
+  `bifrost.php-xml-summaries`.
+
+`packs/v0.23.0` delivers all three. With `packs/v0.22.0` the rules keep their
+findings as possible and the run is inconclusive.
+
+### Released in rules 0.22.0: PHP request values that choose an XML location
+
+`bifrost.security` 3.12.0 adds the opt-in
+`bifrost.security.php.request-url-to-xml-loader` (#316, CWE-918): a `$_GET`,
+`$_POST`, `$_REQUEST` or `$_COOKIE` value that reaches the file name or URL of
+`simplexml_load_file`, `DOMDocument::load` or `XMLReader::open`. A location
+that comes from a variable, a property, an array or a call, such as stored
+configuration, leaves the run inconclusive. It is a minor rules change.
+
+Like the rule in the next section it needs `packs/v0.23.0`, which delivers the XML
+stubs and `bifrost.php-xml-summaries`. With `packs/v0.22.0` the rule is not run.
+
+### Released in rules 0.22.0: PHP request XML with external entities
+
+`bifrost.security` 3.11.0 adds the opt-in
+`bifrost.security.php.request-xml-external-entities` (#310, CWE-611): a `$_GET`,
+`$_POST`, `$_REQUEST` or `$_COOKIE` value or the `php://input` body that reaches
+`simplexml_load_string`, `SimpleXMLElement::__construct`,
+`DOMDocument::loadXML` or `XMLReader::XML` with `LIBXML_NOENT`,
+`LIBXML_DTDLOAD`, `LIBXML_DTDATTR` or `LIBXML_DTDVALID`. Options the engine
+cannot evaluate leave the run inconclusive. It is a minor rules change.
+
+The rule needs `packs/v0.23.0`. Its `bifrost.php-builtin` adds the `SimpleXML`,
+`dom`, `libxml` and `xmlreader` stubs (part of #318), and it delivers
+`bifrost.php-xml-summaries`, without which the findings would be possible and the
+run inconclusive. With `packs/v0.22.0`, which carries `bifrost.php-builtin`
+2026.9.4, the rule is not run.
+
+### Released in rules 0.22.0: unshared reads of an unfiltered ObjectInputStream
+
+`bifrost.security.java.objectinputstream-read-without-filter`
+(`bifrost.security` 3.10.0) also reports `readUnshared()` before
+`setObjectInputFilter` (#301; CVE-2026-41586). Before, only `readObject()` was
+an event, so such a stream reported nothing. On released Bifrost 0.16.0 with
+`packs/v0.22.0` the fixture gives 9 findings on JDK 17 and 21: the 7 from
+before and 2 new positives. They are still `possible` and the run inconclusive,
+so the rule stays opt-in (#617). The fixture no longer carries a copy of the
+`bifrost.jdk-object-input-stream-summaries` pack, which displaced the bundled
+one and left 0 findings (#666). On a JDK 25 home without `jmods`, such as
+Temurin 25, Bifrost 0.16.0 binds no JDK call, so the rule reports nothing
+(bifrost-dev#21444). It is a minor change: the policy covers one more call. The
+policy ID, capabilities and consumer requirements are unchanged.
+
+### Released in rules 0.21.0: Python overly permissive file wrapped and tuple aliases
+
+`bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.2)
+covers two more alias shapes (#676). A parenthesized module receiver,
+`(os).chmod(...)` or `(os).open(...)`, is now a candidate, as `os.chmod(...)`
+is. The file gate also opens when an assignment's right side is a plain
+comma-separated list, optionally in one pair of brackets, with `os`,
+`chmod`/`open` or a `.chmod`/`.open` attribute as one element and any other
+expressions without top-level spaces as the rest, as in
+`set_mode, x = os.chmod, f()` or `set_mode, label = os.chmod, "mode"`. Strings,
+comments, call arguments (`register(os.chmod)`), set or dict braces,
+comprehensions, lambda parameters and indexed or compared tuples don't open it.
+Released Bifrost 0.16.0 resolves neither shape: before, these calls
+were silently clean, and now they leave the run inconclusive, which fails safe.
+The fixture's 22 findings are unchanged and complete. This repository's own
+Python (58 files) and another 259-file Python project stay complete. A
+subscripted receiver (`backends[0].chmod(...)`) is still not a candidate:
+every receiver predicate wider than one identifier or attribute makes the run
+inconclusive on 0.16.0 (bifrost-dev#21001). On 0.16.0 one `(os)` call anywhere
+in a workspace leaves every `os.chmod` call binding undecided
+(bifrost-dev#21010), with this rule or the previous one. It is a patch: the
+policy ID, capabilities and consumer requirements are unchanged.
+
+### Released in rules 0.21.0: Python overly permissive file call candidates
+
+`bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.9.1) no
+longer treats every two- or three-argument call with a matching integer literal
+as an `os.chmod`/`os.open` candidate (#625). Candidates are now
+`os.chmod`/`os.open` calls on an `os` receiver, and, in a file that imports
+`os as X` or `chmod`/`open` (or `*`) from `os`, or assigns `os`, `chmod`/`open` or
+a `.chmod`/`.open` attribute to a name, every call of the right shape through a
+bare name or on an identifier or attribute receiver. Unrelated calls such as
+`round(x, 2)`, `client.fetch(x, 3)` and same-named project functions
+(`archive_os.chmod(...)`) no longer make the run inconclusive
+(`partial_discovery`): on this repository's own Python the previous rule had 32
+gap sites, and the new one is complete. Findings are unchanged, and the two
+mode classes are merged into one mask (`23`: world bits or group-write). Inside
+a gated file, unrelated candidates and rebindings the engine cannot resolve
+still leave the run inconclusive, as before. Value-flow aliases outside the
+gates, such as `backends[0].chmod(...)`, are not candidates (#676). Released
+Bifrost 0.16.0 gives a
+complete run on the updated fixture. It is a patch: the policy ID, capabilities
+and consumer requirements are unchanged.
+
+### Released in rules 0.21.0 and packs 0.22.0: urllib3 credential forwarding on redirects
+
+`bifrost.security` 3.9.0 adds the opt-in
+`bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version`
+(#423; CVE-2023-43804, CVE-2024-37891, CVE-2026-44431; CWE-200). It reports a
+urllib3 request with a credential header in a literal `headers=` dict that
+follows redirects, on a pinned urllib3 release that forwards that header to
+another host. It is a minor rules change.
+
+`packs/v0.22.0` delivers four urllib3 packs together (see
+[generation](generation.md#urllib3-version-range-jobs)):
+`bifrost.python-urllib3-declarations` 0.2.0 narrows to `>=2.7.0, <2.9.0`, and
+the new `bifrost.python-urllib3-2-0-0-declarations`, `-2-0-6-` and `-2-2-2-`
+0.1.0 cover 2.0.0 up to 2.7.0. The rule needs that packs release: with
+`packs/v0.21.0`, whose urllib3 0.1.0 has no request members, it is not run.
+`urllib3-tls-verification-disabled` binds on every range, as before. On
+released Bifrost 0.16.0 with a bundle of the four generated packs, the
+fixtures give their expected results, including urllib3 versions from
+`uv.lock` and `poetry.lock`.
+
+### Released in rules 0.21.0: Python overly permissive file group mask
+
+`bifrost.security.python.overly-permissive-file` (`bifrost.security` 3.6.1)
+reports group-write (`0o020`) instead of any group bit (`0o070`), as its
+message and bifrost-dev#4341 state. Group-read or group-execute modes without
+world bits, such as `0o640`, `0o650` and CodeQL's `0o550` case, are no longer
+reported (#95); world bits and group-write (`0o660`, `0o666`, `0o620`) still are.
+Released Bifrost 0.16.0 gives a complete run on the updated fixture. It is a
+patch: the policy ID, capabilities and consumer requirements are unchanged.
+
+### Released in rules and packs 0.20.0: Rust command injection
+
+`bifrost.security` 3.6.0 adds the opt-in
+`bifrost.security.rust.command-line-injection` (CWE-78/88): reviewed
+`std::env` and `Stdin::read_line` inputs reaching
+`std::process::Command::{new, arg, args}` argument 0, the standard-library
+rows of CodeQL's `process.model.yml`. It declares CodeQL's numeric, Boolean
+and fieldless-enum barriers and its allowlist guards (`contains`, `==`, `!=`)
+as RQL barriers and guard barriers; released engines leave the guards
+undecided, so guarded flows stay possible findings. It is a minor rules
+change, so `bifrost.security` moves from the pending patch 3.5.2 to 3.6.0.
+
+The next packs release delivers two Rust packs natively: the
+`rust-std-sql-taint` job delivers `bifrost.rust-std-sql-taint` 0.2.0 (model
+schema 2 to 8, removing `compatibility.bifrost`; shards, identities and
+facts are unchanged) and the `rust-std-process` job delivers the new
+`bifrost.rust-std-process` 0.1.0. Both keep `review_required: false` and
+activate without a toolchain condition, like `bifrost.rust-std-io-write`. See
+[generation](generation.md#rust-process-input-and-stdprocess-jobs).
+
+### Released in rules and packs 0.20.0: Rust path injection
+
+`bifrost.security` 3.6.0 also adds the opt-in
+`bifrost.security.rust.path-injection` (CWE-22): the reviewed `std::env` and
+`Stdin::read_line` inputs reaching the 24 standard-library path-injection sinks
+of CodeQL's `fs.model.yml`. It declares CodeQL's `contains("..")` guard as guard
+barriers; released engines leave the guard undecided. The next packs release
+delivers `bifrost.rust-std-fs` 0.1.0 natively (`rust-std-fs` job, after the
+`rust-std-sql-taint` source job), with `std::path::Path::{new, join,
+with_file_name, to_path_buf}` taint summaries. It activates without a
+toolchain condition and keeps `review_required: false`.
+
+### Released in packs 0.20.0: Go stdlib applicability
+
+The next packs stream is 0.20.0: a minor release because it broadens the
+Go standard-library packs to older toolchains. See the [applicability audit](../semantic-packs/go/go-stdlib-floor-applicability.md)
+for floors, historical sources and the existing HTTP registration approximation.
+Provenance and modeled facts remain unchanged; behavior qualification is pending.
+
+### Released in packs 0.21.0: Rust std transfer summaries
+
+Packs 0.21.0 adds the direct job `rust-std-transfers`, which delivers
+`bifrost.rust-std-transfers` 0.1.0 (MIT, `review_required: false`). It declares
+and summarizes `str::parse` (receiver to `Result::Ok(0)`),
+`Result::{unwrap, unwrap_or, unwrap_or_default}` and `fs::Metadata::is_dir`,
+translated from CodeQL `1be292a1` model rows. Its declarations use the std
+paths the generated `bifrost.rust-stdlib` aliases, so a workspace with the
+stdlib enabled binds them. On Bifrost 0.16.0, a parse result read through the
+unwrap family is a definite, complete finding; on 0.15.5 only `is_dir` binds,
+because 0.15.5 leaves method dispatch on `Result` open. See
+`tests/cases/rust-std-transfers/README.md`. No released rule reads it yet;
+`rust.uncontrolled-allocation-size` (#421) will. Adding a pack is a minor packs
+change and does not change consumer requirements.
+
+The same release updates `bifrost.rust-std-sql-taint` to 0.2.1. Both packs
+now declare `std.result.Result` and `Result::unwrap`, and summarize `unwrap`,
+with the same record ids and contents, so a workspace that receives both packs
+sees one `unwrap` member. Its `std.fs` module record likewise reuses
+`bifrost.rust-std-fs`'s id. 0.2.1 adds the `Result` type parameters and the
+`unwrap` return type `T`; its sources, sinks and transfers are unchanged.
+
+### Released in rules 0.20.0: Python URL substring sanitization precision
+
+`bifrost.security.python.incomplete-url-substring-sanitization`
+(`bifrost.security` 3.6.0) reports only DNS host or IPv4 literals, so file
+names such as `artifact["name"].endswith("-host.zip")` are no longer reported
+(bifrost-dev#17682). The checked value must now carry URL or host provenance:
+a URL-named identifier or field, a URL-returning call (`get_host`,
+`build_absolute_uri`, `get_full_path`, `geturl`, URL-named callees), a
+subscript or `.get()` with a URL or header key (`url`, `next`, `HTTP_HOST`,
+`Origin`, ...), or `str()` and chained normalization wrappers around one of
+those. Non-URL strings that the old rule reported are now clean. Values with
+no URL vocabulary in their text, such as aliases and non-literal keys, are
+missed (#663). It runs on released Bifrost 0.15.5.
+
 ### Released in rules 0.19.2: Go nilness certainty
 
 `bifrost.correctness.go-nil-dereference` publishes explicit possible nilness
@@ -104,7 +1425,32 @@ run inconclusive. Released Bifrost 0.15.5 does not emit the new certainty rows,
 so this change takes effect with an engine containing bifrost-dev#17835, the
 engine side of bifrost-dev#17678. It ships in `rules/v0.19.2`.
 
-### Not yet released: result-use taint transfers
+### Released in rules 0.20.0: identical-conditional-branches reports adjacent runs only
+
+`bifrost.correctness.identical-conditional-branches` (`bifrost.code-smells`
+4.2.0) reports only runs of adjacent equal arms, one finding per run
+(#496). Equal arms with a different arm between them, which can't be merged
+without reordering the conditional, are no longer reported. On the #494
+labelled sample, 33 of the rule's 49 false positives were of this kind. The
+rule reads `branch_relation.run_start_ordinal`, which only Bifrost 0.16.0
+provides. No engine capability names that field, so the requirement is stated
+here: Bifrost 0.15.5 refuses the policy as invalid, and the invocation that
+loads it fails. A rules release carrying this change requires Bifrost 0.16.0,
+so it is a minor release.
+
+### Released in rules 0.20.0: empty-failure-handler absent-outcome handlers
+
+`bifrost.correctness.empty-failure-handler` (`bifrost.code-smells` 4.1.3) no
+longer reports a Python `except` clause that catches a single absent-outcome
+type: `FileNotFoundError`, `FileExistsError`, `ProcessLookupError` or a
+capitalized class name containing `NotFound` (bifrost-dev#17681). The caller
+already has the state it asked for. Clauses that also name a broad type
+(`Exception`, `BaseException`, `OSError`, `IOError`, `EnvironmentError`),
+tuples, unparenthesized PEP 758 lists, and clauses with a `TODO`, `FIXME` or
+`XXX` comment stay reported. It is a patch: it narrows false positives within
+the declared behavior, and consumer requirements are unchanged.
+
+### Released in packs 0.20.0: result-use taint transfers
 
 The next packs release carries a patch for a false clean in three reviewed
 result-use packs: `bifrost.php.result-use-obligations`,

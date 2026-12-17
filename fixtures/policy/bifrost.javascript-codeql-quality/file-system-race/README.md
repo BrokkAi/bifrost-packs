@@ -9,3 +9,11 @@ The models record Node.js `v22.11.0` provenance, use the repository's
 unrelated path and a safe read. `reassigned.js` retains the engine golden's
 path-rebinding case; the engine reports the two proven findings while marking
 the assertion incomplete when that binding cannot be resolved completely.
+
+## Known limits
+
+- **False clean for a renamed Node core import** (BrokkAi/bifrost-dev#21843):
+  a check or use called through `const { existsSync: exists } = require("fs")`
+  or its `import { … as … }` form does not resolve to the declared member on
+  Bifrost 0.16.0 and 0.17.0. It is not a check or use endpoint, so a race
+  through it gives no finding.

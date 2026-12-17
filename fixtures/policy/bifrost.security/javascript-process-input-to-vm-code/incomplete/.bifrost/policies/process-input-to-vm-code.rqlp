@@ -16,6 +16,15 @@
 ; Not covered: vm.compileFunction, vm.runInContext, the options
 ; argument, eval and the Function constructor (the lexical
 ; bifrost.correctness.dynamic-evaluation rule reports eval and Function calls).
+; Known false clean (BrokkAi/bifrost-dev#21843): a renamed Node core import,
+;   const { runInNewContext: run } = require("vm")
+;   import { runInNewContext as run } from "vm"
+; does not resolve to the declared member on Bifrost 0.16.0 and 0.17.0. Its
+; call matches no sink arm, so the run can be complete with no finding.
+; Calls through the module object (`const m = require(...)`) are not
+; affected. Dropping the callee name only makes such runs inconclusive and
+; multiplies CPU on real code, so the arms keep it until the engine
+; resolves the rename.
 (policy
   :schema-version 1
   :id "bifrost.security.javascript.process-input-to-vm-code"

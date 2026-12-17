@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "pack_id": "bifrost.rust-std-transfers",
+  "pack_version": "0.1.0",
+  "ecosystem": "cargo",
+  "kind": {
+    "artifact_kind": "authored_semantic_model"
+  },
+  "artifact": {
+    "file_name": "bifrost.rust-std-transfers.json",
+    "sha256": "8e3fea259eb0fa625acab66fd4125b7daa909fcb74921413ab822c26baf57d41",
+    "url": "https://github.com/BrokkAi/bifrost-packs/blob/731e1577e8ba16004c7c8b6ede272d2c15c5916c/semantic-packs/rust-codeql-parity/bifrost.rust-std-transfers.json",
+    "container": null
+  },
+  "compatibility": {
+    "toolchains": []
+  },
+  "activation": [
+    {
+      "targets": [],
+      "configurations": []
+    }
+  ],
+  "provenance": {
+    "source": "CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7 (MIT, Copyright (c) GitHub, Inc.): rust/ql/lib/codeql/rust/frameworks/stdlib/core.model.yml:131 (<core::str>::parse -> ReturnValue.Field[core::result::Result::Ok(0)]), rust/ql/lib/codeql/rust/frameworks/stdlib/fs.model.yml:84 (<std::fs::Metadata>::is_dir), and rust/ql/lib/ext/generated/modelgenerator/rust.model.yml:4169,4172-4174 (<core::result::Result>::unwrap, unwrap_or, unwrap_or_default). Declarations follow the public std paths of rust-lang/rust fb6531d550e0075b9eb9a51464f404805eec87d9 (nightly-2026-08-24): std.primitive.str.parse, std.result.Result.{unwrap, unwrap_or, unwrap_or_default} and std.fs.Metadata.is_dir, which are the std aliases of the members the generated bifrost.rust-stdlib pack declares; the std, std.primitive and std.primitive.str records are shared unchanged with bifrost.rust-std-io-write, the std.fs record is shared unchanged with bifrost.rust-std-fs, and the std.result, std.result.Result and Result::unwrap declarations and the unwrap summary are shared unchanged with bifrost.rust-std-sql-taint 0.2.1, so a workspace that receives these packs together sees one record for each. parse writes the receiver to Result::Ok(0), the bifrost.rust-stdlib variant member.593c436f45bdfb0723c1654b44557afc46096c2941607dcb171927fea64b05d9 followed by tuple field 0. The unwrap family reads the whole receiver: released Bifrost 0.15.5 and 0.16.0 hold an external summary whose input reads a variant field as partial, so the Ok(0) input projection is not stated. Only is_dir claims an unchanged ordinary heap and no concurrency effects; parse, unwrap_or_default and unwrap_or can run user FromStr, Default and Drop code, so their effects stay unstated.",
+    "revision": "1be292a1e54696ca543b4ad0f9b4537b9687caa7; rust fb6531d550e0075b9eb9a51464f404805eec87d9"
+  },
+  "license": "MIT",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "notices": [
+    "notices/rust-std-transfers.txt",
+    "notices/CODEQL-MIT.txt"
+  ],
+  "measurement_activation": {
+    "targets": [],
+    "configurations": []
+  },
+  "measurement_queries": [
+    {
+      "kind": "type",
+      "name": "std.result.Result"
+    },
+    {
+      "kind": "member",
+      "owner": "std.result.Result",
+      "name": "unwrap"
+    },
+    {
+      "kind": "member",
+      "owner": "std.primitive.str",
+      "name": "parse"
+    },
+    {
+      "kind": "member",
+      "owner": "std.fs.Metadata",
+      "name": "is_dir"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "schema_version": 16,
+  "pack_id": "bifrost.python-numpy-1-23-5-declarations",
+  "version": "0.1.0",
+  "producer": {
+    "name": "bifrost-reviewed-python-models",
+    "version": "0.1.0"
+  },
+  "language": "python",
+  "ecosystem": "python",
+  "compatibility": {
+    "toolchains": []
+  },
+  "provenance": {
+    "source": "numpy source (numpy/lib/npyio.py or numpy/lib/_npyio_impl.py)",
+    "revision": "numpy v1.23.5 to v2.5.5, every release tag between"
+  },
+  "license": "Apache-2.0",
+  "completeness": "partial",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "shards": [
+    {
+      "id": "declarations.python-numpy-1-23-5",
+      "activation": [
+        {
+          "package": {
+            "name": "pkg:pypi/numpy",
+            "version": ">=1.23.5, <2.6.0"
+          },
+          "targets": [],
+          "configurations": []
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [
+          {
+            "id": "type.python.numpy-1-23-5",
+            "name": "numpy",
+            "type_kind": "module",
+            "visibility": "public",
+            "aliases": [
+              "numpy"
+            ],
+            "locator": {
+              "kind": "artifact",
+              "path": "numpy/__init__.py",
+              "symbol": "numpy"
+            }
+          }
+        ],
+        "members": [
+          {
+            "id": "member.python.numpy-1-23-5.numpy.load",
+            "owner": "type.python.numpy-1-23-5",
+            "name": "load",
+            "member_kind": "function",
+            "visibility": "public",
+            "is_static": true,
+            "callable_family_complete": true,
+            "signature": {
+              "parameters": [
+                {
+                  "name": "file",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  }
+                },
+                {
+                  "name": "mmap_mode",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "allow_pickle",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "fix_imports",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "encoding",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true
+                },
+                {
+                  "name": "max_header_size",
+                  "type": {
+                    "kind": "named",
+                    "name": "builtins.object"
+                  },
+                  "optional": true,
+                  "passing_mode": "named_only"
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "builtins.object"
+              }
+            },
+            "locator": {
+              "kind": "artifact",
+              "path": "numpy/lib/_npyio_impl.py",
+              "symbol": "numpy.load(file, mmap_mode=, allow_pickle=, fix_imports=, encoding=, *, max_header_size=)"
+            }
+          }
+        ],
+        "relations": []
+      }
+    }
+  ]
+}

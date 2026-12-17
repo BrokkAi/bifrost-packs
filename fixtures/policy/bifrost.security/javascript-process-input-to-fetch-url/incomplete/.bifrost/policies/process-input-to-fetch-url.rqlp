@@ -19,6 +19,12 @@
 ; Not covered: process.env, request input, Request objects and new URL(...)
 ; (no URL constructor model), the axios and undici clients, http.request and
 ; https.get.
+; Known false clean (BrokkAi/bifrost-dev#21843): a renamed binding of the
+; global, such as `const { fetch: get } = globalThis`, does not resolve to the
+; declared member on Bifrost 0.16.0 and 0.17.0. Its call matches no sink
+; arm, so the run can be complete with no finding. Dropping the callee name
+; only makes such runs inconclusive and multiplies CPU on real code, so the
+; arms keep it until the engine resolves the rename.
 (policy
   :schema-version 1
   :id "bifrost.security.javascript.process-input-to-fetch-url"

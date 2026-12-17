@@ -1,0 +1,310 @@
+; Lead: BrokkAi/bifrost-packs#302 (CVE-2026-40859, Apache Camel
+; camel-vertx-http and camel-netty-http), JDK part. An HTTP response body that
+; reaches ObjectInputStream.readObject() or readUnshared() lets whoever controls
+; the response (the server, or anyone in the path of a plain-HTTP request)
+; instantiate any serializable class and run gadget chains (CWE-502). Camel
+; reads the body through Vert.x and Netty; this policy covers the JDK clients
+; only: URLConnection.getInputStream(), HttpURLConnection.getErrorStream() and
+; java.net.http.HttpResponse.body(). The sink is the receiver of the read.
+; URL.openStream() is not a source: it is the usual way to read a classpath
+; resource. URLConnection.getInputStream() also reads file: and jar: URLs, so a
+; resource opened with openConnection() is reported. That, and a server the
+; application trusts, are why the policy is opt-in.
+; Reads inside a method, constructor or lambda that calls setObjectInputFilter
+; are left out, whichever stream the filter is set on: a taint sanitizer can't
+; clear the receiver it changes. The filter call is matched by name and arity,
+; so an unrelated one-argument setObjectInputFilter method hides the read too.
+; How strict the filter is, is not judged. A process-wide filter
+; (jdk.serialFilter) is not visible here, so those streams are reported.
+; The transfers are external models on generated JDK 21.0.8 members. Every run
+; is inconclusive. The fixture's findings are definite on 0.16.0 and 0.17.0.
+(policy
+  :schema-version 1
+  :id "bifrost.security.java.http-response-to-objectinputstream"
+  :name "HTTP response body reaches ObjectInputStream.readObject"
+  :message "An HTTP response body supplies the bytes this ObjectInputStream deserializes, and the method sets no ObjectInputFilter"
+  :severity warning
+  :description "Reports ObjectInputStream.readObject() and readUnshared() calls whose stream is built from an HTTP response: URLConnection.getInputStream(), HttpURLConnection.getErrorStream() or java.net.http.HttpResponse.body(). The bytes are followed through new BufferedInputStream, InputStream.readAllBytes, new ByteArrayInputStream and new ObjectInputStream. Reads in a method that calls setObjectInputFilter are not reported. Whoever controls the response can make the stream instantiate any serializable class, which can run gadget chains (CWE-502, CVE-2026-40859)."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "java" "deserialization" "cwe-502"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id url-connection-input-stream
+              :display-name "URLConnection.getInputStream()"
+              :categories [io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.000abdedf67bd68ff65688152ed7672ef1183c61da7284bdb5056b2e658440ee
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getInputStream") (arity 0)))))))
+              :bind return-value
+              :labels [remote-controlled])
+            (source
+              :id http-url-connection-error-stream
+              :display-name "HttpURLConnection.getErrorStream()"
+              :categories [io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.f9e3cb4a2a3f811a9acc2c35d7b506da5e22fcc6f24ff0d853a3f2988ef73f1a
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getErrorStream") (arity 0)))))))
+              :bind return-value
+              :labels [remote-controlled])
+            (source
+              :id http-response-body
+              :display-name "java.net.http.HttpResponse.body()"
+              :categories [io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.cef697736412c3d675dd1d4e1873406fcf817f705bf1d530e91577ee3821f1ef
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "body") (arity 0)))))))
+              :bind return-value
+              :labels [remote-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id object-input-stream-read-object
+              :display-name "ObjectInputStream.readObject() stream"
+              :categories [deserialization.untrusted]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.99d78a26d6e3ffae40276c86680eea4dc6923d977dbf42b0113d441121baa69c
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (not-inside
+                            (callable (has (call :callee (name "setObjectInputFilter") (arity 1))))
+                            (call :callee (name "readObject") (arity 0))))))))
+              :dangerous-operand receiver
+              :accepts [remote-controlled])
+            (sink
+              :id object-input-stream-read-unshared
+              :display-name "ObjectInputStream.readUnshared() stream"
+              :categories [deserialization.untrusted]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.12c359bc465214bf13b9c1648edc47a2fd0264092f601ffd77e434bf5dfe86ca
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (not-inside
+                            (callable (has (call :callee (name "setObjectInputFilter") (arity 1))))
+                            (call :callee (name "readUnshared") (arity 0))))))))
+              :dangerous-operand receiver
+              :accepts [remote-controlled])])
+      :external-models
+        (endpoint-set
+          :entries [
+            (external-model
+              :id url-connection-input-stream-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.000abdedf67bd68ff65688152ed7672ef1183c61da7284bdb5056b2e658440ee
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getInputStream") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])
+            (external-model
+              :id http-url-connection-error-stream-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.f9e3cb4a2a3f811a9acc2c35d7b506da5e22fcc6f24ff0d853a3f2988ef73f1a
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "getErrorStream") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])
+            (external-model
+              :id http-response-body-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.cef697736412c3d675dd1d4e1873406fcf817f705bf1d530e91577ee3821f1ef
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "body") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])
+            (external-model
+              :id input-stream-read-all-bytes-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.125cf727aa4fcf51d1d2f46a39d151423f48f73dd1296a2633ac514265b3bd9d
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "readAllBytes") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])
+            (external-model
+              :id buffered-input-stream-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.7f5c0e24799c48c3c095c72d008950eceba6b7c0f6097f6925a273ea45b9e48e
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "BufferedInputStream") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])
+            (external-model
+              :id byte-array-input-stream-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.a1f43c89db92de5a0884976b931beb76bb2884d1f21db0b9fe68a6c88e570456
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "ByteArrayInputStream") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])
+            (external-model
+              :id byte-array-input-stream-range-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.7de277995669ed4be17d1e86e5a01199af6d4fef4eeb9d7597af8beeeec84a20
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "ByteArrayInputStream") (arity 3)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])
+            (external-model
+              :id object-input-stream-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.7dc60e6847cb9945364968ab78f8ae7479b086308cf24a3d859838e2a14da0d8
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "ObjectInputStream") (arity 1)))))))
+              :transfers [
+                (transfer
+                  :from (argument :index 0)
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])
+            (external-model
+              :id object-input-stream-read-object-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.99d78a26d6e3ffae40276c86680eea4dc6923d977dbf42b0113d441121baa69c
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "readObject") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])
+            (external-model
+              :id object-input-stream-read-unshared-call
+              :selector
+                (rql
+                  :schema-version 1
+                  (language java
+                    (resolved-call
+                      :resolves-to member.12c359bc465214bf13b9c1648edc47a2fd0264092f601ffd77e434bf5dfe86ca
+                      :proof declared
+                      (call-bindings
+                        (call-shape
+                          (call :callee (name "readUnshared") (arity 0)))))))
+              :transfers [
+                (transfer
+                  :from receiver
+                  :to return-value
+                  :labels [remote-controlled]
+                  :effect propagate)])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "502")))

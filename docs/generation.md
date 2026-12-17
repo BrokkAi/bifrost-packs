@@ -330,6 +330,307 @@ alone with no workspace models or `packs.json`, give the same findings and
 completions as with both models installed in the workspace (see
 `tests/cases/rust-cleartext-logging/README.md`). The rule stays opt-in.
 
+## Rust std transfer summaries job
+
+`rust-std-transfers` delivers `bifrost.rust-std-transfers` 0.1.0, the five
+CodeQL `1be292a1` transfer rows for `str::parse`, `Result::unwrap`,
+`unwrap_or`, `unwrap_or_default` and `fs::Metadata::is_dir`. The spec pins the
+commit that last changed the model. `tests/test_rust_std_transfers.py` pins the
+job.
+
+The summaries target the pack's own declarations, not the generated
+`bifrost.rust-stdlib` locators (`core.json` / `std.json` `#member.<hash>`). On
+released 0.15.5 and 0.16.0, summaries that target those locators are loaded
+but never applied to an ordinary method call: the call stays `external ...
+transfers require an applicable summary`. Declarations named by the std path
+that the stdlib lists as an alias (`std.primitive.str.parse`,
+`std.result.Result.unwrap`, `std.fs.Metadata.is_dir`) are matched to the
+stdlib member and its summary is applied, as `bifrost.rust-std-io-write`
+already does for `str::trim`. The `std`, `std.primitive` and
+`std.primitive.str` records are byte-identical copies of the io-write ones.
+
+Two engine limits shape the model. A summary whose input reads a variant
+field (`Result::Ok(0)` on the receiver) is selected but kept partial
+("retains unknown effects", bifrost-dev#20699), so the unwrap family reads the
+whole receiver and over-reports a `Result` whose only sensitive part is its
+`Err` payload;
+`parse` still writes only `Ok(0)`, the stdlib's
+`member.593c436f…` variant. On 0.15.5, method dispatch on `Result` is open, so
+only `parse` and `is_dir` bind there.
+
+## Rust process-input and std::process jobs
+
+Three authored jobs follow `rust-std-io-write`:
+
+- `rust-std-sql-taint` delivers `bifrost.rust-std-sql-taint` 0.2.0, the
+  reviewed `std::env` and `Stdin::read_line` sources and the `unwrap` and
+  `Args::nth` carriers. It was model schema 2 with `compatibility.bifrost`,
+  which the authored-job preflight and the 0.15.5 producer do not take; 0.2.0
+  is schema 8 without that field, as `bifrost.web-network-javascript` did.
+  Its shards, IDs and facts are unchanged. It is delivered first because the
+  Rust taint rules that use std sources read it.
+- `rust-std-process` delivers `bifrost.rust-std-process` 0.1.0 (schema 32),
+  the `std::process::Command` declarations and summaries that
+  `rust.command-line-injection` needs.
+- `rust-std-fs` delivers `bifrost.rust-std-fs` 0.1.0 (schema 32), the 24
+  `std::fs` path-injection sinks and the `std::path::Path::{new, join,
+  with_file_name, to_path_buf}` summaries that `rust.path-injection` needs. Its
+  model is `Apache-2.0 AND MIT` and ships the CodeQL notice.
+
+All three keep `review_required: false`, use their own notice files, and pin the
+commit that last changed their model. They activate without a toolchain
+condition, like `bifrost.rust-core-logging` and `bifrost.rust-std-io-write`,
+rather than on `rust =1.100.0-nightly` like `bifrost.rust-std-deref-summaries`.
+The review asked for the deref-summaries bound. It was tested and not taken:
+with `rust =1.100.0-nightly` activation, released 0.15.5 reports
+`bifrost.rust-std-process` incompatible ("no activation evidence names
+toolchain rust") on a workspace without a matching `rust-toolchain.toml`, and
+the rule is `not_run` (`qualified-call-locator-zero`). Without the bound the
+same bundle gives the positive fixture's findings (six definite, two
+possible) from the released packs alone, as with workspace models. Bifrost 0.16.0 would select the bounded pack
+approximately, but only alongside the approximately selected
+`bifrost.rust-stdlib`, where the rule binds no endpoints (see the fixture
+README). The models describe target-independent public APIs; their Rust 1.100
+provenance is recorded in the notices.
+
+The released 0.15.5 producer generates all three jobs with no rejected
+entries (Linux x86_64 under Docker, checksum-pinned binary). Merged into the
+`packs/v0.19.0` bundle they make 90 packs. CI's native-packs `generate` job on
+the pull request remains the authority for the full plan. Both rules stay
+opt-in.
+
+## urllib3 version-range jobs
+
+Five authored jobs follow `python-urllib3-declarations`:
+`python-urllib3-2-0-0-declarations`, `-2-0-6-`, `-2-0-7-`, `-2-2-2-` and
+`-2-5-0-` deliver `bifrost.python-urllib3-2-0-0-declarations` 0.1.0 for urllib3
+`>=2.0.0, <2.0.6`, `-2-0-6-` 0.2.0 for `>=2.0.6, <2.0.7`, `-2-0-7-` 0.1.0 for
+`>=2.0.7, <2.2.2`, `-2-2-2-` 0.2.0 for `>=2.2.2, <2.5.0` and `-2-5-0-` 0.1.0
+for `>=2.5.0, <2.7.0`. `-2-2-2-` 0.1.0 covered `>=2.2.2, <2.7.0`; #445 split
+off 2.5.0, the first release whose `PoolManager` constructor `retries` governs
+redirects (CVE-2025-50181). A packs release must deliver `-2-2-2-` 0.2.0 and
+`-2-5-0-` together, or 2.5.0 to 2.6.x lose the urllib3 rules. `-2-0-6-` 0.1.0
+covered `>=2.0.6, <2.2.2`; #749 split off 2.0.6, the last release that sends
+a request body to the target of a 303 redirect (CVE-2023-45803). The
+existing job now delivers `bifrost.python-urllib3-declarations` 0.2.0, which
+narrows its activation from `>=2.0.0, <2.9.0` to `>=2.7.0, <2.9.0` and adds
+the request members. Its 0.1.0 records keep their IDs. All six declare the
+same members; their record IDs carry the range, which is how
+`python.urllib3-redirect-credential-forwarding-affected-version` (#423) tells
+an affected urllib3 release from a fixed one. Together they cover 2.0.0 up to
+2.9.0, as 0.1.0 did, so the TLS rule binds on the same releases.
+
+They are five packs, not one pack with five shards: the released 0.15.5 and
+0.16.0 producers both refuse a model whose shards activate on different
+ranges ("authored semantic model shards must repeat the pinned activation
+exactly"). The ranges don't overlap, because two selected packs that declare
+the same class make its locators ambiguous. A packs release must deliver all
+five together. Shipping the new packs while a bundle still has urllib3 0.1.0
+would make 2.0.x to 2.6.x ambiguous for both urllib3 rules (not run, not a
+false clean).
+
+`research/python-urllib3-redirect/genpacks.py` writes the models and specs
+from the released 0.1.0 model; `--check` reports stale output. The released
+0.15.5 producer generates all four jobs with no rejected entries (Linux x86_64
+under Docker, checksum-pinned binary), and `merge` combines them. CI's
+native-packs `generate` job on the pull request remains the authority for the
+full plan. Each spec pins the commit that added its model.
+
+## aiohttp version-range jobs
+
+Three authored jobs follow `python-aiohttp-declarations`:
+`python-aiohttp-3-12-8-declarations`, `-3-13-4-` and `-3-14-0-` deliver
+`bifrost.python-aiohttp-3-12-8-declarations`, `-3-13-4-` and `-3-14-0-` 0.1.0
+for aiohttp `>=3.12.8, <3.13.4`, `>=3.13.4, <3.14.0` and `>=3.14.0, <3.14.1`.
+The existing job now delivers `bifrost.python-aiohttp-declarations` 0.2.0,
+which narrows its activation from `>=3.14.0, <3.15.0` to `>=3.14.1, <3.15.0`
+and adds `DigestAuthMiddleware`. Its 0.1.0 records keep their IDs. All four
+declare the same members; their record IDs carry the range, which is how
+`python.aiohttp-redirect-credential-forwarding-affected-version` (#424) tells
+an affected aiohttp release from a fixed one. Together they cover 3.12.8 up
+to 3.15.0, so `aiohttp-tls-verification-disabled` binds on every release it
+bound before and now also on 3.12.8 to 3.13.x.
+
+They are four packs for the reason the urllib3 packs are, and a packs release
+must deliver all four together: a bundle that still has aiohttp 0.1.0 beside
+the 3.14.0 pack would make 3.14.0 ambiguous for both aiohttp rules (not run,
+not a false clean). `research/python-aiohttp-redirect/genpacks.py` writes the
+models and specs from the released 0.1.0 model; `--check` reports stale
+output. The released 0.15.5 producer generates all four jobs with no rejected
+entries (Linux x86_64 under Docker, checksum-pinned binary), and `merge`
+combines them. CI's native-packs `generate` job on the pull request remains
+the authority for the full plan. Each spec pins the commit that added its
+model.
+
+## PHP builtin XML extensions
+
+`semantic-packs/php/phpstorm-stubs-2026.8.29.json` pins six more stub files from
+the same phpstorm-stubs revision and archive: `SimpleXML/SimpleXML.php`,
+`dom/dom.php`, `dom/dom_c.php`, `dom/dom_n.php`, `libxml/libxml.php` and
+`xmlreader/xmlreader.php` (#310, part of #318). The source-set digest moves to
+`a2ca3edc…fd70` and the pack version from 2026.9.4 to 2026.12.13; the spec keeps
+its file name. The recipe script is unchanged.
+
+The released 0.15.5 producer (Linux x86_64 under Docker, checksum-pinned
+binary) generates 5,736 records with 1,113 rejects, all warnings, where 2026.9.4
+has 4,992 records and 854 rejects. Every old record keeps its ID and content.
+A local test bundle, the released `packs/v0.22.0` bundle with this pack swapped
+in for the old one, passes `verify`; the released bundle itself is unchanged. CI's native-packs `generate` job on the pull request remains
+the authority for the full plan.
+
+## PHP builtin filter extension
+
+The same spec pins `filter/filter.php` as its 72nd stub file (#309, part of
+#318). The source-set digest moves to `bb7211e3…339f` and the pack version from
+2026.12.13 to 2026.12.14. The released 0.15.5 producer, run as in the previous
+section, generates 5,743 records with the same 1,113 rejects. The seven new
+records are the `filter_*` functions. The other 5,736 keep their IDs and
+content, except for the source-set digest in their locator path. A local test
+bundle, `packs/v0.22.0` with this pack swapped in, passes `verify`.
+
+## PHP builtin cURL extension
+
+The same spec pins `curl/curl.php`, `curl/curl_d.php` and
+`curl/CURLStringFile.php`, 75 stub files in all (#512, #515, part of #501). The
+source-set digest moves to `a69fa751…3cea` and the pack version from 2026.12.14 to
+2026.12.15. The released 0.15.5 producer, run as in the previous section,
+generates 5,802 records with 1,149 rejects, all warnings: 59 more records and 36
+more rejects than 2026.12.14. The records are the `curl_*` functions and the cURL
+classes. The `CURLOPT_*` constants are written with `define()`, for which the
+producer publishes nothing. A local test bundle, `packs/v0.23.0` with this pack
+swapped in, passes `verify`.
+
+## PHP XML and network summary jobs
+
+Two authored jobs, `php-xml-summaries` and `php-network-summaries`, deliver the
+summaries that the PHP request rules of #309, #310, #314 and #316 read. Their
+specs are `semantic-packs/php/php-{xml,network}-summaries.spec.json`.
+`packs/v0.23.0` is the first packs release with them. Both models are schema 8
+with no activation condition, like `bifrost.php-builtin`, and set
+`safety.review_required: false`. The released 0.15.5 producer generates 33 and 12
+records with no rejects.
+
+Before this, both packs were source-only at 0.2.0 and 0.1.0. As a native pack,
+a complete summary with no declared effect tells a network-effect policy that the
+call does no network access. A test bundle with those versions turned
+`bifrost.effects.php.selected-boundary-no-network-io` from inconclusive to
+complete with no finding on `file_get_contents`, `fopen`, `fsockopen`,
+`stream_socket_client` and `simplexml_load_file` of a remote address. 0.3.0 and
+0.2.0 declare a `possible` `bifrost.network_io` effect on each builtin that can
+open a URL or a socket, and the policy reports those calls.
+`finding-stream-url` in `fixtures/policy/bifrost.effects/php-network-effect-boundary`
+pins this. The value transfers are unchanged.
+
+`bifrost.php-process-summaries` 0.1.0 stayed source-only in `packs/v0.23.0`.
+
+## PHP process and data summary jobs
+
+Two more authored jobs, `php-process-summaries` (0.2.0) and `php-data-summaries`
+(0.1.0), deliver summaries for the PHP `proc_open`, shell command and
+`unserialize` rules (#311, #502, #513). They come after `packs/v0.23.0`. The
+released 0.15.5 producer generates both with no rejects.
+
+- 0.1.0 of the process pack had `proc_open` only and was never native, so the
+  released `request-input-to-proc-open-command` rule reported possible findings
+  and ended inconclusive. 0.2.0 adds `exec`, `shell_exec`, `system`, `passthru`,
+  `popen` and `escapeshellcmd`.
+- The data pack models the decoding functions on the way to `unserialize`.
+- Every function that starts a command declares a `possible` `bifrost.network_io`
+  effect. Without it the PHP no-network boundary turns from
+  inconclusive to complete with no finding on `shell_exec('curl ...')`.
+  `finding-child-process` in
+  `fixtures/policy/bifrost.effects/php-network-effect-boundary` pins this.
+- `exec` with an `$output` argument has no summary, because a summary can't
+  describe a value written to an argument (bifrost-dev#19233).
+- Functions that take a callback, such as `call_user_func` and `usort`, and
+  `unserialize`, which can call magic methods, have no summary on purpose. A
+  complete summary would hide a flow through the called code. `escapeshellarg` has
+  none either, because quoting alone doesn't prove a command safe.
+
+## PHP file summaries and curl network summaries
+
+One new authored job, `php-file-summaries` (0.1.0), and a new version of
+`php-network-summaries` (0.3.0) deliver the summaries for the PHP file-path and
+curl rules (#514, #515). Both come after `packs/v0.23.0`. The network pack names
+the curl stubs, so it needs `bifrost.php-builtin` 2026.12.15 or later in the same
+bundle.
+
+- The file pack models `basename`, `realpath`, `readfile`, `file`, `copy` and
+  `move_uploaded_file`. `unlink`, `rename` and `file_put_contents` already have
+  summaries in the result-use pack.
+- The network pack adds `get_headers`, `curl_init` and `curl_exec`. Its 0.2.0
+  summaries are unchanged.
+- `readfile`, `file`, `copy`, `get_headers` and `curl_exec` declare a `possible`
+  `bifrost.network_io` effect. `tests/test_php_summary_native_jobs.py` pins which
+  summaries declare it.
+- `curl_setopt` and `curl_setopt_array` have no summary on purpose: they change the
+  handle they get, which a summary can't describe, and a complete summary without
+  that output would hide the URL from a later `curl_exec`.
+
+## Network effects on native summaries
+
+A complete native summary that declares no `bifrost.network_io` effect tells
+`bifrost.effects.*.selected-boundary-no-network-io` that the call does no network
+access. #692 checked every native summary pack for that gap in each language that
+has the policy, on released 0.16.0. Eight packs change after `packs/v0.23.0`; their
+specs pin commit `15771b6abf1aa28f477a8cbdd5ebe66f618aab2a`.
+
+| Language | Result | Packs changed |
+| --- | --- | --- |
+| Go | complete with no finding on `net`, `net/http` server, `io.ReadAll` and `gzip.NewReader` calls | `bifrost.go.stdlib.net` 3.2.0, `-net-http` 3.2.0, `-io` 0.4.0, `-compress-gzip` 0.4.0, `-encoding-gob` 0.4.0 |
+| PHP | complete with no finding on six stream and path builtins | `bifrost.php.result-use-obligations` 1.1.0 |
+| Python | complete with no finding on `urlopen`, on CPython 3.13.5 only | `bifrost.python-security-sink-summaries` 0.7.0 |
+| Java, Kotlin, Scala | complete with no finding on `new ObjectInputStream(stream)` | `bifrost.jdk-object-input-stream-summaries` 0.2.0 |
+| C, C++, C#, Ruby, Rust, JavaScript, TypeScript | no probed network call ends complete without a finding; most are inconclusive | none |
+
+Use `definite` when every execution uses the network, and `possible` when the
+argument or receiver decides. Leave the effect off a summary that only reads local
+state, parses text or wraps a stream without reading it, such as `Conn.RemoteAddr`,
+`url.Parse`, `io.LimitReader` and `gob.NewDecoder`. Two active summaries of one
+procedure that disagree about declared effects are both ignored. So `urlopen` is
+`definite`, as in the source-only `bifrost.web-network-python`, although a `file:`
+URL stays local. The default `bifrost.performance.network-call-in-loop` accepts only
+`definite` effects and now also reports `urlopen` in a loop on CPython 3.13.5, where
+it ended complete with no finding.
+
+`tests/test_network_effect_summaries.py` pins which operations declare the effect.
+The runtime cases are in `fixtures/policy/bifrost.effects`. Starting a child
+process is not a network effect; #697 holds that question and the summaries whose
+calls 0.16.0 does not resolve. The PHP summaries of functions that run a shell command
+are the exception: they declare a `possible` effect, because they are new and an
+undeclared one would turn an inconclusive boundary run into a clean one.
+
+## Bifrost 0.16.0 authoring pin; producer held on 0.15.5
+
+The authoring CLI moves to the released Bifrost v0.16.0. Its binaries report
+build identity `e9c1103f2e2af93cd645de4d832b74bd80131016`, the projection just
+before the `v0.16.0` tag (`6a26189b`). `candidate/v0.16.0-rc` differs from that
+cut only by a launcher-checksum commit.
+
+- Authoring CLI (`policy-authoring.json`):
+  `bifrost-v0.16.0-x86_64-unknown-linux-gnu.tar.gz` (archive SHA-256
+  `d2dda80875df29a5ecf8c1710a9608ebb4353ea595d80dd070db8073d2f39af3`,
+  executable SHA-256
+  `ea62c461e7a769830d890978f34656280b7f53bab3e4b1bf31df006fb81fdc09`).
+  Released 0.16.0 reproduces all 314 locked authoring identities unchanged.
+- Native producer (`native-generation.json`): stays on the 0.15.5 producer
+  above. The 0.16.0 producer
+  (`bifrost-semantic-pack-v0.16.0-x86_64-unknown-linux-gnu.tar.gz`, archive
+  SHA-256 `10a9edf40e091c4ff21eccd12cb67e5efdf3756fa9ab7cc8f9d5721cb4635026`)
+  refuses `bifrost.scala-library` 2.13.16 as not activation-ready (partial
+  completeness with `reject_count=2`), which 0.15.5 accepts with five warnings
+  (bifrost-dev#20684). Packs built by 0.15.5 load on both 0.15.5 and 0.16.0.
+  The producer moves once a release fixes #20684; until then the
+  producer-only gains for Rust (`0.16.0+rust-pack-18`) and Ruby model schema 49
+  are not delivered.
+
+**Consumer requirement.** Policies may now use 0.16.0-only RQL. The first is
+`identical-conditional-branches` (`branch_relation.run_start_ordinal`), which
+0.15.5 refuses as invalid, so a rules release containing it requires Bifrost
+0.16.0. No engine capability names that field (bifrost-dev#20695), so the
+requirement is stated in the release notes. The rules release smoke test runs
+on 0.16.0.
+
 ## Pinned native candidate
 
 The published `packs/v0.6.0`, `rules/v0.5.0`, `packs/v0.5.0`, `rules/v0.4.0`,

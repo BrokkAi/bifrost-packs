@@ -1,15 +1,77 @@
 # Python Overly Permissive File
 
-Expected findings: `main.py:7, 9`; `upstream/WeakFilePermissions.py:6, 7, 8, 10, 11, 12`.
+The rule reports world permission bits (`0o007`) or group-write (`0o020`).
+Group-read and group-execute alone, such as `0o640` and `0o650`, are not
+reported (#95, bifrost-dev#4341). CodeQL's `WeakFilePermissions` also reports
+group-readable modes, so the upstream `0o550` case is a deliberate near miss.
 
-Near misses: Owner-only modes at `main.py:8, 10, 11` and `upstream/WeakFilePermissions.py:9`.
+Candidate calls (#625, #676) are `os.chmod`/`os.open` on an `os` receiver,
+parenthesized or not, everywhere. In a file that imports `os as X` or
+`chmod`/`open` (or `*`) from `os`, or whose assignment right side has `os`,
+`chmod`/`open` or a `.chmod`/`.open` attribute as an element of a plain
+comma-separated list, optionally in one pair of brackets (as in `set_mode, x =
+os.chmod, f()`; the other elements may be any expression without top-level
+spaces, such as a call or a string), every call of the right shape through a
+bare name or on an identifier or attribute receiver is a candidate too. Other
+calls are never resolved against `os.chmod` or `os.open`, so they cannot leave
+the run inconclusive. Inside such a gated file an unrelated candidate (for
+example `round(x, 2)` next to `from os import chmod as set_mode`) can still
+leave the run inconclusive, and so can rebindings the engine cannot resolve
+(`fs = os; fs.chmod(...)`, `set_mode = chmod`, `set_mode, x = os.chmod, f()`,
+`self.set_mode = os.chmod`, `from os import *`, a backslash-continued import):
+they fail safe, never clean. A subscripted receiver (`backends[0].chmod(...)`)
+is not a candidate: any receiver predicate wider than one identifier or
+attribute makes the whole run inconclusive on 0.16.0 (bifrost-dev#21001).
+
+This fixture has no `(os).chmod(...)` positive: on 0.16.0 a single
+parenthesized `(os)` call anywhere in the workspace leaves every `os.chmod`
+call binding undecided, so the run would lose all its findings
+(bifrost-dev#21010). Such a call is a candidate, so it fails safe.
+
+Expected findings: `main.py:7, 9`; `group_modes.py:11, 12, 19, 20, 28, 29, 37, 38`;
+`aliased_imports.py:10, 11, 15, 20, 21, 23, 24`;
+`upstream/WeakFilePermissions.py:6, 7, 8, 11, 12`.
+
+Near misses:
+
+- Owner-only modes at `main.py:8, 10, 11` and `upstream/WeakFilePermissions.py:9`.
+- Group-read or group-execute without group-write: `0o600`, `0o640` and `0o650`
+  through positional and keyword `os.chmod` and `os.open` at
+  `group_modes.py:9, 10, 17, 18, 26, 27, 35, 36` (and `0o600` at 8, 16, 25, 34),
+  plus `upstream/WeakFilePermissions.py:10` (`0o550`).
+- Local lookalikes that mirror the `os` signatures: `main.py:19` and the
+  `archive_os` imports at `group_modes.py:43-46`, called with `0o660` and `0o666`.
+- Owner-only or group-read modes through the aliases at
+  `aliased_imports.py:16, 22, 25`.
+- `lookalikes.py`: unrelated calls with a matching literal (`round(value, 2)`,
+  `client.fetch(path, 3)`, `client_factory().send(path, 5)`,
+  `client.open(path, flags, 0o666)`) and `archive_os.chmod`/`archive_os.open`
+  module-attribute calls at lines 20-23 and 29-32. Before #625 each of these
+  was a call-binding candidate and the run was inconclusive
+  (`partial_discovery`).
+- `lookalikes.py:36-38`: string literals that mention `(path, os.chmod)` or,
+  inside triple quotes, `", os, "` do not open the gate, and
+  `(client).fetch(path, 0o777)` is not a parenthesized `os` call. If either were a candidate, the unrelated calls in
+  the file would leave the run inconclusive.
 
 Semantic models: `bifrost.python-stdlib-api-declarations.json`.
 
-Validation: **Complete**, policy hash `7a020c360d47cdaf64b53f0984fc4bf6e71b6ba1e27427ef699752ba59c1ad70`. Validated with a Bifrost 0.12.0 development build (`bifrost --build-identity` prints a61cdcc7ea892570a3f99c6be1981442f22a6140), evaluation date 2026-10-08.
+Validation: **Complete**, 22 definite findings at the lines above. The
+previous policy gives the same 22 findings, but is inconclusive
+(`partial_discovery`) at `lookalikes.py:20-23, 29-32`. Authored
+policy hash `f04dd89a23a8984a6624cf8a20ebcbf3a5bbdd46a55781292a6c95f65e9615b3`;
+resolved hash `7199c23175f2aa3cc38b76e18c4ce144abd2f6fc1dfa75b736ca68920d9accae`
+with the `packs/v0.21.0` native bundle. Validated with released Bifrost 0.16.0
+(`aarch64-apple-darwin`, build identity
+`e9c1103f2e2af93cd645de4d832b74bd80131016`, binary SHA-256
+`30904eebc845f5ab359fa473286d91da785a484ac6e3ef0ae292c01e3dc534b8`), fresh
+cache, pack download off, on 2026-12-11.
 
 Run from this fixture directory:
 
 ```console
-bifrost --root . --policy-file .bifrost/policies/overly-permissive-file.rqlp --no-builtin-policies --format json --evaluation-date 2026-10-08
+BIFROST_SEMANTIC_PACK_DOWNLOAD=off BIFROST_WORKSPACE_SEMANTIC_MODELS=on \
+BIFROST_OPEN_SEMANTIC_PACK_BUNDLE=/path/to/bifrost-semantic-packs \
+bifrost --root . --policy-file .bifrost/policies/overly-permissive-file.rqlp \
+  --no-builtin-policies --no-incremental --format json --fail-on never
 ```

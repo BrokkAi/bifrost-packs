@@ -97,6 +97,7 @@ identity `ea8da845e8d702206a9acc0c6f28d8bd18fa71c0`):
   (`require("lodash")`) binds `:proof declared` by module name, with no
   lockfile. So the lodash, ejs and Handlebars sinks are expressible now. They
   wait on the open-core placement decision for third-party npm models (#393).
+  (Decided 2026-12-15: public, for an open benchmark.)
 - `new RegExp(x)` does not bind to a declared `globalThis.RegExp` member
   (`predeclared_symbol_reference`). Only the call form `RegExp(x)` binds.
 - The released `bifrost.web-network-javascript` 1.0.0 model declares only
@@ -106,20 +107,20 @@ identity `ea8da845e8d702206a9acc0c6f28d8bd18fa71c0`):
 
 | Issue | Feasibility |
 | --- | --- |
-| #465 | now for the template-string sink (`_.template(string)`, argument 0); needs a third-party lodash model (placement decision pending) |
-| #466 | now; needs a third-party lodash model (placement decision pending) |
-| #467 | now; needs a third-party lodash model (placement decision pending) |
+| #465 | template-string sink implemented on 0.16.0 as `bifrost.security.javascript.process-input-to-lodash-template-source` with the public lodash packs (see below); the options variant is not expressible |
+| #466 | implemented on 0.16.0 as `bifrost.security.javascript.process-input-to-lodash-property-path`, version-gated on the locked lodash |
+| #467 | now; needs a third-party lodash model (placement: public, for an open benchmark) |
 | #468 | partial |
 | #469 | partial |
-| #470 | now; needs third-party ejs and Handlebars models (placement decision pending) |
+| #470 | implemented on 0.16.0 as `bifrost.security.javascript.process-input-to-template-engine-source`, with handlebars and ejs packs (placement: public, for an open benchmark) |
 | #471 | blocked for the realistic caller (`res.render(view, req.query)`): no express request model exists, and the sink is a property of the data object (`settings["view options"]`, `outputFunctionName`) |
-| #472 | blocked (the rule is "`jwt.verify` called without an `algorithms` option", or with `"none"` in it; options-object property constraints on a call are not available) |
+| #472 | configuration part implemented on 0.16.0 and 0.17.0 as `bifrost.security.{javascript,typescript}.jsonwebtoken-verify-algorithms-not-pinned`, with jsonwebtoken packs (placement: public, for an open benchmark): an inline options object is matched by its `algorithms` property, so options in a variable stay unexamined; the `jwt.decode` taint variant is still open |
 | #473 | partial |
 | #474 | partial |
 | #475 | partial |
 | #476 | blocked (needs `pkg:npm/path-to-regexp` version evidence for the transitive Express dependency, plus a structural analysis of route-string literals) |
 | #477 | partial: `RegExp(x)` binds, `new RegExp(x)` does not |
-| #478 | global `fetch` part implemented on 0.15.4 in #486: `bifrost.security.javascript.process-input-to-fetch-url`; axios and undici need third-party models (placement decision pending) |
+| #478 | global `fetch` part implemented on 0.15.4 in #486: `bifrost.security.javascript.process-input-to-fetch-url`; the axios and undici methods implemented on 0.16.0 as `bifrost.security.javascript.process-input-to-axios-undici-url`, with axios and undici packs (placement: public, for an open benchmark); `axios(url)` and `axios.create()` blocked by bifrost-dev#14203 |
 | #479 | blocked |
 | #480 | partial |
 | #481 | blocked (options-object property constraints on a constructor call are not available: `new WebSocketServer({ maxPayload: 0 })`, an absent `maxFragments` on ws versions with no default, or a missing `maxPayload` on a client `new WebSocket(url)`) |
@@ -136,6 +137,13 @@ Whether such packs go in this public repository or in
 `bifrost-premium-packs` is an open-core placement decision for the owner.
 #393 and the Flask/Django request split, which kept framework sinks in
 premium, both point to premium.
+
+The lodash leads #465 and #466 were implemented in this repository on
+2026-12-15 (`semantic-packs/npm/lodash/`, `research/javascript-lodash/`),
+following the public Python third-party packs (requests, httpx, aiohttp,
+urllib3). The owner confirmed it on 2026-12-15: third-party npm packs and
+their rules stay public because they serve an open benchmark (see
+`semantic-packs/npm/README.md`).
 
 | Issue | Candidate rule | Sinks (exact member, argument) | Source |
 | --- | --- | --- | --- |

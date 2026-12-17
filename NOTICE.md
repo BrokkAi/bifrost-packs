@@ -36,6 +36,20 @@ headers, `semantic-packs/**/notices/`, and corpus PROVENANCE.md files.
   translates `core.model.yml:132` at
   `1be292a1e54696ca543b4ad0f9b4537b9687caa7`, under the same MIT terms. Other
   authored entries retain Apache-2.0.
+- The Rust command-line-injection policy follows the standard-library sink
+  rows of `codeql/rust/frameworks/stdlib/process.model.yml` and the barriers
+  and allowlist guards of `codeql/rust/security/CommandInjectionExtensions.qll`
+  at `1be292a1e54696ca543b4ad0f9b4537b9687caa7`, MIT, Copyright (c) GitHub,
+  Inc.; see `licenses/CodeQL-MIT.txt`. The `bifrost.rust-std-process` and
+  `bifrost.rust-std-sql-taint` models are authored by Bifrost and are
+  Apache-2.0.
+- The Rust path-injection policy follows the standard-library sink rows of
+  `codeql/rust/frameworks/stdlib/fs.model.yml` and the DotDotCheck guard of
+  `codeql/rust/security/TaintedPathExtensions.qll` at
+  `1be292a1e54696ca543b4ad0f9b4537b9687caa7`, and the `bifrost.rust-std-fs`
+  `std::path::Path` summaries translate that `fs.model.yml`; MIT, Copyright (c)
+  GitHub, Inc.; see `licenses/CodeQL-MIT.txt`. Other `bifrost.rust-std-fs`
+  entries are Apache-2.0.
 - Generated Java CodeQL security catalogs, JDK summary pack, generation summaries,
   and gate scope lists are MIT, Copyright (c) GitHub, Inc., derived from
   `github/codeql` at
@@ -64,6 +78,14 @@ headers, `semantic-packs/**/notices/`, and corpus PROVENANCE.md files.
   from the engine's published Cargo crate. They are included in this source
   repository/source archive only and must remain separate from runtime bundles.
 - Rust declaration specifications retain MIT OR Apache-2.0 metadata.
+- The authored Rust standard-library transfer summary model
+  (`semantic-packs/rust-codeql-parity/bifrost.rust-std-transfers.json`)
+  translates five CodeQL Rust standard-library model rows
+  (`rust/ql/lib/codeql/rust/frameworks/stdlib/core.model.yml:131`,
+  `rust/ql/lib/codeql/rust/frameworks/stdlib/fs.model.yml:84`, and
+  `rust/ql/lib/ext/generated/modelgenerator/rust.model.yml:4169,4172-4174`) from
+  `github/codeql` at `1be292a1e54696ca543b4ad0f9b4537b9687caa7`, MIT,
+  Copyright (c) GitHub, Inc.; see `licenses/CodeQL-MIT.txt`.
 - The authored .NET BCL declaration and summary model retains the .NET
   Foundation and Contributors MIT terms; see licenses/DotNet-Runtime-MIT.txt
   and semantic-packs/dotnet/bifrost.dotnet.bcl-csharp.json.
@@ -104,4 +126,4 @@ headers, `semantic-packs/**/notices/`, and corpus PROVENANCE.md files.
 The source archive is a mixed-license source distribution, not an Apache-only
 relicensing and not an installable native semantic-pack release bundle.
 
-Rust CodeQL parity content records upstream CodeQL query paths at commit ae741615f3e178ce61289a651790dc67fcc18e19. Public Rust semantic models in this source snapshot cover standard-library declarations and flows, are authored by Bifrost, and declare Apache-2.0 except the explicitly attributed MIT-derived String view/conversion summaries. Those semantic models do not copy CodeQL query implementation or third-party library source. PostgreSQL and rusqlite SQL models, their rule, and their fixtures are private premium content.
+Rust CodeQL parity content records upstream CodeQL query paths at commit ae741615f3e178ce61289a651790dc67fcc18e19. Public Rust semantic models in this source snapshot cover standard-library declarations and flows, are authored by Bifrost, and declare Apache-2.0 except the explicitly attributed MIT-derived String view/conversion summaries and the MIT-derived `bifrost.rust-std-transfers.json` summaries, whose rows come from CodeQL 1be292a1e54696ca543b4ad0f9b4537b9687caa7. Those semantic models do not copy CodeQL query implementation or third-party library source. PostgreSQL and rusqlite SQL models, their rule, and their fixtures are private premium content.

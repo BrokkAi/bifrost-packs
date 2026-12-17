@@ -1,6 +1,8 @@
 ; CodeQL: python/ql/src/Statements/TopLevelPrint.ql
 ; Source commit: ae741615f3e178ce61289a651790dc67fcc18e19
 ; Contract: Avoid calling builtin print while a module is being imported.
+; occurrences-in also yields the names in the call's arguments, so target_id
+; keeps a builtin such as len in print(len(x)) from being reported (#683).
 (policy :schema-version 1
   :id "bifrost.python-codeql-quality.print-during-import"
   :name "Python builtin print at module scope"
@@ -12,6 +14,7 @@
     (rql :schema-version 1
       (filter :where ((relation eq builtin_identity)
                       (outcome eq builtin)
+                      (target_id in ["builtins.print"])
                       (call_callee eq true))
         (python-builtin-identity
           (occurrences-in :class reference :role value_reference

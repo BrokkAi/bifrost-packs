@@ -74,4 +74,39 @@ public class Channels {
         System.err.println("deserializing filtered bytes");
         return ois.readObject();
     }
+
+    /** Positive: readUnshared() on a stream with no filter. */
+    public Object deserializeUnshared(InputStream in) throws IOException, ClassNotFoundException {
+        ObjectInputStream ois = new ObjectInputStream(in);
+        return ois.readUnshared();
+    }
+
+    /** Near miss: a filter is installed before readUnshared(). */
+    public Object deserializeUnsharedFiltered(InputStream in, ObjectInputFilter filter)
+            throws IOException, ClassNotFoundException {
+        ObjectInputStream ois = new ObjectInputStream(in);
+        ois.setObjectInputFilter(filter);
+        return ois.readUnshared();
+    }
+
+    /** Positive: caller bytes in a try-with-resources stream with no filter. */
+    public Object deserializeBytes(byte[] bytes) throws IOException, ClassNotFoundException {
+        try (ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+            return ois.readObject();
+        }
+    }
+
+    /** Near miss: the same stream with an allow-list filter. */
+    public Object deserializeBytesFiltered(byte[] bytes) throws IOException, ClassNotFoundException {
+        try (ObjectInputStream ois = new ObjectInputStream(new ByteArrayInputStream(bytes))) {
+            ois.setObjectInputFilter(ObjectInputFilter.Config.createFilter("ois.Dto;!*"));
+            return ois.readObject();
+        }
+    }
+
+    /** Near miss: primitive reads create no object from a class the input names. */
+    public int readLength(InputStream in) throws IOException {
+        ObjectInputStream ois = new ObjectInputStream(in);
+        return ois.readInt();
+    }
 }

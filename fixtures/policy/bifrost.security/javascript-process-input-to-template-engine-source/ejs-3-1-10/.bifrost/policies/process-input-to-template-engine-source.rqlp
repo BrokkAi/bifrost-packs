@@ -1,0 +1,225 @@
+; Lead: BrokkAi/bifrost-packs#470 (CVE-2021-23369, CVE-2019-20920,
+; CVE-2026-33937, CVE-2026-106445, CVE-2026-106446; handlebars and ejs).
+; Product source contract: ejs.compile and ejs.render turn template text into
+; JavaScript and run its <% %> blocks as statements, on every release.
+; Handlebars.compile and Handlebars.precompile compile template text inside a
+; sandbox meant to hold, but every release before 4.7.10 has a published
+; escape that runs code from the template text (CVE-2021-23369 before 4.7.7,
+; b6d3de71; CVE-2026-33937 before 4.7.9; CVE-2026-106445 and CVE-2026-106446
+; before 4.7.10). None is known in 4.7.10, so the Handlebars sink is gated by
+; version. Only the data object passed to the compiled template is safe for
+; untrusted values.
+; Engine contract: the source is a keyed read of the reviewed Node runtime
+; process.argv model; string concatenation and template literals carry it.
+; The sinks bind exactly, with declared proof, to the members of
+; bifrost.npm-handlebars-3-0-2-javascript-declarations (handlebars >=3.0.2,
+; <4.7.10) and bifrost.npm-ejs-javascript-declarations (ejs >=2.5.1, <8.0.0).
+; bifrost.npm-handlebars-javascript-declarations (handlebars >=4.7.10, <5.0.0)
+; declares the same members, which the rule does not name. The packs
+; activate on a locked version (package-lock.json or pnpm-lock.yaml); without
+; one, no call binds and the run stays incomplete. The packs have no summaries,
+; so each finding is possible.
+; Reported: argument 0 of Handlebars.compile(input[, options]) and
+; Handlebars.precompile(input[, options]) before 4.7.10, and of
+; ejs.compile(template[, opts]) and ejs.render(template[, d[, o]]), on the
+; module (require, default import) or destructured from require.
+; Each member is declared twice, as a method of the module and as a static
+; function (bifrost-dev#11864). One union sink per library names the reported
+; members.
+; The arms name no callee: a call binds by the member it resolves to, so an
+; import alias (`const { compile: f } = require("handlebars")`, `import { compile as f }`)
+; is reported. A member read into a variable first (`const f = Handlebars.compile; f(x)`)
+; binds to no member on 0.16.0 and 0.17.0, so the run stays incomplete.
+; Not covered: Handlebars.create() environments and registered partials
+; (Handlebars.registerPartial), ejs.renderFile and Express view rendering
+; (the template is a file, not text), templates read from a file the argument
+; names (the fs summaries carry no taint from a path to content),
+; process.argv[n] read inline in any argument of the call, and other engines
+; (pug, nunjucks; lodash _.template has its own rule).
+(policy
+  :schema-version 1
+  :id "bifrost.security.javascript.process-input-to-template-engine-source"
+  :name "Process argument compiled as Handlebars or ejs template source"
+  :message "a process argument reached the template text that ejs, or Handlebars before 4.7.10, compiles into JavaScript, so it can run as code"
+  :severity warning
+  :description "Reports process.argv values, directly or through string building, that reach the template text of ejs.compile or ejs.render, or of Handlebars.compile or Handlebars.precompile before 4.7.10. ejs runs template code by design; every Handlebars release before 4.7.10 has a published escape from its template sandbox. Only the data object passed to the compiled template is safe for untrusted values."
+  :tags ["security" "javascript" "handlebars" "ejs" "code-injection" "template-injection" "cwe-94" "node"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id process-argv-read
+              :display-name "process.argv indexed read"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (keyed-read-value
+                      :runtime node
+                      :global process
+                      :container argv
+                      :key-kind static-index
+                      :source-origin pristine_input
+                      (field_access :field (name "argv")))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id handlebars-template-source-affected
+              :display-name "Handlebars.compile or precompile template text, before 4.7.10"
+              :categories [code.text]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars-3-0-2.javascript.compile-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars-3-0-2.javascript.compile-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars-3-0-2.javascript.compile-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars-3-0-2.javascript.compile-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars-3-0-2.javascript.precompile-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars-3-0-2.javascript.precompile-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars-3-0-2.javascript.precompile-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.handlebars-3-0-2.javascript.precompile-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])
+            (sink
+              :id ejs-template-source
+              :display-name "ejs.compile or ejs.render template text"
+              :categories [code.text]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language javascript
+                    (union
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.compile-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.compile-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.compile-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.compile-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-1
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-1-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-2
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-2-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-3
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call)))))
+                      (call-argument :formal-index 0
+                        (resolved-call
+                          :resolves-to member.npm.ejs.javascript.render-3-static
+                          :proof declared
+                          (call-bindings
+                            (call-shape
+                              (call))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "94")))

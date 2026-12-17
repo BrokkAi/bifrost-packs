@@ -1,0 +1,144 @@
+; Request value chooses the file that PHP includes (BrokkAi/bifrost-packs#505).
+; CWE-98, CWE-22. Opt-in.
+; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads.
+; include, include_once, require and require_once are language constructs, not
+; calls, so the sinks are values inside the include operand (matched-value), not
+; arguments: a variable or request read, unless it is inside a comparison, a cast
+; to int, float or bool, inside a lookup in another array (a fixed map); a
+; lookup in an array variable, whose elements may hold request values (field-
+; insensitive), is a sink itself;
+; or a call other than a string function that keeps the value (trim,
+; strtolower, str_replace, sprintf, substr, urldecode, ...); and the result of
+; the outermost other call, such as a project helper, unless it is basename,
+; intval, a hash, count, isset or a file check. basename is a sanitizer. $this
+; is never a sink. A request value that is only the condition of a ternary
+; between fixed files is still reported.
+; Guards: as in bifrost.security.php.request-value-to-file-path, the engine
+; can't prove yet that a check guards a PHP value (BrokkAi/bifrost-dev#21539).
+; In a function that also calls in_array, preg_match, a ctype_ check, a string
+; search or comparison, realpath, file_exists or is_file, or a function whose
+; name says it checks (isAllowed, validPage), or that has a switch or match,
+; request values are not sources. The engine leaves such a function undecided
+; (a solver coverage boundary at the include), so the run is inconclusive. These
+; patterns only withhold findings; they are never evidence of a clean program.
+; A checked value that a guarded function passes to a helper is lost, not
+; undecided, as in bifrost.security.php.request-url-to-stream-open.
+; Not covered: code outside functions, which the engine does not analyze
+; (BrokkAi/bifrost-dev#21540); framework routers and view loaders; and
+; $_SERVER values. sprintf with %d is not a cast and is still reported. A path that concatenates a call result leaves the run
+; inconclusive (BrokkAi/bifrost-dev#12563).
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.request-value-to-include-path"
+  :name "Request value chooses the file that PHP includes"
+  :message "A request value reaches the path of include or require, so the client can run another PHP file of the server, or read a local file, with ../ or an absolute path; choose the file from a fixed list instead"
+  :severity warning
+  :help-uri "https://owasp.org/www-project-web-security-testing-guide/latest/4-Web_Application_Security_Testing/07-Input_Validation_Testing/11.1-Testing_for_Local_File_Inclusion"
+  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value that reaches the path of include, include_once, require or require_once, whole or as part of it. PHP runs the chosen file as code, so the client can run another PHP file of the server with ../ (local file inclusion), read files through php:// filters, or include a remote file where allow_url_include is on (CWE-98, CWE-22). A value that went through basename, or an (int), (float) or (bool) cast, is not reported. A function that also checks a value against a fixed list, a pattern or a path, or has a switch or match, leaves the run inconclusive instead."
+  :tags ["security" "php" "file-inclusion" "path-traversal" "cwe-98" "cwe-22"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries
+            [(source
+               :id php-request-value
+               :display-name "$_GET, $_POST, $_REQUEST or $_COOKIE value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (not-inside
+                       (or
+                         (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath|file_exists|is_file)$|allow|valid|safe|check_?(?:path|file|name|dir|page)|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                         (and (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)") (not (has (call)))))
+                       (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
+               :bind matched-value
+               :labels [request-path])
+             (source
+               :id php-checked-request-value
+               :display-name "request value in a function that also checks a value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (inside
+                       (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|ctype_[a-z]+|is_numeric|str_starts_with|str_contains|strn?cmp|strn?casecmp|substr_compare|stri?pos|stri?str|realpath|file_exists|is_file)$|allow|valid|safe|check_?(?:path|file|name|dir|page)|sanitiz|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                       (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
+               :bind matched-value
+               :labels [checked-request-value])])
+      :sinks
+        (endpoint-set
+          :entries
+            [(sink
+               :id include-path
+               :display-name "include or require path"
+               :categories [code.include file.path]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (inside
+                         (include)
+                         (not-inside
+                           (or
+                             (and (call) (not (call :callee (name/regex "^(?i:[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$"))))
+                             (comparison)
+                             (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)")
+                             (and (subscript) (not (subscript :text/regex "^[$]_(?:GET|POST|REQUEST|COOKIE)\\b"))))
+                           (identifier :name/regex "^(?:[A-Za-su-z_\\x{80}-\\x{10FFFF}]|t(?:$|[0-9A-Za-gi-z_\\x{80}-\\x{10FFFF}]|h(?:$|[0-9A-Za-hj-z_\\x{80}-\\x{10FFFF}]|i(?:$|[0-9A-Za-rt-z_\\x{80}-\\x{10FFFF}]|s[0-9A-Za-z_\\x{80}-\\x{10FFFF}]))))")))
+                       (inside
+                         (include)
+                         (not-inside
+                           (or
+                             (and (call) (not (call :callee (name/regex "^(?i:[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$"))))
+                             (comparison)
+                             (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)")
+                             (and (subscript) (not (subscript :text/regex "^[$]_(?:GET|POST|REQUEST|COOKIE)\\b"))))
+                           (call
+                             (not (call :callee (name/regex "^(?i:basename|intval|floatval|boolval|md5|sha1|crc32|hash|count|strlen|isset|empty|in_array|file_exists|is_file|[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$"))))))
+                       (inside
+                         (include)
+                         (not-inside
+                           (or
+                             (and (call) (not (call :callee (name/regex "^(?i:[lr]?trim|strto(?:lower|upper)|[lu]cfirst|str_replace|v?sprintf|implode|strval|substr|(?:raw)?urldecode|stripslashes)$"))))
+                             (comparison)
+                             (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)")
+                             (and (subscript) (not (subscript :text/regex "^[$]_(?:GET|POST|REQUEST|COOKIE)\\b"))))
+                           (subscript :text/regex "^(?:[$][A-Za-z\\x{80}-\\x{10FFFF}]|[$]_[^GPRC])"))))))
+               :dangerous-operand matched-value
+               :accepts [request-path])])
+      :sanitizers
+        (endpoint-set
+          :entries
+            [(sanitizer
+               :id basename
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (resolved-call
+                       :resolves-to "_php_global_.basename"
+                       :proof declared
+                       (call-bindings (call-shape (call))))))
+               :input (argument :index 0)
+               :output return-value
+               :removes [request-path])])))

@@ -1,0 +1,26 @@
+(policy
+  :schema-version 1
+  :id "research.python-tarfile.resolved-call"
+  :name "tarfile, zipfile and control identities"
+  :message "exact identity bound"
+  :severity warning
+  :description "Research probe: which archive, regex, logging and FTP calls bind with proof exact."
+  :analysis (analysis
+    :type assertion
+    (bind :name hit :query
+      (rql :schema-version 1
+        (union
+          (resolved-call :resolves-to "re.Pattern.search" :proof exact
+            (call-bindings (call-shape (language python (call :callee (name "search"))))))
+          (resolved-call :resolves-to "logging.Logger.info" :proof exact
+            (call-bindings (call-shape (language python (call :callee (name "info"))))))
+          (resolved-call :resolves-to "ftplib.FTP.login" :proof exact
+            (call-bindings (call-shape (language python (call :callee (name "login"))))))
+          (resolved-call :resolves-to "tarfile.TarFile.extractall" :proof exact
+            (call-bindings (call-shape (language python (call :callee (name "extractall"))))))
+          (resolved-call :resolves-to "tarfile.TarFile.extract" :proof exact
+            (call-bindings (call-shape (language python (call :callee (name "extract"))))))
+          (resolved-call :resolves-to "zipfile.ZipFile.extractall" :proof exact
+            (call-bindings (call-shape (language python (call :callee (name "extractall")))))))))
+    (group :name g :by (hit.site_id) (aggregate :name n :op count))
+    (assert :group g :value n :cardinality (exactly 0))))

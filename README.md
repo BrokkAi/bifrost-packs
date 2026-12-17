@@ -32,12 +32,12 @@ rule catalog is empty. Pack versions are independent of engine versions.
 ## Rule inventory
 
 <!-- rule-stats:start -->
-**314 unique rules across 14 policy packs.**
+**362 unique rules across 14 policy packs.**
 
 | Breakdown | Value | Rules |
 | --- | --- | ---: |
 | Pack | bifrost.c-jpl | 4 |
-| Pack | bifrost.code-smells | 44 |
+| Pack | bifrost.code-smells | 45 |
 | Pack | bifrost.correctness | 1 |
 | Pack | bifrost.cpp-jsf | 14 |
 | Pack | bifrost.cpp-power-of-10 | 2 |
@@ -49,19 +49,19 @@ rule catalog is empty. Pack versions are independent of engine versions.
 | Pack | bifrost.python-codeql-quality | 82 |
 | Pack | bifrost.rust-codeql-quality | 5 |
 | Pack | bifrost.rust-generic | 4 |
-| Pack | bifrost.security | 83 |
-| Category | correctness | 125 |
+| Pack | bifrost.security | 130 |
+| Category | correctness | 126 |
 | Category | effects | 12 |
 | Category | maintainability | 5 |
 | Category | performance | 11 |
 | Category | quality | 74 |
-| Category | security | 87 |
-| Severity | error | 87 |
+| Category | security | 134 |
+| Severity | error | 103 |
 | Severity | note | 84 |
-| Severity | warning | 143 |
+| Severity | warning | 175 |
 
 Languages are explicit manifest declarations; a rule may appear in multiple rows.
-13 declared languages; 552 rule-language pairs.
+13 declared languages; 600 rule-language pairs.
 
 | Manifest supported language | Rules |
 | --- | ---: |
@@ -69,17 +69,17 @@ Languages are explicit manifest declarations; a rule may appear in multiple rows
 | cpp | 39 |
 | csharp | 60 |
 | go | 22 |
-| java | 53 |
-| javascript | 49 |
+| java | 61 |
+| javascript | 56 |
 | kotlin | 17 |
-| php | 21 |
-| python | 148 |
-| ruby | 25 |
-| rust | 44 |
+| php | 36 |
+| python | 162 |
+| ruby | 26 |
+| rust | 46 |
 | scala | 17 |
-| typescript | 38 |
+| typescript | 39 |
 
-Activation labels: opt-in 78, unspecified 236. Omitted labels remain unspecified.
+Activation labels: opt-in 121, unspecified 241. Omitted labels remain unspecified.
 Metadata is an inventory, not evidence of enablement or behavior qualification.
 [Full rule catalog](docs/rule-catalog.md).
 <!-- rule-stats:end -->
@@ -88,16 +88,16 @@ Regenerate with `python3 tools/rule_stats.py --write`. The
 [inventory guide](docs/rule-stats.md) covers JSON export and the optional
 pre-commit hook; CI checks the generated tables for drift.
 
-The latest releases are `packs/v0.19.0` and `rules/v0.19.0`, which require
-Bifrost **0.15.5**; consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
-`rules/v0.18.1`. `packs/v0.19.0` moves to the 0.15.5 producer and delivers the
-Rust logging packs that `rust.cleartext-logging` needs. `rules/v0.19.0` depends
-on it and runs the Flask and Django request-to-`urlopen` rules by default.
-`rules/v0.19.1` is a patch on the same packs and engine that removes the
-cross-file join from the JavaScript `file-system-race` rule. `rules/v0.19.2` is
-prepared next: a patch that fixes the Rust `non-https-url` host check and lets
-Go nil dereferences carry their certainty.
-See [release streams](docs/release-streams.md).
+The latest packs release is `packs/v0.24.0`, which requires Bifrost **0.15.5**
+or later. The latest rules release is `rules/v0.23.0`, which depends exactly on
+`packs/v0.24.0`, requires Bifrost **0.16.0** and also runs on 0.17.0. Consumers
+on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`; consumers on 0.15.4 or
+earlier stay on `packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.25.0` is
+prepared next: it delivers 28 new native packs (jsonwebtoken, node-tar,
+requests, urllib3 1.26 and 2.x splits, aiohttp cookie jar and web, and the
+joblib, numpy and pandas pickle loaders) and the lodash split at 4.17.21. The
+matching `rules/v0.24.0` adds 15 opt-in rules, most of which read them. It
+depends exactly on `packs/v0.25.0` and still requires 0.16.0. See [release streams](docs/release-streams.md).
 
 ## Source verification
 

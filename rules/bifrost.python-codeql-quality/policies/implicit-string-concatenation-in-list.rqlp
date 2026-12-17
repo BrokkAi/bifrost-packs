@@ -1,8 +1,10 @@
 ; CodeQL: python/ql/src/Expressions/UnintentionalImplicitStringConcatenation.ql
 ; Source commit: ae741615f3e178ce61289a651790dc67fcc18e19
 ; Contract: Separate adjacent string literals in list displays when a missing comma is unintended.
+; Scope: Bifrost 0.17.0 and later prove only same-line concatenations (bifrost-dev#20542);
+; a split across lines or a parenthesized group is often a deliberate wrap.
 (policy :schema-version 1 :id "bifrost.python-codeql-quality.implicit-string-concatenation-in-list" :name "Implicit string concatenation in list" :message "A missing comma may have concatenated these strings." :severity warning
-  :description "Mirrors CodeQL python/ql/src/Expressions/UnintentionalImplicitStringConcatenation.ql at ae741615f3e178ce61289a651790dc67fcc18e19. Separate adjacent string literals in list displays when a missing comma is unintended."
+  :description "Mirrors CodeQL python/ql/src/Expressions/UnintentionalImplicitStringConcatenation.ql at ae741615f3e178ce61289a651790dc67fcc18e19. Reports adjacent string literals on one line in a list display, where a missing comma concatenates them. From Bifrost 0.17.0 it does not report literals split across lines or grouped in parentheses, which are often deliberate wraps; Bifrost 0.16.0 and earlier also report those."
   :tags ["python" "codeql" "quality"]
   :analysis (analysis :type match :selector (rql :schema-version 1
     (filter :where ((relation eq implicit_string_concatenation)

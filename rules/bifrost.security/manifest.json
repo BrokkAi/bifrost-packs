@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.security",
-  "version": "3.5.1",
+  "version": "3.43.0",
   "name": "Bifrost security",
   "description": "High-precision security policies backed by exact structural identity and value-flow evidence.",
   "policies": [
@@ -372,8 +372,8 @@
     {
       "path": "policies/jvm/servlet-parameter-to-jdbc.rqlp",
       "id": "bifrost.security.java.servlet-parameter-to-jdbc",
-      "authored_hash": "d6de25c3fb96ae45fd6e787eca7302380df8e141a78a43d72f36a4da0b85d920",
-      "resolved_semantic_hash": "d6de25c3fb96ae45fd6e787eca7302380df8e141a78a43d72f36a4da0b85d920",
+      "authored_hash": "588a2ba9a2adce774b7a9c7632b356eecebf08d3232d69ef9fbab3aa1cec39af",
+      "resolved_semantic_hash": "588a2ba9a2adce774b7a9c7632b356eecebf08d3232d69ef9fbab3aa1cec39af",
       "category": "security",
       "supported_languages": [
         "java"
@@ -448,10 +448,133 @@
       "remediation": "Avoid passing untrusted text to Runtime.exec. Use a fixed executable and validate arguments against an allowlist."
     },
     {
+      "path": "policies/jvm/servlet-parameter-to-runtime-exec.rqlp",
+      "id": "bifrost.security.java.servlet-parameter-to-runtime-exec",
+      "authored_hash": "7177ddfb323420d4889c5389fa49e1a4615b0597633a8599f896893c9d36b741",
+      "resolved_semantic_hash": "7177ddfb323420d4889c5389fa49e1a4615b0597633a8599f896893c9d36b741",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness",
+        "call-argument-conversion"
+      ],
+      "severity_rationale": "A request parameter in command text lets a remote caller run operating-system commands with the application's privileges.",
+      "remediation": "Do not build Runtime.exec command strings from request input. Run a fixed executable with an argument array and check each request value against an allowlist.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/request-parameter-to-objectinputstream.rqlp",
+      "id": "bifrost.security.java.request-parameter-to-objectinputstream",
+      "authored_hash": "2f700163492d1d7e8b6b310cd33c4ad668590f5b20ec1a64ea647aa349f87800",
+      "resolved_semantic_hash": "2f700163492d1d7e8b6b310cd33c4ad668590f5b20ec1a64ea647aa349f87800",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness",
+        "call-argument-conversion"
+      ],
+      "severity_rationale": "Deserializing bytes a request supplies creates any serializable class they name, which can run commands through gadget chains.",
+      "remediation": "Do not deserialize Java objects from request input; use a data format such as JSON with a fixed schema. If it can't be avoided, call setObjectInputFilter with an allowlist before the first read.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/request-parameter-to-ldap-filter.rqlp",
+      "id": "bifrost.security.java.request-parameter-to-ldap-filter",
+      "authored_hash": "94ea9961bb071171e9dc87ab3a7ceb8deee4f2b83e40111a80cbeda0a4b61cba",
+      "resolved_semantic_hash": "94ea9961bb071171e9dc87ab3a7ceb8deee4f2b83e40111a80cbeda0a4b61cba",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness",
+        "call-argument-conversion"
+      ],
+      "severity_rationale": "A request value in an LDAP search filter can add assertions, wildcards or OR branches, so the search returns entries the application did not mean to select, which can bypass a directory login check or disclose directory data.",
+      "remediation": "Keep request values out of the filter text. Use the DirContext.search overload that takes a fixed filterExpr such as (uid={0}) and pass the values in filterArgs, or escape each value for RFC 4515 filter syntax before building the filter.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/request-parameter-to-jndi-lookup.rqlp",
+      "id": "bifrost.security.java.request-parameter-to-jndi-lookup",
+      "authored_hash": "180ee3748867974f5b983044551ca65639309b98bdc9d48ac813f374854aaa38",
+      "resolved_semantic_hash": "180ee3748867974f5b983044551ca65639309b98bdc9d48ac813f374854aaa38",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A JNDI name the caller chooses can point the lookup at an LDAP or RMI server they control, whose reference can make the application load and run remote code.",
+      "remediation": "Do not look up JNDI names taken from a request. Map the request value to a fixed name from an allow-list, and keep JNDI lookups to the local java:comp/env namespace.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/request-parameter-to-processbuilder.rqlp",
+      "id": "bifrost.security.java.request-parameter-to-processbuilder",
+      "authored_hash": "534338142caa0e70d69e060ce029ddde2703d8984de10bc692274940cc2f40c9",
+      "resolved_semantic_hash": "534338142caa0e70d69e060ce029ddde2703d8984de10bc692274940cc2f40c9",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A request value in a ProcessBuilder argument list can add flags and paths to the command, choose the program, or, under sh -c, run shell code.",
+      "remediation": "Do not pass request values as process arguments. Map the request value to one of a fixed set of arguments, and end the options with -- before any file name a caller supplies.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/http-response-to-objectinputstream.rqlp",
+      "id": "bifrost.security.java.http-response-to-objectinputstream",
+      "authored_hash": "c339893efb51abcf9822791555467cc18a28f419ab157132a7f2dde3c9a9f909",
+      "resolved_semantic_hash": "c339893efb51abcf9822791555467cc18a28f419ab157132a7f2dde3c9a9f909",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Whoever controls an HTTP response, the server or anyone in the path of a plain-HTTP request, can make the client instantiate any serializable class and run gadget chains. The rule can't tell whether the application trusts that server.",
+      "remediation": "Don't deserialize Java objects from HTTP responses; use a data format such as JSON with a fixed schema. If it can't be avoided, use HTTPS to a trusted server and call setObjectInputFilter with an allowlist before the first read.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/jvm/objectinputstream-read-without-filter.rqlp",
       "id": "bifrost.security.java.objectinputstream-read-without-filter",
-      "authored_hash": "2ce2f8532a6a169802337732c4295fc354860a6f2c35620a744ab35dc856e297",
-      "resolved_semantic_hash": "2ce2f8532a6a169802337732c4295fc354860a6f2c35620a744ab35dc856e297",
+      "authored_hash": "47a775adfb248658784651b0f4aacea26d494c638f91141c60a0d4d075089e3c",
+      "resolved_semantic_hash": "47a775adfb248658784651b0f4aacea26d494c638f91141c60a0d4d075089e3c",
       "category": "security",
       "supported_languages": [
         "java"
@@ -463,7 +586,46 @@
         "semantic-model-provenance"
       ],
       "severity_rationale": "An ObjectInputStream without a filter instantiates any serializable class its input names, so a caller who controls the bytes can trigger gadget chains (CVE-2026-41586) on any JDK.",
-      "remediation": "Call setObjectInputFilter with an allow-list filter before the first readObject, or replace Java serialization with a schema-checked format for data the application doesn't produce itself.",
+      "remediation": "Call setObjectInputFilter with an allow-list filter before the first readObject or readUnshared, or replace Java serialization with a schema-checked format for data the application doesn't produce itself.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/document-builder-factory-xxe.rqlp",
+      "id": "bifrost.security.java.document-builder-factory-xxe",
+      "authored_hash": "9529f11a33b91c9331219760adca5b79204fd222b8420290884ed95b0a0cacfc",
+      "resolved_semantic_hash": "9529f11a33b91c9331219760adca5b79204fd222b8420290884ed95b0a0cacfc",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "typestate",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "A DocumentBuilder from a default JDK factory resolves DTDs and external entities, so a document that names a file or URL in its DTD makes the parser read it (CVE-2026-54082). Whether the XML is untrusted is not checked, so this is a warning.",
+      "remediation": "Call setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", true) on the factory before newDocumentBuilder(), and let the ParserConfigurationException stop the parse. If documents need a DOCTYPE, set XMLConstants.ACCESS_EXTERNAL_DTD to \"\" or turn off external-general-entities, external-parameter-entities and nonvalidating/load-external-dtd.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/jvm/zip-entry-path-traversal.rqlp",
+      "id": "bifrost.security.java.zip-entry-path-traversal",
+      "authored_hash": "78299570c787ab119db91d85da24312456539782c9faf1cc0f1e567b2603593f",
+      "resolved_semantic_hash": "78299570c787ab119db91d85da24312456539782c9faf1cc0f1e567b2603593f",
+      "category": "security",
+      "supported_languages": [
+        "java"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "An archive names its own entries, so an entry named with ../ or an absolute path makes the extraction write any file the process can write, which can replace code or configuration (CVE-2025-70952).",
+      "remediation": "Resolve the entry name against the destination, normalize it, and check that the result is still inside: Path target = root.resolve(name).normalize(); if (!target.startsWith(root.normalize())) throw. With File, compare getCanonicalPath() against the destination's canonical path plus File.separator.",
       "activation": "opt-in"
     },
     {
@@ -637,10 +799,43 @@
       "remediation": "Escape literal dots and anchor the expression to the complete hostname."
     },
     {
+      "path": "policies/python/incomplete-url-alias-sanitization.rqlp",
+      "id": "bifrost.security.python.incomplete-url-alias-sanitization",
+      "authored_hash": "6f1f1c39f94de091bb58add01432d9fb421a56b3c78a1b7389ec6f5e873901ed",
+      "resolved_semantic_hash": "6f1f1c39f94de091bb58add01432d9fb421a56b3c78a1b7389ec6f5e873901ed",
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "reaching-definitions",
+        "semantic-control-flow"
+      ],
+      "severity_rationale": "An unanchored hostname substring check can accept attacker-controlled authorities, also when the URL or host was first stored in a local variable.",
+      "remediation": "Parse the URL and compare its hostname, or use a boundary-aware, scheme-anchored check.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/netloc-split-as-host.rqlp",
+      "id": "bifrost.security.python.netloc-split-as-host",
+      "authored_hash": "67be54f2045c7bcc9672b8b871a1b4ddbe848e7b255c286f2677d973896199d7",
+      "resolved_semantic_hash": "67be54f2045c7bcc9672b8b871a1b4ddbe848e7b255c286f2677d973896199d7",
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "structural-match"
+      ],
+      "severity_rationale": "The text before a colon in netloc is the username when a URL has userinfo, so a credential lookup, allowlist test or address check can decide about a different host than the one contacted.",
+      "remediation": "Use the hostname attribute of the urlparse or urlsplit result, and port for the port."
+    },
+    {
       "path": "policies/python/incomplete-url-substring-sanitization.rqlp",
       "id": "bifrost.security.python.incomplete-url-substring-sanitization",
-      "authored_hash": "1684f3722e5cb61e7bb4221bc5da37fc4b03f69f9098ffcc526552cc8d1e509b",
-      "resolved_semantic_hash": "1684f3722e5cb61e7bb4221bc5da37fc4b03f69f9098ffcc526552cc8d1e509b",
+      "authored_hash": "a8f2a0044ef393c84e349c77fb5fe2a81f481b60d61f12c0ce61f74e0090dd10",
+      "resolved_semantic_hash": "a8f2a0044ef393c84e349c77fb5fe2a81f481b60d61f12c0ce61f74e0090dd10",
       "category": "security",
       "supported_languages": [
         "python"
@@ -721,7 +916,7 @@
     {
       "path": "policies/python/overly-permissive-file.rqlp",
       "id": "bifrost.security.python.overly-permissive-file",
-      "authored_hash": "3ba7f91895bc783a4a9349b1659f6e41220f09a2ea75362dcf4639974cbc8683",
+      "authored_hash": "f04dd89a23a8984a6624cf8a20ebcbf3a5bbdd46a55781292a6c95f65e9615b3",
       "resolved_semantic_hash": null,
       "category": "security",
       "supported_languages": [
@@ -732,7 +927,7 @@
         "exact-call-target",
         "actual-to-formal-binding"
       ],
-      "severity_rationale": "World or group permission bits can expose files beyond the owner.",
+      "severity_rationale": "World permission bits or group-write can expose files beyond the owner.",
       "remediation": "Grant only the minimum owner, group, and world permissions required."
     },
     {
@@ -992,6 +1187,139 @@
       "activation": "opt-in"
     },
     {
+      "path": "policies/python/urllib3-redirect-credential-forwarding-affected-version.rqlp",
+      "id": "bifrost.security.python.urllib3-redirect-credential-forwarding-affected-version",
+      "authored_hash": "832b6defc2f16af82cfdc9e96020a86ada0d84263c74580a17323c7306e654a5",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On the pinned urllib3 release, a redirect to another host receives this request's Cookie, Proxy-Authorization or Authorization header, so that host, or anyone who can make the request redirect, gets the session or proxy credential (CVE-2023-43804, CVE-2024-37891, CVE-2026-44431).",
+      "remediation": "Upgrade urllib3 to 2.7.0 or later. Until then, pass redirect=False (or retries=False) and follow redirects yourself. On the PoolManager path before 2.2.2, retries=Retry(remove_headers_on_redirect=[...]) naming every credential header also works; a connection pool's urlopen with assert_same_host=False ignores that setting before 2.7.0.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/aiohttp-redirect-credential-forwarding-affected-version.rqlp",
+      "id": "bifrost.security.python.aiohttp-redirect-credential-forwarding-affected-version",
+      "authored_hash": "143111f9b068e2276c104e58a3a1a2c7136cd6627e15577a4fa3d8293cf38732",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On the pinned aiohttp release, a redirect to another origin receives this request's Cookie or Proxy-Authorization header or its cookies= argument, or this DigestAuthMiddleware answers that origin's challenge, so that server, or anyone who can make the request redirect, gets the session, proxy or digest credential (CVE-2026-34518, CVE-2026-47265, CVE-2026-54276).",
+      "remediation": "Upgrade aiohttp to 3.14.1 or later. Until then, pass allow_redirects=False and follow redirects yourself, checking the new origin before you send credentials again; give DigestAuthMiddleware only to sessions that never leave the trusted origin.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/aiohttp-static-follow-symlinks-affected-version.rqlp",
+      "id": "bifrost.security.python.aiohttp-static-follow-symlinks-affected-version",
+      "authored_hash": "fa95e98b379521ce0caba10d29f8feaeb092a8f02991d0852f7f73be61988413",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On aiohttp before 3.9.2 a static route with follow_symlinks on skips the containment check, so anyone who can send a request reads any file the server process can read by putting ../ segments in the path (CVE-2024-23334).",
+      "remediation": "Upgrade aiohttp to 3.9.2 or later, and leave follow_symlinks off unless the static directory's symlinks are trusted; serve static files from a reverse proxy in production.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/requests-proxy-credentials-redirect-affected-version.rqlp",
+      "id": "bifrost.security.python.requests-proxy-credentials-redirect-affected-version",
+      "authored_hash": "0b527df81d3d04d5759bfbd03bbe7d2bd47280368f64bb062f4ee5a0e811412a",
+      "resolved_semantic_hash": "0b527df81d3d04d5759bfbd03bbe7d2bd47280368f64bb062f4ee5a0e811412a",
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On requests before 2.31.0 a redirect to an HTTPS origin re-adds the Proxy-Authorization header inside the proxy's CONNECT tunnel, so any server the request is redirected to receives the proxy username and password (CVE-2023-32681).",
+      "remediation": "Upgrade requests to 2.31.0 or later and rotate the proxy credentials; until then pass allow_redirects=False on calls that use an authenticated proxy.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/urllib3-303-redirect-body-affected-version.rqlp",
+      "id": "bifrost.security.python.urllib3-303-redirect-body-affected-version",
+      "authored_hash": "95a1e3a1bd14235510a63334e46145b997515e666026aa70275751ff56fa9cae",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On urllib3 2.0.0 to 2.0.6 a 303 See Other redirect turns the request into a GET but keeps the body, so whoever controls the redirect target receives form data, tokens or JSON that were meant for the original endpoint (CVE-2023-45803). It needs the origin to redirect to an attacker-controlled location, so it is a warning.",
+      "remediation": "Upgrade urllib3 to 1.26.18 or 2.0.7 or later; until then pass redirect=False on requests that carry sensitive bodies and follow redirects explicitly.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/urllib3-1-26-303-redirect-body-affected-version.rqlp",
+      "id": "bifrost.security.python.urllib3-1-26-303-redirect-body-affected-version",
+      "authored_hash": "e6896d6337652683f6ea45848db0b443209a40f36f976bbba0a6f54cd3d9b911",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On urllib3 1.26.0 to 1.26.17 a 303 See Other redirect turns the request into a GET but keeps the body, so whoever controls the redirect target receives form data or tokens that were meant for the original endpoint (CVE-2023-45803). It needs the origin to redirect to an attacker-controlled location, so it is a warning.",
+      "remediation": "Upgrade urllib3 to 1.26.18 or 2.0.7 or later; until then pass redirect=False on requests that carry sensitive bodies and follow redirects explicitly.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/urllib3-pool-manager-retries-redirect-affected-version.rqlp",
+      "id": "bifrost.security.python.urllib3-pool-manager-retries-redirect-affected-version",
+      "authored_hash": "1364809a46ce350e07313fe50c29164492b2e01885d1777dd9f263f5dae02d14",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "On urllib3 1.26.0 to 2.4.x a retries value given to the PoolManager constructor does not stop redirects, so code that disables them there to keep requests on the intended host still follows a redirect to wherever the server points (CVE-2025-50181). It needs a server or open redirect that sends the client elsewhere, so it is a warning.",
+      "remediation": "Upgrade urllib3 to 2.5.0 or later; until then pass redirect=False (or retries=False) on each request instead of relying on the PoolManager constructor.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/python/process-input-to-venv-create.rqlp",
       "id": "bifrost.security.python.process-input-to-venv-create",
       "authored_hash": "52a10aaaa0589363950399d328b298299a957bf129e1295772160f8a99c2e251",
@@ -1010,6 +1338,90 @@
       ],
       "severity_rationale": "The env_dir passed to venv.create picks where an interpreter and activation scripts are written and which directory clear=True empties, and on affected interpreters an unquoted directory name runs shell commands when the environment is activated (CVE-2024-9287).",
       "remediation": "Do not let process input choose a virtual-environment directory. Build the path from a fixed base directory and a validated name (for example, letters, digits, dash and underscore only), and confirm the resolved path stays under that base.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/process-input-to-aiohttp-cookie-jar-load.rqlp",
+      "id": "bifrost.security.python.process-input-to-aiohttp-cookie-jar-load",
+      "authored_hash": "ee2de870e2751155f0b0ff72c08670d7e2c9d0516629d5efb893b86797d8b98e",
+      "resolved_semantic_hash": "ee2de870e2751155f0b0ff72c08670d7e2c9d0516629d5efb893b86797d8b98e",
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "On aiohttp 3.0.0 to 3.13.x, CookieJar.load passes the file to pickle.load, so whoever picks or writes the file that the process input names runs code with the application's privileges (CVE-2026-34993).",
+      "remediation": "Upgrade aiohttp to 3.14.0 or later, and load cookie jars only from a path the application controls and that no less-trusted user can write.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/process-input-to-joblib-load.rqlp",
+      "id": "bifrost.security.python.process-input-to-joblib-load",
+      "authored_hash": "bd11416b1a707b4bd271dfacbe4df5ad16a5ad51f64bf02fef7701ed27a2a716",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "joblib.load reconstructs the stored objects with pickle, so whoever picks or writes the file that a process input names runs code with the application's privileges.",
+      "remediation": "Load models only from paths the application controls, such as its own package data, and verify the file's integrity before loading; prefer a format without code execution, such as skops or ONNX, for models from elsewhere.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/process-input-to-pandas-read-pickle.rqlp",
+      "id": "bifrost.security.python.process-input-to-pandas-read-pickle",
+      "authored_hash": "a6d2a99077b3e874e6d563cb359b12b539f3f759652efd1d0c469e566566b414",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "pandas.read_pickle loads the file with pickle, so whoever picks or writes the file that a process input names runs code with the application's privileges.",
+      "remediation": "Read data from untrusted locations with a format that cannot run code, such as Parquet or CSV; keep read_pickle for files the application wrote itself.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/python/process-input-to-numpy-load-pickle.rqlp",
+      "id": "bifrost.security.python.process-input-to-numpy-load-pickle",
+      "authored_hash": "c9bc95ad4294f9984366612fe56cb2fd0f7c8cbd8a142929245712f3c28a0e30",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "python"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "numpy.load with pickle allowed unpickles object arrays in the file, so whoever picks or writes the file that a process input names runs code with the application's privileges (CVE-2019-6446).",
+      "remediation": "Pass allow_pickle=False (the default from numpy 1.16.3) for files from outside the application, and upgrade numpy to 1.16.3 or later.",
       "activation": "opt-in"
     },
     {
@@ -1131,6 +1543,26 @@
       "activation": "opt-in"
     },
     {
+      "path": "policies/rust/command-line-injection.rqlp",
+      "id": "bifrost.security.rust.command-line-injection",
+      "authored_hash": "72fba116875517c0bb7d766da49e0713f568561ddfeb7daadfdbedb3b368e241",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "rust"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Untrusted process input passed to std::process::Command::new, arg, or args can execute unintended programs or inject hazardous command arguments.",
+      "remediation": "Restrict command programs to a fixed allowlist and validate or constrain user-supplied arguments rather than passing untrusted input directly to std::process::Command.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/rust/non-https-url.rqlp",
       "id": "bifrost.security.rust.non-https-url",
       "authored_hash": "5ab7482f55ccd970a2320d644f5c0a2c99a32ceedc5ad3840e26134555a23c4a",
@@ -1144,6 +1576,26 @@
       ],
       "severity_rationale": "An external cleartext HTTP URL can expose request contents or credentials to network observers and permit endpoint tampering.",
       "remediation": "Use an HTTPS URL for external services; retain HTTP only for explicitly reviewed local or private endpoints."
+    },
+    {
+      "path": "policies/rust/path-injection.rqlp",
+      "id": "bifrost.security.rust.path-injection",
+      "authored_hash": "bb9e7b6bee855569b7c265c6b3af26334d097a9d1670998114db019c454bab49",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "rust"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Untrusted process input used as a std::fs path can traverse outside intended directories and read, modify, or delete arbitrary files.",
+      "remediation": "Validate or canonicalize user-supplied path components against an expected base directory, or map input through a fixed allowlist before calling std::fs.",
+      "activation": "opt-in"
     },
     {
       "path": "policies/declared-storage/rust-store-requires-validation.rqlp",
@@ -1333,6 +1785,27 @@
       "activation": "opt-in"
     },
     {
+      "path": "policies/javascript/process-input-to-tar-extract-file.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-tar-extract-file",
+      "authored_hash": "233d6abd7883cd90e8602c342958c290bad0a5a7c28e65c74f57e3be95c90599",
+      "resolved_semantic_hash": "233d6abd7883cd90e8602c342958c290bad0a5a7c28e65c74f57e3be95c90599",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "Whoever supplies the process argument chooses the archive that node-tar unpacks; on tar 3.0.0 to 7.x crafted entry paths and link targets can write outside cwd, and preservePaths keeps absolute and .. paths on every release.",
+      "remediation": "Upgrade tar to 8.0.0 or later, never set preservePaths for archives the program did not create, and extract only archives from a trusted location.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/javascript/process-input-to-fs-path.rqlp",
       "id": "bifrost.security.javascript.process-input-to-fs-path",
       "authored_hash": "0eaec72f2b05da3d2807d3cf4644db9d9c37115313423bf81fe23462cd2afdc1",
@@ -1396,6 +1869,111 @@
       "activation": "opt-in"
     },
     {
+      "path": "policies/javascript/process-input-to-lodash-template-source.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-lodash-template-source",
+      "authored_hash": "31927bacbb08a92f3f2da3ab616e848ad7553dcb9bcc6dca5a070c592c3642b3",
+      "resolved_semantic_hash": "31927bacbb08a92f3f2da3ab616e848ad7553dcb9bcc6dca5a070c592c3642b3",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "lodash compiles template text into a function with the Function constructor, so a process argument in the template text runs as code with the process's privileges.",
+      "remediation": "Compile templates only from fixed text; pass caller-supplied values in the data object given to the compiled template, where <%- %> escapes them.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-lodash-template-variable.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-lodash-template-variable",
+      "authored_hash": "554527f265f69a614ebc067278cf77f247eb78703a9a32b1c5647a4caef78034",
+      "resolved_semantic_hash": "554527f265f69a614ebc067278cf77f247eb78703a9a32b1c5647a4caef78034",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "lodash before 4.17.21 writes options.variable unchecked into the parameter list of the function it compiles with the Function constructor, so a process argument there runs as code with the process's privileges.",
+      "remediation": "Upgrade lodash to 4.17.21 or later, or pass only a fixed identifier as options.variable; give caller-supplied values to the compiled template as data.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-lodash-property-path.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-lodash-property-path",
+      "authored_hash": "484672bc2902a1b2f25f611ea8e5619637a9f4f5fcd4b1d5fcfc3d6e7864ee6c",
+      "resolved_semantic_hash": "484672bc2902a1b2f25f611ea8e5619637a9f4f5fcd4b1d5fcfc3d6e7864ee6c",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A caller-chosen deep path picks which nested property is written; on lodash before 4.17.19 a __proto__ or constructor.prototype path pollutes Object.prototype for the whole process.",
+      "remediation": "Upgrade lodash to 4.17.19 or later, and check a caller-supplied path against an allowlist of keys before passing it to _.set, _.setWith, _.update or _.updateWith.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-template-engine-source.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-template-engine-source",
+      "authored_hash": "575b29ff45c642caacfda4fed0716bc377b617b219b1accb4621a211cdb9024d",
+      "resolved_semantic_hash": "575b29ff45c642caacfda4fed0716bc377b617b219b1accb4621a211cdb9024d",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "ejs, and Handlebars before 4.7.10, compile template text into JavaScript that an attacker can make run as code, with the process's privileges.",
+      "remediation": "Compile only templates from fixed text or files the application owns; pass caller-supplied values in the data object given to the compiled template.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/process-input-to-axios-undici-url.rqlp",
+      "id": "bifrost.security.javascript.process-input-to-axios-undici-url",
+      "authored_hash": "6722b29ffff118d1e793098875591a839990aa255433c026531d53f37f9570d8",
+      "resolved_semantic_hash": "6722b29ffff118d1e793098875591a839990aa255433c026531d53f37f9570d8",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "taint",
+        "runtime-keyed-read",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A URL taken from the launch arguments chooses the scheme, host and port that axios or undici contacts, so whoever controls it can make the program reach internal services or send its requests and credentials to another host.",
+      "remediation": "Send requests only to a fixed origin, or parse the value with new URL() and check its origin against an allowlist before passing the parsed URL to axios or undici; encode path segments with encodeURIComponent.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/javascript/file-content-to-unbounded-decompression.rqlp",
       "id": "bifrost.security.javascript.file-content-to-unbounded-decompression",
       "authored_hash": "9df5b87ddf8352dd44e6525bc4f5ab9dd081b7a3172e538b9df85813e2f61f07",
@@ -1413,6 +1991,44 @@
       ],
       "severity_rationale": "A zlib convenience method called without maxOutputLength buffers its whole output, so a small crafted file can expand until the process runs out of memory.",
       "remediation": "Pass maxOutputLength with a limit that fits the expected data, or decompress through a stream that counts bytes and stops at a limit.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/javascript/jsonwebtoken-verify-algorithms-not-pinned.rqlp",
+      "id": "bifrost.security.javascript.jsonwebtoken-verify-algorithms-not-pinned",
+      "authored_hash": "8a2445d57ac2f03258f2a7ce3f5b4505ee586c6a18a25a57e77077413b99231b",
+      "resolved_semantic_hash": "8a2445d57ac2f03258f2a7ce3f5b4505ee586c6a18a25a57e77077413b99231b",
+      "category": "security",
+      "supported_languages": [
+        "javascript"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "Before jsonwebtoken 9.0.0, a verify call with no algorithms list lets the token's alg header choose how its signature is checked: an attacker can sign with the HMAC algorithm using the public key as the secret, use a key of the wrong type, or send an unsigned token when the key is falsy (CVE-2022-23540, CVE-2022-23541, CVE-2022-23539). A list that names none accepts unsigned tokens on any release, so anyone can forge the claims.",
+      "remediation": "Pass options.algorithms with only the algorithms this key is meant for, for example { algorithms: [\"RS256\"] }, and never list \"none\". Upgrade jsonwebtoken to 9.0.0 or later.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/typescript/jsonwebtoken-verify-algorithms-not-pinned.rqlp",
+      "id": "bifrost.security.typescript.jsonwebtoken-verify-algorithms-not-pinned",
+      "authored_hash": "0028258defb613bccaa19b000f1c84287c5618335e1e8b4a1478f49513a90192",
+      "resolved_semantic_hash": "0028258defb613bccaa19b000f1c84287c5618335e1e8b4a1478f49513a90192",
+      "category": "security",
+      "supported_languages": [
+        "typescript"
+      ],
+      "required_capabilities": [
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "structural-match",
+        "semantic-model-provenance"
+      ],
+      "severity_rationale": "Before jsonwebtoken 9.0.0, a verify call with no algorithms list lets the token's alg header choose how its signature is checked: an attacker can sign with the HMAC algorithm using the public key as the secret, use a key of the wrong type, or send an unsigned token when the key is falsy (CVE-2022-23540, CVE-2022-23541, CVE-2022-23539). A list that names none accepts unsigned tokens on any release, so anyone can forge the claims.",
+      "remediation": "Pass options.algorithms with only the algorithms this key is meant for, for example { algorithms: [\"RS256\"] }, and never list \"none\". Upgrade jsonwebtoken to 9.0.0 or later.",
       "activation": "opt-in"
     },
     {
@@ -1536,6 +2152,26 @@
       "activation": "opt-in"
     },
     {
+      "path": "policies/ruby/network-input-to-json-object-creation.rqlp",
+      "id": "bifrost.security.ruby.network-input-to-json-object-creation",
+      "authored_hash": "8d19aebf76410060725dabb63545a1b5b91e13d650e4a88144db673a99385c71",
+      "resolved_semantic_hash": "8d19aebf76410060725dabb63545a1b5b91e13d650e4a88144db673a99385c71",
+      "category": "security",
+      "supported_languages": [
+        "ruby"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "On json 2.x, JSON.load, JSON.restore, JSON.unsafe_load and JSON.parse with create_additions: true instantiate the class a document names in its json_class key, so a hostile network document can build application objects whose json_create runs on attacker data.",
+      "remediation": "Parse network documents with JSON.parse without create_additions, pass create_additions: false to JSON.load, or upgrade to json 3.0.0 or later, which removed create_additions.",
+      "activation": "opt-in"
+    },
+    {
       "path": "policies/ruby/network-xml-to-rexml-attribute-value-dos.rqlp",
       "id": "bifrost.security.ruby.network-xml-to-rexml-attribute-value-dos",
       "authored_hash": "8052f429d36ce2f2d28521756a0e7395369a56cf2fb1e242548bd6c4bdd81244",
@@ -1594,6 +2230,287 @@
       "severity_rationale": "A request value in a proc_open command string runs through the system shell, and in an array command it can run commands through cmd.exe on affected Windows runtimes (CVE-2024-1874), so an attacker can execute commands as the PHP process.",
       "remediation": "Pass a constant program and validated arguments in the array form, upgrade PHP to 8.1.28, 8.2.18 or 8.3.5 or later on Windows, and never pass request values to a batch file.",
       "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-xml-external-entities.rqlp",
+      "id": "bifrost.security.php.request-xml-external-entities",
+      "authored_hash": "c63d49c90c086f365932249216a9a999889d413d6e2674f1642c8a0883571d8b",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "XML the client sends can name external entities or an external DTD, so parsing it with entity substitution or DTD loading lets an attacker read files the PHP process can read and send requests from the server.",
+      "remediation": "Parse untrusted XML with the default options and remove LIBXML_NOENT, LIBXML_DTDLOAD, LIBXML_DTDATTR and LIBXML_DTDVALID. If entities must be substituted on PHP 8.4 or later with libxml 2.13, add LIBXML_NO_XXE.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-url-to-xml-loader.rqlp",
+      "id": "bifrost.security.php.request-url-to-xml-loader",
+      "authored_hash": "d9dffdda28630d2e77fb29c737f757aa9a3b0b71a95a9852739600a8722b90a1",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "An XML loader opens local paths, http URLs and PHP stream wrappers, so a client that chooses the location can make the server send requests to internal hosts or parse local files.",
+      "remediation": "Choose the file or URL from a fixed list on the server. If clients must supply a URL, allow only https and known hosts, fetch it with an HTTP client that refuses redirects to other hosts, and parse the response as a string.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-url-to-stream-open.rqlp",
+      "id": "bifrost.security.php.request-url-to-stream-open",
+      "authored_hash": "50094fc5219bf57cdcd8919d7cda86c4b7dd62662f21dbbd2e52d8847815eeb4",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "PHP stream functions open local paths, http URLs and php:// wrappers, and FILTER_VALIDATE_URL accepts all of them as URLs, so a client that chooses the location can make the server send requests to internal hosts or read local files.",
+      "remediation": "Choose the file or URL from a fixed list on the server. If clients must supply a URL, allow only https and compare the parsed host with a fixed list, then fetch it with an HTTP client that refuses redirects to other hosts.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-value-to-include-path.rqlp",
+      "id": "bifrost.security.php.request-value-to-include-path",
+      "authored_hash": "de11d1e81ba2bab17cb30bb42312085451a5d8dfe6fd4e3b8fe98121617d1e63",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "include and require run the chosen file as PHP code, so a client that chooses part of the path can run another PHP file of the server with ../, read files through php:// filters, or run a remote file where allow_url_include is on.",
+      "remediation": "Map the client's value to a file name from a fixed list, for example with match or an array lookup, and include only that. Never build the include path from request input, also not after basename.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-value-to-file-path.rqlp",
+      "id": "bifrost.security.php.request-value-to-file-path",
+      "authored_hash": "4e3833e55f7f5fde9366a13f7fa96fd3fdde80ea34b0fbc242d372e2a62b304a",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "PHP file functions open, write, move or delete the file their path names, so a client that chooses part of the path can use ../ or an absolute path to read configuration and credentials, overwrite scripts or delete files anywhere the PHP process can.",
+      "remediation": "Choose the file from a fixed list on the server, or pass the client's name through basename and keep it inside one directory. If subdirectories are needed, resolve the path with realpath and check that it starts with the base directory followed by a separator before opening it.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-url-to-curl.rqlp",
+      "id": "bifrost.security.php.request-url-to-curl",
+      "authored_hash": "07acc168cd34e0d846659129f0a63c229a1b6333ae47fc01df2951d4bc3feeae",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "curl and get_headers send a request to whatever URL they are given, so a client that chooses it can make the server reach internal hosts and cloud metadata endpoints that it cannot reach itself, and FILTER_VALIDATE_URL accepts those URLs.",
+      "remediation": "Choose the URL from a fixed list on the server. If clients must supply one, allow only https, compare the host from parse_url with a fixed list, restrict curl to HTTPS with CURLOPT_PROTOCOLS and turn off redirects to other hosts.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-host-to-socket.rqlp",
+      "id": "bifrost.security.php.request-host-to-socket",
+      "authored_hash": "e6ebd8a8b84db1b1c4a28cd4817c36f199f328c4b41be489e7e3eea642b0f212",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A client that chooses the host of a socket can make the server connect to internal services that trust it, and a check on the parse_url result can pass for a host that is not the one connected to.",
+      "remediation": "Choose the host from a fixed list on the server, or compare the exact string that is passed to the socket function with a fixed list. Do not check the result of parse_url instead.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/unserialize-without-allowed-classes.rqlp",
+      "id": "bifrost.security.php.unserialize-without-allowed-classes",
+      "authored_hash": "2f182b14856dadf409473dfde534f67f07f3d1535872d258d45d5741eb1782b0",
+      "resolved_semantic_hash": "2f182b14856dadf409473dfde534f67f07f3d1535872d258d45d5741eb1782b0",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "unserialize without a class allowlist creates objects of any class named in the data and runs their __wakeup, __unserialize and __destruct methods, so data an attacker can change may lead to code execution. The rule doesn't prove that an attacker controls the data.",
+      "remediation": "Use json_decode for plain data, or pass ['allowed_classes' => false] or a list of the expected classes. If every class must stay possible, check a signature on the data first.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/dynamic-code-evaluation.rqlp",
+      "id": "bifrost.security.php.dynamic-code-evaluation",
+      "authored_hash": "1eb52fff316cbdfe769cf81f6a2d36e1d7a8ae44e32a98d6b7ac6464c4c719b9",
+      "resolved_semantic_hash": "1eb52fff316cbdfe769cf81f6a2d36e1d7a8ae44e32a98d6b7ac6464c4c719b9",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "eval and create_function run their text as PHP, so an attacker who can influence any part of that text can run code as the application. The rule doesn't prove that an attacker controls the text.",
+      "remediation": "Replace evaluated code with a closure, an explicit dispatch table, or a parser for the expected format. Replace create_function with an anonymous function."
+    },
+    {
+      "path": "policies/php/request-value-to-unserialize.rqlp",
+      "id": "bifrost.security.php.request-value-to-unserialize",
+      "authored_hash": "d0dfc86a8d1943617beb55f401f588fd6e471ac4337f13b5c7be6b051ae92697",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "unserialize builds whatever the client sends. Without a class list it also creates objects of any loaded class and runs their magic methods, which can lead to code execution. With allowed_classes set to false the client still controls every value and the data structure.",
+      "remediation": "Send plain data as JSON and read it with json_decode. If the format must stay, sign the data on the server and check the signature with hash_equals before unserialize. Setting allowed_classes helps but is not enough for data from a client.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-input-to-shell-command.rqlp",
+      "id": "bifrost.security.php.request-input-to-shell-command",
+      "authored_hash": "0927b278a4fa571408be7048e59e9b8913e7d8a31b456583605cd681107e97e4",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "exec, system, shell_exec, passthru and popen run their command through the system shell, so a request value in it lets the client run commands as the PHP process.",
+      "remediation": "Choose the program on the server and pass each request value through escapeshellarg, or use proc_open with an array command. Reject values that start with a dash, because the program can read them as options. Do not rely on escapeshellcmd.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/request-value-chooses-callback.rqlp",
+      "id": "bifrost.security.php.request-value-chooses-callback",
+      "authored_hash": "fd880c17c2a53d26f8253e3e0f698cc4ba5a4f104fb8e49668b1d66940c75e4f",
+      "resolved_semantic_hash": null,
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "taint",
+        "exact-call-target",
+        "actual-to-formal-binding",
+        "semantic-model-provenance",
+        "scoped-callable-completeness"
+      ],
+      "severity_rationale": "A client that chooses the function or method PHP calls can run any accessible code, such as system or a method that skips the permission check. The finding is a warning because the engine does not know which functions the callback can reach.",
+      "remediation": "Look the request value up in a fixed map of callbacks and reject unknown keys. Do not rely on method_exists, function_exists or is_callable, because they accept every existing function.",
+      "activation": "opt-in"
+    },
+    {
+      "path": "policies/php/curl-tls-verification-disabled.rqlp",
+      "id": "bifrost.security.php.curl-tls-verification-disabled",
+      "authored_hash": "323fc51e8e24b3e39f86d6c88a1a22f03468311a4a838d32a59f17b61059caaa",
+      "resolved_semantic_hash": "323fc51e8e24b3e39f86d6c88a1a22f03468311a4a838d32a59f17b61059caaa",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "Without peer or host verification curl accepts any certificate, so an attacker on the network path can read and change the request and the response, including credentials.",
+      "remediation": "Remove the option; verification is on by default. For a private or self-signed certificate, pass its CA with CURLOPT_CAINFO, or pin the key with CURLOPT_PINNEDPUBLICKEY."
+    },
+    {
+      "path": "policies/php/stream-tls-verification-disabled.rqlp",
+      "id": "bifrost.security.php.stream-tls-verification-disabled",
+      "authored_hash": "6f677d8a17e7dee053b9d973b914a85d28e27d8a0f742965e90cb0bc714e185f",
+      "resolved_semantic_hash": "6f677d8a17e7dee053b9d973b914a85d28e27d8a0f742965e90cb0bc714e185f",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "Without peer or name verification, or with any self-signed certificate allowed, an attacker on the network path can read and change the data of an https:// or ssl:// stream, including credentials.",
+      "remediation": "Remove the option; verification is on by default since PHP 5.6. For a private or self-signed certificate, pass its CA with cafile, or pin it with peer_fingerprint."
+    },
+    {
+      "path": "policies/php/single-pass-traversal-removal.rqlp",
+      "id": "bifrost.security.php.single-pass-traversal-removal",
+      "authored_hash": "8f43c5ab43ae62b7e4e069a99dda03cd05d13757c3886edf6ecefeb0037f0e6a",
+      "resolved_semantic_hash": "8f43c5ab43ae62b7e4e069a99dda03cd05d13757c3886edf6ecefeb0037f0e6a",
+      "category": "security",
+      "supported_languages": [
+        "php"
+      ],
+      "required_capabilities": [
+        "structural-match",
+        "normalized-call-roles"
+      ],
+      "severity_rationale": "A filter that removes ../ once can be bypassed with '....//', so the path can leave its directory and reach other files. The rule doesn't prove that an attacker controls the text.",
+      "remediation": "Resolve the full path with realpath and check that it starts with the allowed directory followed by a separator. If only a file name is allowed, use basename. Don't repair a path; refuse one that contains '..'."
     }
   ]
 }

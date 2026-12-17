@@ -1,0 +1,266 @@
+; Lead: BrokkAi/bifrost-packs#515 (CWE-918).
+; Product source contract: curl_init($url), curl_setopt($h, CURLOPT_URL, $url)
+; and curl_setopt_array($h, [CURLOPT_URL => $url]) choose the URL that
+; curl_exec fetches, and get_headers($url) sends a request to its URL. A request
+; value there lets the client make the server send requests to internal hosts,
+; cloud metadata endpoints or, where the curl build allows it, file:// URLs.
+; filter_var with FILTER_VALIDATE_URL checks syntax only, so it is not a
+; sanitizer. file_get_contents and fopen are reported by
+; bifrost.security.php.request-url-to-stream-open and are not repeated here.
+; Engine contract: the sources are $_GET, $_POST, $_REQUEST and $_COOKIE reads.
+; The sinks are the URL argument of curl_init and get_headers, the value of
+; curl_setopt when the option is CURLOPT_URL, and the options array of
+; curl_setopt_array when it is a literal whose CURLOPT_URL entry is not a
+; literal, as declared by bifrost.php-builtin 2026.12.15 or later (the curl
+; stubs). curl_init, curl_exec and get_headers are modeled by
+; bifrost.php-network-summaries 0.3.0. curl_setopt and curl_setopt_array change
+; the handle, which a summary can't express, so their findings are possible and
+; a function that calls them is inconclusive.
+; Guards: as in bifrost.security.php.request-url-to-stream-open, the engine
+; can't prove yet that a check guards a PHP value (BrokkAi/bifrost-dev#21539).
+; In a function that also calls parse_url, in_array, preg_match, a string
+; search or comparison (str_starts_with, strpos, strcmp, ...), a host lookup
+; (gethostbyname, dns_get_record, ip2long) or a function whose name says it
+; checks (isAllowed, validateHost), or that has a switch or match, request values
+; are not sources and these calls are undecided, so the run is inconclusive.
+; These patterns only withhold findings; they are never evidence of a clean
+; program. An (int), (float) or (bool) cast is not a source.
+; Known limits: a request value in the path or query of a fixed host is
+; reported, although the client then chooses only part of the URL. In
+; curl_setopt_array, a request value under another option is reported when the
+; CURLOPT_URL entry is not a literal. A request value compared with one fixed
+; string is still reported. curl_setopt and curl_setopt_array calls with named
+; arguments are not matched. Not covered: the curl_multi and curl_share
+; APIs, CurlHandle passed through a property, framework HTTP clients (Guzzle,
+; Symfony HttpClient), framework request objects, and code outside functions
+; (BrokkAi/bifrost-dev#21540).
+(policy
+  :schema-version 1
+  :id "bifrost.security.php.request-url-to-curl"
+  :name "Request value chooses the URL that curl or get_headers fetches"
+  :message "A request value reaches the URL that curl or get_headers fetches, so the client can make the server send requests to internal hosts or read local files with file://; parse the URL and check its scheme and host against a fixed list"
+  :severity warning
+  :description "Reports a $_GET, $_POST, $_REQUEST or $_COOKIE value that reaches the URL of curl_init, curl_setopt with CURLOPT_URL, curl_setopt_array with a CURLOPT_URL entry, or get_headers, whole or as part of it, also after filter_var with FILTER_VALIDATE_URL. The client can then make the server send requests to internal hosts or cloud metadata endpoints (CWE-918). A function that also checks a value (parse_url, in_array, preg_match, a string comparison or a check by name) leaves the run inconclusive instead of reporting."
+  :help-uri "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+  :tags ["security" "php" "ssrf" "cwe-918"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries
+            [(source
+               :id php-request-value
+               :display-name "$_GET, $_POST, $_REQUEST or $_COOKIE value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (not-inside
+                       (or
+                         (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                         (and (cast :text/regex "^\\(\\s*(?i:int|integer|float|double|bool|boolean)\\s*\\)") (not (has (call)))))
+                       (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
+               :bind matched-value
+               :labels [request-url])
+             (source
+               :id php-checked-request-value
+               :display-name "request value in a function that also checks a value"
+               :categories [input.user-controlled http.request]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (inside
+                       (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                       (identifier :name/regex "^_(?:GET|POST|REQUEST|COOKIE)$"))))
+               :bind matched-value
+               :labels [checked-request-value])])
+      :sinks
+        (endpoint-set
+          :entries
+            [(sink
+               :id curl-init
+               :display-name "curl_init URL"
+               :categories [network.url]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.curl_init"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                                 (call (or (call :args [(capture "url")]) (call :kwargs [(url (capture "url"))]))))))))
+                       (sibling-argument
+                         :formal-name url
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.curl_init"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                                   (call (or (call :args [(capture "url")]) (call :kwargs [(url (capture "url"))]))))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [request-url])
+             (sink
+               :id curl-setopt-url
+               :display-name "curl_setopt CURLOPT_URL value"
+               :categories [network.url]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 2
+                         (resolved-call
+                           :resolves-to "_php_global_.curl_setopt"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                                 (call :args [(capture "handle") (text/regex "^\\\\?CURLOPT_URL$") (capture "value")]))))))
+                       (sibling-argument
+                         :formal-name value
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 2
+                           (resolved-call
+                             :resolves-to "_php_global_.curl_setopt"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                                   (call :args [(capture "handle") (text/regex "^\\\\?CURLOPT_URL$") (capture "value")]))))))))))
+               :dangerous-operand (argument :index 2)
+               :accepts [request-url])
+             (sink
+               :id curl-setopt-array-url
+               :display-name "curl_setopt_array options with CURLOPT_URL"
+               :categories [network.url]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 1
+                         (resolved-call
+                           :resolves-to "_php_global_.curl_setopt_array"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                                 (call :args [(capture "handle") (collection_literal (has (collection_entry :key (text/regex "^\\\\?CURLOPT_URL$") :value (not (literal)))))]))))))
+                       (sibling-argument
+                         :formal-name options
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 1
+                           (resolved-call
+                             :resolves-to "_php_global_.curl_setopt_array"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                                   (call :args [(capture "handle") (collection_literal (has (collection_entry :key (text/regex "^\\\\?CURLOPT_URL$") :value (not (literal)))))]))))))))))
+               :dangerous-operand (argument :index 1)
+               :accepts [request-url])
+             (sink
+               :id get-headers
+               :display-name "get_headers URL"
+               :categories [network.url]
+               :selector
+                 (rql
+                   :schema-version 1
+                   (language
+                     php
+                     (union
+                       (call-argument
+                         :formal-index 0
+                         (resolved-call
+                           :resolves-to "_php_global_.get_headers"
+                           :proof declared
+                           (call-bindings
+                             (call-shape
+                               (not-inside
+                                 (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                                 (call))))))
+                       (sibling-argument
+                         :formal-name url
+                         :where ((site.value eq "undecided location"))
+                         (call-argument
+                           :formal-index 0
+                           (resolved-call
+                             :resolves-to "_php_global_.get_headers"
+                             :proof declared
+                             (call-bindings
+                               (call-shape
+                                 (inside
+                                   (callable
+                           (or
+                             (has (call :callee (name/regex "(?i)^(?:in_array|array_search|array_key_exists|key_exists|preg_match|str_starts_with|str_ends_with|str_contains|strn?cmp|strn?casecmp|substr_compare|hash_equals|stri?pos|stri?str|parse_url|gethostbyname[l]?|dns_get_record|ip2long|inet_pton)$|allow|valid|safe|check_?(?:url|uri|host|domain)|whitelist|permit|trust")))
+                             (has (switch))
+                             (has (match))))
+                                   (call))))))))))
+               :dangerous-operand (argument :index 0)
+               :accepts [request-url])])))

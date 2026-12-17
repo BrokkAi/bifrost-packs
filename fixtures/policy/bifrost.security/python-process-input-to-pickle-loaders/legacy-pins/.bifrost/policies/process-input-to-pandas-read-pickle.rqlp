@@ -1,0 +1,90 @@
+; Lead: BrokkAi/bifrost-packs#446 (pandas part).
+; Product source contract: pandas.read_pickle(filepath_or_buffer,
+; compression="infer") (and, from 1.2.0, storage_options=) opens the path or
+; buffer and loads it with pickle (pandas/io/pickle.py). There is no safe mode.
+;
+; Engine contract: bifrost.python-pandas-1-0-0-declarations (1.0.0 up to 1.2.0)
+; and bifrost.python-pandas-1-2-0-declarations (1.2.0 up to 3.2.0) declare
+; pandas.read_pickle and activate on `pkg:pypi/pandas` evidence. Without pandas
+; evidence the sink does not resolve and the rule is not run, which is not a
+; clean result. Sources are os.environ keyed reads and sys.argv indexed reads.
+; The sink names the callee `read_pickle`, so an aliased import (`from pandas
+; import read_pickle as rp`) is not reported (bifrost-dev#21903, see the joblib
+; rule).
+;
+; Reported: an os.environ or sys.argv value that reaches filepath_or_buffer.
+; Not reported: a constant path. Not covered: DataFrame.to_pickle round trips,
+; request and upload sources, and paths built through unmodelled helpers.
+;
+(policy
+  :schema-version 1
+  :id "bifrost.security.python.process-input-to-pandas-read-pickle"
+  :name "Process input picks the file pandas.read_pickle unpickles"
+  :message "A process input picks the file that pandas.read_pickle unpickles"
+  :severity error
+  :description "Reports values read from the CPython process environment (os.environ) or the launch argument vector (sys.argv) that reach the filepath_or_buffer argument of pandas.read_pickle on pandas 1.0.0 to 3.1.x. read_pickle loads the file with pickle, so whoever chooses or writes it runs code in the process. Source identity is the import binder plus the reviewed process-input model; sink identity is the reviewed pandas.read_pickle member."
+  :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-security-pack"
+  :tags ["security" "python" "pandas" "deserialization" "cwe-502"]
+  :analysis
+    (analysis
+      :type taint
+      :mode may
+      :call-modeling (call-modeling :unmodeled require-model)
+      :sources
+        (endpoint-set
+          :entries [
+            (source
+              :id os-environ-read
+              :display-name "os.environ keyed read"
+              :categories [input.environment io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (keyed-read-value
+                      :runtime python
+                      :global os
+                      :container environ
+                      :key-kind static-property
+                      :source-origin pristine_input
+                      (field_access :field (name "environ")))))
+              :bind matched-value
+              :labels [attacker-controlled])
+            (source
+              :id sys-argv-read
+              :display-name "sys.argv indexed read"
+              :categories [input.user-controlled io.external]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (keyed-read-value
+                      :runtime python
+                      :global sys
+                      :container argv
+                      :key-kind static-index
+                      :source-origin pristine_input
+                      (field_access :field (name "argv")))))
+              :bind matched-value
+              :labels [attacker-controlled])])
+      :sinks
+        (endpoint-set
+          :entries [
+            (sink
+              :id pandas-read-pickle
+              :display-name "pandas.read_pickle path"
+              :categories [deserialization]
+              :selector
+                (rql
+                  :schema-version 1
+                  (language python
+                    (call-argument :formal-index 0
+                      (resolved-call :resolves-to "pandas.read_pickle" :proof exact
+                        (call-bindings
+                          (call-shape
+                            (call :callee (name "read_pickle"))))))))
+              :dangerous-operand (argument :index 0)
+              :accepts [attacker-controlled])]))
+  :classification
+    (classification
+      :fallback (classification-id :taxonomy "CWE" :id "502")))

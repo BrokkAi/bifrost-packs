@@ -64,6 +64,12 @@ identity `cc7ebd1676e002b657e10304cfd977bc289e25ed`), evaluation date
 
 ## Known limits
 
+- **False clean for a renamed Node core import** (BrokkAi/bifrost-dev#21843):
+  `const { readFileSync: read } = require("fs")` or its
+  `import { … as … }` form does not resolve to the declared member on
+  Bifrost 0.16.0 and 0.17.0. The call matches no sink, and the run can be
+  `complete` with no finding. Calls through the module object are not
+  affected.
 - Only `process.argv` is a source (bifrost-dev#9986 for `process.env` and
   request values).
 - Only the members above are sinks. The callback and `fs/promises` ones give
