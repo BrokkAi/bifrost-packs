@@ -1,7 +1,7 @@
 {
   "schema_version": 8,
   "pack_id": "bifrost.go.stdlib.net-http-declarations",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "producer": {
     "name": "bifrost",
     "version": "0.11.3"
@@ -17,7 +17,7 @@
     ]
   },
   "provenance": {
-    "source": "https://go.dev/src/net/http/server.go (http.Handle, http.HandleFunc, http.Serve, http.ListenAndServe, http.NewServeMux, http.ServeMux.Handle, http.ServeMux.HandleFunc, http.Handler, http.ServeMux, http.HandlerFunc) and https://go.dev/src/net/http/client.go (http.Get) and https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/net/http/request.go (http.Request, (*Request).FormValue)",
+    "source": "https://go.dev/src/net/http/server.go (http.Handle, http.HandleFunc, http.Serve, http.ListenAndServe, http.NewServeMux, http.ServeMux.Handle, http.ServeMux.HandleFunc, http.Handler, http.ServeMux, http.HandlerFunc) and https://go.dev/src/net/http/client.go (http.Get) and https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/net/http/request.go (http.Request, its exported fields, (*Request).FormValue, Context, WithContext, Clone) and https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/net/http/response.go (http.Response and its exported fields) and https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/net/http/header.go (http.Header and its exported methods)",
     "revision": "go1.26.0"
   },
   "license": "BSD-3-Clause",
@@ -140,6 +140,46 @@
               "kind": "artifact",
               "path": "src/net/http/request.go",
               "symbol": "net/http.Request"
+            }
+          },
+          {
+            "id": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "net/http.Response",
+            "type_kind": "struct",
+            "visibility": "public",
+            "is_abstract": false,
+            "is_sealed": false,
+            "has_explicit_type_terms": false,
+            "type_parameters": [],
+            "type_parameter_constraints": [],
+            "embedded_types": [],
+            "hierarchy": [],
+            "aliases": [],
+            "extension_surfaces": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response"
+            }
+          },
+          {
+            "id": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+            "name": "net/http.Header",
+            "type_kind": "class",
+            "visibility": "public",
+            "is_abstract": false,
+            "is_sealed": false,
+            "has_explicit_type_terms": false,
+            "type_parameters": [],
+            "type_parameter_constraints": [],
+            "embedded_types": [],
+            "hierarchy": [],
+            "aliases": [],
+            "extension_surfaces": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/header.go",
+              "symbol": "net/http.Header"
             }
           }
         ],
@@ -549,6 +589,1510 @@
               "kind": "artifact",
               "path": "src/net/http/request.go",
               "symbol": "net/http.Request.FormValue"
+            }
+          },
+          {
+            "id": "member.1d430113ab46901afafab5cff89ce619f56c79e9b7dfc1d5928fefe77e147328",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Method",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Method"
+            }
+          },
+          {
+            "id": "member.a50de37b24b7ef364167086bb2991b8d626d784e358153e3b85ca73eef179609",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "URL",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "named",
+                  "name": "net/url.URL",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.URL"
+            }
+          },
+          {
+            "id": "member.83cb460279e5d88c7c54a317c64910a6ad7b61e8e012f48b26211ca900756881",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Proto",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Proto"
+            }
+          },
+          {
+            "id": "member.9ae1c075e0a476dc904e6c784252049ceb14b95658623fb6a17d4986e0f36b23",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "ProtoMajor",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "int",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.ProtoMajor"
+            }
+          },
+          {
+            "id": "member.8436170d3e6de238f14d6f0576d35135647cd77fe6a494fe7ba556b771390dc1",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "ProtoMinor",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "int",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.ProtoMinor"
+            }
+          },
+          {
+            "id": "member.eaa8192886cddfcfc17c048725661a7d815b8fc44affb90e44ef35a65dfd4c4d",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Header",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "declared",
+                "id": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Header"
+            }
+          },
+          {
+            "id": "member.8a73d02cfce9aefe5c559c382bda446a21c281dae94157366d13f7682dd90d8a",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Body",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "io.ReadCloser",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Body"
+            }
+          },
+          {
+            "id": "member.e0dbd0a18b7790a608b88eea592516d33961cf7c38267cd472cc5960d68472f4",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "ContentLength",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "int64",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.ContentLength"
+            }
+          },
+          {
+            "id": "member.8b67a31efbb997f07d4689a8e3a91fcefd96f014cc161a50a71189191e66f082",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "TransferEncoding",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "string",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.TransferEncoding"
+            }
+          },
+          {
+            "id": "member.c7706429e2421ba0ddefe11a7e033b66b04a3b88df4f589a468684f2553962ee",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Close",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Close"
+            }
+          },
+          {
+            "id": "member.70ff3fff20a2d9d61a0888b4472d9e83aca095a03a74b1bc34cb16bab89e1fa4",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Host",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Host"
+            }
+          },
+          {
+            "id": "member.166f0d9f5907110de0ceec9bd847188ad39353565b699db6f7d279a36669daf7",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Form",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "net/url.Values",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Form"
+            }
+          },
+          {
+            "id": "member.c649766631185b11bae884ce61ef2f0cee4f3a20fdb8f610ffc45f9e0600b60f",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "MultipartForm",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "named",
+                  "name": "mime/multipart.Form",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.MultipartForm"
+            }
+          },
+          {
+            "id": "member.2e083a3eb6dbaa58117716ea299f80cd3d3b7e72808624c2a7e7e70975e2844d",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Trailer",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "declared",
+                "id": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Trailer"
+            }
+          },
+          {
+            "id": "member.cb35241b4dcc84154e144660fcb31adefadf215770fce45b897c5fb62c88a1b8",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "RemoteAddr",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.RemoteAddr"
+            }
+          },
+          {
+            "id": "member.c908c756d1ef4f67024f05649c15609b21f13dbf85986e01e7817adad09abd33",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "RequestURI",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.RequestURI"
+            }
+          },
+          {
+            "id": "member.f7381f12645a1f14777456f4879c0880190eedd70d13097dba6c50b0e9168e09",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "TLS",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "named",
+                  "name": "crypto/tls.ConnectionState",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.TLS"
+            }
+          },
+          {
+            "id": "member.f8a95b1b63fd3f9eb60ab055012ec7cf5e67a5761e359294119adbfdc7d66cec",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "Status",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.Status"
+            }
+          },
+          {
+            "id": "member.827be905a0dc08194bc26f9e122a2ad0153df1aa4258bb0c4a952e707c43e0fa",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "StatusCode",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "int",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.StatusCode"
+            }
+          },
+          {
+            "id": "member.82c588f63b35130661b1925929f44e8294cb52b44f6e7903362d298febf3779e",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "Proto",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.Proto"
+            }
+          },
+          {
+            "id": "member.787bd0628ffd38859edf43cab709faa1dce3a79faa8478f8e8abd0d4d5ff7437",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "ProtoMajor",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "int",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.ProtoMajor"
+            }
+          },
+          {
+            "id": "member.2797ef61b5ff92ce88f61bcd888d5c60b03c7bd7b115fd85ca389f56ef0e15ec",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "ProtoMinor",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "int",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.ProtoMinor"
+            }
+          },
+          {
+            "id": "member.8a759f7fa3a6b0960926a90d393a7ef37180cdf49c4685c0a165a724be8f028d",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "Header",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "declared",
+                "id": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.Header"
+            }
+          },
+          {
+            "id": "member.c517fbef969c2089d3ffbb857507209dd54aa5d3acb18a4e9405a3b28b4e9ce9",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "Body",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "io.ReadCloser",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.Body"
+            }
+          },
+          {
+            "id": "member.b6b7a0dd49248d44e845d733fa1a974bf435522065a01982a1b137bd24e5e6e0",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "ContentLength",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "int64",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.ContentLength"
+            }
+          },
+          {
+            "id": "member.3e5c78c87bc375a49406a31c9a823a7d30d939236a1242c656d9a74ead9c7269",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "TransferEncoding",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "string",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.TransferEncoding"
+            }
+          },
+          {
+            "id": "member.7cd06d9aa88360708745527facbf44b6538e4a7de65e2ee73847f0fbe6ae79e1",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "Close",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.Close"
+            }
+          },
+          {
+            "id": "member.30c6cf9c025138c52d4c398af0172ce15ec9c3d6eab6ccbfe271bfbdfc04ac27",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "Trailer",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "declared",
+                "id": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.Trailer"
+            }
+          },
+          {
+            "id": "member.1bbda9f09d259261dc06bc21198e8bc206b72a52ab613192dfd2e79d07a193e9",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "Request",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "declared",
+                  "id": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.Request"
+            }
+          },
+          {
+            "id": "member.efeba1c8daa9e8b6a9c72442e471e7da6af57a7f6b68222ff71e0289ddff155a",
+            "owner": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+            "name": "Add",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "kind": "named",
+                    "name": "string",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "string",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ]
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/header.go",
+              "symbol": "net/http.Header.Add"
+            }
+          },
+          {
+            "id": "member.587766e62773d6d8a38a1880d2e715d34fd22d00ead860a4b8d32239c2a3ec9a",
+            "owner": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+            "name": "Set",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "kind": "named",
+                    "name": "string",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "kind": "named",
+                    "name": "string",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ]
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/header.go",
+              "symbol": "net/http.Header.Set"
+            }
+          },
+          {
+            "id": "member.891c7806d84c9042b2fd54ceb5410873ac3a302e2d8ba049cf1cc93bc83a939d",
+            "owner": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+            "name": "Get",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "kind": "named",
+                    "name": "string",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/header.go",
+              "symbol": "net/http.Header.Get"
+            }
+          },
+          {
+            "id": "member.fafcf49c23528f39dffbf5c36c87bf43b9d0fcb442a6bebaf579df168448fedf",
+            "owner": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+            "name": "Del",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "kind": "named",
+                    "name": "string",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ]
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/header.go",
+              "symbol": "net/http.Header.Del"
+            }
+          },
+          {
+            "id": "member.4a4279017c53c8b5609ded8fd3b5a1247d2b0488c92cf74449e3ca2cd8abcecb",
+            "owner": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+            "name": "Write",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "w",
+                  "type": {
+                    "kind": "named",
+                    "name": "io.Writer",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "error",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/header.go",
+              "symbol": "net/http.Header.Write"
+            }
+          },
+          {
+            "id": "member.d509039f2b0d78799bebd91e086d4896fd00399787e2e34913357be402207250",
+            "owner": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+            "name": "WriteSubset",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "w",
+                  "type": {
+                    "kind": "named",
+                    "name": "io.Writer",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                },
+                {
+                  "name": "exclude",
+                  "type": {
+                    "kind": "map",
+                    "key": {
+                      "kind": "named",
+                      "name": "string",
+                      "arguments": [],
+                      "nullable": false
+                    },
+                    "value": {
+                      "kind": "named",
+                      "name": "bool",
+                      "arguments": [],
+                      "nullable": false
+                    }
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "named",
+                "name": "error",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/header.go",
+              "symbol": "net/http.Header.WriteSubset"
+            }
+          }
+        ],
+        "relations": []
+      }
+    },
+    {
+      "id": "go.stdlib.net-http.declarations.go1-8",
+      "activation": [
+        {
+          "toolchain": {
+            "name": "go",
+            "version": ">=1.8.0, <2.0.0"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [],
+        "members": [
+          {
+            "id": "member.a383a7ec63a15ca079d2836374c5cc73d2ede4a00c3d707566156b847f51d223",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "PostForm",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "net/url.Values",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.PostForm"
+            }
+          },
+          {
+            "id": "member.cbf1e572b2b821d7523c17555a38a8707ac46dc336c4336de65190284356708b",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "GetBody",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [],
+                "result": {
+                  "kind": "tuple",
+                  "elements": [
+                    {
+                      "kind": "named",
+                      "name": "io.ReadCloser",
+                      "arguments": [],
+                      "nullable": false
+                    },
+                    {
+                      "kind": "named",
+                      "name": "error",
+                      "arguments": [],
+                      "nullable": false
+                    }
+                  ]
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.GetBody"
+            }
+          },
+          {
+            "id": "member.ae0ca5550c708283c95ade37f7582f8f426cc49966d3ee39d4cd1d17d2921b50",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Cancel",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "channel",
+                "element": {
+                  "kind": "named",
+                  "name": "struct{}",
+                  "arguments": [],
+                  "nullable": false
+                },
+                "direction": "receive"
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Cancel"
+            }
+          },
+          {
+            "id": "member.337538016497376570046aff945938525859a02b0e666704a86983bbd788ca75",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Response",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "declared",
+                  "id": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Response"
+            }
+          },
+          {
+            "id": "member.80426d40b3a1291fd385ad3c4ddd47f4644405bd18f8f7c997dc15d02523a5b8",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "Uncompressed",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.Uncompressed"
+            }
+          },
+          {
+            "id": "member.dea383d8d8f1ba6f6c85d77af441da56c21f1a3f0509920ab020f6602cca26c2",
+            "owner": "type.2d395962cc88864fa661dcfbe3e43c6fb3c73d5be1724053c959c185c7498dbe",
+            "name": "TLS",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "named",
+                  "name": "crypto/tls.ConnectionState",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/response.go",
+              "symbol": "net/http.Response.TLS"
+            }
+          },
+          {
+            "id": "member.4d79b55e1cd6f15b82c9d7667642926c270410baa3c4bca0eba38a18dcf49ea0",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Context",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "context.Context",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": true
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Context"
+            }
+          },
+          {
+            "id": "member.d5e930463ecc97ab465bb64af24885d25d064b265d1480d3ed424cb50d8bc3bb",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "WithContext",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "ctx",
+                  "type": {
+                    "kind": "named",
+                    "name": "context.Context",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "declared",
+                  "id": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "receiver": {
+              "pointer": true
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.WithContext"
+            }
+          }
+        ],
+        "relations": []
+      }
+    },
+    {
+      "id": "go.stdlib.net-http.declarations.go1-14",
+      "activation": [
+        {
+          "toolchain": {
+            "name": "go",
+            "version": ">=1.14.0, <2.0.0"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [],
+        "members": [
+          {
+            "id": "member.beb79198b33ec56a4207d525be1dcccb4d231c43850bb63c7da93a3d5805def4",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Clone",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "ctx",
+                  "type": {
+                    "kind": "named",
+                    "name": "context.Context",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "declared",
+                  "id": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "receiver": {
+              "pointer": true
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Clone"
+            }
+          },
+          {
+            "id": "member.7f4faaa2da0dd755f2c6f8ef8e0c4ccb729926e57526b954ab3c05761f6023bd",
+            "owner": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+            "name": "Clone",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "declared",
+                "id": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/header.go",
+              "symbol": "net/http.Header.Clone"
+            }
+          },
+          {
+            "id": "member.3f086f5213a18bd5cf7f097569e73529c0494221aa7245ee731cb10824ff8ba8",
+            "owner": "type.523a7562a04352fb9142003480c1c5e278b1f6a74a8d922336cc75a19f8313e9",
+            "name": "Values",
+            "member_kind": "method",
+            "visibility": "public",
+            "callable_family_complete": true,
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "kind": "named",
+                    "name": "string",
+                    "arguments": [],
+                    "nullable": false
+                  },
+                  "optional": false,
+                  "variadic": false
+                }
+              ],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "string",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "receiver": {
+              "pointer": false
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/header.go",
+              "symbol": "net/http.Header.Values"
+            }
+          }
+        ],
+        "relations": []
+      }
+    },
+    {
+      "id": "go.stdlib.net-http.declarations.go1-23",
+      "activation": [
+        {
+          "toolchain": {
+            "name": "go",
+            "version": ">=1.23.0, <2.0.0"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [],
+        "members": [
+          {
+            "id": "member.baa27df54b5d54ccf4baa879af1c34bc4f82a3c2ae7eb822475081b1ee72e214",
+            "owner": "type.97ff26c9ed1757158ac2236b14d93dbdd0172694aceb6b8a8ded3387f52613a7",
+            "name": "Pattern",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/net/http/request.go",
+              "symbol": "net/http.Request.Pattern"
             }
           }
         ],
