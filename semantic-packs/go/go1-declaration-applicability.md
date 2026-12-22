@@ -9,6 +9,11 @@ package, a behavior or ABI model, or an assertion about prerelease builds.
 The declared `net/http.Request.FormValue` type and signature come from the
 immutable Go 1.26.0 source at
 [request.go](https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/net/http/request.go).
+The exported fields of `net/http.Request`, `Response` and `net/url.URL`, the
+`http.Header` type and its methods, and `Request.Context`, `WithContext` and `Clone`
+come from `request.go`, `response.go`, `header.go` and `net/url/url.go` at the same
+revision. Members added after Go 1.0 are in shards that activate later; see
+[the Go floor audit](go-stdlib-floor-applicability.md).
 The `database/sql` DB, Tx, Stmt and Result types and three Exec signatures
 come from [sql.go](https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/database/sql/sql.go).
 The declaration models retain their own Go 1.26.0 provenance and BSD notice;

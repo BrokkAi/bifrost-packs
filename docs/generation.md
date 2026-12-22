@@ -137,6 +137,39 @@ specs pin commit `65b68f55b537ab77b7ecd8569b0c838aac9be0ea`.
 and io packs. The io declarations pack does not yet declare the `io.Reader`
 family of interfaces that #209 asks for.
 
+## Go struct field declarations
+
+`bifrost.go.stdlib.net-http-declarations` 3.3.0 and
+`bifrost.go.stdlib.net-url-declarations` 3.2.0 declare every exported field of
+`http.Request`, `http.Response` and `url.URL` in Go 1.26.0. Before this, `Request` had
+only `FormValue` and `URL` had only `Scheme`: the models were written by hand for one
+rule at a time and no check compared a declared struct with its Go source. The new job
+`go-stdlib-crypto-tls-declarations` (`bifrost.go.stdlib.crypto-tls-declarations` 0.1.0)
+does the same for `tls.Config` and `tls.ConnectionState`. The HTTP pack also declares
+`http.Header` with its methods, and `Request.Context`, `WithContext` and `Clone`.
+
+Members that Go added after a pack's floor are in later shards, which the specs pin
+with `shard_activation_pins`; see `semantic-packs/go/go-stdlib-floor-applicability.md`.
+The specs pin commit `1767db2d39f9aad1b7b86279b0a2a111a2c9face`.
+`tests/test_go_struct_field_declarations.py` pins the field lists.
+
+On released Bifrost 0.17.3, keys in struct literals such as
+`&tls.Config{InsecureSkipVerify: true}` and `&http.Request{Header: h}` now resolve to
+one exact member, and `h.Get` on an `http.Header` parameter resolves to
+`net/http.Header.Get`; both were open before. These limits are in the engine and do not
+change:
+
+- `state-events-of` still reports `field_memory/unknown/ExactFieldLayout` for
+  `req.Host = x` and `req.Header.Get(...)`. Go lowering emits that gap for every
+  imported field, and flow state does not read the declarations.
+- The receiver in `req.Header.Get(...)` is still unproven, because it is a field read.
+
+Structs that these packs declare without all their exported fields:
+`os/exec.ExitError` (`Stderr` and the embedded `*os.ProcessState`) and
+`compress/gzip.Reader` (the embedded `Header`). `http.Client`, `Server`, `Transport` and
+`Cookie`, `exec.Cmd`, `os.PathError`, `io.LimitedReader`, `sql.DBStats` and the `sql.Null*`
+types, and the `encoding/json` error types are not declared at all.
+
 ## Python performance summaries 1.2.0
 
 `bifrost.python-performance-summaries` 1.2.0 (#168) adds declared effects for

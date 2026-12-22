@@ -1,0 +1,1763 @@
+{
+  "schema_version": 8,
+  "pack_id": "bifrost.go.stdlib.crypto-tls-declarations",
+  "version": "0.1.0",
+  "producer": {
+    "name": "bifrost",
+    "version": "0.15.5"
+  },
+  "language": "go",
+  "ecosystem": "go-stdlib",
+  "compatibility": {
+    "toolchains": [
+      {
+        "name": "go",
+        "requirement": ">=1.15.0, <2.0.0"
+      }
+    ]
+  },
+  "provenance": {
+    "source": "https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/crypto/tls/common.go (tls.Config and tls.ConnectionState, their exported fields)",
+    "revision": "go1.26.0"
+  },
+  "license": "BSD-3-Clause",
+  "completeness": "partial",
+  "safety": {
+    "generated_code_only": false,
+    "review_required": false
+  },
+  "shards": [
+    {
+      "id": "go.stdlib.crypto-tls.declarations",
+      "activation": [
+        {
+          "toolchain": {
+            "name": "go",
+            "version": ">=1.15.0, <2.0.0"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [
+          {
+            "id": "type.21037db593b757328652168b4dfb424882647e8b6fc3ab07e937b38f093ca26b",
+            "name": "crypto/tls",
+            "type_kind": "module",
+            "visibility": "package",
+            "is_abstract": false,
+            "is_sealed": false,
+            "has_explicit_type_terms": false,
+            "type_parameters": [],
+            "type_parameter_constraints": [],
+            "embedded_types": [],
+            "hierarchy": [],
+            "aliases": [
+              "tls"
+            ],
+            "extension_surfaces": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls"
+            }
+          },
+          {
+            "id": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "crypto/tls.Config",
+            "type_kind": "struct",
+            "visibility": "public",
+            "is_abstract": false,
+            "is_sealed": false,
+            "has_explicit_type_terms": false,
+            "type_parameters": [],
+            "type_parameter_constraints": [],
+            "embedded_types": [],
+            "hierarchy": [],
+            "aliases": [],
+            "extension_surfaces": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config"
+            }
+          },
+          {
+            "id": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "crypto/tls.ConnectionState",
+            "type_kind": "struct",
+            "visibility": "public",
+            "is_abstract": false,
+            "is_sealed": false,
+            "has_explicit_type_terms": false,
+            "type_parameters": [],
+            "type_parameter_constraints": [],
+            "embedded_types": [],
+            "hierarchy": [],
+            "aliases": [],
+            "extension_surfaces": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState"
+            }
+          }
+        ],
+        "members": [
+          {
+            "id": "member.452ddc0258740fef7e6860e530f642d9c1e4e9f288a304c49cb6465cd24f1024",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "Rand",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "io.Reader",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.Rand"
+            }
+          },
+          {
+            "id": "member.9a04117bfe5fea790f25bce69e80d74f28b56b2f7af735ee7b73800634b99222",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "Time",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [],
+                "result": {
+                  "kind": "named",
+                  "name": "time.Time",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.Time"
+            }
+          },
+          {
+            "id": "member.6c64f0347209cb26d9dfaad59dc3c0fdef2ea7c11106c35292a7cfa5c2f67639",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "Certificates",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "crypto/tls.Certificate",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.Certificates"
+            }
+          },
+          {
+            "id": "member.da1427ba5b66143bf37e0fc9233649c76637e094b31fc2f68543e42bf3d938c9",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "NameToCertificate",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "map",
+                "key": {
+                  "kind": "named",
+                  "name": "string",
+                  "arguments": [],
+                  "nullable": false
+                },
+                "value": {
+                  "kind": "pointer",
+                  "element": {
+                    "kind": "named",
+                    "name": "crypto/tls.Certificate",
+                    "arguments": [],
+                    "nullable": false
+                  }
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.NameToCertificate"
+            }
+          },
+          {
+            "id": "member.b83fb465c0647bdba454afe44cb99ca9d9b8d8cb2c41f1eef4b7708cc05ecc15",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "GetCertificate",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "type": {
+                      "kind": "pointer",
+                      "element": {
+                        "kind": "named",
+                        "name": "crypto/tls.ClientHelloInfo",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    "optional": false,
+                    "variadic": false
+                  }
+                ],
+                "result": {
+                  "kind": "tuple",
+                  "elements": [
+                    {
+                      "kind": "pointer",
+                      "element": {
+                        "kind": "named",
+                        "name": "crypto/tls.Certificate",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    {
+                      "kind": "named",
+                      "name": "error",
+                      "arguments": [],
+                      "nullable": false
+                    }
+                  ]
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.GetCertificate"
+            }
+          },
+          {
+            "id": "member.d3501f308feeda6ac496447840b1e181d587fa89220e17a07851a2e67aeac854",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "GetClientCertificate",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "type": {
+                      "kind": "pointer",
+                      "element": {
+                        "kind": "named",
+                        "name": "crypto/tls.CertificateRequestInfo",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    "optional": false,
+                    "variadic": false
+                  }
+                ],
+                "result": {
+                  "kind": "tuple",
+                  "elements": [
+                    {
+                      "kind": "pointer",
+                      "element": {
+                        "kind": "named",
+                        "name": "crypto/tls.Certificate",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    {
+                      "kind": "named",
+                      "name": "error",
+                      "arguments": [],
+                      "nullable": false
+                    }
+                  ]
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.GetClientCertificate"
+            }
+          },
+          {
+            "id": "member.69e25cbe25e18bad0c338c32d5afd360e3e2b84abc30c1bf2beea6949b3c2f89",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "GetConfigForClient",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "type": {
+                      "kind": "pointer",
+                      "element": {
+                        "kind": "named",
+                        "name": "crypto/tls.ClientHelloInfo",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    "optional": false,
+                    "variadic": false
+                  }
+                ],
+                "result": {
+                  "kind": "tuple",
+                  "elements": [
+                    {
+                      "kind": "pointer",
+                      "element": {
+                        "kind": "declared",
+                        "id": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    {
+                      "kind": "named",
+                      "name": "error",
+                      "arguments": [],
+                      "nullable": false
+                    }
+                  ]
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.GetConfigForClient"
+            }
+          },
+          {
+            "id": "member.80a231c34a2a4894ded3531c71b5e6d2c4b031c4147cf8fac5790e1096d95ee3",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "VerifyPeerCertificate",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "name": "rawCerts",
+                    "type": {
+                      "kind": "slice",
+                      "element": {
+                        "kind": "slice",
+                        "element": {
+                          "kind": "named",
+                          "name": "byte",
+                          "arguments": [],
+                          "nullable": false
+                        }
+                      }
+                    },
+                    "optional": false,
+                    "variadic": false
+                  },
+                  {
+                    "name": "verifiedChains",
+                    "type": {
+                      "kind": "slice",
+                      "element": {
+                        "kind": "slice",
+                        "element": {
+                          "kind": "pointer",
+                          "element": {
+                            "kind": "named",
+                            "name": "crypto/x509.Certificate",
+                            "arguments": [],
+                            "nullable": false
+                          }
+                        }
+                      }
+                    },
+                    "optional": false,
+                    "variadic": false
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "name": "error",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.VerifyPeerCertificate"
+            }
+          },
+          {
+            "id": "member.07ef076fbdb9149d5e905c9606c5191401e95a06cc6b53d80c55b1aaf1b5979b",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "VerifyConnection",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "type": {
+                      "kind": "declared",
+                      "id": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+                      "arguments": [],
+                      "nullable": false
+                    },
+                    "optional": false,
+                    "variadic": false
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "name": "error",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.VerifyConnection"
+            }
+          },
+          {
+            "id": "member.67c520080ffb9ee2dd8e389a7a433ad0135b414d2ece4d07b76d389bb405928c",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "RootCAs",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "named",
+                  "name": "crypto/x509.CertPool",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.RootCAs"
+            }
+          },
+          {
+            "id": "member.23835455a872a50fe9fc64bbd0eb35a483d9c16c25c3b16d88a7153bf70b788b",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "NextProtos",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "string",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.NextProtos"
+            }
+          },
+          {
+            "id": "member.b056294fe48927da3374af06c2e15190b262e5c58a9f0aa1f2fb9a37b37a003d",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "ServerName",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.ServerName"
+            }
+          },
+          {
+            "id": "member.624a895a6cc508882a6e10a7d1dd8a6c0da5575a522007c68d27faf8434b9fb6",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "ClientAuth",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "crypto/tls.ClientAuthType",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.ClientAuth"
+            }
+          },
+          {
+            "id": "member.41d257ce92aa614f99de4c3fac4f291ed2a0a159436048dab1016c79ffa6dd47",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "ClientCAs",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "pointer",
+                "element": {
+                  "kind": "named",
+                  "name": "crypto/x509.CertPool",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.ClientCAs"
+            }
+          },
+          {
+            "id": "member.917d6001388c501b8ae1ea88f0aa6320c8d0d781128fd3f1cb19277210da84eb",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "InsecureSkipVerify",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.InsecureSkipVerify"
+            }
+          },
+          {
+            "id": "member.e555b52a6e1087fcd2c0c69b0a8837683ce06e470ce249ecd947f97f8406b168",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "CipherSuites",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "uint16",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.CipherSuites"
+            }
+          },
+          {
+            "id": "member.2a56b936dad98b3c58dae8257c978adb4a51439d402e1d5b06a1f933505a412b",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "PreferServerCipherSuites",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.PreferServerCipherSuites"
+            }
+          },
+          {
+            "id": "member.7b17fef006be0dd482dac9581c3b3fe1e58a8a5c6a7e96cd37a5fd5ae71d8796",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "SessionTicketsDisabled",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.SessionTicketsDisabled"
+            }
+          },
+          {
+            "id": "member.b14c8e12556b7b04af60563fabe82d2085d618a69ff8b227d82220ed7deed4b8",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "SessionTicketKey",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "fixed_array",
+                "element": {
+                  "kind": "named",
+                  "name": "byte",
+                  "arguments": [],
+                  "nullable": false
+                },
+                "length": "32"
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.SessionTicketKey"
+            }
+          },
+          {
+            "id": "member.43beece42aef42ec62a7e3ea018290b465dc7778b00cd00cd784f543fc0f7553",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "ClientSessionCache",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "crypto/tls.ClientSessionCache",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.ClientSessionCache"
+            }
+          },
+          {
+            "id": "member.1063e17e71f9538a424f49831f60cadd7e1acc0af1f0f5b82778b24573c3d289",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "MinVersion",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "uint16",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.MinVersion"
+            }
+          },
+          {
+            "id": "member.3d4287b6e8d4d1f354f80eecb2ec34928dadcfda6d456fbcde7b63c074cf5df4",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "MaxVersion",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "uint16",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.MaxVersion"
+            }
+          },
+          {
+            "id": "member.1432a797c714894314c0323d71e582dfa2dd7afc4164c91f531cf0907b67f9c9",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "CurvePreferences",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "crypto/tls.CurveID",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.CurvePreferences"
+            }
+          },
+          {
+            "id": "member.c8dd0837f4659b212ec3de38487a12842d1d1cc4687bcf3e1edbc61524273c65",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "DynamicRecordSizingDisabled",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.DynamicRecordSizingDisabled"
+            }
+          },
+          {
+            "id": "member.641f19ec1cf93d3be5bf975cc933672ccc2f3938e2c47ef4cdd1c0a5d7b4726a",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "Renegotiation",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "crypto/tls.RenegotiationSupport",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.Renegotiation"
+            }
+          },
+          {
+            "id": "member.4b0e7e6c7c61ce37d5e1e558a5ed344c45b733a39e9b53b1ee6bf6e9388be500",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "KeyLogWriter",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "io.Writer",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.KeyLogWriter"
+            }
+          },
+          {
+            "id": "member.6a5f5ab3bbc1906e3b9f50baac8a7d0a24f4700ec3b97c231342345311b1c27c",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "Version",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "uint16",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.Version"
+            }
+          },
+          {
+            "id": "member.703a4ea8a333edec1e3bf28f43f1a99bf655e3a3846366240e245d01ce827c67",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "HandshakeComplete",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.HandshakeComplete"
+            }
+          },
+          {
+            "id": "member.81df1d1f84d2dd4a988477273078a4c174b42278bbbb060118e7289e65221d82",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "DidResume",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.DidResume"
+            }
+          },
+          {
+            "id": "member.c435190f8fd2cd30cb31890897612e16757d6c2eaa5e3ad423c6c0f1032d0ecc",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "CipherSuite",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "uint16",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.CipherSuite"
+            }
+          },
+          {
+            "id": "member.73847fa586bb3743678f013a87bc33299bb1b3148963ff32d1274f450b8874ff",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "NegotiatedProtocol",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.NegotiatedProtocol"
+            }
+          },
+          {
+            "id": "member.2319706f4f378f31aa8b143c199ce7102336414eb488acdc556968b89f66b9cf",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "NegotiatedProtocolIsMutual",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.NegotiatedProtocolIsMutual"
+            }
+          },
+          {
+            "id": "member.5ade9058684f8ba2e773013cf497fcd3956e2e6288f0e5b6fe89d5f76434b133",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "ServerName",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "string",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.ServerName"
+            }
+          },
+          {
+            "id": "member.7d74b8917a8e41d68354fe8109ce216e8f35a518aae23861455be98d1f2a220e",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "PeerCertificates",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "pointer",
+                  "element": {
+                    "kind": "named",
+                    "name": "crypto/x509.Certificate",
+                    "arguments": [],
+                    "nullable": false
+                  }
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.PeerCertificates"
+            }
+          },
+          {
+            "id": "member.18d1e502790079c07c94ad62663537f53b0913c43f561ffb3ed0d507ef90cac1",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "VerifiedChains",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "slice",
+                  "element": {
+                    "kind": "pointer",
+                    "element": {
+                      "kind": "named",
+                      "name": "crypto/x509.Certificate",
+                      "arguments": [],
+                      "nullable": false
+                    }
+                  }
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.VerifiedChains"
+            }
+          },
+          {
+            "id": "member.ab89b4aa8e01010abdbd92187739bfa829d2099f42355380ff34a3498e960877",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "SignedCertificateTimestamps",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "slice",
+                  "element": {
+                    "kind": "named",
+                    "name": "byte",
+                    "arguments": [],
+                    "nullable": false
+                  }
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.SignedCertificateTimestamps"
+            }
+          },
+          {
+            "id": "member.9fee185098cc94c9e5fb51ebf63adbd2764caa7a1c386c24eba1f0d65731296e",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "OCSPResponse",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "byte",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.OCSPResponse"
+            }
+          },
+          {
+            "id": "member.ebbf229d20087f795ff26088b10e7d2e8f92f2efad433b098d26de03fca93fd5",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "TLSUnique",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "byte",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.TLSUnique"
+            }
+          }
+        ],
+        "relations": []
+      }
+    },
+    {
+      "id": "go.stdlib.crypto-tls.declarations.go1-21",
+      "activation": [
+        {
+          "toolchain": {
+            "name": "go",
+            "version": ">=1.21.0, <2.0.0"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [],
+        "members": [
+          {
+            "id": "member.d91f741a8a78ed7a5969cc259b8ce4f0963aed5d7fdf625b4b18431c41bb347e",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "UnwrapSession",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "name": "identity",
+                    "type": {
+                      "kind": "slice",
+                      "element": {
+                        "kind": "named",
+                        "name": "byte",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    "optional": false,
+                    "variadic": false
+                  },
+                  {
+                    "name": "cs",
+                    "type": {
+                      "kind": "declared",
+                      "id": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+                      "arguments": [],
+                      "nullable": false
+                    },
+                    "optional": false,
+                    "variadic": false
+                  }
+                ],
+                "result": {
+                  "kind": "tuple",
+                  "elements": [
+                    {
+                      "kind": "pointer",
+                      "element": {
+                        "kind": "named",
+                        "name": "crypto/tls.SessionState",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    {
+                      "kind": "named",
+                      "name": "error",
+                      "arguments": [],
+                      "nullable": false
+                    }
+                  ]
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.UnwrapSession"
+            }
+          },
+          {
+            "id": "member.9f3ee066b80c4e0a645753f80a1aa9fd5fddef9d1fdb467b1a0a998eff1a4fb9",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "WrapSession",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "type": {
+                      "kind": "declared",
+                      "id": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+                      "arguments": [],
+                      "nullable": false
+                    },
+                    "optional": false,
+                    "variadic": false
+                  },
+                  {
+                    "type": {
+                      "kind": "pointer",
+                      "element": {
+                        "kind": "named",
+                        "name": "crypto/tls.SessionState",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    "optional": false,
+                    "variadic": false
+                  }
+                ],
+                "result": {
+                  "kind": "tuple",
+                  "elements": [
+                    {
+                      "kind": "slice",
+                      "element": {
+                        "kind": "named",
+                        "name": "byte",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    {
+                      "kind": "named",
+                      "name": "error",
+                      "arguments": [],
+                      "nullable": false
+                    }
+                  ]
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.WrapSession"
+            }
+          }
+        ],
+        "relations": []
+      }
+    },
+    {
+      "id": "go.stdlib.crypto-tls.declarations.go1-23",
+      "activation": [
+        {
+          "toolchain": {
+            "name": "go",
+            "version": ">=1.23.0, <2.0.0"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [],
+        "members": [
+          {
+            "id": "member.a10d1464276956bb00e8ce0c1d79a9afdbfd5744893fae49ae6d01578d1e7452",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "EncryptedClientHelloConfigList",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "byte",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.EncryptedClientHelloConfigList"
+            }
+          },
+          {
+            "id": "member.6157f26c2eb675ff3779636030d7e608d43a3d698ea3ce134ce60d58dbddc44d",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "EncryptedClientHelloRejectionVerify",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "type": {
+                      "kind": "declared",
+                      "id": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+                      "arguments": [],
+                      "nullable": false
+                    },
+                    "optional": false,
+                    "variadic": false
+                  }
+                ],
+                "result": {
+                  "kind": "named",
+                  "name": "error",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.EncryptedClientHelloRejectionVerify"
+            }
+          },
+          {
+            "id": "member.bfae03cba1c69abdc684297178c39400bbc8500d65c1e98b70f248e0dafbec85",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "ECHAccepted",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.ECHAccepted"
+            }
+          }
+        ],
+        "relations": []
+      }
+    },
+    {
+      "id": "go.stdlib.crypto-tls.declarations.go1-25",
+      "activation": [
+        {
+          "toolchain": {
+            "name": "go",
+            "version": ">=1.25.0, <2.0.0"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [],
+        "members": [
+          {
+            "id": "member.10a2696bfdf4251ddfc2e2b74691167cbca2d9333c6de0df2067acfa8f2b7ec2",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "GetEncryptedClientHelloKeys",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "function",
+                "parameters": [
+                  {
+                    "type": {
+                      "kind": "pointer",
+                      "element": {
+                        "kind": "named",
+                        "name": "crypto/tls.ClientHelloInfo",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    "optional": false,
+                    "variadic": false
+                  }
+                ],
+                "result": {
+                  "kind": "tuple",
+                  "elements": [
+                    {
+                      "kind": "slice",
+                      "element": {
+                        "kind": "named",
+                        "name": "crypto/tls.EncryptedClientHelloKey",
+                        "arguments": [],
+                        "nullable": false
+                      }
+                    },
+                    {
+                      "kind": "named",
+                      "name": "error",
+                      "arguments": [],
+                      "nullable": false
+                    }
+                  ]
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.GetEncryptedClientHelloKeys"
+            }
+          },
+          {
+            "id": "member.d3fc4d02b6234c5c0cfe461fb5bb49af5affe55a913866a52d3ec007f9e22bca",
+            "owner": "type.66fcbb10751c9940e9bba94101970a6d5a659c4451464591b7f501cfd1ef99ae",
+            "name": "EncryptedClientHelloKeys",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "slice",
+                "element": {
+                  "kind": "named",
+                  "name": "crypto/tls.EncryptedClientHelloKey",
+                  "arguments": [],
+                  "nullable": false
+                }
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.Config.EncryptedClientHelloKeys"
+            }
+          },
+          {
+            "id": "member.82fb6ee9a31dd847e2bbce2d3c55f01259e36f24f5ff3dd948cbeb2629003d09",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "CurveID",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "crypto/tls.CurveID",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.CurveID"
+            }
+          }
+        ],
+        "relations": []
+      }
+    },
+    {
+      "id": "go.stdlib.crypto-tls.declarations.go1-26",
+      "activation": [
+        {
+          "toolchain": {
+            "name": "go",
+            "version": ">=1.26.0, <2.0.0"
+          }
+        }
+      ],
+      "payload": {
+        "kind": "declaration_facts",
+        "types": [],
+        "members": [
+          {
+            "id": "member.fde9e860ad834038b3aebb5f61f79381e5a687f47b00417dc6f6271a9cd78ad5",
+            "owner": "type.fd14c5c928bfefe9f78f27c6ae23e08c98f086f292525f776b6929bccba4be80",
+            "name": "HelloRetryRequest",
+            "member_kind": "field",
+            "visibility": "public",
+            "is_static": false,
+            "is_abstract": false,
+            "is_virtual": false,
+            "signature": {
+              "type_parameters": [],
+              "parameters": [],
+              "returns": {
+                "kind": "named",
+                "name": "bool",
+                "arguments": [],
+                "nullable": false
+              }
+            },
+            "aliases": [],
+            "locator": {
+              "kind": "artifact",
+              "path": "src/crypto/tls/common.go",
+              "symbol": "crypto/tls.ConnectionState.HelloRetryRequest"
+            }
+          }
+        ],
+        "relations": []
+      }
+    }
+  ]
+}
