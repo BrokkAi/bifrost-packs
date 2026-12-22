@@ -1,15 +1,61 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "pack_id": "bifrost.go.stdlib.net-http-declarations",
-  "pack_version": "3.2.0",
+  "pack_version": "3.3.0",
   "ecosystem": "go-stdlib",
   "kind": {
-    "artifact_kind": "authored_semantic_model"
+    "artifact_kind": "authored_semantic_model",
+    "shard_activation_pins": [
+      {
+        "shard_id": "go.stdlib.net-http.declarations",
+        "activation": [
+          {
+            "toolchain": {
+              "name": "go",
+              "version": ">=1.0.0, <2.0.0"
+            }
+          }
+        ]
+      },
+      {
+        "shard_id": "go.stdlib.net-http.declarations.go1-8",
+        "activation": [
+          {
+            "toolchain": {
+              "name": "go",
+              "version": ">=1.8.0, <2.0.0"
+            }
+          }
+        ]
+      },
+      {
+        "shard_id": "go.stdlib.net-http.declarations.go1-14",
+        "activation": [
+          {
+            "toolchain": {
+              "name": "go",
+              "version": ">=1.14.0, <2.0.0"
+            }
+          }
+        ]
+      },
+      {
+        "shard_id": "go.stdlib.net-http.declarations.go1-23",
+        "activation": [
+          {
+            "toolchain": {
+              "name": "go",
+              "version": ">=1.23.0, <2.0.0"
+            }
+          }
+        ]
+      }
+    ]
   },
   "artifact": {
     "file_name": "go-stdlib-net-http-declarations.json",
-    "sha256": "5bd34a0e87b74b3d5e09a3e4e67f1731bbe0b8c4c1b94158ac503d94260b07af",
-    "url": "https://github.com/BrokkAi/bifrost-packs/blob/241a7b537cb219fcb239cf7d01cae05d6cbd5c44/semantic-packs/models/go-stdlib-net-http-declarations.json",
+    "sha256": "6977a39378781f4e2bc315d9707365e4dd14bf61d4fd08993304bd9fd2ad88ab",
+    "url": "https://github.com/BrokkAi/bifrost-packs/blob/1767db2d39f9aad1b7b86279b0a2a111a2c9face/semantic-packs/models/go-stdlib-net-http-declarations.json",
     "container": null
   },
   "compatibility": {
@@ -29,7 +75,7 @@
     }
   ],
   "provenance": {
-    "source": "https://go.dev/src/net/http/server.go (http.Handle, http.HandleFunc, http.Serve, http.ListenAndServe, http.NewServeMux, http.ServeMux.Handle, http.ServeMux.HandleFunc, http.Handler, http.ServeMux, http.HandlerFunc) and https://go.dev/src/net/http/client.go (http.Get) and https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/net/http/request.go (http.Request, (*Request).FormValue)",
+    "source": "https://go.dev/src/net/http/server.go (http.Handle, http.HandleFunc, http.Serve, http.ListenAndServe, http.NewServeMux, http.ServeMux.Handle, http.ServeMux.HandleFunc, http.Handler, http.ServeMux, http.HandlerFunc) and https://go.dev/src/net/http/client.go (http.Get) and https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/net/http/request.go (http.Request, its exported fields, (*Request).FormValue, Context, WithContext, Clone) and https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/net/http/response.go (http.Response and its exported fields) and https://github.com/golang/go/blob/d90b98e65320778f3b1f99a6951ab20f04d218b3/src/net/http/header.go (http.Header and its exported methods)",
     "revision": "go1.26.0"
   },
   "license": "BSD-3-Clause",
@@ -60,6 +106,36 @@
       "kind": "member",
       "owner": "net/http.Request",
       "name": "FormValue"
+    },
+    {
+      "kind": "member",
+      "owner": "net/http.Request",
+      "name": "Header"
+    },
+    {
+      "kind": "member",
+      "owner": "net/http.Response",
+      "name": "StatusCode"
+    },
+    {
+      "kind": "member",
+      "owner": "net/http.Header",
+      "name": "Get"
+    },
+    {
+      "kind": "member",
+      "owner": "net/http.Request",
+      "name": "GetBody"
+    },
+    {
+      "kind": "member",
+      "owner": "net/http.Request",
+      "name": "Clone"
+    },
+    {
+      "kind": "member",
+      "owner": "net/http.Request",
+      "name": "Pattern"
     }
   ]
 }

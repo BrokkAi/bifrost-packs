@@ -82,6 +82,15 @@ that native releases refuse:
   `ruby.network-input-to-gem-installer` loses its findings there (inconclusive,
   not clean) with or without copies; 0.17.0 and 0.17.1 still report them.
 
+The next packs release also adds Go struct fields, a minor change:
+`bifrost.go.stdlib.net-http-declarations` 3.3.0 (every exported field of `http.Request`
+and `http.Response`, `http.Header` and its methods, and `Request.Context`, `WithContext`
+and `Clone`), `bifrost.go.stdlib.net-url-declarations` 3.2.0 (every exported field of
+`url.URL`) and the new `bifrost.go.stdlib.crypto-tls-declarations` 0.1.0 (`tls.Config` and
+`tls.ConnectionState`). No existing ID or floor changes, and no rule needs them. Fields
+that Go added after a pack's floor activate only from a release that has them. See "Go
+struct field declarations" in [generation.md](generation.md).
+
 `rules/v0.24.0` is prepared next and depends exactly on `packs/v0.25.0`. It
 is a minor release, because it adds 15 policies, all opt-in, and changes three.
 Like `rules/v0.23.0` it requires Bifrost **0.16.0** and also runs on 0.17.0.
