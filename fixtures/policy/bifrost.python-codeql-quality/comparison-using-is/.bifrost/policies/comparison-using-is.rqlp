@@ -23,9 +23,9 @@
             (comparison :right
               (string_literal (value/regex "(?s)^(?:|[\\x00-\\x{FF}])$"))))
           (language python
-            (comparison :left (tuple_literal :elements [])))
+            (comparison :left (tuple_literal (text/regex "^\\(\\s*(?:(?:\\\\\\r?\\n|#[^\\n]*\\n)\\s*)*\\)$"))))
           (language python
-            (comparison :right (tuple_literal :elements [])))
+            (comparison :right (tuple_literal (text/regex "^\\(\\s*(?:(?:\\\\\\r?\\n|#[^\\n]*\\n)\\s*)*\\)$"))))
           (language python
             (comparison :left
               (numeric_literal
