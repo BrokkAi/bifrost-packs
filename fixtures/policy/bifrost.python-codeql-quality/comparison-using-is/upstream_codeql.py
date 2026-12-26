@@ -19,3 +19,9 @@ if "7" is s:
 def f(arg):
     arg is ()
     arg is 0
+
+# Bifrost addition, not part of the upstream excerpt: non-empty tuple
+# literals are not interned, so identity comparison with them is reported.
+def g(arg):
+    arg is (1,)
+    (1,) is arg
