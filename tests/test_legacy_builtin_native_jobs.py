@@ -65,6 +65,8 @@ AUTHORED_AFTER_LEGACY = {
     "node-zlib-javascript-declarations",
     "node-zlib-javascript-summaries",
     "web-network-javascript",
+    "console-javascript",
+    "console-typescript",
     "npm-axios-0-19-0-javascript-declarations",
     "npm-axios-javascript-declarations",
     "npm-ejs-javascript-declarations",

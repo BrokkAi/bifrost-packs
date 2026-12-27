@@ -27,6 +27,17 @@ with only the released packs. The policy is opt-in.
 - **Uncovered** (`uncovered/`): `execFile` with an argument array is not a
   sink of this rule, so the run is complete with no finding and says that no
   sink bound.
+- **Console** (`console/`, its own workspace, #622): the same flows with
+  `console.log`, `info`, `debug`, `warn` and `error` calls on the path,
+  from 0 to 8 arguments, plus the `bifrost.console-javascript` 0.1.0 model.
+  - Positives: lines 10 and 20.
+  - Near misses: a value that is only logged, and a `console` parameter
+    whose call stays unknown.
+  - Without the console model the run is inconclusive, with every
+    `console` call unknown.
+- **Console, unmodelled** (`console-unmodelled/`): a 9-argument
+  `console.log` has no model, so the run stays inconclusive. It still
+  reports the flow at line 10.
 
 ## Validation
 
@@ -47,6 +58,14 @@ identity `cc7ebd1676e002b657e10304cfd977bc289e25ed`), evaluation date
 - `incomplete/`: `inconclusive (partial_discovery)`, no finding; each case
   alone is inconclusive too.
 - `uncovered/`: `complete`, no finding, "bound no sink endpoint".
+- Bifrost 0.16.0 and 0.17.0 (released `aarch64-apple-darwin` binaries,
+  2026-12-16):
+  - this directory is unchanged: `proven_by_summary`, 3 findings.
+  - `console/`: `proven_by_summary`, 2 findings (lines 10 and 20).
+  - `console/` without `bifrost.console-javascript.json`:
+    `inconclusive (partial_discovery)`, the same 2 findings.
+  - `console-unmodelled/`: `inconclusive (partial_discovery)`, 1 finding
+    (line 10).
 
 ## Known limits
 

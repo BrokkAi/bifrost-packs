@@ -349,6 +349,17 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: console models for JavaScript and TypeScript
+
+New packs `bifrost.console-javascript` and `bifrost.console-typescript` 0.1.0
+(#622) model `console.log`, `info`, `debug`, `error` and `warn` with 0 to 8
+arguments. Each has a complete summary with no transfers. A `console` call on
+a JS or TS taint path then no longer leaves the run inconclusive. No rule
+changes. This is a minor packs change.
+
+Array `push`/`shift` and Map `get`/`set` are not included. The engine does not
+type their receivers, so a pack cannot bind them (BrokkAi/bifrost-dev#21951).
+
 ### Not yet released: urllib3 PoolManager retries ignored for redirects
 
 `bifrost.security` 3.43.0 adds the opt-in rule
