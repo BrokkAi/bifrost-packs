@@ -439,6 +439,20 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Python unused-global-variable reports only names outside the public interface
+
+`bifrost.python-codeql-quality.unused-global-variable`
+(`bifrost.python-codeql-quality` 0.2.0) reported `__all__` itself, the names
+`__all__` lists, and constants that other modules read (#772). It now reports an
+unread module variable only when its name starts with an underscore or the
+module's `__all__` leaves it out. A name that a string in the module spells, or
+that any module imports or reads as an attribute, is not reported. Nor is any
+name in a module that computes `__all__` or looks names up dynamically.
+
+The rule is now an assertion in policy schema 4, so the bump is minor and not a
+patch. Bifrost 0.16.0, which rules 0.23.0 already requires, supports it. The
+policy ID is unchanged.
+
 ### Not yet released: loop rules that report only repeated work (#774)
 
 `bifrost.code-smells` 5.0.0 changes `bifrost.performance.parsing-in-loop`,
