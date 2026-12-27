@@ -62,6 +62,30 @@ their IDs, versions, manifests and artifacts.
   producer that accepts the `sequence` shape, 0.16.0 or later, and the producer
   stays on 0.15.5 until bifrost-dev#20684 is fixed.
 
+`rules/v0.25.0` is prepared next and depends exactly on `packs/v0.26.0`. It is a
+minor release. It reduces false positives in seven policies, all on by default,
+and adds or removes none: there are still 362. Three of them need more engine
+capabilities than before, which is a tighter consumer contract, and a tighter
+contract is a minor change during `0.x`. Like `rules/v0.24.0` it requires Bifrost
+**0.16.0**, which has those capabilities. It also runs on 0.17.4. Released 0.16.0
+and 0.17.4 both reproduce all 362 locked policy identities.
+
+- `bifrost.code-smells` moves from 4.3.0 to 5.0.0: `parsing-in-loop`,
+  `serialization-in-loop` and `file-read-in-loop` report only repeated work
+  (#774). Their findings are now `possible`, so a consumer that shows only
+  definite findings shows none of them. They report loops over a small named
+  collection again (bifrost-dev#23554).
+- `bifrost.python-codeql-quality` moves from 0.1.4 to 0.2.1:
+  `unused-loop-variable` (#771), `unused-global-variable` (#772) and
+  `local-shadows-global` (#773).
+- `bifrost.rust-codeql-quality` moves from 0.3.0 to 0.3.1: `unused-value` (#770).
+- The other policy packs are unchanged. The sections "Prepared for rules 0.25.0"
+  below describe each change.
+- The six opt-in Ruby rules no longer need workspace copies with
+  `packs/v0.26.0`. On 0.17.4 their findings are `possible` (bifrost-dev#22803).
+- Catalog load: `bifrost --list-policies` takes 2 to 3 percent more CPU than
+  with `rules/v0.24.0`: 1.87 s against 1.83 s on 0.16.0, and 0.71 s against
+  0.69 s on 0.17.4 (macOS arm64, four runs each).
 `packs/v0.25.0` is a minor release, because it delivers
 28 new native packs and narrows three others. The matching `rules/v0.24.0` adds
 the opt-in rules that read them. It is built by the same checksum-pinned 0.15.5
@@ -448,7 +472,7 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
-### Not yet released: Python local-shadows-global reports only assignments that do nothing
+### Prepared for rules 0.25.0: Python local-shadows-global reports only assignments that do nothing
 
 `bifrost.python-codeql-quality.local-shadows-global`
 (`bifrost.python-codeql-quality` 0.2.1) reported every local variable that shares
@@ -457,7 +481,7 @@ reports one only when nothing reads the local and the module assigns the same
 name. Such an assignment has no effect, and the usual cause is a missing
 `global`. This departs from CodeQL on purpose. The policy ID is unchanged.
 
-### Not yet released: Python unused-global-variable reports only names outside the public interface
+### Prepared for rules 0.25.0: Python unused-global-variable reports only names outside the public interface
 
 `bifrost.python-codeql-quality.unused-global-variable`
 (`bifrost.python-codeql-quality` 0.2.0) reported `__all__` itself, the names
@@ -471,7 +495,7 @@ The rule is now an assertion in policy schema 4, so the bump is minor and not a
 patch. Bifrost 0.16.0, which rules 0.23.0 already requires, supports it. The
 policy ID is unchanged.
 
-### Not yet released: loop rules that report only repeated work (#774)
+### Prepared for rules 0.25.0: loop rules that report only repeated work (#774)
 
 `bifrost.code-smells` 5.0.0 changes `bifrost.performance.parsing-in-loop`,
 `bifrost.performance.serialization-in-loop` and
@@ -493,7 +517,7 @@ require `loop-iteration-containment`, `value-origin-assertion` and
 `reaching-binding-assertion`, and they use policy schema 4. Bifrost 0.16.0, which
 rules 0.23.0 already requires, supports all of them. Policy IDs are unchanged.
 
-### Not yet released: Python unused-loop-variable ignores underscore names
+### Prepared for rules 0.25.0: Python unused-loop-variable ignores underscore names
 
 `bifrost.python-codeql-quality.unused-loop-variable`
 (`bifrost.python-codeql-quality` 0.1.5) no longer reports a loop target whose
@@ -502,7 +526,7 @@ departs from CodeQL on purpose: CodeQL ignores only `_` and names that start
 with `__`. It is a patch: it narrows false positives, and consumer requirements
 are unchanged.
 
-### Not yet released: Rust unused-value leaves out underscore names
+### Prepared for rules 0.25.0: Rust unused-value leaves out underscore names
 
 `bifrost.rust-codeql-quality.unused-value` (`bifrost.rust-codeql-quality` 0.3.1)
 no longer reports a local whose name starts with `_`, such as a lock guard
