@@ -439,6 +439,28 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: loop rules that report only repeated work (#774)
+
+`bifrost.code-smells` 5.0.0 changes `bifrost.performance.parsing-in-loop`,
+`bifrost.performance.serialization-in-loop` and
+`bifrost.performance.file-read-in-loop` in Python, Java, JavaScript, TypeScript
+and Rust. They reported every such call in a loop. Now they report one only when
+its input is a constant, or a plain name that is set outside the loop and not
+assigned inside it. The loop's own iterable, input that depends on the loop, and
+a call inside a `return` are left out, and so is a file read in a `while` loop,
+which usually polls.
+
+Findings are `possible` instead of `definite`, because a value can still change
+through an alias or a call. A consumer that shows only definite findings shows
+none of these. The Python arm of `file-read-in-loop` now matches
+`open(path).read()` by shape, where `open` is the builtin. Its effect test never resolved on Bifrost 0.16.0 or
+0.17.4 and only made runs inconclusive.
+
+The bump is major because the consumer contract is tighter: the three rules now
+require `loop-iteration-containment`, `value-origin-assertion` and
+`reaching-binding-assertion`, and they use policy schema 4. Bifrost 0.16.0, which
+rules 0.23.0 already requires, supports all of them. Policy IDs are unchanged.
+
 ### Not yet released: Python unused-loop-variable ignores underscore names
 
 `bifrost.python-codeql-quality.unused-loop-variable`

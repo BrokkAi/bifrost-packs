@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.code-smells",
-  "version": "4.3.0",
+  "version": "5.0.0",
   "name": "Bifrost code smells",
   "description": "Curated structured RQLP checks for bug-prone and potentially expensive source patterns.",
   "policies": [
@@ -530,8 +530,8 @@
     {
       "path": "policies/file-read-in-loop.rqlp",
       "id": "bifrost.performance.file-read-in-loop",
-      "authored_hash": "429b4216451e1418a5bfeb360e790baa6d4eceba75d3e39f6cae9f6211f906ac",
-      "resolved_semantic_hash": "429b4216451e1418a5bfeb360e790baa6d4eceba75d3e39f6cae9f6211f906ac",
+      "authored_hash": "565223526e0183e1e15a7ed2be03e0d6effa72460bf9e98b3b847c67a4ff9134",
+      "resolved_semantic_hash": "565223526e0183e1e15a7ed2be03e0d6effa72460bf9e98b3b847c67a4ff9134",
       "category": "performance",
       "supported_languages": [
         "python",
@@ -542,22 +542,20 @@
       ],
       "required_capabilities": [
         "structural-match",
-        "declaration-bounded-containment",
+        "loop-iteration-containment",
         "normalized-call-roles",
         "lexical-environment",
-        "origin-shape-assertion",
-        "exact-call-target",
-        "semantic-model-declared-effects",
-        "exhaustive-effect-coverage"
+        "value-origin-assertion",
+        "reaching-binding-assertion"
       ],
       "severity_rationale": "Synchronous or whole-file reads inside a loop can multiply I/O and allocation cost.",
-      "remediation": "Read once, stream or batch inputs, and cache loop-invariant content where semantics permit."
+      "remediation": "Read the file once before the loop, unless it is expected to change between iterations."
     },
     {
       "path": "policies/serialization-in-loop.rqlp",
       "id": "bifrost.performance.serialization-in-loop",
-      "authored_hash": "e8f66500650cdf6d6b06ca48ebb85be6b45d628d8874feb2541c08e3c84816c9",
-      "resolved_semantic_hash": "e8f66500650cdf6d6b06ca48ebb85be6b45d628d8874feb2541c08e3c84816c9",
+      "authored_hash": "2a49b2f0bf1d2943ff7dbc80a1fd7695979c5703464d1c60ea26f12ef993b85d",
+      "resolved_semantic_hash": "2a49b2f0bf1d2943ff7dbc80a1fd7695979c5703464d1c60ea26f12ef993b85d",
       "category": "performance",
       "supported_languages": [
         "python",
@@ -568,22 +566,23 @@
       ],
       "required_capabilities": [
         "structural-match",
-        "declaration-bounded-containment",
+        "loop-iteration-containment",
         "normalized-call-roles",
         "lexical-environment",
-        "origin-shape-assertion",
+        "value-origin-assertion",
+        "reaching-binding-assertion",
         "exact-call-target",
         "semantic-model-declared-effects",
         "exhaustive-effect-coverage"
       ],
       "severity_rationale": "Repeated serialization can dominate loops through traversal, encoding, and allocation.",
-      "remediation": "Move loop-invariant serialization out of the loop or batch records into one encoder call."
+      "remediation": "Serialize the value once before the loop and reuse the result."
     },
     {
       "path": "policies/parsing-in-loop.rqlp",
       "id": "bifrost.performance.parsing-in-loop",
-      "authored_hash": "c3d33dbbc771adfc00412d382b67953c2812d1ef0461b63f7c086fc327de9bbf",
-      "resolved_semantic_hash": "c3d33dbbc771adfc00412d382b67953c2812d1ef0461b63f7c086fc327de9bbf",
+      "authored_hash": "7e69f0dec2810d9fe324e370d2496b8911318779bfbb65c0974032e7aaccefd5",
+      "resolved_semantic_hash": "7e69f0dec2810d9fe324e370d2496b8911318779bfbb65c0974032e7aaccefd5",
       "category": "performance",
       "supported_languages": [
         "python",
@@ -594,16 +593,17 @@
       ],
       "required_capabilities": [
         "structural-match",
-        "declaration-bounded-containment",
+        "loop-iteration-containment",
         "normalized-call-roles",
         "lexical-environment",
-        "origin-shape-assertion",
+        "value-origin-assertion",
+        "reaching-binding-assertion",
         "exact-call-target",
         "semantic-model-declared-effects",
         "exhaustive-effect-coverage"
       ],
       "severity_rationale": "Parsing the same representation per iteration repeats validation, tokenization, and object construction.",
-      "remediation": "Parse loop-invariant data once or use an incremental/batched parser for per-item input."
+      "remediation": "Parse the value once before the loop and reuse the result."
     },
     {
       "path": "policies/database-call-in-loop.rqlp",
