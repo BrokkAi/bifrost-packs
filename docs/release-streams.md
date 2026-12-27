@@ -439,6 +439,16 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Rust unused-value leaves out underscore names
+
+`bifrost.rust-codeql-quality.unused-value` (`bifrost.rust-codeql-quality` 0.3.1)
+no longer reports a local whose name starts with `_`, such as a lock guard
+`_guard` (#770). CodeQL leaves these out too. The filter reads the `name` field
+of `dead-write` rows (bifrost-dev#13914), which released 0.16.0 and 0.17.4 both
+have. It is a patch: it narrows false positives within the declared behavior,
+and consumer requirements are unchanged. A crate with any function parameter
+still ends `inconclusive` (bifrost-dev#13020).
+
 ### Prepared for rules 0.24.0: urllib3 PoolManager retries ignored for redirects
 
 `bifrost.security` 3.43.0 adds the opt-in rule
