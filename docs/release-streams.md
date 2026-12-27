@@ -480,6 +480,9 @@ arguments. Each has a complete summary with no transfers. A `console` call on
 a JS or TS taint path then no longer leaves the run inconclusive. No rule
 changes. This is a minor packs change.
 
+On 17 real repositories no run changed yet, because `process.argv` reads at
+module level are not sources (BrokkAi/bifrost-dev#23580).
+
 Array `push`/`shift` and Map `get`/`set` are not included. The engine does not
 type their receivers, so a pack cannot bind them (BrokkAi/bifrost-dev#21951).
 

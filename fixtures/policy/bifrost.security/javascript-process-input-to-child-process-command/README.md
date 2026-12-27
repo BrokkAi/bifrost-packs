@@ -58,8 +58,8 @@ identity `cc7ebd1676e002b657e10304cfd977bc289e25ed`), evaluation date
 - `incomplete/`: `inconclusive (partial_discovery)`, no finding; each case
   alone is inconclusive too.
 - `uncovered/`: `complete`, no finding, "bound no sink endpoint".
-- Bifrost 0.16.0 and 0.17.0 (released `aarch64-apple-darwin` binaries,
-  2026-12-16):
+- Bifrost 0.16.0, 0.17.0 and 0.17.4 (released `aarch64-apple-darwin`
+  binaries, 2026-12-27):
   - this directory is unchanged: `proven_by_summary`, 3 findings.
   - `console/`: `proven_by_summary`, 2 findings (lines 10 and 20).
   - `console/` without `bifrost.console-javascript.json`:

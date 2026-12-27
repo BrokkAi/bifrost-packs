@@ -32,6 +32,9 @@ their arguments to `util.format()`.
 - **Ignored effects:** `util.format` can call a value's own `toString` or
   `[util.inspect.custom]`. The summaries do not model that, nor the write to
   stdout or stderr.
+- **Overwritten methods:** a module that assigns its own `console.log = …`
+  still binds to these models, so a flow through the replacement function is
+  not seen.
 - **Out of scope:** other `console` members (`dir`, `table`, `trace`,
   `assert`, `group`, `time`, …) and `new console.Console(...)` instances are
   not modelled.
