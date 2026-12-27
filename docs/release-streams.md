@@ -439,6 +439,15 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Python local-shadows-global reports only assignments that do nothing
+
+`bifrost.python-codeql-quality.local-shadows-global`
+(`bifrost.python-codeql-quality` 0.2.1) reported every local variable that shares
+its name with a module variable, which is mostly correct code (#773). It now
+reports one only when nothing reads the local and the module assigns the same
+name. Such an assignment has no effect, and the usual cause is a missing
+`global`. This departs from CodeQL on purpose. The policy ID is unchanged.
+
 ### Not yet released: Python unused-global-variable reports only names outside the public interface
 
 `bifrost.python-codeql-quality.unused-global-variable`

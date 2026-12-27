@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.python-codeql-quality",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "name": "Bifrost Python CodeQL quality",
   "description": "Public Python structural and quality policies aligned with reviewed CodeQL query identities and engine fact contracts.",
   "policies": [
@@ -1217,8 +1217,8 @@
     {
       "path": "policies/local-shadows-global.rqlp",
       "id": "bifrost.python-codeql-quality.local-shadows-global",
-      "authored_hash": "618bef16cf24baae616927da77a83ea9e42cf9cc41c6099fb7a4dfbe1d3d5f14",
-      "resolved_semantic_hash": "618bef16cf24baae616927da77a83ea9e42cf9cc41c6099fb7a4dfbe1d3d5f14",
+      "authored_hash": "9499c0d4b232e13bac3deaaa475f5f769b2fed9985e59753d8807d6ae189ece2",
+      "resolved_semantic_hash": "9499c0d4b232e13bac3deaaa475f5f769b2fed9985e59753d8807d6ae189ece2",
       "category": "quality",
       "supported_languages": [
         "python"
@@ -1227,8 +1227,8 @@
         "structural-match",
         "lexical-environment"
       ],
-      "severity_rationale": "A function-local binding can hide a module-level value and change behavior within that function.",
-      "remediation": "Rename the local binding or use the module value explicitly when intended."
+      "severity_rationale": "An unread local assignment to a name the module also assigns has no effect, so the module value stays unchanged.",
+      "remediation": "Declare the name global if the function should change the module value; otherwise remove the assignment."
     },
     {
       "path": "policies/nested-loops-with-same-variable.rqlp",
