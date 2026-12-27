@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.python-codeql-quality",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "name": "Bifrost Python CodeQL quality",
   "description": "Public Python structural and quality policies aligned with reviewed CodeQL query identities and engine fact contracts.",
   "policies": [
@@ -137,8 +137,8 @@
     {
       "path": "policies/unused-global-variable.rqlp",
       "id": "bifrost.python-codeql-quality.unused-global-variable",
-      "authored_hash": "682c9e221930f1768977e9ccb8af0053d66787da0f9bda5384adbfcf5a4a8727",
-      "resolved_semantic_hash": "682c9e221930f1768977e9ccb8af0053d66787da0f9bda5384adbfcf5a4a8727",
+      "authored_hash": "b4a9d5ca4807105fbe0c183f6c8f55c92a3eb4cd07ef35cad2eb1bfc603b47b1",
+      "resolved_semantic_hash": "b4a9d5ca4807105fbe0c183f6c8f55c92a3eb4cd07ef35cad2eb1bfc603b47b1",
       "category": "quality",
       "supported_languages": [
         "python"
@@ -147,8 +147,8 @@
         "structural-match",
         "lexical-environment"
       ],
-      "severity_rationale": "An unread module-level value is likely dead state and can mislead readers about which bindings affect behavior.",
-      "remediation": "Remove the unused binding or add the intended use."
+      "severity_rationale": "An unread module-level value outside the public interface is likely dead state and can mislead readers about which bindings affect behavior.",
+      "remediation": "Remove the unused binding, add the intended use, or list the name in __all__ when other modules need it."
     },
     {
       "path": "policies/useless-class.rqlp",

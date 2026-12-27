@@ -1,21 +1,116 @@
 ; CodeQL: python/ql/src/Variables/UnusedModuleVariable.ql
 ; CodeQL commit: ae741615f3e178ce61289a651790dc67fcc18e19
-; Contract: This module-level binding has no resolved lexical reads.
+; Contract: Report a module-level assignment to a name that nothing reads, when the
+; name is not part of the module's public interface.
+; Public interface, as in CodeQL: the names `__all__` lists or, in a module without
+; `__all__`, every name that does not start with an underscore. So a finding is a
+; name that starts with an underscore, or a name that the module's `__all__` leaves
+; out. `__all__` and other `__` names are accepted, as are `_`, `empty`, `dummy` and
+; names that contain `unused`.
+; A name can be used in ways the read facts do not show, so these are left out too:
+; a name that a string in the module spells exactly, which covers `__all__` members,
+; string annotations and lookups by name; a name that any module imports or reads as
+; an attribute; and every name in a module whose `__all__` is not a plain list or
+; tuple of strings, that calls `globals`, `locals`, `vars`, `eval` or `exec`, or that
+; has a string shaped like a compound type, such as `"Optional[_Row]"`.
+; `has_read eq false` is needed beside `definition_is_unused`, which is also true for
+; a name that only functions above the assignment read (bifrost-dev#23542). It costs
+; the dead redefinition of a name that is read elsewhere.
+; Each query starts from the scopes that hold a candidate, not from every binding:
+; a few hundred files otherwise exhaust the pipeline-row budget.
+; Not covered: `_T = TypeVar("_T")`, which spells its own name.
+; Known limit: `__all__[0] = name` is not seen as a change of `__all__`.
 (policy
-  :schema-version 1
+  :schema-version 4
   :id "bifrost.python-codeql-quality.unused-global-variable"
   :name "Python unused global variable"
-  :message "This module-level binding has no resolved lexical reads."
+  :message "Nothing reads this module variable, and the module does not export it."
   :severity note
-  :description "Mirrors CodeQL python/ql/src/Variables/UnusedModuleVariable.ql at commit ae741615f3e178ce61289a651790dc67fcc18e19. Subtracts exact lexical uses from module-scope local bindings. Dynamic namespace reads leave the binding-use answer typed incomplete."
+  :description "Based on CodeQL python/ql/src/Variables/UnusedModuleVariable.ql at commit ae741615f3e178ce61289a651790dc67fcc18e19. Reports a module-level assignment to a name that nothing reads, when the name starts with an underscore or the module's __all__ leaves it out. A name that a string in the module spells, or that any module imports or reads as an attribute, is not reported. Nor is any name in a module that computes its __all__, looks names up dynamically, or has a string shaped like a compound type."
   :tags ["python" "codeql" "quality"]
   :analysis (analysis
-    :type match
-    :selector (rql :schema-version 1
+    :type assertion
+    (bind :name unread :query (rql :schema-version 1
       (except
-        (filter :where ((declaring_scope_index eq 0))
-          (language python (bindings :kind local)))
-        (binding-of
-          (binding-uses
-            (filter :where ((declaring_scope_index eq 0))
-              (language python (bindings :kind local)))))))))
+        (union
+        (filter :where ((relation eq lexical_variable_definition)
+                        (scope_kind eq module)
+                        (definition_kind in [assignment augmented])
+                        (definition_is_unused eq true)
+                        (has_read eq false)
+                        (name regex "^_"))
+          (python-variable-definitions
+            (python-variable-of
+              (bindings-in (scope-of (language python (assignment (text/regex "^[^=]*\\b_[^_]"))))))))
+        (filter :where ((relation eq lexical_variable_definition)
+                        (scope_kind eq module)
+                        (definition_kind in [assignment augmented])
+                        (definition_is_unused eq true)
+                        (has_read eq false)
+                        (name regex "^[^_]"))
+          (python-variable-definitions
+            (python-variable-of
+              (bindings-in (scope-of (language python (assignment :left (name "__all__")))))))))
+        (filter :where ((relation eq lexical_variable_definition)
+                        (scope_kind eq module)
+                        (definition_kind in [assignment augmented])
+                        (definition_is_unused eq true)
+                        (has_read eq false)
+                        (name regex "^(?:_+|empty|.*unused.*|dummy|__.*)$"))
+          (python-variable-definitions
+            (python-variable-of
+              (bindings-in (scope-of (language python (assignment (text/regex "^[^=]*(?:unused|\\bempty\\b|\\bdummy\\b|\\b_)"))))))))
+        (filter :where ((relation eq lexical_variable_definition)
+                        (scope_kind eq module)
+                        (definition_kind in [assignment augmented])
+                        (definition_is_unused eq true)
+                        (has_read eq false))
+          (python-variable-definitions
+            (python-variable-of
+              (bindings-in (scope-of (language python (assignment :left (name "__all__") (not (text/regex "(?s)^__all__\\s*(?::[^=]*)?=\\s*[\\[(](?:\\s|,|#[^\\n]*\\n|[uUrR]?\"[^\"\\\\]*\"|[uUrR]?'[^'\\\\]*')*[\\])]$")))))))))
+        (filter :where ((relation eq lexical_variable_definition)
+                        (scope_kind eq module)
+                        (definition_kind in [assignment augmented])
+                        (definition_is_unused eq true)
+                        (has_read eq false))
+          (python-variable-definitions
+            (python-variable-of
+              (bindings-in (scope-of (language python (call :receiver (name "__all__"))))))))
+        (filter :where ((relation eq lexical_variable_definition)
+                        (scope_kind eq module)
+                        (definition_kind in [assignment augmented])
+                        (definition_is_unused eq true)
+                        (has_read eq false))
+          (python-variable-definitions
+            (python-variable-of
+              (bindings-in (scope-ancestors (scope-of (language python (call :callee (name/regex "^(?:globals|locals|vars|eval|exec)$")))))))))
+        (filter :where ((relation eq lexical_variable_definition)
+                        (scope_kind eq module)
+                        (definition_kind in [assignment augmented])
+                        (definition_is_unused eq true)
+                        (has_read eq false))
+          (python-variable-definitions
+            (python-variable-of
+              (bindings-in (scope-ancestors (scope-of (language python (string_literal (text/regex "^[\"'][A-Za-z_][\\w. ]*[\\[|][\\w.,| \\[\\]]*[\"']$"))))))))))))
+    (bind :name spelled :query (rql :schema-version 1
+      (filter :where ((kind eq string))
+        (literal-occurrences (language python (string_literal (text/regex "^[rbuRBU]?[\"'][A-Za-z_]\\w*[\"']$")))))))
+    (bind :name imported :query (rql :schema-version 1
+      (language python (inside (import) (identifier)))))
+    (bind :name member :query (rql :schema-version 1
+      (language python (field_access))))
+    (bind :name grown :query (rql :schema-version 1
+      (filter :where ((relation eq lexical_variable_definition)
+                      (scope_kind eq module)
+                      (definition_kind eq augmented)
+                      (name eq "__all__"))
+        (python-variable-definitions
+          (python-variable-of
+            (bindings-in (scope-of (language python (assignment :left (name "__all__"))))))))))
+    (join :left unread :right grown :kind anti :on ((path path)))
+    (join :left unread :right spelled :kind anti :on ((path path) (name identity)))
+    (join :left unread :right imported :kind anti :on ((name name)))
+    (join :left unread :right member :kind anti :on ((name name)))
+    (group :name by-definition :by (unread.id)
+      (aggregate :name definitions :op count))
+    (assert :group by-definition :value definitions :cardinality (exactly 0))))

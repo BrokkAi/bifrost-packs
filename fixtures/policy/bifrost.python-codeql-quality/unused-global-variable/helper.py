@@ -1,6 +1,6 @@
-unused_global = 1
-used_global = 2
+_stale_global = 1
+_used_global = 2
 
 
 def exported():
-    return used_global
+    return _used_global
