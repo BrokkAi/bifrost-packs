@@ -88,16 +88,14 @@ Regenerate with `python3 tools/rule_stats.py --write`. The
 [inventory guide](docs/rule-stats.md) covers JSON export and the optional
 pre-commit hook; CI checks the generated tables for drift.
 
-The latest packs release is `packs/v0.24.0`, which requires Bifrost **0.15.5**
-or later. The latest rules release is `rules/v0.23.0`, which depends exactly on
-`packs/v0.24.0`, requires Bifrost **0.16.0** and also runs on 0.17.0. Consumers
-on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`; consumers on 0.15.4 or
-earlier stay on `packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.25.0` is
-prepared next: it delivers 28 new native packs (jsonwebtoken, node-tar,
-requests, urllib3 1.26 and 2.x splits, aiohttp cookie jar and web, and the
-joblib, numpy and pandas pickle loaders) and the lodash split at 4.17.21. The
-matching `rules/v0.24.0` adds 15 opt-in rules, most of which read them. It
-depends exactly on `packs/v0.25.0` and still requires 0.16.0. See [release streams](docs/release-streams.md).
+The latest packs release is `packs/v0.25.0`, which requires Bifrost **0.15.5**
+or later. The latest rules release is `rules/v0.24.0`, which depends exactly on
+`packs/v0.25.0` and requires Bifrost **0.16.0**. Consumers on 0.15.5 stay on
+`packs/v0.19.0` and `rules/v0.19.2`; consumers on 0.15.4 or earlier stay on
+`packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.26.0` is prepared next: it
+delivers the five packs that the opt-in Ruby CVE rules read (json, net-imap,
+rexml, the RubyGems installer and Ruby network input), so those rules no longer
+need workspace copies. See [release streams](docs/release-streams.md).
 
 ## Source verification
 

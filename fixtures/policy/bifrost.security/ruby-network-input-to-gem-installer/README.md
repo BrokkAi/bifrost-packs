@@ -87,10 +87,9 @@ bifrost --root . --policy-file .bifrost/policies/network-input-to-gem-installer.
 
 ## Native delivery (#760)
 
-The packs this rule needs are native-generation jobs from #760, so the next
-packs release delivers them and a workspace no longer needs copies in
-`.bifrost/semantic-models`. Until that release ships, the cases keep their
-copies; remove them then.
+`packs/v0.26.0` delivers the packs this rule needs (#760), so a workspace no
+longer needs copies in `.bifrost/semantic-models`. The cases keep their copies
+until that release is published; remove them then.
 
 Released Bifrost 0.16.0 (`aarch64-apple-darwin`, archive SHA-256
 `2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`), JDK
@@ -113,3 +112,9 @@ completion and findings as the case with its copies on `packs/v0.25.0` alone:
 Released Bifrost 0.17.2 (archive SHA-256
 `c8e68252dbfeb133dec6ad051254bc2bbe51027e09fc8c782909cf710781ed13`) gives the
 same results with the bundle as with the copies. It loses the findings of `incomplete/lookalike`, `install` and `template`: the runs end `inconclusive (partial_discovery)` with 0 findings, with or without copies, while 0.17.0 and 0.17.1 still report them. That is an engine change, not a false clean.
+
+Released Bifrost 0.17.4 (archive SHA-256
+`3c18e278f58bf46e05681ea83096602b09abb1fcdc96b9647c4bc9acae951a6a`) fixes
+that (bifrost-dev#22050): `incomplete/lookalike`, `install` and `template` report
+lines 8 and 13 again, with or without copies. The findings are `possible` and the
+runs end `inconclusive (partial_discovery)` (bifrost-dev#22803).

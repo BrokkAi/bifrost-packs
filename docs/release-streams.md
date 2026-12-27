@@ -17,15 +17,53 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-16, the latest published streams are `packs/v0.24.0` and
-`rules/v0.23.0`. `packs/v0.24.0` requires Bifrost 0.15.5 or later;
-`rules/v0.23.0` depends exactly on `packs/v0.24.0` and requires Bifrost
-**0.16.0**. It also runs on Bifrost 0.17.0. Consumers on 0.15.5 stay on `packs/v0.19.0` and
+As of 2026-12-27, the latest published streams are `packs/v0.25.0` and
+`rules/v0.24.0`. `packs/v0.25.0` requires Bifrost 0.15.5 or later;
+`rules/v0.24.0` depends exactly on `packs/v0.25.0` and requires Bifrost
+**0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and
 `rules/v0.19.2`, and consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
 `rules/v0.18.1`.
 
-`packs/v0.25.0` is prepared next. It is a minor release, because it delivers
-28 new native packs and narrows three others. The matching rules release adds
+`packs/v0.26.0` is prepared next. It is a minor release, because it delivers
+five Ruby packs natively for the first time (#760, #762). The six opt-in Ruby
+CVE rules that read them no longer need workspace copies. It is built by the
+same checksum-pinned 0.15.5 producer (index schema 5) and requires Bifrost
+0.15.5 or later. The bundle lists 144 packs, up from 139. The other 139 keep
+their IDs, versions, manifests and artifacts.
+
+- New: `bifrost.ruby.json` 0.2.0, `bifrost.ruby.net-imap` 0.3.0,
+  `bifrost.ruby.rexml` 0.2.0 and `bifrost.ruby.rubygems-installer` 0.2.0
+  (`semantic-packs/ruby/`), and their `bifrost.web-network-ruby` 2.0.0 source.
+  They moved from model schema 2 to authored schema 16, without the
+  engine-version compatibility key that native releases refuse. Pack, shard,
+  type and member IDs are unchanged, so the rules are unchanged.
+- The json, net-imap and rexml packs keep their per-range shards. Their specs
+  pin each shard's activation (`shard_activation_pins`), so no pack is split.
+- The producer requires an upper bound on every package range, so the newest
+  range of each gem now ends at its next breaking release: json `>=3.0.0,
+  <4.0.0` (the json-3 shard), net-imap `>=0.6.5, <0.7.0` and rexml `>=3.4.2,
+  <4.0.0`. A project on net-imap 0.7 or rexml 4 activates no member shard and
+  stays inconclusive, not clean. json 4 gets only the json 2.x declarations, so
+  it is reported, not silent.
+- All 32 Ruby fixture runs give the same completion and findings from the native
+  bundle without workspace copies as from the copies on `packs/v0.25.0`, on
+  released Bifrost 0.16.0 and on 0.17.4.
+- 0.17.4 reports everything 0.16.0 does, and the json `string-eval` case too.
+  The net-imap, rexml and gem-installer findings are `possible` there instead of
+  `definite`, as the json findings already were, and the runs end inconclusive,
+  not clean (bifrost-dev#22803). A consumer that shows only definite findings
+  shows none of them.
+- Bifrost 0.17.2 loses the findings of `ruby.network-input-to-gem-installer`
+  (bifrost-dev#22050). 0.17.4 reports them again.
+- The fixtures keep their workspace copies until `packs/v0.26.0` is published;
+  remove them then.
+- Not included: `bifrost.jdk-collection-flows` and its new `java.util` `List` and
+  `ArrayList` rows (#619). It is in no native-generation job. The rows need a
+  producer that accepts the `sequence` shape, 0.16.0 or later, and the producer
+  stays on 0.15.5 until bifrost-dev#20684 is fixed.
+
+`packs/v0.25.0` is a minor release, because it delivers
+28 new native packs and narrows three others. The matching `rules/v0.24.0` adds
 the opt-in rules that read them. It is built by the same checksum-pinned 0.15.5
 producer (index schema 5) and requires Bifrost 0.15.5 or later. The bundle
 lists 139 packs, up from 111. The other 108 keep their IDs, versions and
@@ -49,40 +87,11 @@ manifests.
   (#748), `bifrost.python-aiohttp-web-3-0-0-declarations` (#752), and fourteen
   joblib, numpy and pandas declaration and summaries packs in
   `semantic-packs/python/pickle-loaders/` (#755).
-- Not included: `bifrost.ruby.json` (#744). It is a model schema 2 pack, like
-  the other Ruby CVE packs and their `bifrost.web-network-ruby` source, and the
-  pinned producer takes authored schemas 8 to 45. The Ruby CVE rules still need
-  workspace copies; without them the runs are inconclusive, not clean.
+- Not included: `bifrost.ruby.json` (#744) and the other Ruby CVE packs, which
+  `packs/v0.26.0` delivers. With 0.25.0 those rules need workspace copies;
+  without them the runs are inconclusive, not clean.
 
-**The next packs release must carry the Ruby CVE packs (#760).** They are now
-native-generation jobs, so the next packs release delivers them and the Ruby
-CVE rules no longer need workspace copies. It is a minor release for these
-packs, because they are new native capabilities. All five moved from model
-schema 2 to authored schema 16, without the engine-version compatibility key
-that native releases refuse:
-
-- `bifrost.ruby.json` 0.2.0, `bifrost.ruby.net-imap` 0.3.0,
-  `bifrost.ruby.rexml` 0.2.0 and `bifrost.ruby.rubygems-installer` 0.2.0
-  (`semantic-packs/ruby/`), and their `bifrost.web-network-ruby` 2.0.0 source.
-  Pack, shard, type and member IDs are unchanged, so the rules are unchanged.
-- The json, net-imap and rexml packs keep their per-range shards. Their specs
-  pin each shard's activation (`shard_activation_pins`), which the pinned
-  0.15.5 producer accepts, so no pack is split.
-- The producer requires an upper bound on every package range, so the newest
-  range of each gem now ends at its next breaking release: json `>=3.0.0,
-  <4.0.0` (the json-3 shard), net-imap `>=0.6.5, <0.7.0` and rexml `>=3.4.2,
-  <4.0.0`. A project on net-imap 0.7 or rexml 4 activates no member shard and
-  stays inconclusive, not clean. json 4 gets only the json 2.x declarations, so
-  it is reported, not silent.
-- The fixtures keep their workspace copies until a packs release delivers the
-  packs; remove them then. With them removed and the CI-generated bundle
-  (144 packs), released Bifrost 0.16.0 gives the same completion and findings
-  as with the copies in all 32 fixture runs. See each Ruby rule's fixture README.
-- On released Bifrost 0.17.2 the bundle and the copies also agree, but
-  `ruby.network-input-to-gem-installer` loses its findings there (inconclusive,
-  not clean) with or without copies; 0.17.0 and 0.17.1 still report them.
-
-`rules/v0.24.0` is prepared next and depends exactly on `packs/v0.25.0`. It
+`rules/v0.24.0` depends exactly on `packs/v0.25.0`. It
 is a minor release, because it adds 15 policies, all opt-in, and changes three.
 Like `rules/v0.23.0` it requires Bifrost **0.16.0** and also runs on 0.17.0.
 `bifrost.security` moves from 3.33.1 to 3.43.0 and `bifrost.code-smells` from

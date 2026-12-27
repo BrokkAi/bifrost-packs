@@ -253,8 +253,8 @@ keyword arguments to model members, and `bifrost.ruby.net-imap` 0.2.0 or later. 
 `ruby-network-input-to-json-object-creation` qualifies BrokkAi/bifrost-packs#227
 (CVE-2020-10663): a `Net::HTTP.get` body that reaches `JSON.load`,
 `JSON.restore`, `JSON.unsafe_load`, or `JSON.parse` with `create_additions: true`.
-It needs `bifrost.ruby.json` 0.2.0, which each case carries until a packs
-release delivers it natively (#760).
+It needs `bifrost.ruby.json` 0.2.0, which `packs/v0.26.0` delivers (#760). Each
+case carries a copy until that release is published.
 A `Gemfile.lock` on json 3.x leaves the calls unresolved, not reported. See its
 `README.md`.
 
