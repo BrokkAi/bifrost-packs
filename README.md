@@ -95,7 +95,9 @@ or later. The latest rules release is `rules/v0.24.0`, which depends exactly on
 `packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.26.0` is prepared next: it
 delivers the five packs that the opt-in Ruby CVE rules read (json, net-imap,
 rexml, the RubyGems installer and Ruby network input), so those rules no longer
-need workspace copies. See [release streams](docs/release-streams.md).
+need workspace copies. The matching `rules/v0.25.0` reduces false positives in
+seven default rules. It depends exactly on `packs/v0.26.0` and still requires
+0.16.0. See [release streams](docs/release-streams.md).
 
 ## Source verification
 
