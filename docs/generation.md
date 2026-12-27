@@ -462,6 +462,20 @@ combines them. CI's native-packs `generate` job on the pull request remains
 the authority for the full plan. Each spec pins the commit that added its
 model.
 
+## Console jobs
+
+`console-javascript` and `console-typescript` deliver
+`bifrost.console-javascript` and `bifrost.console-typescript` 0.1.0 (#622).
+Each declares the global `console` object's `log`, `info`, `debug`, `error`
+and `warn` methods, with one overload per argument count from 0 to 8. Each
+overload has a complete summary with no transfers and no effects. The shards
+have no package or toolchain condition, like `web-network-javascript`.
+`research/console-models/genpacks.py` writes the models, specs and notices,
+and `--check` reports stale output. Each spec pins the commit that added its
+model. CI's native-packs `generate` job on the pull request is the authority
+for the producer plan. See `semantic-packs/console/README.md` for the
+coverage boundary.
+
 ## PHP builtin XML extensions
 
 `semantic-packs/php/phpstorm-stubs-2026.8.29.json` pins six more stub files from

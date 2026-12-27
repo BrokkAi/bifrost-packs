@@ -472,6 +472,24 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: console models for JavaScript and TypeScript
+
+New packs `bifrost.console-javascript` and `bifrost.console-typescript` 0.1.0
+(#622) model `console.log`, `info`, `debug`, `error` and `warn` with 0 to 8
+arguments. Each has a complete summary with no transfers. A `console` call on
+a JS or TS taint path then no longer leaves the run inconclusive. No rule
+changes. This is a minor packs change.
+
+On 17 real repositories no run changed yet, because `process.argv` reads at
+module level are not sources (BrokkAi/bifrost-dev#23580).
+
+If an application replaces one of these methods, its calls still bind to the
+model. A flow through the replacement is then missed, and the run can be proven
+instead of inconclusive (BrokkAi/bifrost-dev#23584).
+
+Array `push`/`shift` and Map `get`/`set` are not included. The engine does not
+type their receivers, so a pack cannot bind them (BrokkAi/bifrost-dev#21951).
+
 ### Prepared for rules 0.25.0: Python local-shadows-global reports only assignments that do nothing
 
 `bifrost.python-codeql-quality.local-shadows-global`
