@@ -52,4 +52,7 @@ activates, no call binds and a run that uses tar stays inconclusive.
 `list`, `create`, `replace` and `update`; the `tar/core` entry point of 8.x;
 and the 2.x API.
 
+Each pack has its own job in `native-generation.json`, and `packs/v0.25.0`
+delivers both.
+
 The packs and their rule are public because they serve an open benchmark (owner decision, 2026-12-15; see `semantic-packs/npm/README.md`).

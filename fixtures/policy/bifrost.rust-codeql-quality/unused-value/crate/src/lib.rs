@@ -34,8 +34,24 @@ pub fn read_on_some_path(flag: bool) -> i32 {
     total
 }
 
-// Known deviation, not a near miss: CodeQL excludes underscore names, but the engine row has no
-// name to filter on, so this write is reported (BrokkAi/bifrost-dev#13914).
+// Near miss: an underscore name marks a value kept on purpose, as in CodeQL's DiscardVariable.
 pub fn discarded() {
     let _scratch = compute();
+}
+
+// Near miss: the guard is held until the end of the scope and never read (#770).
+pub fn guarded(lock: &std::sync::Mutex<i32>) -> i32 {
+    let _guard = lock.lock().unwrap();
+    compute()
+}
+
+// Near miss: an underscore name stays out when its value is replaced.
+pub fn discarded_then_replaced() {
+    let mut _slot = compute();
+    _slot = 3;
+}
+
+// Positive: an underscore inside or after a name does not mark it as discarded.
+pub fn trailing_underscore() {
+    let result_ = compute();
 }

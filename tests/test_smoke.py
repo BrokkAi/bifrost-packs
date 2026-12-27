@@ -69,6 +69,7 @@ assert policy.exists() and policy.parent == pathlib.Path(".")
 assert "--no-builtin-policies" in args
 assert os.environ.get("JAVA_HOME") == ""
 assert os.environ.get("BIFROST_SEMANTIC_PACK_DOWNLOAD") == "off"
+assert os.environ.get("BIFROST_OPEN_PACKS_DISABLE") == "1"
 source = (root / "case.py").read_text()
 positive = " = eval(" in source
 behavior = {behavior!r}

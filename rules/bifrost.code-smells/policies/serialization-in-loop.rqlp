@@ -1,10 +1,30 @@
+; Contract: Report a serialization inside a loop only when its input does not depend
+; on that loop: a constant string, or a plain name whose value is established
+; outside the loop and not assigned inside it. RQL cannot tie a mutation to one
+; name, so a named input counts only when nothing in the loop writes a member or
+; an element or calls a common mutator, and in Rust nothing borrows with `&mut`.
+; A call that adds the serialization itself to a collection with a usual output name,
+; such as `out.append(json.dumps(config))`, does not count, unless the input has such
+; a name too: `config.append(json.dumps(config))` changes the input.
+; Only the first argument is the input, but an argument pattern matches any argument.
+; So the text of the call must start with a constant or a plain name, and every other
+; argument must be a constant. That also leaves out `JSON.parse(text, row.reviver)`.
+; `inside-iteration` leaves out the loop's iterable, which runs once. A call inside a
+; `return` or `throw` in the loop is left out: it runs at most once, on the way out.
+; A loop over an inline collection literal of at most eight elements is left out. A compound input, such as `pathFor(item)`
+; or `self.text`, is not reported either way: its invariance is not established.
+; The first assert fails for a name established outside the loop. The second fails
+; for a constant, which has no reference occurrence.
+; Findings are `possible`: a name's value can still change through an alias or a
+; call, and the loop can leave before its second pass.
 (policy
-  :schema-version 1
+  :schema-version 4
   :id "bifrost.performance.serialization-in-loop"
   :name "Serialization inside a loop"
-  :message "Review whether this lexically nested serialization repeats per iteration"
+  :message "Review whether this serialization repeats the same work on every iteration: its input does not depend on the loop"
   :severity note
-  :description "Serialization lexically nested under a loop may repeat traversal, encoding, and allocation. This structural prompt also includes deferred nested bodies; verify execution before hoisting or batching. A for-each loop whose iterated expression provably resolves to a collection literal with at most eight elements is excluded; the proof covers declarator-established bindings (JS/TS const/let/var, Rust let, Java locals), so field-, assignment-, or call-produced iterables still report."
+  :certainty (possible :reason "The input's name is not reassigned in the loop, but a change through an alias or call, or an early exit from the loop, is not ruled out.")
+  :description "A serialization call in a loop body whose input is a constant string, or a name established outside the loop and not assigned inside it, repeats the same traversal, encoding and allocation on every iteration. Serialize once before the loop. A loop that also writes a member or an element, or calls a common mutator such as append or put, or in Rust borrows with &mut, is not reported, because the serialized object can change between iterations. An input that depends on the loop, the loop's own iterable expression, a call inside a return or throw in the loop, and a loop over an inline collection literal of at most eight elements are not reported. A compound input is not reported, because its invariance is not established."
   :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-code-smell-pack"
   :tags ["performance" "serialization" "loop" "code-smell"]
   :analysis
@@ -25,24 +45,96 @@
                               (timing eq immediate))
                 (call-effects
                   (call-shape
-                    (inside-decl
-                      (loop :capture "region")
-                      (call :callee (name "dumps") :capture "smell"))))))
+                    (not-inside (and (or (throw) (return)) (not-has (loop (has (call :callee (name/regex "^(dumps|stringify|writeValueAsString|to_string|to_string_pretty|to_vec|to_vec_pretty|serialize)$"))))))
+                      (inside-iteration
+                        (loop :capture "region"
+                    (not (or (for_loop :iterable (collection_literal (arity :max 8)))
+                             (text/regex "(?m)^(?:[^\"'`/\\n]|/[^/*\\n]|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\\\n]|\\\\.)*`)*?(?:[.\\]][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\s*(?:\\+\\+|--|[-+*/%|&^]=)|(?:\\+\\+|--)[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+[.\\[]|(?:^|[;{}])\\s*del(?:ete)? )")))
+                    (not-has
+                      (or
+                        (assignment (text/regex "^[^=]*[.\\[]"))
+                        (call :callee (name/regex "^(extend|insert|addAll|update|setdefault|pop|popitem|remove|discard|clear|sort|reverse|push_str|shift|splice|set[A-Z]?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|put|putAll|delete|assign|retain|truncate|drain|incr[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|merge)$"))
+                        (call :callee (name/regex "^(append|appendleft|add|push|push_back|unshift)$")
+                          (not (and (call :receiver (name/regex "^(out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)$")) (has (call :callee (name "dumps")))
+                                    (not (text/regex "\\(\\s*(?:&(?:mut )?)?(?:out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)\\s*[,)]"))))))))
+                        (call :callee (name "dumps") (text/regex "\\b(?:dumps)\\s*\\(\\s*(?:[A-Za-z]?(?:\"\"\"(?:[^\"]|\"[^\"]|\"\"[^\"])*\"\"\"|'''(?:[^']|'[^']|''[^'])*'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`)|[$0-9A-Za-z_\\x{80}-\\x{10FFFF}]+)\\s*(?:,\\s*(?:(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*)?(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)|[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|float|int|str|bool|list|dict|set|tuple)|\\{\\s*(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*:\\s*(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)\\s*,?\\s*)*\\})\\s*)*,?\\s*\\)") :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))])))))))
             (language java
-              (inside-decl (loop :capture "region") (call :callee (name "writeValueAsString") :capture "smell")))
+              (not-inside (and (or (throw) (return)) (not-has (loop (has (call :callee (name/regex "^(dumps|stringify|writeValueAsString|to_string|to_string_pretty|to_vec|to_vec_pretty|serialize)$"))))))
+                (inside-iteration
+                  (loop :capture "region"
+                    (not (or (for_loop :iterable (collection_literal (arity :max 8)))
+                             (text/regex "(?m)^(?:[^\"'`/\\n]|/[^/*\\n]|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\\\n]|\\\\.)*`)*?(?:[.\\]][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\s*(?:\\+\\+|--|[-+*/%|&^]=)|(?:\\+\\+|--)[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+[.\\[]|(?:^|[;{}])\\s*del(?:ete)? )")))
+                    (not-has
+                      (or
+                        (assignment (text/regex "^[^=]*[.\\[]"))
+                        (call :callee (name/regex "^(extend|insert|addAll|update|setdefault|pop|popitem|remove|discard|clear|sort|reverse|push_str|shift|splice|set[A-Z]?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|put|putAll|delete|assign|retain|truncate|drain|incr[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|merge)$"))
+                        (call :callee (name/regex "^(append|appendleft|add|push|push_back|unshift)$")
+                          (not (and (call :receiver (name/regex "^(out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)$")) (has (call :callee (name "writeValueAsString")))
+                                    (not (text/regex "\\(\\s*(?:&(?:mut )?)?(?:out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)\\s*[,)]"))))))))
+                  (call :callee (name "writeValueAsString") (text/regex "\\b(?:writeValueAsString)\\s*\\(\\s*(?:[A-Za-z]?(?:\"\"\"(?:[^\"]|\"[^\"]|\"\"[^\"])*\"\"\"|'''(?:[^']|'[^']|''[^'])*'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`)|[$0-9A-Za-z_\\x{80}-\\x{10FFFF}]+)\\s*(?:,\\s*(?:(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*)?(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)|[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|float|int|str|bool|list|dict|set|tuple)|\\{\\s*(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*:\\s*(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)\\s*,?\\s*)*\\})\\s*)*,?\\s*\\)") :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))]))))
             (language javascript
-              (inside-decl (loop :capture "region") (call :receiver (name "JSON") :callee (name "stringify") :capture "smell")))
+              (not-inside (and (or (throw) (return)) (not-has (loop (has (call :callee (name/regex "^(dumps|stringify|writeValueAsString|to_string|to_string_pretty|to_vec|to_vec_pretty|serialize)$"))))))
+                (inside-iteration
+                  (loop :capture "region"
+                    (not (or (for_loop :iterable (collection_literal (arity :max 8)))
+                             (text/regex "(?m)^(?:[^\"'`/\\n]|/[^/*\\n]|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\\\n]|\\\\.)*`)*?(?:[.\\]][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\s*(?:\\+\\+|--|[-+*/%|&^]=)|(?:\\+\\+|--)[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+[.\\[]|(?:^|[;{}])\\s*del(?:ete)? )")))
+                    (not-has
+                      (or
+                        (assignment (text/regex "^[^=]*[.\\[]"))
+                        (call :callee (name/regex "^(extend|insert|addAll|update|setdefault|pop|popitem|remove|discard|clear|sort|reverse|push_str|shift|splice|set[A-Z]?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|put|putAll|delete|assign|retain|truncate|drain|incr[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|merge)$"))
+                        (call :callee (name/regex "^(append|appendleft|add|push|push_back|unshift)$")
+                          (not (and (call :receiver (name/regex "^(out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)$")) (has (call :callee (name "stringify")))
+                                    (not (text/regex "\\(\\s*(?:&(?:mut )?)?(?:out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)\\s*[,)]"))))))))
+                  (call :receiver (name "JSON") :callee (name "stringify") (text/regex "\\b(?:stringify)\\s*\\(\\s*(?:[A-Za-z]?(?:\"\"\"(?:[^\"]|\"[^\"]|\"\"[^\"])*\"\"\"|'''(?:[^']|'[^']|''[^'])*'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`)|[$0-9A-Za-z_\\x{80}-\\x{10FFFF}]+)\\s*(?:,\\s*(?:(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*)?(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)|[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|float|int|str|bool|list|dict|set|tuple)|\\{\\s*(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*:\\s*(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)\\s*,?\\s*)*\\})\\s*)*,?\\s*\\)") :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))]))))
             (language typescript
-              (inside-decl (loop :capture "region") (call :receiver (name "JSON") :callee (name "stringify") :capture "smell")))
+              (not-inside (and (or (throw) (return)) (not-has (loop (has (call :callee (name/regex "^(dumps|stringify|writeValueAsString|to_string|to_string_pretty|to_vec|to_vec_pretty|serialize)$"))))))
+                (inside-iteration
+                  (loop :capture "region"
+                    (not (or (for_loop :iterable (collection_literal (arity :max 8)))
+                             (text/regex "(?m)^(?:[^\"'`/\\n]|/[^/*\\n]|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\\\n]|\\\\.)*`)*?(?:[.\\]][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\s*(?:\\+\\+|--|[-+*/%|&^]=)|(?:\\+\\+|--)[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+[.\\[]|(?:^|[;{}])\\s*del(?:ete)? )")))
+                    (not-has
+                      (or
+                        (assignment (text/regex "^[^=]*[.\\[]"))
+                        (call :callee (name/regex "^(extend|insert|addAll|update|setdefault|pop|popitem|remove|discard|clear|sort|reverse|push_str|shift|splice|set[A-Z]?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|put|putAll|delete|assign|retain|truncate|drain|incr[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|merge)$"))
+                        (call :callee (name/regex "^(append|appendleft|add|push|push_back|unshift)$")
+                          (not (and (call :receiver (name/regex "^(out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)$")) (has (call :callee (name "stringify")))
+                                    (not (text/regex "\\(\\s*(?:&(?:mut )?)?(?:out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)\\s*[,)]"))))))))
+                  (call :receiver (name "JSON") :callee (name "stringify") (text/regex "\\b(?:stringify)\\s*\\(\\s*(?:[A-Za-z]?(?:\"\"\"(?:[^\"]|\"[^\"]|\"\"[^\"])*\"\"\"|'''(?:[^']|'[^']|''[^'])*'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`)|[$0-9A-Za-z_\\x{80}-\\x{10FFFF}]+)\\s*(?:,\\s*(?:(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*)?(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)|[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|float|int|str|bool|list|dict|set|tuple)|\\{\\s*(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*:\\s*(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)\\s*,?\\s*)*\\})\\s*)*,?\\s*\\)") :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))]))))
             (language rust
-              (inside-decl
-                (loop :capture "region")
-                (call
-                  :receiver (name "serde_json")
-                  :callee (name/regex "^(to_string|to_vec)$") :capture "smell")))
+              (not-inside (return (not-has (loop (has (call :callee (name/regex "^(dumps|stringify|writeValueAsString|to_string|to_string_pretty|to_vec|to_vec_pretty|serialize)$"))))))
+                (inside-iteration
+                  (loop :capture "region"
+                    (not (or (for_loop :iterable (collection_literal (arity :max 8)))
+                             (text/regex "(?m)^(?:[^\"'`/\\n]|/[^/*\\n]|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\\\n]|\\\\.)*`)*?(?:[.\\]][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\s*(?:\\+\\+|--|[-+*/%|&^]=)|(?:\\+\\+|--)[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+[.\\[]|(?:^|[;{}])\\s*del(?:ete)? )")
+                             (text/regex "(?m)^(?:[^\"/\\n]|/[^/*\\n]|\"(?:[^\"\\\\\\n]|\\\\.)*\")*?&mut ")))
+                    (not-has
+                      (or
+                        (assignment (text/regex "^[^=]*[.\\[]"))
+                        (call :callee (name/regex "^(extend|insert|addAll|update|setdefault|pop|popitem|remove|discard|clear|sort|reverse|push_str|shift|splice|set[A-Z]?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|put|putAll|delete|assign|retain|truncate|drain|incr[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|merge)$"))
+                        (call :callee (name/regex "^(append|appendleft|add|push|push_back|unshift)$")
+                          (not (and (call :receiver (name/regex "^(out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)$")) (has (call :callee (name/regex "^(to_string|to_vec|serialize)$")))
+                                    (not (text/regex "\\(\\s*(?:&(?:mut )?)?(?:out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)\\s*[,)]"))))))))
+                  (call :receiver (name/regex "^(serde_json|bincode)$") :callee (name/regex "^(to_string|to_vec|serialize)$")
+                    :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))]))))
             (language rust
-              (inside-decl (loop :capture "region") (call :receiver (name "bincode") :callee (name "serialize") :capture "smell")))))
+              (not-inside (return (not-has (loop (has (call :callee (name/regex "^(dumps|stringify|writeValueAsString|to_string|to_string_pretty|to_vec|to_vec_pretty|serialize)$"))))))
+                (inside-iteration
+                  (loop :capture "region"
+                    (not (or (for_loop :iterable (collection_literal (arity :max 8)))
+                             (text/regex "(?m)^(?:[^\"'`/\\n]|/[^/*\\n]|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\\\n]|\\\\.)*`)*?(?:[.\\]][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\s*(?:\\+\\+|--|[-+*/%|&^]=)|(?:\\+\\+|--)[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+[.\\[]|(?:^|[;{}])\\s*del(?:ete)? )")
+                             (text/regex "(?m)^(?:[^\"/\\n]|/[^/*\\n]|\"(?:[^\"\\\\\\n]|\\\\.)*\")*?&mut ")))
+                    (not-has
+                      (or
+                        (assignment (text/regex "^[^=]*[.\\[]"))
+                        (call :callee (name/regex "^(extend|insert|addAll|update|setdefault|pop|popitem|remove|discard|clear|sort|reverse|push_str|shift|splice|set[A-Z]?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|put|putAll|delete|assign|retain|truncate|drain|incr[0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|merge)$"))
+                        (call :callee (name/regex "^(append|appendleft|add|push|push_back|unshift)$")
+                          (not (and (call :receiver (name/regex "^(out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)$")) (has (call :callee (name/regex "^(to_string|to_vec|serialize)$")))
+                                    (not (text/regex "\\(\\s*(?:&(?:mut )?)?(?:out|outputs?|results?|lines|parts|chunks|records|messages|payloads|bodies|encoded|serialized|responses)\\s*[,)]"))))))))
+                  (call :receiver (name/regex "^(serde_json|bincode)$") :callee (name/regex "^(to_string|to_vec|serialize)$")
+                    :args [(text/regex "^&(mut )?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+$")]
+                    (has (identifier (not (name/regex "^(serde_json|bincode|to_string|to_vec|serialize)$")) :capture "input"))))))))
       :asserts [
-        (assert-origin-shape :id small-literal-iterable :at "region" :anchor "smell"
-                             :role value_reference :shape collection-literal :max-elements 8)
+        (assert-value-origin :id input-from-loop :at "input" :role value_reference
+                             :established inside :relative-to "region")
+        (assert :id input-is-a-name :at "input" :role value_reference :expect reference)
       ]))

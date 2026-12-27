@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "id": "bifrost.python-codeql-quality",
-  "version": "0.1.4",
+  "version": "0.2.1",
   "name": "Bifrost Python CodeQL quality",
   "description": "Public Python structural and quality policies aligned with reviewed CodeQL query identities and engine fact contracts.",
   "policies": [
@@ -137,8 +137,8 @@
     {
       "path": "policies/unused-global-variable.rqlp",
       "id": "bifrost.python-codeql-quality.unused-global-variable",
-      "authored_hash": "682c9e221930f1768977e9ccb8af0053d66787da0f9bda5384adbfcf5a4a8727",
-      "resolved_semantic_hash": "682c9e221930f1768977e9ccb8af0053d66787da0f9bda5384adbfcf5a4a8727",
+      "authored_hash": "b4a9d5ca4807105fbe0c183f6c8f55c92a3eb4cd07ef35cad2eb1bfc603b47b1",
+      "resolved_semantic_hash": "b4a9d5ca4807105fbe0c183f6c8f55c92a3eb4cd07ef35cad2eb1bfc603b47b1",
       "category": "quality",
       "supported_languages": [
         "python"
@@ -147,8 +147,8 @@
         "structural-match",
         "lexical-environment"
       ],
-      "severity_rationale": "An unread module-level value is likely dead state and can mislead readers about which bindings affect behavior.",
-      "remediation": "Remove the unused binding or add the intended use."
+      "severity_rationale": "An unread module-level value outside the public interface is likely dead state and can mislead readers about which bindings affect behavior.",
+      "remediation": "Remove the unused binding, add the intended use, or list the name in __all__ when other modules need it."
     },
     {
       "path": "policies/useless-class.rqlp",
@@ -1217,8 +1217,8 @@
     {
       "path": "policies/local-shadows-global.rqlp",
       "id": "bifrost.python-codeql-quality.local-shadows-global",
-      "authored_hash": "618bef16cf24baae616927da77a83ea9e42cf9cc41c6099fb7a4dfbe1d3d5f14",
-      "resolved_semantic_hash": "618bef16cf24baae616927da77a83ea9e42cf9cc41c6099fb7a4dfbe1d3d5f14",
+      "authored_hash": "9499c0d4b232e13bac3deaaa475f5f769b2fed9985e59753d8807d6ae189ece2",
+      "resolved_semantic_hash": "9499c0d4b232e13bac3deaaa475f5f769b2fed9985e59753d8807d6ae189ece2",
       "category": "quality",
       "supported_languages": [
         "python"
@@ -1227,8 +1227,8 @@
         "structural-match",
         "lexical-environment"
       ],
-      "severity_rationale": "A function-local binding can hide a module-level value and change behavior within that function.",
-      "remediation": "Rename the local binding or use the module value explicitly when intended."
+      "severity_rationale": "An unread local assignment to a name the module also assigns has no effect, so the module value stays unchanged.",
+      "remediation": "Declare the name global if the function should change the module value; otherwise remove the assignment."
     },
     {
       "path": "policies/nested-loops-with-same-variable.rqlp",
@@ -1281,8 +1281,8 @@
     {
       "path": "policies/unused-loop-variable.rqlp",
       "id": "bifrost.python-codeql-quality.unused-loop-variable",
-      "authored_hash": "858f54f5edc4e25ebf5cb7d606e71f209d2ea40ed2e266d4d134c9ac6d81de11",
-      "resolved_semantic_hash": "858f54f5edc4e25ebf5cb7d606e71f209d2ea40ed2e266d4d134c9ac6d81de11",
+      "authored_hash": "ea26ddd1e76bf7ff9c62a2fa4406b85f34632da6fd7e93c080466a7765d44156",
+      "resolved_semantic_hash": "ea26ddd1e76bf7ff9c62a2fa4406b85f34632da6fd7e93c080466a7765d44156",
       "category": "quality",
       "supported_languages": [
         "python"

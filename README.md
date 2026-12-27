@@ -88,16 +88,16 @@ Regenerate with `python3 tools/rule_stats.py --write`. The
 [inventory guide](docs/rule-stats.md) covers JSON export and the optional
 pre-commit hook; CI checks the generated tables for drift.
 
-The latest packs release is `packs/v0.24.0`, which requires Bifrost **0.15.5**
-or later. The latest rules release is `rules/v0.22.1`, which depends exactly on
-`packs/v0.23.0`, requires Bifrost **0.16.0** and also runs on 0.17.0. Consumers
-on 0.15.5 stay on `packs/v0.19.0` and `rules/v0.19.2`; consumers on 0.15.4 or
-earlier stay on `packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.24.0` delivers
-the npm, aiohttp, PHP file, data and process, and Java collection packs, adds
-`curl` declarations to `bifrost.php-builtin`, and declares network effects in
-eight packs (#699). `rules/v0.23.0` is prepared next: it adds 24 policies that
-read them, five of them on by default. It depends exactly on `packs/v0.24.0`
-and still requires 0.16.0. See [release streams](docs/release-streams.md).
+The latest packs release is `packs/v0.25.0`, which requires Bifrost **0.15.5**
+or later. The latest rules release is `rules/v0.24.0`, which depends exactly on
+`packs/v0.25.0` and requires Bifrost **0.16.0**. Consumers on 0.15.5 stay on
+`packs/v0.19.0` and `rules/v0.19.2`; consumers on 0.15.4 or earlier stay on
+`packs/v0.18.0` and `rules/v0.18.1`. `packs/v0.26.0` is prepared next: it
+delivers the five packs that the opt-in Ruby CVE rules read (json, net-imap,
+rexml, the RubyGems installer and Ruby network input), so those rules no longer
+need workspace copies. The matching `rules/v0.25.0` reduces false positives in
+seven default rules. It depends exactly on `packs/v0.26.0` and still requires
+0.16.0. See [release streams](docs/release-streams.md).
 
 ## Source verification
 

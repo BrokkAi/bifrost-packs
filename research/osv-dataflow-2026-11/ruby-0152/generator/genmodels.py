@@ -1,8 +1,14 @@
 """Generate the reviewed Ruby models for the Bifrost 0.15.2 CVE leads.
 
-Writes semantic-packs/ruby/bifrost.ruby.rexml.json,
-semantic-packs/ruby/bifrost.ruby.net-imap.json and
-semantic-packs/ruby/bifrost.ruby.rubygems-installer.json.
+Writes semantic-packs/ruby/bifrost.ruby.rexml.json and
+semantic-packs/ruby/bifrost.ruby.rubygems-installer.json. It wrote
+bifrost.ruby.net-imap 0.1.0 too; net-imap is maintained in place since 0.2.0
+(#284), so this script no longer writes it.
+
+The models are authored schema 16, which the pinned native producer reads, and
+carry no engine-version compatibility, which native releases refuse (#760).
+The producer also requires every package range to have an upper bound, so the
+newest range of each gem ends at its next breaking release.
 
 Each version-gated pack declares the same API in several member shards. Every
 member shard activates from one Gemfile.lock version range, and its member ids
@@ -72,7 +78,6 @@ def member(member_id, owner, owner_name, name, path, params, static, returns=Non
     }
 
 
-NETWORK_IO = {"id": "bifrost.network_io", "timing": "immediate", "certainty": "definite"}
 POSSIBLE_NETWORK_IO = {"id": "bifrost.network_io", "timing": "unknown", "certainty": "possible"}
 POSSIBLE_IMMEDIATE_NETWORK_IO = {"id": "bifrost.network_io", "timing": "immediate", "certainty": "possible"}
 # Argument 0 flows to the return value (Gem::Installer.at wraps the archive it is given).
@@ -116,13 +121,13 @@ def activation(gem, ranges):
 
 def pack(pack_id, version, source, revision, shards):
     return {
-        "schema_version": 2,
+        "schema_version": 16,
         "pack_id": pack_id,
         "version": version,
         "producer": {"name": "bifrost-reviewed-ruby-models", "version": "1.0.0"},
         "language": "ruby",
         "ecosystem": "rubygems",
-        "compatibility": {"bifrost": ">=0.15.2, <1.0.0", "toolchains": []},
+        "compatibility": {"toolchains": []},
         "provenance": {"source": source, "revision": revision},
         "license": "Apache-2.0",
         "completeness": "complete",
@@ -200,37 +205,7 @@ REXML_API = [
 REXML_RANGES = [
     ("cve-2024-35176", ["<3.2.7"]),
     ("cve-2025-58767", [">=3.3.3, <3.4.2"]),
-    ("unaffected", [">=3.2.7, <3.3.3", ">=3.4.2"]),
-]
-
-IMAP_API = [
-    (
-        "Net::IMAP",
-        "net/imap.rb",
-        [
-            ("new", [param("host"), param("port_or_options", True)], True, True),
-            ("login", [param("user"), param("password")], False, False),
-            ("select", [param("mailbox")], False, False),
-            ("examine", [param("mailbox")], False, False),
-            ("logout", [], False, False),
-            ("disconnect", [], False, False),
-            ("search", [param("keys"), param("charset", True)], False, False),
-            ("uid_search", [param("keys"), param("charset", True)], False, False),
-            ("sort", [param("sort_keys"), param("search_keys"), param("charset")], False, False),
-            ("uid_sort", [param("sort_keys"), param("search_keys"), param("charset")], False, False),
-            ("thread", [param("algorithm"), param("search_keys"), param("charset")], False, False),
-            ("uid_thread", [param("algorithm"), param("search_keys"), param("charset")], False, False),
-            ("fetch", [param("set"), param("attr"), param("mod", True)], False, False),
-            ("uid_fetch", [param("set"), param("attr"), param("mod", True)], False, False),
-        ],
-    )
-]
-
-# CVE-2026-47240 (GHSA-8p34-64r3-mwg8) and CVE-2026-47241 (GHSA-c4fp-cxrr-mj66)
-# share one OSV range: introduced 0 fixed 0.5.15, introduced 0.6.0 fixed 0.6.4.1.
-IMAP_RANGES = [
-    ("affected", ["<0.5.15", ">=0.6.0, <0.6.4"]),
-    ("unaffected", [">=0.5.15, <0.6.0", ">=0.6.5"]),
+    ("unaffected", [">=3.2.7, <3.3.3", ">=3.4.2, <4.0.0"]),
 ]
 
 INSTALLER_API = [
@@ -252,7 +227,7 @@ def main():
         "bifrost.ruby.rexml.json",
         gated_pack(
             "bifrost.ruby.rexml",
-            "0.1.0",
+            "0.2.0",
             "ruby/rexml REXML::Document.new(source = nil, context = {}) in lib/rexml/document.rb, identical across 3.2.6, 3.2.7, 3.4.1 and 3.4.2; source may be a String or an IO that the constructor reads while parsing; OSV GHSA-vg3r-rm7w-2xgh and GHSA-c2f4-jgmc-q2r5 version ranges",
             "rexml 3.2.6, 3.2.7, 3.4.1, 3.4.2",
             "rexml",
@@ -265,25 +240,10 @@ def main():
         ),
     )
     write(
-        "bifrost.ruby.net-imap.json",
-        gated_pack(
-            "bifrost.ruby.net-imap",
-            "0.1.0",
-            "ruby/net-imap Net::IMAP.new, login, select, examine, logout, disconnect and the search, uid_search, sort, uid_sort, thread, uid_thread, fetch and uid_fetch commands in lib/net/imap.rb (0.5.x and 0.6.x); OSV GHSA-8p34-64r3-mwg8 and GHSA-c4fp-cxrr-mj66 version ranges",
-            "net-imap 0.5.14, 0.5.15, 0.6.4, 0.6.4.1",
-            "net-imap",
-            "ruby.net-imap",
-            IMAP_RANGES,
-            IMAP_API,
-            # Every modeled Net::IMAP method opens, uses or closes the server connection.
-            {name: {"effects": [NETWORK_IO]} for name, *_ in IMAP_API[0][2]},
-        ),
-    )
-    write(
         "bifrost.ruby.rubygems-installer.json",
         gated_pack(
             "bifrost.ruby.rubygems-installer",
-            "0.1.0",
+            "0.2.0",
             "rubygems Gem::Installer.at(path, options = {}) and Gem::Installer#install in lib/rubygems/installer.rb. On every RubyGems release Gem::Installer.at wraps the archive at path (Gem::Package.new) in an installer, and #install unpacks it and runs its extension builds and plugins, so #install may perform any effect, network I/O included",
             "rubygems 3.5",
             "rubygems",

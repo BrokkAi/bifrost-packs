@@ -1,10 +1,33 @@
+; Contract: Report a file read inside a for-each loop only when its path does not
+; depend on that loop: a constant string, or a plain name whose value is
+; established outside the loop and not assigned inside it. A `while` loop is left
+; out, because it usually polls a file that something else changes, and a read
+; from an open handle is left out, because each read returns the next bytes. The
+; Python arm matches `open(path).read()` by shape: Bifrost 0.16.0 and 0.17.4 cannot
+; resolve that `read` to a declared effect, so an effect test left every such run
+; inconclusive. It needs the builtin: a module that defines, assigns or imports
+; `open`, or has a parameter of that name, is left out.
+; Only the first argument is the input, but an argument pattern matches any argument.
+; So the text of the call must start with a constant or a plain name, and every other
+; argument must be a constant. That also leaves out `JSON.parse(text, row.reviver)`.
+; `inside-iteration` leaves out the loop's iterable, which runs once. A call inside a
+; `return` or `throw` in the loop is left out: it runs at most once, on the way out.
+; A loop over an inline collection literal of at most eight elements is left out. A compound input, such as `pathFor(item)`
+; or `self.text`, is not reported either way: its invariance is not established.
+; The first assert fails for a name established outside the loop. The second fails
+; for a constant, which has no reference occurrence.
+; Findings are `possible`: a name's value can still change through an alias or a
+; call, and the loop can leave before its second pass.
+; Known limits, which can add a possible finding: a loop variable named `open`, and a
+; read through a raw file descriptor, as in `open(fd, "rb", closefd=False).read(4096)`.
 (policy
-  :schema-version 1
+  :schema-version 4
   :id "bifrost.performance.file-read-in-loop"
   :name "File read inside a loop"
-  :message "Review whether this lexically nested file read repeats per iteration"
+  :message "Review whether this read returns the same file on every iteration: its path does not depend on the loop"
   :severity note
-  :description "A file-read call lexically nested under a loop may multiply I/O and allocation. This structural prompt also includes deferred nested bodies; verify execution before reading once, streaming, or batching. A for-each loop whose iterated expression provably resolves to a collection literal with at most eight elements is excluded; the proof covers declarator-established bindings (JS/TS const/let/var, Rust let, Java locals), so field-, assignment-, or call-produced iterables still report."
+  :certainty (possible :reason "The path does not change in the loop, but the file's content, or an early exit from the loop, is not ruled out.")
+  :description "A file read in the body of a for-each loop whose path is a constant string, or a name established outside the loop and not assigned inside it, reads the same file on every iteration. Read it once before the loop. While loops, which usually poll a file, and reads from an open handle are not reported. An input that depends on the loop, the loop's own iterable expression, a call inside a return or throw in the loop, and a loop over an inline collection literal of at most eight elements are not reported. A compound input is not reported, because its invariance is not established."
   :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-code-smell-pack"
   :tags ["performance" "io" "loop" "code-smell"]
   :analysis
@@ -15,34 +38,50 @@
           :schema-version 1
           (union
             (language python
-              (filter :where ((effect_id eq "bifrost.performance.file_read")
-                              (derivation eq declared)
-                              (certainty eq definite)
-                              (proof eq proven)
-                              (coverage eq exhaustive)
-                              (terminal eq false)
-                              (execution_timing eq same_invocation)
-                              (timing eq immediate))
-                (call-effects
-                  (call-shape
-                    (inside-decl
-                      (loop :capture "region")
-                      (call :callee (name "read") :capture "smell"))))))
+              (not-inside (or (throw (not-has (loop (has (call :callee (name/regex "^(open|readFileSync|readString|readAllBytes|read_to_string|read)$")))))) (return (not-has (loop (has (call :callee (name/regex "^(open|readFileSync|readString|readAllBytes|read_to_string|read)$"))))))
+                    (module (has (or (function (name "open")) (parameter (name "open")) (assignment :left (name "open")) (import (text/regex "\\bopen\\b"))))))
+                (inside-iteration
+                  (for_loop :capture "region" (not (for_loop :iterable (collection_literal (arity :max 8)))))
+                  (call :callee (name "read") (text/regex "\\.read\\(\\s*\\d*\\s*\\)$")
+                    :receiver (call :callee (name "open") (text/regex "^(?:open)\\s*\\(\\s*(?:[A-Za-z]?(?:\"\"\"(?:[^\"]|\"[^\"]|\"\"[^\"])*\"\"\"|'''(?:[^']|'[^']|''[^'])*'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`)|[$0-9A-Za-z_\\x{80}-\\x{10FFFF}]+)\\s*(?:,\\s*(?:(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*)?(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)|[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|float|int|str|bool|list|dict|set|tuple)|\\{\\s*(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*:\\s*(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)\\s*,?\\s*)*\\})\\s*)*,?\\s*\\)") :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))])))))
             (language java
-              (inside-decl (loop :capture "region") (call :receiver (name "Files") :callee (name "readString") :capture "smell")))
+              (not-inside (and (or (throw) (return)) (not-has (loop (has (call :callee (name/regex "^(open|readFileSync|readString|readAllBytes|read_to_string|read)$"))))))
+                (inside-iteration
+                  (for_loop :capture "region" (not (for_loop :iterable (collection_literal (arity :max 8)))))
+                  (call :receiver (name "Files") :callee (name/regex "^(readString|readAllBytes)$") (text/regex "\\b(?:readString|readAllBytes)\\s*\\(\\s*(?:[A-Za-z]?(?:\"\"\"(?:[^\"]|\"[^\"]|\"\"[^\"])*\"\"\"|'''(?:[^']|'[^']|''[^'])*'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`)|[$0-9A-Za-z_\\x{80}-\\x{10FFFF}]+)\\s*(?:,\\s*(?:(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*)?(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)|[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|float|int|str|bool|list|dict|set|tuple)|\\{\\s*(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*:\\s*(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)\\s*,?\\s*)*\\})\\s*)*,?\\s*\\)") :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))]))))
             (language java
-              (inside-decl (loop :capture "region") (call :receiver (name "Files") :callee (name "readAllBytes") :capture "smell")))
+              (not-inside (and (or (throw) (return)) (not-has (loop (has (call :callee (name/regex "^(open|readFileSync|readString|readAllBytes|read_to_string|read)$"))))))
+                (inside-iteration
+                  (for_loop :capture "region" (not (for_loop :iterable (collection_literal (arity :max 8)))))
+                  (call :receiver (name "Files") :callee (name/regex "^(readString|readAllBytes)$")
+                    (text/regex "^[^(]*\\(\\s*[A-Za-z.]+\\((?:[^()]|\\([^()]*\\))*\\)\\s*(?:,\\s*(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*\\s*)?\\)$")
+                    :args [(call :receiver (name/regex "^Paths?$") :callee (name/regex "^(of|get)$") (arity 1)
+                             :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))])]))))
             (language javascript
-              (inside-decl (loop :capture "region") (call :receiver (name "fs") :callee (name "readFileSync") :capture "smell")))
+              (not-inside (and (or (throw) (return)) (not-has (loop (has (call :callee (name/regex "^(open|readFileSync|readString|readAllBytes|read_to_string|read)$"))))))
+                (inside-iteration
+                  (for_loop :capture "region" (not (for_loop :iterable (collection_literal (arity :max 8)))))
+                  (call :receiver (name "fs") :callee (name "readFileSync") (text/regex "\\b(?:readFileSync)\\s*\\(\\s*(?:[A-Za-z]?(?:\"\"\"(?:[^\"]|\"[^\"]|\"\"[^\"])*\"\"\"|'''(?:[^']|'[^']|''[^'])*'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`)|[$0-9A-Za-z_\\x{80}-\\x{10FFFF}]+)\\s*(?:,\\s*(?:(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*)?(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)|[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|float|int|str|bool|list|dict|set|tuple)|\\{\\s*(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*:\\s*(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)\\s*,?\\s*)*\\})\\s*)*,?\\s*\\)") :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))]))))
             (language typescript
-              (inside-decl (loop :capture "region") (call :receiver (name "fs") :callee (name "readFileSync") :capture "smell")))
+              (not-inside (and (or (throw) (return)) (not-has (loop (has (call :callee (name/regex "^(open|readFileSync|readString|readAllBytes|read_to_string|read)$"))))))
+                (inside-iteration
+                  (for_loop :capture "region" (not (for_loop :iterable (collection_literal (arity :max 8)))))
+                  (call :receiver (name "fs") :callee (name "readFileSync") (text/regex "\\b(?:readFileSync)\\s*\\(\\s*(?:[A-Za-z]?(?:\"\"\"(?:[^\"]|\"[^\"]|\"\"[^\"])*\"\"\"|'''(?:[^']|'[^']|''[^'])*'''|\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`)|[$0-9A-Za-z_\\x{80}-\\x{10FFFF}]+)\\s*(?:,\\s*(?:(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*)?(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)|[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*=\\s*(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*|float|int|str|bool|list|dict|set|tuple)|\\{\\s*(?:[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+\\s*:\\s*(?:\"(?:[^\"\\\\\\n]|\\\\.)*\"|'(?:[^'\\\\\\n]|\\\\.)*'|`(?:[^`\\\\$]|\\\\.|\\$[^{`])*`|\\d+|null|undefined|true|false|None|True|False|(?:[A-Z][0-9A-Za-z_\\x{80}-\\x{10FFFF}]*\\.)+[A-Z][A-Z0-9_]*)\\s*,?\\s*)*\\})\\s*)*,?\\s*\\)") :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))]))))
             (language rust
-              (inside-decl
-                (loop :capture "region")
-                (call
-                  :receiver (name "fs")
-                  :callee (name/regex "^(read|read_to_string)$") :capture "smell")))))
+              (not-inside (return (not-has (loop (has (call :callee (name/regex "^(open|readFileSync|readString|readAllBytes|read_to_string|read)$"))))))
+                (inside-iteration
+                  (for_loop :capture "region" (not (for_loop :iterable (collection_literal (arity :max 8)))))
+                  (call :receiver (name/regex "^(fs)$") :callee (name/regex "^(read|read_to_string)$")
+                    :args [(and (or (identifier) (string_literal (not-has (identifier)))) (capture "input"))]))))
+            (language rust
+              (not-inside (return (not-has (loop (has (call :callee (name/regex "^(open|readFileSync|readString|readAllBytes|read_to_string|read)$"))))))
+                (inside-iteration
+                  (for_loop :capture "region" (not (for_loop :iterable (collection_literal (arity :max 8)))))
+                  (call :receiver (name/regex "^(fs)$") :callee (name/regex "^(read|read_to_string)$")
+                    :args [(text/regex "^&(mut )?[0-9A-Za-z_\\x{80}-\\x{10FFFF}]+$")]
+                    (has (identifier (not (name/regex "^(fs|read|read_to_string)$")) :capture "input"))))))))
       :asserts [
-        (assert-origin-shape :id small-literal-iterable :at "region" :anchor "smell"
-                             :role value_reference :shape collection-literal :max-elements 8)
+        (assert-value-origin :id input-from-loop :at "input" :role value_reference
+                             :established inside :relative-to "region")
+        (assert :id input-is-a-name :at "input" :role value_reference :expect reference)
       ]))
