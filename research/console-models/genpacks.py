@@ -40,7 +40,7 @@ PROVENANCE = {
     "revision": DOC_REF,
 }
 # Spec URL commits, set once the artifacts are committed.
-URL_COMMITS = {"javascript": None, "typescript": None}
+URL_COMMITS = {"javascript": "3ed49969def7ab397411fba700443bb7201b9242", "typescript": "3ed49969def7ab397411fba700443bb7201b9242"}
 
 
 def params(count):
