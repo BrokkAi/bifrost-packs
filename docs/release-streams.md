@@ -439,6 +439,15 @@ reproduces all 314 locked policy identities.
 - `identical-conditional-branches` is unchanged: its engine fix
   (bifrost-dev#16227) is not in 0.15.5.
 
+### Not yet released: Python unused-loop-variable ignores underscore names
+
+`bifrost.python-codeql-quality.unused-loop-variable`
+(`bifrost.python-codeql-quality` 0.1.5) no longer reports a loop target whose
+name starts with `_`, such as `_key` in `for _key, value in pairs` (#771). This
+departs from CodeQL on purpose: CodeQL ignores only `_` and names that start
+with `__`. It is a patch: it narrows false positives, and consumer requirements
+are unchanged.
+
 ### Not yet released: Rust unused-value leaves out underscore names
 
 `bifrost.rust-codeql-quality.unused-value` (`bifrost.rust-codeql-quality` 0.3.1)
