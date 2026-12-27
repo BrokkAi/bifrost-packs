@@ -483,6 +483,10 @@ changes. This is a minor packs change.
 On 17 real repositories no run changed yet, because `process.argv` reads at
 module level are not sources (BrokkAi/bifrost-dev#23580).
 
+If an application replaces one of these methods, its calls still bind to the
+model. A flow through the replacement is then missed, and the run can be proven
+instead of inconclusive (BrokkAi/bifrost-dev#23584).
+
 Array `push`/`shift` and Map `get`/`set` are not included. The engine does not
 type their receivers, so a pack cannot bind them (BrokkAi/bifrost-dev#21951).
 

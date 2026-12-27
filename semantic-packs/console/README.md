@@ -33,8 +33,9 @@ their arguments to `util.format()`.
   `[util.inspect.custom]`. The summaries do not model that, nor the write to
   stdout or stderr.
 - **Overwritten methods:** a module that assigns its own `console.log = …`
-  still binds to these models, so a flow through the replacement function is
-  not seen.
+  still binds to these models. A flow through the replacement function is not
+  seen, and the run can end `proven_by_summary` without it. A pack cannot
+  express this (BrokkAi/bifrost-dev#23584).
 - **Out of scope:** other `console` members (`dir`, `table`, `trace`,
   `assert`, `group`, `time`, …) and `new console.Console(...)` instances are
   not modelled.
