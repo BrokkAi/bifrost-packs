@@ -57,4 +57,4 @@ recorded.
 
 The pack carries the repository's `Apache-2.0` model license and sets
 `safety.review_required: false`. The native job `php-network-summaries` delivers it from
-`packs/v0.23.0` on (0.3.0 from the next packs release); its spec is `semantic-packs/php/php-network-summaries.spec.json`.
+`packs/v0.23.0` on (0.3.0 from `packs/v0.24.0` on); its spec is `semantic-packs/php/php-network-summaries.spec.json`.

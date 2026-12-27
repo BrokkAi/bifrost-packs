@@ -62,10 +62,9 @@ bifrost --root . --policy-file .bifrost/policies/network-xml-to-rexml-attribute-
 
 ## Native delivery (#760)
 
-The packs this rule needs are native-generation jobs from #760, so the next
-packs release delivers them and a workspace no longer needs copies in
-`.bifrost/semantic-models`. Until that release ships, the cases keep their
-copies; remove them then.
+`packs/v0.26.0` delivers the packs this rule needs (#760), so a workspace no
+longer needs copies in `.bifrost/semantic-models`. The cases keep their copies
+until that release is published; remove them then.
 
 Released Bifrost 0.16.0 (`aarch64-apple-darwin`, archive SHA-256
 `2324cf6d8a5c1b0967d8c3c0cfc53b82185ce0493df541a0017c14c621061412`), JDK
