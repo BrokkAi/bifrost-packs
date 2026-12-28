@@ -490,6 +490,21 @@ instead of inconclusive (BrokkAi/bifrost-dev#23584).
 Array `push`/`shift` and Map `get`/`set` are not included. The engine does not
 type their receivers, so a pack cannot bind them (BrokkAi/bifrost-dev#21951).
 
+### Not yet released: Python builtins passed as arguments are not calls
+
+Two rules also reported a matching builtin that a call only passes on (#657).
+Both changes are patches: they restore declared behavior, and IDs and required
+capabilities are unchanged.
+
+- `bifrost.python-codeql-quality.use-of-exit-or-quit`
+  (`bifrost.python-codeql-quality` 0.2.2) reports `quit(exit)` once, at `quit`.
+- `bifrost.correctness.dynamic-evaluation` (`bifrost.code-smells` 5.0.1) reports
+  Python `eval(source, {"run": exec})` once, at `eval`. Its description now says
+  that hosted SlopCop checks leave out its findings in test and example paths
+  (#674). JavaScript and TypeScript are unchanged.
+
+`print-during-import`, the subject of #657, has had this fix since rules 0.22.0.
+
 ### Prepared for rules 0.25.0: Python local-shadows-global reports only assignments that do nothing
 
 `bifrost.python-codeql-quality.local-shadows-global`

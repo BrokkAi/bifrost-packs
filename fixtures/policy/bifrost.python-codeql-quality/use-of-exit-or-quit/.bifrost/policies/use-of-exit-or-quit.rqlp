@@ -1,6 +1,8 @@
 ; CodeQL: python/ql/src/Statements/UseOfExit.ql
 ; CodeQL commit: ae741615f3e178ce61289a651790dc67fcc18e19
 ; Contract: The site module convenience exit and quit calls may be unavailable under python -S.
+; occurrences-in also yields the names in the call's arguments, so call_callee
+; keeps an exit or quit that is only passed on, as in quit(exit), out (#657).
 (policy
   :schema-version 1
   :id "bifrost.python-codeql-quality.use-of-exit-or-quit"
@@ -16,6 +18,7 @@
                       (outcome eq builtin)
                       (proof eq proven)
                       (completeness eq complete)
+                      (call_callee eq true)
                       (target_id in ["builtins.exit" "builtins.quit"]))
         (python-builtin-identity
           (occurrences-in :class reference :role value_reference
