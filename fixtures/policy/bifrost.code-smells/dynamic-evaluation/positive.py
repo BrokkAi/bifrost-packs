@@ -14,3 +14,7 @@ def run_statement():
 
 def run_qualified():
     return builtins.eval(sys.argv[3])
+
+
+def evaluate_with_builtin_argument(source):
+    return eval(source, {"run": exec})

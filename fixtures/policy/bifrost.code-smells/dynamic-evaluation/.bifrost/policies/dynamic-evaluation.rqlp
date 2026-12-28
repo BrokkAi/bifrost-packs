@@ -3,14 +3,18 @@
 ; model.eval(), df.eval(...), session.exec(...) and ImageMath.eval(...) are
 ; excluded structurally (#376). occurrences-in also yields argument
 ; identifiers, so the JavaScript and TypeScript arms intersect with identifiers
-; spelled eval or Function, and the Python arm filters on the builtin target.
+; spelled eval or Function, and the Python arm keeps only a builtin target in
+; callee position. JavaScript and TypeScript have no callee_position occurrence
+; role on Bifrost 0.17.4, so eval(Function) still reports the argument too.
+; Hosted SlopCop checks run this rule on test and example files but leave out
+; its findings there (#674).
 (policy
   :schema-version 1
   :id "bifrost.correctness.dynamic-evaluation"
   :name "Dynamic code evaluation"
   :message "Replace dynamic evaluation with explicit parsing or dispatch"
   :severity warning
-  :description "Calls that evaluate source text as code are difficult to validate and can execute unintended behavior. Prefer a data-only representation and explicit operations. Python reports an unqualified eval or exec call only when builtin identity proves builtins.eval or builtins.exec, plus a direct builtins.eval or builtins.exec member call on a receiver named builtins. A shadowed or unresolved Python name stays typed incomplete with no finding. JavaScript and TypeScript report an unqualified eval or Function call, including new Function, whose callee has no lexical binding. Member calls with these method names, such as model.eval(), df.eval(...), session.exec(...) or ImageMath.eval(...), are not reported even when the library evaluates its argument internally."
+  :description "Calls that evaluate source text as code are difficult to validate and can execute unintended behavior. Prefer a data-only representation and explicit operations. Python reports an unqualified eval or exec call only when builtin identity proves builtins.eval or builtins.exec, plus a direct builtins.eval or builtins.exec member call on a receiver named builtins. A shadowed or unresolved Python name stays typed incomplete with no finding. JavaScript and TypeScript report an unqualified eval or Function call, including new Function, whose callee has no lexical binding. Member calls with these method names, such as model.eval(), df.eval(...), session.exec(...) or ImageMath.eval(...), are not reported even when the library evaluates its argument internally. The rule itself reports test and example code too, but hosted SlopCop checks leave out its findings in test and example paths, such as test/ or examples/, because dynamic evaluation there is usually deliberate."
   :help-uri "https://bifrost.brokk.ai/static-analysis-policies/#built-in-code-smell-pack"
   :tags ["correctness" "security" "code-smell"]
   :analysis
@@ -24,6 +28,7 @@
                             (outcome eq builtin)
                             (proof eq proven)
                             (completeness eq complete)
+                            (call_callee eq true)
                             (target_id in ["builtins.eval" "builtins.exec"]))
               (python-builtin-identity
                 (occurrences-in :class reference :role value_reference
