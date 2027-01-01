@@ -118,3 +118,36 @@ fn parses_on_the_way_out(rows: &[u32], text: &str) -> u32 {
     }
     0
 }
+
+struct Pair {
+    kind: u32,
+    body: String,
+}
+
+// Near misses: a destructuring assignment sets the input.
+fn destructured(rows: Vec<(u32, String)>, pairs: Vec<Pair>) {
+    let mut kind = 0;
+    let mut body = String::new();
+    for row in rows {
+        (kind, body) = row;
+        show(kind, serde_json::from_str::<u32>(&body));
+        show(kind, serde_json::to_string(&body));
+        show(kind, fs::read_to_string(&body));
+    }
+    for pair in pairs {
+        Pair { kind, body } = pair;
+        show(kind, serde_json::from_str::<u32>(&body));
+    }
+}
+
+// Reported: the loop destructures other names.
+fn beside_destructuring(rows: Vec<(u32, String)>, text: &str, config: &u32) {
+    let mut kind = 0;
+    let mut body = String::new();
+    for row in rows {
+        (kind, body) = row;
+        show(kind, serde_json::from_str::<u32>(text));
+        show(kind, serde_json::to_string(&config));
+        show(&body, fs::read_to_string(text));
+    }
+}

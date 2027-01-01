@@ -64,3 +64,17 @@ def triple_quoted_constant(rows):
     for row in rows:
         out.append((row, json.loads("""{"ok": true}""")))
     return out
+
+
+def repeated_beside_unpacking(rows, text, config, path):
+    for row in rows:
+        seq, body = row
+        print(seq, body, json.loads(text))
+        print(seq, body, json.dumps(config))
+        print(seq, body, open(path).read())
+
+
+def repeated_unpacked_before(pair, rows):
+    seq, body = pair
+    for row in rows:
+        print(seq, row, json.loads(body))
