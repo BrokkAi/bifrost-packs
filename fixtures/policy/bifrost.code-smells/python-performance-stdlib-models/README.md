@@ -6,18 +6,22 @@ Policies: `bifrost.performance.parsing-in-loop`,
 `bifrost.performance.regex-compile-in-loop` (#168).
 
 Expected findings, all in `positive.py`:
-- parsing, `possible`: 19 (a constant), 65 (a triple-quoted constant), 26 and 27 (a name set outside the loop, the second with a keyword) and 42 (an inner loop's iterable, which runs once per outer iteration).
-- serialization, `possible`: 34 (`json.dumps` with two keywords).
-- file read, `possible`: 50 (a constant path), 51 (a path set outside the loop) and 58 (a loop over an inline list of nine elements).
+- parsing, `possible`: 19 (a constant), 65 (a triple-quoted constant), 26 and 27 (a name set outside the loop, the second with a keyword), 42 (an inner loop's iterable, which runs once per outer iteration), 72 (beside an unpacking of other names) and 80 (a name unpacked before the loop).
+- serialization, `possible`: 34 (`json.dumps` with two keywords) and 73.
+- file read, `possible`: 50 (a constant path), 51 (a path set outside the loop), 58 (a loop over an inline list of nine elements) and 74.
 - regex compile, `definite`: 11 (`re.compile`) and 12 (`re.compile` with flags).
 
 Near misses:
 - `positive.py:8` to `:10`: `json.loads` and `json.dumps` of the loop variable. Reported before #774.
-- `loop_dependent.py`: the three shapes from #774 (`iterable`, `file_per_path`, `json_lines`), and inputs that are reassigned, formatted, changed, counted or grown in the loop; a parse in a `return`; a read from an open handle; a `while` loop that polls a file; a local `loads` helper, which declares no parsing effect; an object or a list that takes its own serialization; an inline list of five pairs; a fixed mode beside a path that changes; and `client.open(key).read()`.
+- `loop_dependent.py`: the three shapes from #774 (`iterable`, `file_per_path`, `json_lines`), and inputs that are reassigned, formatted, changed, counted or grown in the loop; a parse in a `return`; a read from an open handle; a `while` loop that polls a file; a local `loads` helper, which declares no parsing effect; an object or a list that takes its own serialization; an inline list of five pairs; a fixed mode beside a path that changes; `client.open(key).read()`; and inputs that the loop sets by unpacking (`seq, body = ...`, nested, starred, or beside an attribute), reported before `bifrost.code-smells` 5.0.2.
 - `shadowed_open.py`, `imported_open.py` and `open_parameter.py`: an `open` that is not the builtin.
 - `near_miss.py`: `json.loads` and `re.compile` called once, before the loop, and `re.compile` over a three-element literal.
 
 Validation of #774, on the released Bifrost 0.16.0 and 0.17.4 with the native `packs/v0.25.0` bundle: every run ends **complete** with exactly the findings above. The `pickle` cases moved to [`python-performance-pickle-loops`](../python-performance-pickle-loops/README.md), because their calls do not resolve and one unresolved call leaves the whole run inconclusive.
+
+Not reported, although the work repeats: an input that the loop only reads in an unpacking assignment (`seq, body = text, row`, `box[text], body = row`), and one that an outer loop unpacks and an inner loop uses unchanged.
+
+A `json` call inside a `match` statement does not resolve on 0.16.0 or 0.17.4, and leaves the whole run inconclusive (BrokkAi/bifrost-dev#23898).
 
 Semantic model: `bifrost.python-performance-summaries.json` 1.2.0, the model this directory's `.bifrost/semantic-models` copies.
 

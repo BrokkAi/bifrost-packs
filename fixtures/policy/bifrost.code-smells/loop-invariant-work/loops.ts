@@ -155,3 +155,36 @@ export function escaped(rows: string[], use: (...values: unknown[]) => void) {
     use(row, JSON.parse("{\"ok\":true}"));
   }
 }
+
+// Near misses: the loop assigns the input by destructuring.
+export function destructured(rows: any[], use: (...values: unknown[]) => void) {
+  let kind: any, body: any;
+  for (const row of rows) {
+    [kind, body] = row;
+    use(kind, JSON.parse(body));
+    use(kind, fs.readFileSync(body, "utf8"));
+  }
+  for (const row of rows) {
+    ({ kind, text: body = "1" } = row);
+    use(kind, JSON.parse(body));
+    use(kind, JSON.stringify(body));
+  }
+}
+
+// Reported: the loop destructures other names.
+export function besideDestructuring(rows: any[], text: string, config: object, path: string, use: (...values: unknown[]) => void) {
+  for (const row of rows) {
+    const { kind, body } = row;
+    use(kind, body, JSON.parse(text));
+    use(kind, body, JSON.stringify(config));
+    use(kind, body, fs.readFileSync(path, "utf8"));
+  }
+}
+
+// Reported: the loop's target is an existing variable, and the input another name.
+export function besideExistingTarget(rows: any[], text: string, use: (...values: unknown[]) => void) {
+  let row: any;
+  for (row of rows) {
+    use(row, JSON.parse(text));
+  }
+}
