@@ -497,13 +497,14 @@ type their receivers, so a pack cannot bind them (BrokkAi/bifrost-dev#21951).
 loop sets by unpacking, as in `seq, body = line.split(" ", 1)` followed by
 `json.loads(body)`. This affected Python, JavaScript, TypeScript and Rust
 (`(seq, body) = row`), but only when the name existed already or the language has
-no separate declaration. JavaScript loops over an existing variable, such as
-`for (body of rows)`, had the same fault. A loop that unpacks other names is
-still reported.
+no separate declaration. A loop that unpacks other names is still reported.
+JavaScript loops whose own target is an existing variable, such as
+`for (body of rows)`, are still reported by mistake.
 
 It is a patch: policy IDs and required capabilities are unchanged, and the rules
 report less than before. Some real repeats next to an unpacking are now missed;
-the fixture READMEs list them.
+the fixture READMEs list them. The engine cause is bifrost-dev#23897; the
+workaround can go once that is fixed.
 
 ### Not yet released: Python builtins passed as arguments are not calls
 

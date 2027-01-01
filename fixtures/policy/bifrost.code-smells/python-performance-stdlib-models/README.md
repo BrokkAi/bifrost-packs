@@ -21,7 +21,7 @@ Validation of #774, on the released Bifrost 0.16.0 and 0.17.4 with the native `p
 
 Not reported, although the work repeats: an input that the loop only reads in an unpacking assignment (`seq, body = text, row`, `box[text], body = row`), and one that an outer loop unpacks and an inner loop uses unchanged.
 
-A `json` call inside a `match` statement does not resolve on 0.16.0 or 0.17.4, and leaves the whole run inconclusive.
+A `json` call inside a `match` statement does not resolve on 0.16.0 or 0.17.4, and leaves the whole run inconclusive (BrokkAi/bifrost-dev#23898).
 
 Semantic model: `bifrost.python-performance-summaries.json` 1.2.0, the model this directory's `.bifrost/semantic-models` copies.
 
