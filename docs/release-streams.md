@@ -17,14 +17,30 @@ rules and compatibility boundaries.
 
 ## Current release status
 
-As of 2026-12-27, the latest published streams are `packs/v0.25.0` and
-`rules/v0.24.0`. `packs/v0.25.0` requires Bifrost 0.15.5 or later;
-`rules/v0.24.0` depends exactly on `packs/v0.25.0` and requires Bifrost
+As of 2027-01-01, the latest published streams are `packs/v0.26.0` and
+`rules/v0.25.0`. `packs/v0.26.0` requires Bifrost 0.15.5 or later;
+`rules/v0.25.0` depends exactly on `packs/v0.26.0` and requires Bifrost
 **0.16.0**. Consumers on 0.15.5 stay on `packs/v0.19.0` and
 `rules/v0.19.2`, and consumers on 0.15.4 or earlier stay on `packs/v0.18.0` and
 `rules/v0.18.1`.
 
-`packs/v0.26.0` is prepared next. It is a minor release, because it delivers
+`rules/v0.25.1` is prepared next. It still depends exactly on `packs/v0.26.0` and
+requires Bifrost **0.16.0**; it also runs on 0.17.4. It is a patch release: it
+removes false positives in five policies, all on by default, and policy IDs,
+activation and required capabilities are unchanged. There are still 362 policies,
+and released 0.16.0 and 0.17.4 both reproduce all their locked identities.
+
+- `bifrost.code-smells` moves from 5.0.0 to 5.0.2: `parsing-in-loop`,
+  `serialization-in-loop` and `file-read-in-loop` skip an input that the loop
+  unpacks (#774), and `dynamic-evaluation` reports only the called Python builtin
+  (#657).
+- `bifrost.python-codeql-quality` moves from 0.2.1 to 0.2.2:
+  `use-of-exit-or-quit` reports only the called builtin (#657).
+- The other policy packs are unchanged. The sections "Prepared for rules 0.25.1"
+  below describe each change and what it still gets wrong.
+- The console models (#622) are not part of it. They need a packs release.
+
+`packs/v0.26.0` is a minor release, because it delivers
 five Ruby packs natively for the first time (#760, #762). The six opt-in Ruby
 CVE rules that read them no longer need workspace copies. It is built by the
 same checksum-pinned 0.15.5 producer (index schema 5) and requires Bifrost
@@ -55,14 +71,13 @@ their IDs, versions, manifests and artifacts.
   shows none of them.
 - Bifrost 0.17.2 loses the findings of `ruby.network-input-to-gem-installer`
   (bifrost-dev#22050). 0.17.4 reports them again.
-- The fixtures keep their workspace copies until `packs/v0.26.0` is published;
-  remove them then.
+- The fixtures still hold their workspace copies, which are no longer needed.
 - Not included: `bifrost.jdk-collection-flows` and its new `java.util` `List` and
   `ArrayList` rows (#619). It is in no native-generation job. The rows need a
   producer that accepts the `sequence` shape, 0.16.0 or later, and the producer
   stays on 0.15.5 until bifrost-dev#20684 is fixed.
 
-`rules/v0.25.0` is prepared next and depends exactly on `packs/v0.26.0`. It is a
+`rules/v0.25.0` depends exactly on `packs/v0.26.0`. It is a
 minor release. It reduces false positives in seven policies, all on by default,
 and adds or removes none: there are still 362. Three of them need more engine
 capabilities than before, which is a tighter consumer contract, and a tighter
@@ -79,7 +94,7 @@ and 0.17.4 both reproduce all 362 locked policy identities.
   `unused-loop-variable` (#771), `unused-global-variable` (#772) and
   `local-shadows-global` (#773).
 - `bifrost.rust-codeql-quality` moves from 0.3.0 to 0.3.1: `unused-value` (#770).
-- The other policy packs are unchanged. The sections "Prepared for rules 0.25.0"
+- The other policy packs are unchanged. The sections "Released in rules 0.25.0"
   below describe each change.
 - The six opt-in Ruby rules no longer need workspace copies with
   `packs/v0.26.0`. On 0.17.4 their findings are `possible` (bifrost-dev#22803).
@@ -490,7 +505,7 @@ instead of inconclusive (BrokkAi/bifrost-dev#23584).
 Array `push`/`shift` and Map `get`/`set` are not included. The engine does not
 type their receivers, so a pack cannot bind them (BrokkAi/bifrost-dev#21951).
 
-### Not yet released: loop rules skip an input that the loop unpacks (#774)
+### Prepared for rules 0.25.1: loop rules skip an input that the loop unpacks (#774)
 
 `bifrost.code-smells` 5.0.2 fixes a false positive in `parsing-in-loop`,
 `serialization-in-loop` and `file-read-in-loop`. They reported an input that the
@@ -506,7 +521,7 @@ report less than before. Some real repeats next to an unpacking are now missed;
 the fixture READMEs list them. The engine cause is bifrost-dev#23897; the
 workaround can go once that is fixed.
 
-### Not yet released: Python builtins passed as arguments are not calls
+### Prepared for rules 0.25.1: Python builtins passed as arguments are not calls
 
 Two rules also reported a matching builtin that a call only passes on (#657).
 Both changes are patches: they restore declared behavior, and IDs and required
@@ -521,7 +536,7 @@ capabilities are unchanged.
 
 `print-during-import`, the subject of #657, has had this fix since rules 0.22.0.
 
-### Prepared for rules 0.25.0: Python local-shadows-global reports only assignments that do nothing
+### Released in rules 0.25.0: Python local-shadows-global reports only assignments that do nothing
 
 `bifrost.python-codeql-quality.local-shadows-global`
 (`bifrost.python-codeql-quality` 0.2.1) reported every local variable that shares
@@ -530,7 +545,7 @@ reports one only when nothing reads the local and the module assigns the same
 name. Such an assignment has no effect, and the usual cause is a missing
 `global`. This departs from CodeQL on purpose. The policy ID is unchanged.
 
-### Prepared for rules 0.25.0: Python unused-global-variable reports only names outside the public interface
+### Released in rules 0.25.0: Python unused-global-variable reports only names outside the public interface
 
 `bifrost.python-codeql-quality.unused-global-variable`
 (`bifrost.python-codeql-quality` 0.2.0) reported `__all__` itself, the names
@@ -544,7 +559,7 @@ The rule is now an assertion in policy schema 4, so the bump is minor and not a
 patch. Bifrost 0.16.0, which rules 0.23.0 already requires, supports it. The
 policy ID is unchanged.
 
-### Prepared for rules 0.25.0: loop rules that report only repeated work (#774)
+### Released in rules 0.25.0: loop rules that report only repeated work (#774)
 
 `bifrost.code-smells` 5.0.0 changes `bifrost.performance.parsing-in-loop`,
 `bifrost.performance.serialization-in-loop` and
@@ -566,7 +581,7 @@ require `loop-iteration-containment`, `value-origin-assertion` and
 `reaching-binding-assertion`, and they use policy schema 4. Bifrost 0.16.0, which
 rules 0.23.0 already requires, supports all of them. Policy IDs are unchanged.
 
-### Prepared for rules 0.25.0: Python unused-loop-variable ignores underscore names
+### Released in rules 0.25.0: Python unused-loop-variable ignores underscore names
 
 `bifrost.python-codeql-quality.unused-loop-variable`
 (`bifrost.python-codeql-quality` 0.1.5) no longer reports a loop target whose
@@ -575,7 +590,7 @@ departs from CodeQL on purpose: CodeQL ignores only `_` and names that start
 with `__`. It is a patch: it narrows false positives, and consumer requirements
 are unchanged.
 
-### Prepared for rules 0.25.0: Rust unused-value leaves out underscore names
+### Released in rules 0.25.0: Rust unused-value leaves out underscore names
 
 `bifrost.rust-codeql-quality.unused-value` (`bifrost.rust-codeql-quality` 0.3.1)
 no longer reports a local whose name starts with `_`, such as a lock guard
